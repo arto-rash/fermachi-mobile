@@ -1,0 +1,162 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Avatar, LoadingView } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
+import { fmtTime } from "@/lib/format";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { MessagingApi } from "@/lib/services";
+import type { Message } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+export default function ConversationScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const conversationId = Number(id);
+  const t = useT();
+  const qc = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const [draft, setDraft] = useState("");
+
+  const meta = useQuery({
+    queryKey: qk.conversation(conversationId),
+    queryFn: () => MessagingApi.conversation(conversationId),
+    enabled: Number.isFinite(conversationId),
+  });
+
+  const messages = useQuery({
+    queryKey: qk.messages(conversationId),
+    queryFn: () => MessagingApi.messages(conversationId),
+    enabled: Number.isFinite(conversationId),
+    refetchInterval: 15_000,
+  });
+
+  // Mark the thread read whenever it's opened/refreshed.
+  useEffect(() => {
+    if (Number.isFinite(conversationId)) {
+      MessagingApi.markRead(conversationId).catch(() => undefined);
+    }
+  }, [conversationId, messages.dataUpdatedAt]);
+
+  const send = useMutation({
+    mutationFn: (body: string) => MessagingApi.send(conversationId, body),
+    onSuccess: () => {
+      setDraft("");
+      qc.invalidateQueries({ queryKey: qk.messages(conversationId) });
+      qc.invalidateQueries({ queryKey: qk.conversations });
+    },
+  });
+
+  function submit() {
+    const body = draft.trim();
+    if (!body || send.isPending) return;
+    send.mutate(body);
+  }
+
+  const title =
+    meta.data?.subject ||
+    (meta.data?.participants ?? []).filter((p) => p.id !== user?.id).map((p) => p.name).join(", ") ||
+    t("messages.conversation");
+
+  // API returns newest-first; FlatList inverted shows newest at the bottom.
+  const data = messages.data ?? [];
+
+  if (messages.isLoading) return <LoadingView />;
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+    >
+      <Stack.Screen options={{ title }} />
+      <FlatList
+        data={data}
+        inverted
+        keyExtractor={(m) => String(m.id)}
+        contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}
+        renderItem={({ item }) => <Bubble message={item} mine={item.sender_id === user?.id} />}
+      />
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "flex-end",
+          gap: spacing.sm,
+          padding: spacing.md,
+          paddingBottom: insets.bottom + spacing.sm,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+          backgroundColor: colors.card,
+        }}
+      >
+        <TextInput
+          value={draft}
+          onChangeText={setDraft}
+          placeholder={t("messages.messagePlaceholder")}
+          placeholderTextColor={colors.mutedSoft}
+          multiline
+          style={{
+            flex: 1,
+            maxHeight: 120,
+            backgroundColor: colors.background,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: radius.lg,
+            paddingHorizontal: 14,
+            paddingTop: 10,
+            paddingBottom: 10,
+            fontSize: font.base,
+            color: colors.foreground,
+          }}
+        />
+        <Pressable
+          onPress={submit}
+          disabled={!draft.trim() || send.isPending}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: draft.trim() ? colors.primary : colors.border,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons name="send" size={20} color="#fff" />
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+function Bubble({ message, mine }: { message: Message; mine: boolean }) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: mine ? "flex-end" : "flex-start", gap: spacing.sm, alignItems: "flex-end" }}>
+      {!mine && <Avatar name={message.sender?.name} size={28} />}
+      <View
+        style={{
+          maxWidth: "78%",
+          backgroundColor: mine ? colors.primary : colors.card,
+          borderWidth: mine ? 0 : 1,
+          borderColor: colors.border,
+          borderRadius: radius.lg,
+          borderBottomRightRadius: mine ? 4 : radius.lg,
+          borderBottomLeftRadius: mine ? radius.lg : 4,
+          paddingVertical: 9,
+          paddingHorizontal: 13,
+        }}
+      >
+        {!mine && message.sender && (
+          <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.primary, marginBottom: 2 }}>{message.sender.name}</Text>
+        )}
+        <Text style={{ fontSize: font.base, color: mine ? "#fff" : colors.foreground }}>{message.body}</Text>
+        <Text style={{ fontSize: 10, color: mine ? "rgba(255,255,255,0.7)" : colors.mutedSoft, marginTop: 3, alignSelf: "flex-end" }}>
+          {fmtTime(message.created_at)}
+        </Text>
+      </View>
+    </View>
+  );
+}

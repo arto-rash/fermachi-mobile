@@ -1,0 +1,163 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import { Alert, FlatList, Pressable, Switch, Text, View } from "react-native";
+import { Body, Button, Card, EmptyState, ErrorView, LoadingView, Muted, SectionHeader } from "@/components/ui";
+import { StatusBadge } from "@/components/cards";
+import { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { fmtDateTime } from "@/lib/format";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { BookingApi, type OpenRequestParams, RequestApi } from "@/lib/services";
+import type { Booking } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+const RADII = [25, 50, 100, 200];
+
+export default function NearbyRequestsScreen() {
+  const t = useT();
+  const { user } = useAuth();
+
+  const homeLat = user?.home_lat != null ? Number(user.home_lat) : null;
+  const homeLng = user?.home_lng != null ? Number(user.home_lng) : null;
+  const hasHome = homeLat != null && homeLng != null;
+
+  // Default: ALL open requests (no point). "Near me" sorts/filters by home coords.
+  const [nearMe, setNearMe] = useState(false);
+  const [radiusKm, setRadiusKm] = useState(50);
+
+  const params = useMemo<OpenRequestParams>(
+    () =>
+      nearMe && hasHome
+        ? { lat: homeLat!, lng: homeLng!, radius_km: radiusKm, per_page: 30 }
+        : { per_page: 30 },
+    [nearMe, hasHome, homeLat, homeLng, radiusKm],
+  );
+
+  const query = useQuery({
+    queryKey: qk.openRequests(params),
+    queryFn: () => RequestApi.openRequests(params),
+  });
+
+  const header = (
+    <View style={{ gap: spacing.md, marginBottom: spacing.md }}>
+      <View style={{ gap: 2 }}>
+        <SectionHeader>{nearMe ? t("requests.nearbyRequests") : t("requests.allRequests")}</SectionHeader>
+        <Muted>{nearMe ? t("requests.subtitle") : t("requests.allRequestsHint")}</Muted>
+      </View>
+
+      {/* Near me toggle — only useful when the user has home coordinates. */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+          <Ionicons name="navigate-outline" size={16} color={colors.muted} />
+          <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("requests.nearMe")}</Text>
+        </View>
+        <Switch
+          value={nearMe}
+          onValueChange={setNearMe}
+          disabled={!hasHome}
+          trackColor={{ true: colors.primary, false: colors.border }}
+        />
+      </View>
+      {nearMe && !hasHome && <Muted>{t("requests.needHomeLocation")}</Muted>}
+
+      {nearMe && hasHome && (
+        <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
+          <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.muted, alignSelf: "center" }}>{t("requests.radius")}:</Text>
+          {RADII.map((r) => {
+            const active = r === radiusKm;
+            return (
+              <Pressable
+                key={r}
+                onPress={() => setRadiusKm(r)}
+                style={{ backgroundColor: active ? colors.primary : colors.card, borderWidth: 1, borderColor: active ? colors.primary : colors.border, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 12 }}
+              >
+                <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{r} {t("common.km")}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+    </View>
+  );
+
+  if (query.isLoading) return <LoadingView />;
+  if (query.isError) return <ErrorView message={(query.error as Error).message} onRetry={() => query.refetch()} />;
+
+  return (
+    <FlatList
+      data={query.data?.data ?? []}
+      keyExtractor={(b) => String(b.id)}
+      contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+      ListHeaderComponent={header}
+      onRefresh={() => query.refetch()}
+      refreshing={query.isRefetching}
+      renderItem={({ item }) => <RequestCard request={item} />}
+      ListEmptyComponent={
+        <View style={{ height: 360 }}>
+          <EmptyState icon="megaphone-outline" title={t("requests.noRequests")} message={t("requests.noRequestsHint")} />
+        </View>
+      }
+    />
+  );
+}
+
+function RequestCard({ request }: { request: Booking }) {
+  const b = request;
+  const t = useT();
+  const router = useRouter();
+  const qc = useQueryClient();
+
+  const claim = useMutation({
+    mutationFn: () => BookingApi.claim(b.id),
+    onSuccess: (booking) => {
+      qc.invalidateQueries({ queryKey: ["open-requests"] });
+      qc.invalidateQueries({ queryKey: ["bookings"] });
+      qc.invalidateQueries({ queryKey: ["conversations"] });
+      router.push(`/booking/${booking.id}`);
+    },
+    onError: (e) => Alert.alert(t("requests.couldNotClaim"), e instanceof ApiError ? e.message : t("common.error")),
+  });
+
+  const title = b.category?.name ?? (b.kind === "order" ? t("booking.order") : t("booking.booking"));
+
+  return (
+    <Card style={{ gap: spacing.sm }}>
+      <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+        <Text style={{ fontSize: font.sm, color: colors.muted, fontWeight: "600" }}>#{b.reference}</Text>
+        <StatusBadge status={b.status} />
+      </View>
+
+      <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.foreground }}>{title}</Text>
+
+      <View style={{ gap: 4 }}>
+        {b.distance_km != null && (
+          <Text style={{ fontSize: font.sm, color: colors.muted }}>
+            <Ionicons name="location-outline" size={12} color={colors.muted} /> {b.distance_km.toFixed(1)} {t("listing.kmAway")}
+          </Text>
+        )}
+        {b.quantity != null ? (
+          <Text style={{ fontSize: font.sm, color: colors.muted }}>
+            <Ionicons name="cube-outline" size={12} color={colors.muted} /> {t("booking.quantity")} {b.quantity}
+          </Text>
+        ) : (
+          <Text style={{ fontSize: font.sm, color: colors.muted }}>
+            <Ionicons name="calendar-outline" size={12} color={colors.muted} /> {fmtDateTime(b.scheduled_for)}
+          </Text>
+        )}
+        {b.notes && <Body style={{ color: colors.muted }} numberOfLines={2}>{b.notes}</Body>}
+      </View>
+
+      {b.customer && (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+          <Ionicons name="person-circle-outline" size={18} color={colors.muted} />
+          <Text style={{ fontSize: font.sm, color: colors.foreground }}>{b.customer.name}</Text>
+        </View>
+      )}
+
+      <Button title={t("requests.claim")} icon="hand-left-outline" full loading={claim.isPending} onPress={() => claim.mutate()} />
+    </Card>
+  );
+}

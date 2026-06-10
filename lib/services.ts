@@ -1,0 +1,413 @@
+import { http } from "./api";
+import type {
+  AiConversation,
+  AiMessage,
+  AppNotification,
+  AuthResponse,
+  Booking,
+  Category,
+  Conversation,
+  Envelope,
+  Farm,
+  GeoJsonPolygon,
+  Listing,
+  ListingStatus,
+  ListingType,
+  Message,
+  Paginated,
+  Payment,
+  PaymentMethod,
+  PriceUnit,
+  Review,
+  User,
+} from "./types";
+
+const data = <T>(r: { data: T }) => r.data;
+
+// ---------------------------------------------------------------- Auth
+export interface RegisterBody {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  phone?: string;
+  country?: string;
+  region?: string;
+  home_lat?: number;
+  home_lng?: number;
+}
+
+export const AuthApi = {
+  async login(email: string, password: string, device_name = "mobile") {
+    const r = await http.post<AuthResponse>("/auth/login", { email, password, device_name });
+    return r.data;
+  },
+  async register(body: RegisterBody) {
+    const r = await http.post<AuthResponse>("/auth/register", body);
+    return r.data;
+  },
+  async me() {
+    const r = await http.get<Envelope<User>>("/auth/me");
+    return r.data.data;
+  },
+  async logout() {
+    await http.post("/auth/logout");
+  },
+};
+
+// ---------------------------------------------------------------- Catalog (public)
+export const CatalogApi = {
+  async categories(type?: ListingType) {
+    const r = await http.get<{ data: Category[] }>("/categories", {
+      params: type ? { type } : {},
+    });
+    return r.data.data;
+  },
+  async category(id: number) {
+    const r = await http.get<Envelope<Category>>(`/categories/${id}`);
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Listing discovery (public)
+export interface ListingSearch {
+  type?: ListingType;
+  category_id?: number;
+  q?: string;
+  lat?: number;
+  lng?: number;
+  radius_km?: number;
+  min_hp?: number;
+  per_page?: number;
+}
+
+export const DiscoveryApi = {
+  async search(params: ListingSearch = {}) {
+    const r = await http.get<Paginated<Listing>>("/listings", { params });
+    return r.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<Listing>>(`/listings/${id}`);
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Farms
+export interface FarmBody {
+  name: string;
+  latitude: number;
+  longitude: number;
+  /** Optional: omit (or null) when only a point is set; prefilled from area when a boundary is drawn. */
+  size_hectares?: number | null;
+  address?: string | null;
+  region?: string | null;
+  country?: string | null;
+  primary_crop?: string | null;
+  soil_type?: string | null;
+  notes?: string | null;
+  /** GeoJSON polygon traced on the map; centroid -> latitude/longitude. */
+  boundary?: GeoJsonPolygon | null;
+}
+
+export const FarmApi = {
+  async list() {
+    const r = await http.get<Paginated<Farm>>("/farms");
+    return r.data.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<Farm>>(`/farms/${id}`);
+    return r.data.data;
+  },
+  async create(body: FarmBody) {
+    const r = await http.post<Envelope<Farm>>("/farms", body);
+    return r.data.data;
+  },
+  async update(id: number, body: Partial<FarmBody>) {
+    const r = await http.put<Envelope<Farm>>(`/farms/${id}`, body);
+    return r.data.data;
+  },
+  async remove(id: number) {
+    await http.delete(`/farms/${id}`);
+  },
+};
+
+// ---------------------------------------------------------------- Bookings / orders
+export interface CreateBookingBody {
+  /** Optional: omit to post an *open request* (matched by category, not a listing). */
+  listing_id?: number | null;
+  /** Required when posting an open request (no listing_id). */
+  category_id?: number | null;
+  farm_id?: number | null;
+  scheduled_for?: string | null; // ISO
+  quantity?: number | null;
+  estimated_hectares?: number | null;
+  estimated_hours?: number | null;
+  location_lat?: number | null;
+  location_lng?: number | null;
+  location_address?: string | null;
+  notes?: string | null;
+}
+
+export interface BookingFilters {
+  status?: string;
+  /** Perspective filter: "customer" (placed by me) or "provider"/"operator" (served by me). */
+  role?: "customer" | "provider" | "operator";
+}
+
+export const BookingApi = {
+  async list(filters: BookingFilters = {}) {
+    const r = await http.get<Paginated<Booking>>("/bookings", { params: filters });
+    return r.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<Booking>>(`/bookings/${id}`);
+    return r.data.data;
+  },
+  async create(body: CreateBookingBody) {
+    const r = await http.post<Envelope<Booking>>("/bookings", body);
+    return r.data.data;
+  },
+  async cancel(id: number, reason?: string) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/cancel`, { reason });
+    return r.data.data;
+  },
+  /** Claim an open request: you become the provider, status -> accepted, chat opens. */
+  async claim(id: number) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/claim`, {});
+    return r.data.data;
+  },
+  async accept(
+    id: number,
+    body: { operator_id?: number | null; quoted_price?: number | null; scheduled_for?: string | null } = {},
+  ) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/accept`, body);
+    return r.data.data;
+  },
+  async decline(id: number, reason?: string) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/decline`, { reason });
+    return r.data.data;
+  },
+  async start(id: number) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/start`, {});
+    return r.data.data;
+  },
+  async complete(
+    id: number,
+    body: {
+      final_price: number;
+      actual_hectares?: number | null;
+      actual_hours?: number | null;
+      quantity?: number | null;
+      completion_notes?: string | null;
+    },
+  ) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/complete`, body);
+    return r.data.data;
+  },
+  async review(id: number, body: { rating: number; comment?: string | null }) {
+    const r = await http.post<Envelope<Review>>(`/bookings/${id}/review`, body);
+    return r.data.data;
+  },
+  async pay(
+    id: number,
+    body: { amount: number; method: PaymentMethod; currency?: string; provider_reference?: string | null },
+  ) {
+    const r = await http.post<Envelope<Payment>>(`/bookings/${id}/payments`, {
+      currency: "AZN",
+      ...body,
+    });
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Open requests (provider feed)
+export interface OpenRequestParams {
+  /** Omit lat/lng to list ALL open requests (newest first). Pass both to sort/filter by distance. */
+  lat?: number;
+  lng?: number;
+  radius_km?: number;
+  category_id?: number;
+  per_page?: number;
+}
+
+export const RequestApi = {
+  /**
+   * Paginated open bookings (excludes own). With no point: ALL open requests, newest first.
+   * With lat/lng: includes distance_km and (optionally) filters by radius_km.
+   */
+  async openRequests(params: OpenRequestParams = {}) {
+    const r = await http.get<Paginated<Booking>>("/requests/open", { params });
+    return r.data;
+  },
+};
+
+// ---------------------------------------------------------------- Provider listings
+export interface ProviderListingBody {
+  type: ListingType;
+  category_id: number;
+  title: string;
+  description?: string | null;
+  status?: ListingStatus | null;
+  price?: number | null;
+  price_unit?: PriceUnit | null;
+  currency?: string | null;
+  unit?: string | null;
+  quantity_available?: number | null;
+  location_lat?: number | null;
+  location_lng?: number | null;
+  service_radius_km?: number | null;
+  operator_id?: number | null;
+  photo_url?: string | null;
+  attributes?: Record<string, unknown>;
+}
+
+export const ProviderApi = {
+  async list() {
+    const r = await http.get<Paginated<Listing>>("/provider/listings");
+    return r.data.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<Listing>>(`/provider/listings/${id}`);
+    return r.data.data;
+  },
+  async create(body: ProviderListingBody) {
+    const r = await http.post<Envelope<Listing>>("/provider/listings", body);
+    return r.data.data;
+  },
+  async update(id: number, body: Partial<ProviderListingBody>) {
+    const r = await http.put<Envelope<Listing>>(`/provider/listings/${id}`, body);
+    return r.data.data;
+  },
+  async remove(id: number) {
+    await http.delete(`/provider/listings/${id}`);
+  },
+};
+
+// ---------------------------------------------------------------- Messaging
+export const MessagingApi = {
+  async conversations() {
+    const r = await http.get<Paginated<Conversation>>("/conversations");
+    return r.data.data;
+  },
+  async conversation(id: number) {
+    const r = await http.get<Envelope<Conversation>>(`/conversations/${id}`);
+    return r.data.data;
+  },
+  async messages(id: number) {
+    const r = await http.get<Paginated<Message>>(`/conversations/${id}/messages`);
+    return r.data.data;
+  },
+  async send(id: number, body: string, attachment_url?: string | null) {
+    const r = await http.post<Envelope<Message>>(`/conversations/${id}/messages`, {
+      body,
+      attachment_url,
+    });
+    return r.data.data;
+  },
+  async markRead(id: number) {
+    await http.patch(`/conversations/${id}/read`, {});
+  },
+};
+
+// ---------------------------------------------------------------- Uploads
+export interface UploadResult {
+  url: string;
+  path: string;
+}
+
+export const UploadApi = {
+  /**
+   * Upload a local image (from expo-image-picker) to `POST /api/uploads/image`.
+   *
+   * Builds a React Native multipart `FormData` with the `{ uri, name, type }`
+   * descriptor RN's networking layer expects. We must NOT force
+   * `application/json` (or a boundary-less `multipart/form-data`): instead we
+   * drop the Content-Type so React Native sets `multipart/form-data` with the
+   * correct boundary, and use `transformRequest` to pass the FormData through
+   * untouched (otherwise axios would try to JSON-serialize it). The bearer
+   * token is attached by the shared request interceptor in `lib/api.ts`.
+   */
+  async image(localUri: string): Promise<UploadResult> {
+    const name = localUri.split("/").pop() || `upload-${Date.now()}.jpg`;
+    // Derive a mime type from the extension; default to jpeg.
+    const ext = (name.split(".").pop() || "jpg").toLowerCase();
+    const type =
+      ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "heic" ? "image/heic" : "image/jpeg";
+
+    const form = new FormData();
+    // RN's FormData accepts this file descriptor object; cast for TS DOM typings.
+    form.append("file", { uri: localUri, name, type } as unknown as Blob);
+
+    const r = await http.post<UploadResult>("/uploads/image", form, {
+      // Let RN generate the multipart boundary; axios must not re-serialize.
+      headers: { "Content-Type": undefined },
+      transformRequest: (d) => d,
+    });
+    return r.data;
+  },
+};
+
+// ---------------------------------------------------------------- FermachiAI
+/**
+ * In-app AI assistant. The backend injects the user's farms into the prompt and
+ * auto-sets the conversation title from the first user message. Sending a
+ * message is a NON-streaming request: the assistant reply comes back in one
+ * response (RN/Expo Go streaming/SSE is unreliable, so we await the full reply).
+ */
+export interface AiUsage {
+  usage: number | null;
+  limit: number | null;
+  remaining: number | null;
+  /** Integer 0–100 of total account credit usage, or null when no limit / unavailable. */
+  percent: number | null;
+}
+
+export const AiApi = {
+  /** Total account credit usage (for the usage bar). Returns nulls when no limit / unavailable. */
+  async usage() {
+    const r = await http.get<AiUsage>("/ai/usage");
+    return r.data;
+  },
+  async list() {
+    const r = await http.get<Paginated<AiConversation>>("/ai/conversations");
+    return r.data.data;
+  },
+  async create(title?: string) {
+    const r = await http.post<Envelope<AiConversation>>("/ai/conversations", title ? { title } : {});
+    return r.data.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<AiConversation>>(`/ai/conversations/${id}`);
+    return r.data.data;
+  },
+  async remove(id: number) {
+    await http.delete(`/ai/conversations/${id}`);
+  },
+  /** Send a user message; resolves with the assistant reply + updated conversation. */
+  async send(id: number, content: string) {
+    const r = await http.post<{ message: AiMessage; conversation: AiConversation }>(
+      `/ai/conversations/${id}/messages`,
+      { content },
+    );
+    return r.data;
+  },
+};
+
+// ---------------------------------------------------------------- Notifications
+export const NotificationApi = {
+  async list() {
+    const r = await http.get<{ data: AppNotification[]; unread_count: number }>("/notifications");
+    return r.data;
+  },
+  async markRead(id: string) {
+    await http.patch(`/notifications/${id}/read`, {});
+  },
+  async markAllRead() {
+    await http.patch("/notifications/read-all", {});
+  },
+  async registerDevice(token: string, platform: "ios" | "android" | "web", device_name?: string) {
+    await http.post("/device-tokens", { token, platform, device_name });
+  },
+};
+
+export { data };

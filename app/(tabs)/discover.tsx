@@ -1,0 +1,128 @@
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { useMemo, useState } from "react";
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ListingCard } from "@/components/cards";
+import { EmptyState, ErrorView, Field, LoadingView } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { CatalogApi, DiscoveryApi } from "@/lib/services";
+import type { Category, ListingType } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+const TYPES: { value: ListingType | null; labelKey: string }[] = [
+  { value: null, labelKey: "common.all" },
+  { value: "rental", labelKey: "discover.equipment" },
+  { value: "service", labelKey: "discover.services" },
+  { value: "goods", labelKey: "discover.supplies" },
+];
+
+export default function DiscoverScreen() {
+  const router = useRouter();
+  const t = useT();
+  const { user } = useAuth();
+  const [type, setType] = useState<ListingType | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [query, setQuery] = useState("");
+
+  const categories = useQuery({
+    queryKey: qk.categories(type ?? undefined),
+    queryFn: () => CatalogApi.categories(type ?? undefined),
+  });
+
+  const homeLat = user?.home_lat != null ? Number(user.home_lat) : undefined;
+  const homeLng = user?.home_lng != null ? Number(user.home_lng) : undefined;
+  const params = useMemo(
+    () => ({
+      type: type ?? undefined,
+      category_id: categoryId ?? undefined,
+      q: query.trim() || undefined,
+      lat: homeLat,
+      lng: homeLng,
+      radius_km: homeLat != null ? 150 : undefined,
+      per_page: 30,
+    }),
+    [type, categoryId, query, homeLat, homeLng],
+  );
+
+  const listings = useQuery({
+    queryKey: qk.listings(params),
+    queryFn: () => DiscoveryApi.search(params),
+  });
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.md }}>
+        <Field
+          placeholder={t("discover.searchPlaceholder")}
+          value={query}
+          onChangeText={setQuery}
+          autoCapitalize="none"
+        />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+          {TYPES.map((ty) => (
+            <Chip
+              key={ty.labelKey}
+              label={t(ty.labelKey)}
+              active={type === ty.value}
+              onPress={() => {
+                setType(ty.value);
+                setCategoryId(null);
+              }}
+            />
+          ))}
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+          <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
+          {categories.data?.map((c: Category) => (
+            <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+          ))}
+        </ScrollView>
+      </View>
+
+      {listings.isLoading ? (
+        <LoadingView />
+      ) : listings.isError ? (
+        <ErrorView message={(listings.error as Error).message} onRetry={() => listings.refetch()} />
+      ) : (
+        <FlatList
+          data={listings.data?.data ?? []}
+          keyExtractor={(l) => String(l.id)}
+          contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
+          refreshControl={<RefreshControl refreshing={listings.isRefetching} onRefresh={() => listings.refetch()} />}
+          renderItem={({ item }) => (
+            <ListingCard listing={item} onPress={() => router.push(`/listing/${item.id}`)} />
+          )}
+          ListEmptyComponent={
+            <View style={{ height: 360 }}>
+              <EmptyState
+                icon="search-outline"
+                title={t("discover.nothingFound")}
+                message={t("discover.tryDifferentSearch")}
+              />
+            </View>
+          }
+        />
+      )}
+    </View>
+  );
+}
+
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        backgroundColor: active ? colors.primary : colors.card,
+        borderWidth: 1,
+        borderColor: active ? colors.primary : colors.border,
+        borderRadius: radius.pill,
+        paddingVertical: 8,
+        paddingHorizontal: 16,
+      }}
+    >
+      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{label}</Text>
+    </Pressable>
+  );
+}

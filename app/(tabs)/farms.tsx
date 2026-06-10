@@ -1,0 +1,68 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { FarmCard } from "@/components/cards";
+import { Button, EmptyState, ErrorView, LoadingView } from "@/components/ui";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { FarmApi } from "@/lib/services";
+import { colors, spacing } from "@/theme";
+
+export default function FarmsScreen() {
+  const router = useRouter();
+  const t = useT();
+  const query = useQuery({ queryKey: qk.farms, queryFn: FarmApi.list });
+
+  if (query.isLoading) return <LoadingView />;
+  if (query.isError) return <ErrorView message={(query.error as Error).message} onRetry={() => query.refetch()} />;
+
+  return (
+    <View style={{ flex: 1 }}>
+      <FlatList
+        data={query.data ?? []}
+        keyExtractor={(f) => String(f.id)}
+        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
+        refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
+        renderItem={({ item }) => (
+          <FarmCard
+            farm={item}
+            onPress={() => router.push(`/farm/${item.id}`)}
+            onEdit={() => router.push(`/farm/${item.id}`)}
+          />
+        )}
+        ListEmptyComponent={
+          <View style={{ height: 420 }}>
+            <EmptyState
+              icon="map-outline"
+              title={t("farms.noFarmsYet")}
+              message={t("farms.addPlots")}
+              action={<Button title={t("farms.addAFarm")} icon="add" onPress={() => router.push("/farm/new")} />}
+            />
+          </View>
+        }
+      />
+      <Pressable
+        onPress={() => router.push("/farm/new")}
+        style={{
+          position: "absolute",
+          right: spacing.lg,
+          bottom: spacing.xl,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: colors.primary,
+          alignItems: "center",
+          justifyContent: "center",
+          shadowColor: "#000",
+          shadowOpacity: 0.2,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 3 },
+          elevation: 4,
+        }}
+      >
+        <Ionicons name="add" size={30} color="#fff" />
+      </Pressable>
+    </View>
+  );
+}

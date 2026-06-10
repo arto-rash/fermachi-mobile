@@ -1,17 +1,20 @@
 {
   "expo": {
-    "name": "hello-farmer-mobile",
-    "slug": "hello-farmer-mobile",
+    "name": "Fermachi",
+    "slug": "fermachi-mobile",
     "version": "1.0.0",
+    "scheme": "fermachi",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fermachi.mobile"
     },
     "android": {
+      "package": "com.fermachi.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1f6b3a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +22,41 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Fermachi uses your location to center the map on your farm."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Fermachi needs access to your photos so you can add an image to your listing.",
+          "cameraPermission": "Fermachi needs access to your camera so you can take a photo for your listing."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiBaseUrl": "https://api.fermachi.com",
+      "router": {},
+      "eas": {
+        "projectId": "6e71580d-1ed6-4a05-8984-b9a6bb721da0"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/6e71580d-1ed6-4a05-8984-b9a6bb721da0"
     }
   }
 }

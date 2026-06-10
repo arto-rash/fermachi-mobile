@@ -1,0 +1,331 @@
+import { Ionicons } from "@expo/vector-icons";
+import React from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  PressableProps,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextInputProps,
+  TextProps,
+  View,
+  ViewProps,
+} from "react-native";
+import {
+  colors,
+  font,
+  radius,
+  shadow,
+  spacing,
+  StatusTone,
+  toneStyles,
+} from "@/theme";
+import { initials } from "@/lib/format";
+import { useT } from "@/lib/locale";
+
+// ---------------------------------------------------------------- Text
+export function Title({ style, ...p }: TextProps) {
+  return <Text {...p} style={[styles.title, style]} />;
+}
+export function Subtitle({ style, ...p }: TextProps) {
+  return <Text {...p} style={[styles.subtitle, style]} />;
+}
+export function Body({ style, ...p }: TextProps) {
+  return <Text {...p} style={[styles.body, style]} />;
+}
+export function Muted({ style, ...p }: TextProps) {
+  return <Text {...p} style={[styles.muted, style]} />;
+}
+export function SectionHeader({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Text style={styles.sectionTitle}>{children}</Text>
+      {action}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Card
+export function Card({ style, ...p }: ViewProps) {
+  return <View {...p} style={[styles.card, style]} />;
+}
+
+// ---------------------------------------------------------------- Button
+type ButtonVariant = "primary" | "outline" | "ghost" | "danger";
+interface ButtonProps extends Omit<PressableProps, "children"> {
+  title: string;
+  variant?: ButtonVariant;
+  loading?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+  size?: "md" | "sm";
+  full?: boolean;
+}
+export function Button({
+  title,
+  variant = "primary",
+  loading,
+  icon,
+  size = "md",
+  full,
+  disabled,
+  style,
+  ...rest
+}: ButtonProps) {
+  const v = btnVariants[variant];
+  const isDisabled = disabled || loading;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={isDisabled}
+      style={({ pressed }) => [
+        styles.btn,
+        size === "sm" && styles.btnSm,
+        full && { alignSelf: "stretch" },
+        { backgroundColor: v.bg, borderColor: v.border },
+        pressed && !isDisabled && { opacity: 0.85 },
+        isDisabled && { opacity: 0.5 },
+        style as object,
+      ]}
+      {...rest}
+    >
+      {loading ? (
+        <ActivityIndicator color={v.fg} size="small" />
+      ) : (
+        <>
+          {icon && <Ionicons name={icon} size={size === "sm" ? 15 : 17} color={v.fg} />}
+          <Text style={[styles.btnText, size === "sm" && { fontSize: font.sm }, { color: v.fg }]}>
+            {title}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+}
+
+const btnVariants: Record<ButtonVariant, { bg: string; fg: string; border: string }> = {
+  primary: { bg: colors.primary, fg: colors.primaryForeground, border: colors.primary },
+  outline: { bg: "transparent", fg: colors.foreground, border: colors.border },
+  ghost: { bg: "transparent", fg: colors.foreground, border: "transparent" },
+  danger: { bg: colors.danger, fg: "#fff", border: colors.danger },
+};
+
+// ---------------------------------------------------------------- Badge
+export function Badge({ label, tone = "gray" }: { label: string; tone?: StatusTone }) {
+  const t = toneStyles[tone];
+  return (
+    <View style={[styles.badge, { backgroundColor: t.bg }]}>
+      <Text style={[styles.badgeText, { color: t.fg }]}>{label}</Text>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Input
+interface FieldProps extends TextInputProps {
+  label?: string;
+  error?: string;
+  hint?: string;
+  required?: boolean;
+}
+export function Field({ label, error, hint, required, style, ...rest }: FieldProps) {
+  return (
+    <View style={{ gap: 6 }}>
+      {label && (
+        <Text style={styles.label}>
+          {label}
+          {required && <Text style={{ color: colors.danger }}> *</Text>}
+        </Text>
+      )}
+      <TextInput
+        placeholderTextColor={colors.mutedSoft}
+        style={[styles.input, error ? { borderColor: colors.danger } : null, style]}
+        {...rest}
+      />
+      {hint && !error && <Text style={styles.hint}>{hint}</Text>}
+      {error && <Text style={styles.errorText}>{error}</Text>}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Avatar
+export function Avatar({ name, size = 40 }: { name?: string | null; size?: number }) {
+  return (
+    <View
+      style={[
+        styles.avatar,
+        { width: size, height: size, borderRadius: size / 2 },
+      ]}
+    >
+      <Text style={[styles.avatarText, { fontSize: size * 0.38 }]}>{initials(name)}</Text>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Stars
+export function Stars({ value, count, size = 14 }: { value: number; count?: number | null; size?: number }) {
+  const full = Math.round(value);
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Ionicons
+          key={i}
+          name={i <= full ? "star" : "star-outline"}
+          size={size}
+          color={colors.star}
+        />
+      ))}
+      {value > 0 && <Text style={styles.starText}>{value.toFixed(1)}</Text>}
+      {count != null && count > 0 && <Text style={styles.muted}>({count})</Text>}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Rows / pills
+export function Row({ style, ...p }: ViewProps) {
+  return <View {...p} style={[styles.row, style]} />;
+}
+export function InfoRow({ icon, label, value }: { icon: keyof typeof Ionicons.glyphMap; label: string; value?: React.ReactNode }) {
+  return (
+    <View style={styles.infoRow}>
+      <Ionicons name={icon} size={16} color={colors.muted} />
+      <Text style={styles.infoLabel}>{label}</Text>
+      <View style={{ flex: 1 }} />
+      {typeof value === "string" || typeof value === "number" ? (
+        <Text style={styles.infoValue}>{value}</Text>
+      ) : (
+        value
+      )}
+    </View>
+  );
+}
+export function Divider() {
+  return <View style={styles.divider} />;
+}
+
+// ---------------------------------------------------------------- States
+export function LoadingView({ label }: { label?: string }) {
+  return (
+    <View style={styles.center}>
+      <ActivityIndicator color={colors.primary} size="large" />
+      {label && <Text style={[styles.muted, { marginTop: spacing.md }]}>{label}</Text>}
+    </View>
+  );
+}
+
+export function EmptyState({
+  icon = "leaf-outline",
+  title,
+  message,
+  action,
+}: {
+  icon?: keyof typeof Ionicons.glyphMap;
+  title: string;
+  message?: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <View style={styles.center}>
+      <View style={styles.emptyIcon}>
+        <Ionicons name={icon} size={30} color={colors.primary} />
+      </View>
+      <Text style={styles.emptyTitle}>{title}</Text>
+      {message && <Text style={[styles.muted, { textAlign: "center", marginTop: 4, maxWidth: 280 }]}>{message}</Text>}
+      {action && <View style={{ marginTop: spacing.lg }}>{action}</View>}
+    </View>
+  );
+}
+
+export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const t = useT();
+  return (
+    <View style={styles.center}>
+      <View style={[styles.emptyIcon, { backgroundColor: colors.dangerSoft }]}>
+        <Ionicons name="cloud-offline-outline" size={30} color={colors.danger} />
+      </View>
+      <Text style={styles.emptyTitle}>{t("common.somethingWentWrong")}</Text>
+      <Text style={[styles.muted, { textAlign: "center", marginTop: 4, maxWidth: 300 }]}>{message}</Text>
+      {onRetry && (
+        <View style={{ marginTop: spacing.lg }}>
+          <Button title={t("common.tryAgain")} variant="outline" icon="refresh" onPress={onRetry} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { fontSize: font.xl, fontWeight: "700", color: colors.foreground },
+  subtitle: { fontSize: font.lg, fontWeight: "600", color: colors.foreground },
+  body: { fontSize: font.base, color: colors.foreground, lineHeight: 21 },
+  muted: { fontSize: font.sm, color: colors.muted },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.sm,
+  },
+  sectionTitle: { fontSize: font.md, fontWeight: "700", color: colors.foreground },
+  card: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    ...shadow.card,
+  },
+  btn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+  },
+  btnSm: { paddingVertical: 7, paddingHorizontal: 12 },
+  btnText: { fontWeight: "600", fontSize: font.base },
+  badge: {
+    alignSelf: "flex-start",
+    borderRadius: radius.pill,
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+  },
+  badgeText: { fontSize: font.xs, fontWeight: "700", letterSpacing: 0.2 },
+  label: { fontSize: font.sm, fontWeight: "600", color: colors.foreground },
+  input: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    fontSize: font.base,
+    color: colors.foreground,
+  },
+  hint: { fontSize: font.xs, color: colors.muted },
+  errorText: { fontSize: font.xs, color: colors.danger },
+  avatar: {
+    backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: { color: colors.primary, fontWeight: "700" },
+  starText: { fontSize: font.sm, fontWeight: "600", color: colors.foreground, marginLeft: 2 },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  infoRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: 7 },
+  infoLabel: { fontSize: font.sm, color: colors.muted },
+  infoValue: { fontSize: font.sm, fontWeight: "600", color: colors.foreground },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl, gap: 2 },
+  emptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.primarySoft,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.md,
+  },
+  emptyTitle: { fontSize: font.md, fontWeight: "700", color: colors.foreground },
+});

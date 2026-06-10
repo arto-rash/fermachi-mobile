@@ -1,0 +1,258 @@
+// Wire types matching the Fermachi Laravel backend.
+// Unified-accounts marketplace: every user is a "member"; some also act as
+// operators or admins. Listings span rentals, services and goods.
+
+export type Role = "member" | "operator" | "admin";
+
+export type ListingType = "rental" | "service" | "goods";
+
+export type BookingKind = "booking" | "order";
+
+export type BookingStatus =
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "scheduled"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
+
+export type ListingStatus =
+  | "available"
+  | "busy"
+  | "maintenance"
+  | "inactive"
+  | "out_of_stock";
+
+export type PriceUnit =
+  | "per_hour"
+  | "per_day"
+  | "per_hectare"
+  | "per_trip"
+  | "per_item"
+  | "per_kg";
+
+export type PaymentMethod = "cash" | "mobile_money" | "card" | "bank_transfer";
+
+export type PaymentStatus =
+  | "pending"
+  | "processing"
+  | "completed"
+  | "failed"
+  | "refunded";
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  avatar_url: string | null;
+  roles: Role[];
+  country: string | null;
+  region: string | null;
+  home_lat: string | number | null;
+  home_lng: string | number | null;
+  rating_avg: number;
+  rating_count: number | null;
+  is_active: boolean | null;
+  created_at: string;
+}
+
+export interface Category {
+  id: number;
+  parent_id: number | null;
+  type: ListingType;
+  name: string;
+  slug: string;
+  default_price_unit: PriceUnit | null;
+  icon: string | null;
+  description: string | null;
+  is_active: boolean;
+}
+
+/** GeoJSON polygon geometry: { type:"Polygon", coordinates:[[[lng,lat],...]] }. */
+export interface GeoJsonPolygon {
+  type: "Polygon";
+  coordinates: number[][][];
+}
+
+export interface Farm {
+  id: number;
+  name: string;
+  address: string | null;
+  region: string | null;
+  country: string | null;
+  latitude: number;
+  longitude: number;
+  size_hectares: number | null;
+  primary_crop: string | null;
+  soil_type: string | null;
+  notes: string | null;
+  boundary: GeoJsonPolygon | null;
+  created_at: string;
+}
+
+export interface Listing {
+  id: number;
+  type: ListingType;
+  category_id: number;
+  category: Category | null;
+  title: string;
+  description: string | null;
+  status: ListingStatus;
+  price: number | null;
+  price_unit: PriceUnit | null;
+  currency: string;
+  unit: string | null;
+  quantity_available: number | null;
+  location: {
+    lat: number | null;
+    lng: number | null;
+    service_radius_km: number | null;
+  };
+  distance_km: number | null;
+  attributes: Record<string, unknown>;
+  rating_avg: number;
+  rating_count: number;
+  photo_url: string | null;
+  provider: User;
+  operator: User | null;
+}
+
+export interface Booking {
+  id: number;
+  reference: string;
+  kind: BookingKind;
+  status: BookingStatus;
+  /** True when this is an open request not yet tied to a listing/provider. */
+  is_open?: boolean;
+  /** Distance in km from the query point (set by /requests/open). */
+  distance_km?: number | null;
+  currency: string | null;
+  quantity: number | null;
+  unit_price: number | null;
+  estimated_hectares: number | null;
+  actual_hectares: number | null;
+  estimated_hours: number | null;
+  actual_hours: number | null;
+  quoted_price: number | null;
+  final_price: number | null;
+  notes: string | null;
+  completion_notes: string | null;
+  cancellation_reason: string | null;
+  requested_at: string | null;
+  scheduled_for: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+  location: {
+    lat: number | null;
+    lng: number | null;
+    address: string | null;
+  } | null;
+  customer?: User;
+  provider?: User | null;
+  operator?: User | null;
+  farm?: Farm | null;
+  category?: Category | null;
+  listing?: Listing | null;
+}
+
+export interface Payment {
+  id: number;
+  reference: string;
+  booking_id: number;
+  amount: number;
+  currency: string;
+  method: PaymentMethod;
+  provider: string | null;
+  provider_reference: string | null;
+  status: PaymentStatus;
+  processed_at: string | null;
+  refunded_at: string | null;
+  refunded_amount: number | null;
+}
+
+export interface Review {
+  id: number;
+  booking_id: number;
+  rating: number;
+  comment: string | null;
+  direction: string;
+  reviewer?: User;
+  reviewee?: User;
+  listing_id: number | null;
+  created_at: string;
+}
+
+export interface Message {
+  id: number;
+  conversation_id: number;
+  sender?: User;
+  sender_id: number;
+  body: string;
+  attachment_url: string | null;
+  created_at: string;
+}
+
+export interface Conversation {
+  id: number;
+  booking_id: number | null;
+  subject: string | null;
+  last_message_at: string | null;
+  participants?: User[];
+  messages?: Message[];
+}
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  data: Record<string, unknown>;
+  read_at: string | null;
+  created_at: string;
+}
+
+// ---------------------------------------------------------------- FermachiAI
+export type AiRole = "user" | "assistant";
+
+export interface AiMessage {
+  id: number;
+  role: AiRole;
+  content: string;
+  created_at: string;
+}
+
+export interface AiConversation {
+  id: number;
+  title: string | null;
+  last_message_at: string | null;
+  created_at: string;
+  message_count: number;
+  /** Present on the show endpoint (GET /ai/conversations/{id}). */
+  messages?: AiMessage[];
+}
+
+export interface Paginated<T> {
+  data: T[];
+  links?: {
+    first: string | null;
+    last: string | null;
+    prev: string | null;
+    next: string | null;
+  };
+  meta?: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+  };
+}
+
+export interface Envelope<T> {
+  data: T;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}

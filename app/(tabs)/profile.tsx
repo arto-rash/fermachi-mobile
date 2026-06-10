@@ -1,0 +1,109 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Avatar, Body, Button, Card, InfoRow, Muted, SectionHeader, Stars } from "@/components/ui";
+import { API_BASE } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
+import { useLocale } from "@/lib/locale";
+import { fmtDate, titleCase } from "@/lib/format";
+import { colors, font, radius, spacing } from "@/theme";
+
+export default function ProfileScreen() {
+  const { user, signOut } = useAuth();
+  const { locale, setLocale, t } = useLocale();
+  const router = useRouter();
+
+  if (!user) return null;
+
+  function confirmSignOut() {
+    Alert.alert(t("profile.signOut"), t("profile.signOutConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("profile.signOut"), style: "destructive", onPress: () => signOut() },
+    ]);
+  }
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
+      <Card style={{ alignItems: "center", gap: spacing.sm }}>
+        <Avatar name={user.name} size={76} />
+        <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
+        <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center" }}>
+          {user.roles.map((r) => (
+            <View key={r} style={{ backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 }}>
+              <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.xs }}>{titleCase(r)}</Text>
+            </View>
+          ))}
+        </View>
+        {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}
+      </Card>
+
+      <Card style={{ gap: 2 }}>
+        <SectionHeader>{t("profile.account")}</SectionHeader>
+        <InfoRow icon="mail-outline" label={t("profile.email")} value={user.email} />
+        {user.phone && <InfoRow icon="call-outline" label={t("profile.phone")} value={user.phone} />}
+        {user.region && <InfoRow icon="location-outline" label={t("profile.region")} value={titleCase(user.region)} />}
+        {user.country && <InfoRow icon="flag-outline" label={t("profile.country")} value={user.country} />}
+        <InfoRow icon="calendar-outline" label={t("profile.joined")} value={fmtDate(user.created_at)} />
+      </Card>
+
+      <Card style={{ gap: spacing.sm }}>
+        <SectionHeader>{t("profile.language")}</SectionHeader>
+        <View style={{ flexDirection: "row", backgroundColor: colors.borderSoft, borderRadius: radius.pill, padding: 4 }}>
+          {LOCALES.map((loc: Locale) => {
+            const active = locale === loc;
+            return (
+              <Pressable
+                key={loc}
+                onPress={() => setLocale(loc)}
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingVertical: 9,
+                  borderRadius: radius.pill,
+                  backgroundColor: active ? colors.card : "transparent",
+                }}
+              >
+                <Text style={{ fontWeight: "700", fontSize: font.sm, color: active ? colors.primary : colors.muted }}>
+                  {LOCALE_LABEL[loc]}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
+      <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
+        <LinkRow icon="notifications-outline" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />
+        <LinkRow icon="receipt-outline" label={t("profile.ordersAndBookings")} onPress={() => router.push("/(tabs)/bookings")} />
+        <LinkRow icon="pricetags-outline" label={t("profile.myListings")} onPress={() => router.push("/(tabs)/listings")} />
+        <LinkRow icon="map-outline" label={t("profile.myFarms")} onPress={() => router.push("/(tabs)/farms")} />
+        <LinkRow
+          icon="globe-outline"
+          label={t("profile.openWebDashboard")}
+          onPress={() => Linking.openURL(API_BASE.replace(":8000", ":3000")).catch(() => undefined)}
+        />
+      </Card>
+
+      <Card style={{ gap: spacing.sm }}>
+        <SectionHeader>{t("profile.connection")}</SectionHeader>
+        <Body style={{ color: colors.muted, fontSize: font.sm }}>{t("profile.apiEndpoint")}</Body>
+        <Text style={{ fontFamily: "monospace", fontSize: font.xs, color: colors.foreground }}>{API_BASE}</Text>
+      </Card>
+
+      <Button title={t("profile.signOut")} icon="log-out-outline" variant="outline" full onPress={confirmSignOut} />
+      <Muted style={{ textAlign: "center" }}>{t("profile.version")}</Muted>
+    </ScrollView>
+  );
+}
+
+function LinkRow({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md }}>
+      <Ionicons name={icon} size={20} color={colors.primary} />
+      <Text style={{ flex: 1, fontSize: font.base, color: colors.foreground, fontWeight: "500" }}>{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={colors.mutedSoft} />
+    </Pressable>
+  );
+}

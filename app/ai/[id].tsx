@@ -1,0 +1,445 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import Markdown from "react-native-markdown-display";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LoadingView } from "@/components/ui";
+import { fmtTime } from "@/lib/format";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { AiApi } from "@/lib/services";
+import type { AiMessage } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+/** A locally-rendered message: either a persisted AiMessage or a transient pending bubble. */
+type RowItem =
+  | { kind: "message"; message: AiMessage }
+  | { kind: "pending"; id: string; content: string } // user message in-flight
+  | { kind: "thinking"; id: string }; // awaiting assistant reply
+
+export default function AiChatScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const conversationId = Number(id);
+  const t = useT();
+  const qc = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const listRef = useRef<FlatList<RowItem>>(null);
+
+  const [draft, setDraft] = useState("");
+  // Message the user just sent that's still awaiting a reply (kept local so it
+  // shows immediately, even though the request is a single awaited round-trip).
+  const [pending, setPending] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  const convo = useQuery({
+    queryKey: qk.aiConversation(conversationId),
+    queryFn: () => AiApi.get(conversationId),
+    enabled: Number.isFinite(conversationId),
+  });
+
+  const messages = convo.data?.messages ?? [];
+
+  const send = useMutation({
+    mutationFn: (content: string) => AiApi.send(conversationId, content),
+    onSuccess: async () => {
+      setPending(null);
+      setFailed(null);
+      await qc.invalidateQueries({ queryKey: qk.aiConversation(conversationId) });
+      qc.invalidateQueries({ queryKey: qk.aiConversations });
+    },
+    onError: (_e, content) => {
+      // Keep the typed text recoverable so the user can retry.
+      setPending(null);
+      setFailed(content);
+    },
+  });
+
+  function submit(text?: string) {
+    const content = (text ?? draft).trim();
+    if (!content || send.isPending) return;
+    setDraft("");
+    setFailed(null);
+    setPending(content);
+    send.mutate(content);
+  }
+
+  function retry() {
+    if (failed) submit(failed);
+  }
+
+  // Build the render list (oldest -> newest). FlatList is NOT inverted so
+  // markdown lists/headings read top-to-bottom; we auto-scroll to the end.
+  const rows = useMemo<RowItem[]>(() => {
+    const out: RowItem[] = messages.map((m) => ({ kind: "message" as const, message: m }));
+    if (pending != null) {
+      out.push({ kind: "pending", id: "pending-user", content: pending });
+      if (send.isPending) out.push({ kind: "thinking", id: "thinking" });
+    }
+    return out;
+  }, [messages, pending, send.isPending]);
+
+  // Auto-scroll to the latest message whenever the list grows or a reply lands.
+  useEffect(() => {
+    if (rows.length === 0) return;
+    const h = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
+    return () => clearTimeout(h);
+  }, [rows.length, convo.dataUpdatedAt]);
+
+  const title = convo.data?.title || t("ai.title");
+
+  if (convo.isLoading) {
+    return (
+      <>
+        <Stack.Screen options={{ title: t("ai.title") }} />
+        <LoadingView />
+      </>
+    );
+  }
+
+  const showEmpty = rows.length === 0;
+
+  return (
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+    >
+      <Stack.Screen options={{ title }} />
+
+      {showEmpty ? (
+        <EmptyIntro onPick={(p) => submit(p)} />
+      ) : (
+        <FlatList
+          ref={listRef}
+          data={rows}
+          keyExtractor={(r) => (r.kind === "message" ? `m-${r.message.id}` : r.id)}
+          contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
+          renderItem={({ item }) => {
+            if (item.kind === "thinking") return <ThinkingBubble />;
+            if (item.kind === "pending") return <UserBubble content={item.content} />;
+            const m = item.message;
+            return m.role === "user" ? (
+              <UserBubble content={m.content} createdAt={m.created_at} />
+            ) : (
+              <AssistantBubble content={m.content} createdAt={m.created_at} />
+            );
+          }}
+        />
+      )}
+
+      {failed != null && (
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.sm,
+            marginHorizontal: spacing.lg,
+            marginBottom: spacing.sm,
+            paddingVertical: spacing.sm,
+            paddingHorizontal: spacing.md,
+            borderRadius: radius.md,
+            backgroundColor: colors.dangerSoft,
+          }}
+        >
+          <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
+          <Text style={{ flex: 1, fontSize: font.sm, color: colors.danger }}>{t("ai.sendFailed")}</Text>
+          <Pressable onPress={retry} hitSlop={8}>
+            <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.danger }}>{t("ai.retry")}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      <Composer
+        value={draft}
+        onChange={setDraft}
+        onSend={() => submit()}
+        disabled={send.isPending}
+        bottomInset={insets.bottom}
+      />
+    </KeyboardAvoidingView>
+  );
+}
+
+// ---------------------------------------------------------------- Bubbles
+function UserBubble({ content, createdAt }: { content: string; createdAt?: string }) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+      <View
+        style={{
+          maxWidth: "82%",
+          backgroundColor: colors.primary,
+          borderRadius: radius.lg,
+          borderBottomRightRadius: 4,
+          paddingVertical: 9,
+          paddingHorizontal: 13,
+        }}
+      >
+        <Text style={{ fontSize: font.base, color: "#fff", lineHeight: 21 }}>{content}</Text>
+        {createdAt && (
+          <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", marginTop: 3, alignSelf: "flex-end" }}>
+            {fmtTime(createdAt)}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function AssistantBubble({ content, createdAt }: { content: string; createdAt?: string }) {
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "flex-start", gap: spacing.sm, alignItems: "flex-start" }}>
+      <View style={styles_botAvatar}>
+        <Ionicons name="sparkles" size={15} color={colors.primary} />
+      </View>
+      <View
+        style={{
+          maxWidth: "82%",
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: radius.lg,
+          borderBottomLeftRadius: 4,
+          paddingVertical: 6,
+          paddingHorizontal: 13,
+        }}
+      >
+        <Markdown style={markdownStyles}>{content}</Markdown>
+        {createdAt && (
+          <Text style={{ fontSize: 10, color: colors.mutedSoft, marginTop: 1, marginBottom: 4, alignSelf: "flex-end" }}>
+            {fmtTime(createdAt)}
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+function ThinkingBubble() {
+  const t = useT();
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "flex-start", gap: spacing.sm, alignItems: "center" }}>
+      <View style={styles_botAvatar}>
+        <Ionicons name="sparkles" size={15} color={colors.primary} />
+      </View>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: spacing.sm,
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: radius.lg,
+          borderBottomLeftRadius: 4,
+          paddingVertical: 10,
+          paddingHorizontal: 13,
+        }}
+      >
+        <ActivityIndicator size="small" color={colors.primary} />
+        <Text style={{ fontSize: font.sm, color: colors.muted }}>{t("ai.thinking")}</Text>
+      </View>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Empty state
+function EmptyIntro({ onPick }: { onPick: (prompt: string) => void }) {
+  const t = useT();
+  const examples = [t("ai.example1"), t("ai.example2")];
+  return (
+    <ScrollView contentContainerStyle={{ padding: spacing.xl, alignItems: "center", flexGrow: 1, justifyContent: "center" }}>
+      <View
+        style={{
+          width: 72,
+          height: 72,
+          borderRadius: 36,
+          backgroundColor: colors.primarySoft,
+          alignItems: "center",
+          justifyContent: "center",
+          marginBottom: spacing.lg,
+        }}
+      >
+        <Ionicons name="sparkles" size={34} color={colors.primary} />
+      </View>
+      <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.foreground, textAlign: "center" }}>
+        {t("ai.emptyTitle")}
+      </Text>
+      <Text
+        style={{
+          fontSize: font.base,
+          color: colors.muted,
+          textAlign: "center",
+          marginTop: spacing.sm,
+          maxWidth: 320,
+          lineHeight: 21,
+        }}
+      >
+        {t("ai.emptyIntro")}
+      </Text>
+
+      <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.muted, marginTop: spacing.xl, marginBottom: spacing.sm }}>
+        {t("ai.examplesTitle")}
+      </Text>
+      <View style={{ gap: spacing.sm, alignSelf: "stretch" }}>
+        {examples.map((ex) => (
+          <Pressable
+            key={ex}
+            onPress={() => onPick(ex)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.md,
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: radius.lg,
+              paddingVertical: spacing.md,
+              paddingHorizontal: spacing.lg,
+            }}
+          >
+            <Ionicons name="bulb-outline" size={18} color={colors.accent} />
+            <Text style={{ flex: 1, fontSize: font.sm, color: colors.foreground }}>{ex}</Text>
+            <Ionicons name="arrow-forward" size={16} color={colors.mutedSoft} />
+          </Pressable>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+// ---------------------------------------------------------------- Composer
+function Composer({
+  value,
+  onChange,
+  onSend,
+  disabled,
+  bottomInset,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: () => void;
+  disabled: boolean;
+  bottomInset: number;
+}) {
+  const t = useT();
+  const canSend = value.trim().length > 0 && !disabled;
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-end",
+        gap: spacing.sm,
+        padding: spacing.md,
+        paddingBottom: bottomInset + spacing.sm,
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        backgroundColor: colors.card,
+      }}
+    >
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={t("ai.placeholder")}
+        placeholderTextColor={colors.mutedSoft}
+        multiline
+        editable={!disabled}
+        style={{
+          flex: 1,
+          maxHeight: 120,
+          backgroundColor: colors.background,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: radius.lg,
+          paddingHorizontal: 14,
+          paddingTop: 10,
+          paddingBottom: 10,
+          fontSize: font.base,
+          color: colors.foreground,
+        }}
+      />
+      <Pressable
+        onPress={onSend}
+        disabled={!canSend}
+        accessibilityRole="button"
+        accessibilityLabel={t("ai.send")}
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: 22,
+          backgroundColor: canSend ? colors.primary : colors.border,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {disabled ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="send" size={20} color="#fff" />}
+      </Pressable>
+    </View>
+  );
+}
+
+const styles_botAvatar = {
+  width: 28,
+  height: 28,
+  borderRadius: 14,
+  backgroundColor: colors.primarySoft,
+  alignItems: "center" as const,
+  justifyContent: "center" as const,
+  marginTop: 2,
+};
+
+// Markdown styling tuned to match the app's typography/palette.
+const markdownStyles = {
+  body: { color: colors.foreground, fontSize: font.base, lineHeight: 22 },
+  paragraph: { marginTop: 4, marginBottom: 4 },
+  heading1: { fontSize: font.lg, fontWeight: "700" as const, color: colors.foreground, marginTop: 6, marginBottom: 4 },
+  heading2: { fontSize: font.md, fontWeight: "700" as const, color: colors.foreground, marginTop: 6, marginBottom: 4 },
+  heading3: { fontSize: font.base, fontWeight: "700" as const, color: colors.foreground, marginTop: 6, marginBottom: 2 },
+  strong: { fontWeight: "700" as const },
+  bullet_list: { marginTop: 2, marginBottom: 2 },
+  ordered_list: { marginTop: 2, marginBottom: 2 },
+  list_item: { marginVertical: 1 },
+  link: { color: colors.primary },
+  code_inline: {
+    backgroundColor: colors.borderSoft,
+    color: colors.foreground,
+    borderRadius: 4,
+    paddingHorizontal: 4,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+  },
+  fence: {
+    backgroundColor: colors.borderSoft,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+  },
+  code_block: {
+    backgroundColor: colors.borderSoft,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+  },
+  blockquote: {
+    backgroundColor: colors.borderSoft,
+    borderColor: colors.border,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.primary,
+    paddingHorizontal: spacing.md,
+    marginVertical: 4,
+  },
+};

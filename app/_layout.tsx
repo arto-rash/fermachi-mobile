@@ -1,0 +1,85 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { LoadingView } from "@/components/ui";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { LocaleProvider, useT } from "@/lib/locale";
+import { queryClient } from "@/lib/query";
+import { colors } from "@/theme";
+
+export const unstable_settings = {
+  initialRouteName: "(tabs)",
+};
+
+function RootNavigator() {
+  const { user, loading } = useAuth();
+  const t = useT();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+    const inAuthGroup = segments[0] === "(auth)";
+    if (!user && !inAuthGroup) {
+      router.replace("/(auth)/login");
+    } else if (user && inAuthGroup) {
+      router.replace("/(tabs)");
+    }
+  }, [user, loading, segments, router]);
+
+  if (loading) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <LoadingView label="Fermachi" />
+      </View>
+    );
+  }
+
+  return (
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.foreground,
+        headerTitleStyle: { fontWeight: "700" },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="listing/[id]" options={{ title: t("nav.listing") }} />
+      <Stack.Screen name="booking/[id]" options={{ title: t("nav.booking") }} />
+      <Stack.Screen name="book" options={{ title: t("nav.placeAnOrder"), presentation: "modal" }} />
+      <Stack.Screen name="farm/new" options={{ title: t("nav.addFarm"), presentation: "modal" }} />
+      <Stack.Screen name="farm/[id]" options={{ title: t("nav.editFarm"), presentation: "modal" }} />
+      <Stack.Screen name="listings/new" options={{ title: t("nav.newListing"), presentation: "modal" }} />
+      <Stack.Screen name="listings/[id]" options={{ title: t("nav.listing") }} />
+      <Stack.Screen name="conversation/[id]" options={{ title: t("nav.conversation") }} />
+      <Stack.Screen name="ai/index" options={{ title: t("nav.ai") }} />
+      <Stack.Screen name="ai/[id]" options={{ title: t("nav.aiChat") }} />
+      <Stack.Screen name="notifications" options={{ title: t("nav.notifications") }} />
+      <Stack.Screen name="requests" options={{ title: t("nav.requests") }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <LocaleProvider>
+            <AuthProvider>
+              <StatusBar style="dark" />
+              <RootNavigator />
+            </AuthProvider>
+          </LocaleProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

@@ -1,0 +1,119 @@
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { BookingCard } from "@/components/cards";
+import { EmptyState, ErrorView, LoadingView } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { BookingApi } from "@/lib/services";
+import type { BookingStatus } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+const STATUS_FILTERS: { key: string; labelKey: string; statuses: BookingStatus[] | null }[] = [
+  { key: "active", labelKey: "bookings.active", statuses: ["pending", "accepted", "in_progress", "scheduled"] },
+  { key: "completed", labelKey: "bookings.completed", statuses: ["completed"] },
+  { key: "cancelled", labelKey: "bookings.cancelled", statuses: ["cancelled", "declined"] },
+  { key: "all", labelKey: "common.all", statuses: null },
+];
+
+const SIDE_FILTERS: { key: string; labelKey: string }[] = [
+  { key: "all", labelKey: "common.all" },
+  { key: "buying", labelKey: "bookings.buying" },
+  { key: "selling", labelKey: "bookings.selling" },
+];
+
+export default function BookingsScreen() {
+  const router = useRouter();
+  const t = useT();
+  const { user } = useAuth();
+  const [statusKey, setStatusKey] = useState("active");
+  const [sideKey, setSideKey] = useState("all");
+
+  const query = useQuery({
+    queryKey: qk.bookings({}),
+    queryFn: () => BookingApi.list({}),
+  });
+
+  const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)!;
+  const items = (query.data?.data ?? [])
+    .filter((b) => statusFilter.statuses === null || statusFilter.statuses.includes(b.status))
+    .filter((b) => {
+      if (sideKey === "all") return true;
+      const iAmProvider = b.provider?.id === user?.id;
+      return sideKey === "selling" ? iAmProvider : !iAmProvider;
+    });
+
+  return (
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md }}
+        style={{ flexGrow: 0 }}
+      >
+        {SIDE_FILTERS.map((f) => (
+          <Chip key={f.key} label={t(f.labelKey)} active={f.key === sideKey} onPress={() => setSideKey(f.key)} small />
+        ))}
+      </ScrollView>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md }}
+        style={{ flexGrow: 0 }}
+      >
+        {STATUS_FILTERS.map((f) => (
+          <Chip key={f.key} label={t(f.labelKey)} active={f.key === statusKey} onPress={() => setStatusKey(f.key)} />
+        ))}
+      </ScrollView>
+
+      {query.isLoading ? (
+        <LoadingView />
+      ) : query.isError ? (
+        <ErrorView message={(query.error as Error).message} onRetry={() => query.refetch()} />
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={(b) => String(b.id)}
+          contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
+          refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
+          renderItem={({ item }) => (
+            <BookingCard
+              booking={item}
+              perspective={item.provider?.id === user?.id ? "provider" : "customer"}
+              onPress={() => router.push(`/booking/${item.id}`)}
+            />
+          )}
+          ListEmptyComponent={
+            <View style={{ height: 360 }}>
+              <EmptyState
+                icon="receipt-outline"
+                title={t("bookings.nothingHereYet")}
+                message={t("bookings.ordersWillAppear")}
+              />
+            </View>
+          }
+        />
+      )}
+    </View>
+  );
+}
+
+function Chip({ label, active, onPress, small }: { label: string; active: boolean; onPress: () => void; small?: boolean }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        backgroundColor: active ? colors.primary : colors.card,
+        borderWidth: 1,
+        borderColor: active ? colors.primary : colors.border,
+        borderRadius: radius.pill,
+        paddingVertical: small ? 6 : 7,
+        paddingHorizontal: small ? 12 : 14,
+      }}
+    >
+      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{label}</Text>
+    </Pressable>
+  );
+}

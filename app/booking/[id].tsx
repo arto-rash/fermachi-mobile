@@ -1,0 +1,452 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
+import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
+import { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { fmtDateTime, fmtMoney } from "@/lib/format";
+import { useT, type Translator } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { BookingApi, MessagingApi } from "@/lib/services";
+import type { Booking, Listing, PaymentMethod } from "@/lib/types";
+import { colors, font, radius, spacing, statusTone, toneStyles } from "@/theme";
+
+const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
+  rental: "listing.typeRental",
+  service: "listing.typeService",
+  goods: "listing.typeGoods",
+};
+
+type Panel = null | "accept" | "complete" | "review" | "pay" | "cancel";
+
+export default function BookingDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const bookingId = Number(id);
+  const router = useRouter();
+  const t = useT();
+  const qc = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const [panel, setPanel] = useState<Panel>(null);
+
+  const query = useQuery({
+    queryKey: qk.booking(bookingId),
+    queryFn: () => BookingApi.get(bookingId),
+    enabled: Number.isFinite(bookingId),
+  });
+
+  // Find an existing conversation for this booking (created server-side on accept).
+  const conversations = useQuery({ queryKey: qk.conversations, queryFn: MessagingApi.conversations });
+  const convo = conversations.data?.find((c) => c.booking_id === bookingId);
+
+  function refresh() {
+    qc.invalidateQueries({ queryKey: qk.booking(bookingId) });
+    qc.invalidateQueries({ queryKey: ["bookings"] });
+  }
+
+  const startMutation = useMutation({ mutationFn: () => BookingApi.start(bookingId), onSuccess: refresh });
+  function doStart() {
+    startMutation.mutate(undefined, {
+      onError: (e) => Alert.alert(t("booking.couldNotStart"), e instanceof Error ? e.message : t("common.error")),
+    });
+  }
+
+  if (query.isLoading) return <LoadingView />;
+  if (query.isError || !query.data) return <Body style={{ padding: spacing.xl }}>{t("booking.couldNotLoad")}</Body>;
+
+  const b = query.data;
+  const isOrder = b.kind === "order";
+  const isCustomer = user?.id === b.customer?.id;
+  const isProvider = user?.id === b.provider?.id;
+  const isOperator = user?.id === b.operator?.id;
+  const counterparty = isProvider || isOperator ? b.customer : b.provider;
+  const terminal = ["completed", "cancelled", "declined"].includes(b.status);
+  const price = b.final_price ?? b.quoted_price;
+
+  // Which actions are available?
+  const actions: { id: string; label: string; icon: keyof typeof Ionicons.glyphMap; variant?: "primary" | "outline" | "danger"; onPress: () => void }[] = [];
+
+  if (isCustomer) {
+    if (!terminal) actions.push({ id: "cancel", label: isOrder ? t("booking.cancelOrder") : t("booking.cancelRequest"), icon: "close-circle-outline", variant: "danger", onPress: () => setPanel("cancel") });
+    if (b.status === "completed") {
+      actions.push({ id: "pay", label: t("booking.payNow"), icon: "card-outline", onPress: () => setPanel("pay") });
+      actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
+    }
+  }
+  if (isProvider && !isCustomer) {
+    if (b.status === "pending") {
+      actions.push({ id: "accept", label: t("booking.accept"), icon: "checkmark-circle-outline", onPress: () => setPanel("accept") });
+      actions.push({ id: "decline", label: t("booking.decline"), icon: "close-circle-outline", variant: "danger", onPress: () => setPanel("cancel") });
+    }
+    // Orders go straight from accepted to completed; bookings have a start step.
+    if (!isOrder && (b.status === "accepted" || b.status === "scheduled")) {
+      actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
+    }
+    if (b.status === "in_progress" || (isOrder && (b.status === "accepted" || b.status === "scheduled"))) {
+      actions.push({ id: "complete", label: isOrder ? t("booking.markFulfilled") : t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
+    }
+    if (b.status === "completed") {
+      actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
+    }
+  }
+  if (isOperator && !isProvider) {
+    if (b.status === "accepted" || b.status === "scheduled") actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
+    if (b.status === "in_progress") actions.push({ id: "complete", label: t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
+  }
+
+  const tone = toneStyles[statusTone(b.status)];
+  const headerTitle = b.listing?.title ?? b.category?.name ?? (isOrder ? t("booking.order") : t("booking.booking"));
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: `#${b.reference}` }} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: actions.length ? 140 : insets.bottom + spacing.xl, gap: spacing.md }}>
+        {/* Status banner */}
+        <View style={{ backgroundColor: tone.bg, borderRadius: radius.lg, padding: spacing.lg, flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.6)", alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name={statusIcon(b.status)} size={24} color={tone.fg} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: font.lg, fontWeight: "800", color: tone.fg }}>{statusHeadline(b, t)}</Text>
+            <Text style={{ fontSize: font.sm, color: tone.fg, opacity: 0.85 }}>{headerTitle}</Text>
+          </View>
+        </View>
+
+        {price != null && (
+          <Card style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+            <View>
+              <Muted>{b.final_price != null ? t("booking.finalPrice") : t("booking.quotedPrice")}</Muted>
+              <Text style={{ fontSize: font.xxl, fontWeight: "800", color: colors.primary }}>{fmtMoney(price, b.currency)}</Text>
+            </View>
+            <Ionicons name="cash-outline" size={30} color={colors.primary} />
+          </Card>
+        )}
+
+        {/* Details */}
+        <Card style={{ gap: 2 }}>
+          <SectionHeader>{isOrder ? t("booking.orderDetails") : t("booking.jobDetails")}</SectionHeader>
+          {b.category && <InfoRow icon="apps-outline" label={t("booking.category")} value={b.category.name} />}
+          {b.quantity != null && <InfoRow icon="cube-outline" label={t("booking.quantity")} value={String(b.quantity)} />}
+          {b.unit_price != null && <InfoRow icon="pricetag-outline" label={t("booking.unitPrice")} value={fmtMoney(b.unit_price, b.currency)} />}
+          {b.farm && <InfoRow icon="map-outline" label={t("booking.farm")} value={b.farm.name} />}
+          {b.location?.address && <InfoRow icon="location-outline" label={t("booking.address")} value={b.location.address} />}
+          {!isOrder && <InfoRow icon="calendar-outline" label={t("booking.scheduled")} value={fmtDateTime(b.scheduled_for)} />}
+          {b.estimated_hectares != null && <InfoRow icon="resize-outline" label={t("booking.estSize")} value={`${b.estimated_hectares} ${t("common.ha")}`} />}
+          {b.actual_hectares != null && <InfoRow icon="checkmark-outline" label={t("booking.actualSize")} value={`${b.actual_hectares} ${t("common.ha")}`} />}
+          {b.notes && (
+            <View style={{ marginTop: spacing.sm }}>
+              <Muted>{t("booking.notes")}</Muted>
+              <Body style={{ marginTop: 2 }}>{b.notes}</Body>
+            </View>
+          )}
+          {b.completion_notes && (
+            <View style={{ marginTop: spacing.sm }}>
+              <Muted>{t("booking.completionNotes")}</Muted>
+              <Body style={{ marginTop: 2 }}>{b.completion_notes}</Body>
+            </View>
+          )}
+          {b.cancellation_reason && (
+            <View style={{ marginTop: spacing.sm }}>
+              <Muted>{t("booking.reason")}</Muted>
+              <Body style={{ marginTop: 2, color: colors.danger }}>{b.cancellation_reason}</Body>
+            </View>
+          )}
+        </Card>
+
+        {/* Listing */}
+        {b.listing && (
+          <Pressable onPress={() => router.push(`/listing/${b.listing!.id}`)}>
+            <Card style={{ gap: spacing.sm }}>
+              <SectionHeader>{t("booking.listing")}</SectionHeader>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
+                  <Ionicons name="pricetag" size={20} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>{b.listing.title}</Text>
+                  <Muted>{b.listing.category?.name ?? t(TYPE_LABEL_KEY[b.listing.type])}</Muted>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              </View>
+            </Card>
+          </Pressable>
+        )}
+
+        {/* Counterparty */}
+        {counterparty && (
+          <Card style={{ gap: spacing.md }}>
+            <SectionHeader>{isCustomer ? t("booking.provider") : t("booking.customer")}</SectionHeader>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+              <Avatar name={counterparty.name} size={44} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>{counterparty.name}</Text>
+                <Stars value={counterparty.rating_avg} count={counterparty.rating_count} size={12} />
+              </View>
+            </View>
+            {convo && <Button title={t("booking.message")} icon="chatbubble-outline" variant="outline" onPress={() => router.push(`/conversation/${convo.id}`)} />}
+          </Card>
+        )}
+
+        {/* Timeline */}
+        <Card style={{ gap: 2 }}>
+          <SectionHeader>{t("booking.timeline")}</SectionHeader>
+          <InfoRow icon="time-outline" label={t("booking.requested")} value={fmtDateTime(b.requested_at)} />
+          {b.started_at && <InfoRow icon="play-outline" label={t("booking.started")} value={fmtDateTime(b.started_at)} />}
+          {b.completed_at && <InfoRow icon="flag-outline" label={t("booking.completed")} value={fmtDateTime(b.completed_at)} />}
+          {b.cancelled_at && <InfoRow icon="close-outline" label={t("booking.cancelledAt")} value={fmtDateTime(b.cancelled_at)} />}
+        </Card>
+      </ScrollView>
+
+      {/* Action bar */}
+      {actions.length > 0 && (
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            padding: spacing.lg,
+            paddingBottom: insets.bottom + spacing.md,
+            backgroundColor: colors.card,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            gap: spacing.sm,
+          }}
+        >
+          {actions.map((a) => (
+            <Button key={a.id} title={a.label} icon={a.icon} variant={a.variant ?? "primary"} full loading={a.id === "start" && startMutation.isPending} onPress={a.onPress} />
+          ))}
+        </View>
+      )}
+
+      <ActionPanels panel={panel} booking={b} onClose={() => setPanel(null)} onDone={refresh} />
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Action panels (slide-up modals)
+function ActionPanels({ panel, booking, onClose, onDone }: { panel: Panel; booking: Booking; onClose: () => void; onDone: () => void }) {
+  return (
+    <Modal visible={panel !== null} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.35)" }} onPress={onClose} />
+      <View style={{ backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md }}>
+        <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.sm }} />
+        {panel === "accept" && <AcceptPanel booking={booking} onClose={onClose} onDone={onDone} />}
+        {panel === "complete" && <CompletePanel booking={booking} onClose={onClose} onDone={onDone} />}
+        {panel === "review" && <ReviewPanel booking={booking} onClose={onClose} onDone={onDone} />}
+        {panel === "pay" && <PayPanel booking={booking} onClose={onClose} onDone={onDone} />}
+        {panel === "cancel" && <CancelPanel booking={booking} onClose={onClose} onDone={onDone} />}
+      </View>
+    </Modal>
+  );
+}
+
+function PanelTitle({ children }: { children: React.ReactNode }) {
+  return <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.foreground }}>{children}</Text>;
+}
+
+function AcceptPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const [quote, setQuote] = useState(booking.quoted_price != null ? String(booking.quoted_price) : "");
+  const [err, setErr] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      BookingApi.accept(booking.id, {
+        quoted_price: quote ? parseFloat(quote) : null,
+      }),
+    onSuccess: () => {
+      onDone();
+      onClose();
+    },
+    onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.couldNotAccept")),
+  });
+
+  return (
+    <>
+      <PanelTitle>{booking.kind === "order" ? t("booking.acceptOrder") : t("booking.acceptRequest")}</PanelTitle>
+      <Muted>{t("booking.setQuoteHint")}</Muted>
+      <Field label={t("booking.quotedPriceAzn")} placeholder={t("common.optional")} keyboardType="decimal-pad" value={quote} onChangeText={setQuote} />
+      {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+      <Button title={t("booking.accept")} icon="checkmark" full loading={mutation.isPending} onPress={() => mutation.mutate()} />
+    </>
+  );
+}
+
+function CompletePanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const isOrder = booking.kind === "order";
+  const [price, setPrice] = useState(booking.quoted_price != null ? String(booking.quoted_price) : "");
+  const [hectares, setHectares] = useState(booking.estimated_hectares != null ? String(booking.estimated_hectares) : "");
+  const [qty, setQty] = useState(booking.quantity != null ? String(booking.quantity) : "");
+  const [notes, setNotes] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () =>
+      BookingApi.complete(booking.id, {
+        final_price: parseFloat(price),
+        actual_hectares: !isOrder && hectares ? parseFloat(hectares) : null,
+        quantity: isOrder && qty ? parseFloat(qty) : null,
+        completion_notes: notes || null,
+      }),
+    onSuccess: () => {
+      onDone();
+      onClose();
+    },
+    onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.couldNotComplete")),
+  });
+
+  return (
+    <>
+      <PanelTitle>{isOrder ? t("booking.fulfillOrder") : t("booking.completeAndInvoice")}</PanelTitle>
+      <Field label={t("booking.finalPriceAzn")} placeholder={t("booking.finalPricePlaceholder")} keyboardType="decimal-pad" value={price} onChangeText={setPrice} required />
+      {isOrder ? (
+        <Field label={t("booking.quantitySupplied")} placeholder={t("common.optional")} keyboardType="decimal-pad" value={qty} onChangeText={setQty} />
+      ) : (
+        <Field label={t("booking.actualHectares")} placeholder={t("common.optional")} keyboardType="decimal-pad" value={hectares} onChangeText={setHectares} />
+      )}
+      <Field label={t("booking.completionNotes")} placeholder={t("common.optional")} value={notes} onChangeText={setNotes} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />
+      {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+      <Button title={isOrder ? t("booking.markFulfilled") : t("booking.markCompleted")} icon="checkmark-done" full disabled={!price} loading={mutation.isPending} onPress={() => mutation.mutate()} />
+    </>
+  );
+}
+
+function ReviewPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () => BookingApi.review(booking.id, { rating, comment: comment || null }),
+    onSuccess: () => {
+      onDone();
+      onClose();
+    },
+    onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.couldNotSubmitReview")),
+  });
+
+  return (
+    <>
+      <PanelTitle>{t("booking.leaveReviewTitle")}</PanelTitle>
+      <View style={{ flexDirection: "row", justifyContent: "center", gap: spacing.sm, paddingVertical: spacing.sm }}>
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Pressable key={i} onPress={() => setRating(i)} hitSlop={6}>
+            <Ionicons name={i <= rating ? "star" : "star-outline"} size={38} color={colors.star} />
+          </Pressable>
+        ))}
+      </View>
+      <Field label={t("booking.comment")} placeholder={t("booking.commentPlaceholder")} value={comment} onChangeText={setComment} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
+      {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+      <Button title={t("booking.submitReview")} icon="send" full loading={mutation.isPending} onPress={() => mutation.mutate()} />
+    </>
+  );
+}
+
+const METHODS: { value: PaymentMethod; labelKey: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { value: "cash", labelKey: "booking.methodCash", icon: "cash-outline" },
+  { value: "card", labelKey: "booking.methodCard", icon: "card-outline" },
+  { value: "mobile_money", labelKey: "booking.methodMobile", icon: "phone-portrait-outline" },
+  { value: "bank_transfer", labelKey: "booking.methodBank", icon: "business-outline" },
+];
+
+function PayPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const amount = booking.final_price ?? booking.quoted_price ?? 0;
+  const [method, setMethod] = useState<PaymentMethod>("card");
+  const [err, setErr] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () => BookingApi.pay(booking.id, { amount, method, currency: booking.currency ?? "AZN" }),
+    onSuccess: () => {
+      onDone();
+      onClose();
+      Alert.alert(t("booking.paymentComplete"), t("booking.paymentRecorded"));
+    },
+    onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.paymentFailed")),
+  });
+
+  return (
+    <>
+      <PanelTitle>{t("booking.pay")} {fmtMoney(amount, booking.currency)}</PanelTitle>
+      <Muted>{t("booking.choosePaymentMethod")}</Muted>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+        {METHODS.map((m) => {
+          const active = method === m.value;
+          return (
+            <Pressable
+              key={m.value}
+              onPress={() => setMethod(m.value)}
+              style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1.5, borderColor: active ? colors.primary : colors.border, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: active ? colors.primarySoft : colors.card }}
+            >
+              <Ionicons name={m.icon} size={18} color={active ? colors.primary : colors.muted} />
+              <Text style={{ fontWeight: "600", color: active ? colors.primary : colors.foreground }}>{t(m.labelKey)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+      <Button title={`${t("booking.pay")} ${fmtMoney(amount, booking.currency)}`} icon="lock-closed" full loading={mutation.isPending} onPress={() => mutation.mutate()} />
+    </>
+  );
+}
+
+function CancelPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const { user } = useAuth();
+  const isProvider = user?.id === booking.provider?.id;
+  const declining = isProvider && booking.status === "pending";
+  const [reason, setReason] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () => (declining ? BookingApi.decline(booking.id, reason || undefined) : BookingApi.cancel(booking.id, reason || undefined)),
+    onSuccess: () => {
+      onDone();
+      onClose();
+    },
+    onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.actionFailed")),
+  });
+
+  return (
+    <>
+      <PanelTitle>{declining ? t("booking.declineRequest") : t("booking.cancel")}</PanelTitle>
+      <Muted>{declining ? t("booking.declineReasonHint") : t("booking.cancelHint")}</Muted>
+      <Field label={t("booking.reasonOptional")} placeholder={t("booking.reasonPlaceholder")} value={reason} onChangeText={setReason} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />
+      {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+      <Button title={declining ? t("booking.decline") : t("booking.cancel")} icon="close-circle" variant="danger" full loading={mutation.isPending} onPress={() => mutation.mutate()} />
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- helpers
+function statusIcon(status: string): keyof typeof Ionicons.glyphMap {
+  switch (status) {
+    case "pending": return "hourglass-outline";
+    case "accepted":
+    case "scheduled": return "checkmark-circle-outline";
+    case "in_progress": return "sync-outline";
+    case "completed": return "checkmark-done-circle-outline";
+    case "cancelled":
+    case "declined": return "close-circle-outline";
+    default: return "ellipse-outline";
+  }
+}
+
+function statusHeadline(b: Booking, t: Translator): string {
+  switch (b.status) {
+    case "pending": return t("booking.waitingForProvider");
+    case "accepted": return t("booking.accepted");
+    case "scheduled": return t("booking.scheduledStatus");
+    case "in_progress": return t("booking.inProgress");
+    case "completed": return b.kind === "order" ? t("booking.fulfilled") : t("booking.completedStatus");
+    case "cancelled": return t("booking.cancelledStatus");
+    case "declined": return t("booking.declined");
+    default: return b.status;
+  }
+}

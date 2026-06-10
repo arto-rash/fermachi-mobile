@@ -1,0 +1,151 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { StatusBadge, priceLabel } from "@/components/cards";
+import { ImagePickerField } from "@/components/ImagePickerField";
+import { Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
+import { titleCase } from "@/lib/format";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { ProviderApi } from "@/lib/services";
+import type { Listing, ListingStatus } from "@/lib/types";
+import { colors, font, radius, spacing, statusTone, toneStyles } from "@/theme";
+
+const STATUSES: ListingStatus[] = ["available", "busy", "maintenance", "inactive", "out_of_stock"];
+
+const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
+  rental: "listing.typeRental",
+  service: "listing.typeService",
+  goods: "listing.typeGoods",
+};
+
+export default function ProviderListingScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const listingId = Number(id);
+  const router = useRouter();
+  const t = useT();
+  const qc = useQueryClient();
+
+  const query = useQuery({
+    queryKey: qk.providerListing(listingId),
+    queryFn: () => ProviderApi.get(listingId),
+    enabled: Number.isFinite(listingId),
+  });
+
+  const statusMutation = useMutation({
+    mutationFn: (status: ListingStatus) => ProviderApi.update(listingId, { status }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.providerListing(listingId) });
+      qc.invalidateQueries({ queryKey: qk.providerListings });
+    },
+  });
+
+  const photoMutation = useMutation({
+    mutationFn: (photo_url: string | null) => ProviderApi.update(listingId, { photo_url }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.providerListing(listingId) });
+      qc.invalidateQueries({ queryKey: qk.providerListings });
+    },
+    onError: (e) => Alert.alert(t("imagePicker.uploadFailed"), e instanceof Error ? e.message : t("common.failed")),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => ProviderApi.remove(listingId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.providerListings });
+      router.back();
+    },
+    onError: (e) => Alert.alert(t("myListings.couldNotDelete"), e instanceof Error ? e.message : t("common.error")),
+  });
+
+  function confirmDelete() {
+    Alert.alert(t("myListings.deleteListing"), t("myListings.deleteListingConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.delete"), style: "destructive", onPress: () => deleteMutation.mutate() },
+    ]);
+  }
+
+  if (query.isLoading) return <LoadingView />;
+  if (query.isError || !query.data) return <ErrorView message={(query.error as Error)?.message ?? t("common.notFound")} onRetry={() => query.refetch()} />;
+
+  const l = query.data;
+  const attributeRows = Object.entries(l.attributes ?? {}).filter(([, v]) => v != null && v !== "");
+
+  return (
+    <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxl }}>
+      <Stack.Screen options={{ title: l.title }} />
+
+      <View style={{ padding: spacing.lg, gap: spacing.md }}>
+        <Card style={{ gap: spacing.sm }}>
+          <SectionHeader>{t("newListing.photo")}</SectionHeader>
+          <ImagePickerField value={l.photo_url} onChange={(url) => photoMutation.mutate(url)} />
+        </Card>
+
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{l.title}</Text>
+            <Muted>{l.category?.name ?? t(TYPE_LABEL_KEY[l.type])}</Muted>
+            <View style={{ marginTop: 4 }}><Stars value={l.rating_avg} count={l.rating_count} /></View>
+          </View>
+          <StatusBadge status={l.status} />
+        </View>
+
+        <Card style={{ gap: spacing.sm }}>
+          <SectionHeader>{t("myListings.status")}</SectionHeader>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+            {STATUSES.map((s) => {
+              const active = l.status === s;
+              const tone = toneStyles[statusTone(s)];
+              return (
+                <Pressable
+                  key={s}
+                  disabled={statusMutation.isPending}
+                  onPress={() => statusMutation.mutate(s)}
+                  style={{
+                    borderRadius: radius.pill,
+                    paddingVertical: 8,
+                    paddingHorizontal: 14,
+                    backgroundColor: active ? tone.bg : colors.card,
+                    borderWidth: 1.5,
+                    borderColor: active ? tone.fg : colors.border,
+                  }}
+                >
+                  <Text style={{ fontWeight: "700", fontSize: font.sm, color: active ? tone.fg : colors.muted }}>{t(`listingStatus.${s}`)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+
+        <Card style={{ gap: 2 }}>
+          <SectionHeader>{t("myListings.pricing")}</SectionHeader>
+          <InfoRow icon="pricetag-outline" label={t("listing.price")} value={priceLabel(l, t)} />
+          {l.quantity_available != null && (
+            <InfoRow icon="cube-outline" label={t("listing.available")} value={`${l.quantity_available}${l.unit ? ` ${l.unit}` : ""}`} />
+          )}
+          {l.location.service_radius_km != null && (
+            <InfoRow icon="navigate-outline" label={t("listing.serviceRadius")} value={`${l.location.service_radius_km} ${t("common.km")}`} />
+          )}
+        </Card>
+
+        {attributeRows.length > 0 && (
+          <Card style={{ gap: 2 }}>
+            <SectionHeader>{t("listing.specs")}</SectionHeader>
+            {attributeRows.map(([k, v]) => (
+              <InfoRow key={k} icon="ellipse-outline" label={titleCase(k)} value={String(v)} />
+            ))}
+          </Card>
+        )}
+
+        {l.description && (
+          <Card style={{ gap: spacing.sm }}>
+            <SectionHeader>{t("listing.about")}</SectionHeader>
+            <Body style={{ color: colors.muted }}>{l.description}</Body>
+          </Card>
+        )}
+
+        <Button title={t("myListings.deleteListing")} icon="trash-outline" variant="danger" full loading={deleteMutation.isPending} onPress={confirmDelete} />
+      </View>
+    </ScrollView>
+  );
+}
