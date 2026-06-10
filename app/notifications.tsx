@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { Divider, EmptyState, LoadingView, Muted } from "@/components/ui";
 import { relative } from "@/lib/format";
@@ -10,8 +10,37 @@ import { NotificationApi } from "@/lib/services";
 import type { AppNotification } from "@/lib/types";
 import { colors, font, spacing } from "@/theme";
 
+/** Known `data.type` values → localized copy + icon. Anything else falls back to server text. */
+const TYPE_META: Record<string, { titleKey: string; bodyKey: string; icon: keyof typeof Ionicons.glyphMap }> = {
+  open_request: { titleKey: "notifications.typeOpenRequestTitle", bodyKey: "notifications.typeOpenRequestBody", icon: "megaphone-outline" },
+  request_claimed: { titleKey: "notifications.typeRequestClaimedTitle", bodyKey: "notifications.typeRequestClaimedBody", icon: "hand-left-outline" },
+  booking_requested: { titleKey: "notifications.typeBookingRequestedTitle", bodyKey: "notifications.typeBookingRequestedBody", icon: "receipt-outline" },
+  booking_accepted: { titleKey: "notifications.typeBookingAcceptedTitle", bodyKey: "notifications.typeBookingAcceptedBody", icon: "checkmark-circle-outline" },
+  price_proposed: { titleKey: "notifications.typePriceProposedTitle", bodyKey: "notifications.typePriceProposedBody", icon: "cash-outline" },
+  price_agreed: { titleKey: "notifications.typePriceAgreedTitle", bodyKey: "notifications.typePriceAgreedBody", icon: "checkmark-done-outline" },
+  booking_cancelled: { titleKey: "notifications.typeBookingCancelledTitle", bodyKey: "notifications.typeBookingCancelledBody", icon: "close-circle-outline" },
+  booking_completed: { titleKey: "notifications.typeBookingCompletedTitle", bodyKey: "notifications.typeBookingCompletedBody", icon: "flag-outline" },
+};
+
 function describe(n: AppNotification, t: Translator): { title: string; body: string; icon: keyof typeof Ionicons.glyphMap } {
   const d = n.data ?? {};
+  const meta = TYPE_META[String(d.type ?? "")];
+
+  if (meta) {
+    const vars = {
+      ref: String(d.reference ?? ""),
+      category: String(d.category ?? ""),
+      price: String(d.price ?? ""),
+      currency: String(d.currency ?? "AZN"),
+    };
+    // Bodies that interpolate a price/category only read well when the value exists.
+    const needsPrice = meta.bodyKey.includes("Price") || meta.bodyKey.includes("Completed");
+    const body = (needsPrice && !d.price) || (meta.bodyKey.includes("OpenRequest") && !d.category)
+      ? (d.body as string) || ""
+      : t(meta.bodyKey, vars);
+    return { title: t(meta.titleKey), body, icon: meta.icon };
+  }
+
   const title = (d.title as string) || (d.message as string) || prettyType(n.type);
   const body = (d.body as string) || (d.reference ? t("notifications.bookingRef", { ref: String(d.reference) }) : "");
   let icon: keyof typeof Ionicons.glyphMap = "notifications-outline";
@@ -19,6 +48,15 @@ function describe(n: AppNotification, t: Translator): { title: string; body: str
   else if (n.type.toLowerCase().includes("payment")) icon = "cash-outline";
   else if (n.type.toLowerCase().includes("message")) icon = "chatbubble-outline";
   return { title, body, icon };
+}
+
+/** Where tapping the notification should take the user. */
+function destination(n: AppNotification): string | null {
+  const d = n.data ?? {};
+  // An open request isn't ours yet — view it in the nearby-requests feed.
+  if (d.type === "open_request") return "/requests";
+  if (d.booking_id) return `/booking/${d.booking_id}`;
+  return null;
 }
 
 function prettyType(type: string): string {
@@ -29,6 +67,7 @@ function prettyType(type: string): string {
 export default function NotificationsScreen() {
   const t = useT();
   const qc = useQueryClient();
+  const router = useRouter();
   const query = useQuery({ queryKey: qk.notifications, queryFn: NotificationApi.list });
 
   const markAll = useMutation({
@@ -69,7 +108,11 @@ export default function NotificationsScreen() {
           const isUnread = !item.read_at;
           return (
             <Pressable
-              onPress={() => isUnread && markOne.mutate(item.id)}
+              onPress={() => {
+                if (isUnread) markOne.mutate(item.id);
+                const dest = destination(item);
+                if (dest) router.push(dest as never);
+              }}
               style={{ flexDirection: "row", gap: spacing.md, paddingVertical: spacing.md, alignItems: "flex-start" }}
             >
               <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: isUnread ? colors.primarySoft : colors.graySoft, alignItems: "center", justifyContent: "center" }}>

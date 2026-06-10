@@ -34,17 +34,22 @@ export default function DiscoverScreen() {
 
   const homeLat = user?.home_lat != null ? Number(user.home_lat) : undefined;
   const homeLng = user?.home_lng != null ? Number(user.home_lng) : undefined;
+  const hasHome = homeLat != null && homeLng != null;
+  // Geo filtering is OPT-IN: a radius query also drops listings without
+  // coordinates (all goods), which silently hid most of the marketplace.
+  // Default shows everything, newest first — same result set as the web app.
+  const [nearMe, setNearMe] = useState(false);
   const params = useMemo(
     () => ({
       type: type ?? undefined,
       category_id: categoryId ?? undefined,
       q: query.trim() || undefined,
-      lat: homeLat,
-      lng: homeLng,
-      radius_km: homeLat != null ? 150 : undefined,
-      per_page: 30,
+      lat: nearMe && hasHome ? homeLat : undefined,
+      lng: nearMe && hasHome ? homeLng : undefined,
+      radius_km: nearMe && hasHome ? 150 : undefined,
+      per_page: 50,
     }),
-    [type, categoryId, query, homeLat, homeLng],
+    [type, categoryId, query, nearMe, hasHome, homeLat, homeLng],
   );
 
   const listings = useQuery({
@@ -61,7 +66,12 @@ export default function DiscoverScreen() {
           onChangeText={setQuery}
           autoCapitalize="none"
         />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0, flexShrink: 0 }}
+          contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
+        >
           {TYPES.map((ty) => (
             <Chip
               key={ty.labelKey}
@@ -73,8 +83,20 @@ export default function DiscoverScreen() {
               }}
             />
           ))}
+          {hasHome && (
+            <Chip
+              label={`📍 ${t("requests.nearMe")}`}
+              active={nearMe}
+              onPress={() => setNearMe((v) => !v)}
+            />
+          )}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0, flexShrink: 0 }}
+          contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
+        >
           <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
           {categories.data?.map((c: Category) => (
             <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
@@ -90,6 +112,7 @@ export default function DiscoverScreen() {
         <FlatList
           data={listings.data?.data ?? []}
           keyExtractor={(l) => String(l.id)}
+          style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={listings.isRefetching} onRefresh={() => listings.refetch()} />}
           renderItem={({ item }) => (

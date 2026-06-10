@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { priceLabel } from "@/components/cards";
@@ -86,8 +86,8 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
 
   // When no listing was preselected, let the user browse and pick one.
   const browse = useQuery({
-    queryKey: qk.listings({ per_page: 30 }),
-    queryFn: () => DiscoveryApi.search({ per_page: 30 }),
+    queryKey: qk.listings({ per_page: 50 }),
+    queryFn: () => DiscoveryApi.search({ per_page: 50 }),
     enabled: presetListingId == null,
   });
   const preListing = useQuery({
@@ -111,6 +111,18 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
 
   const isGoods = listing?.type === "goods";
   const effectiveFarmId = farmId ?? farms.data?.[0]?.id ?? null;
+  const selectedFarm = farms.data?.find((f: Farm) => f.id === effectiveFarmId);
+
+  // The farm already knows its area — prefill so the estimate (and the quote
+  // the provider sees) is based on real hectares, not a guess.
+  useEffect(() => {
+    if (selectedFarm?.size_hectares != null) {
+      setHectares((prev) => (prev ? prev : String(selectedFarm.size_hectares)));
+    }
+  }, [selectedFarm?.id, selectedFarm?.size_hectares]);
+
+  const hectaresPrefilled =
+    selectedFarm?.size_hectares != null && hectares === String(selectedFarm.size_hectares);
 
   const estimate = useMemo(() => {
     if (!listing?.price) return null;
@@ -239,7 +251,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
                 keyboardType="decimal-pad"
                 value={hectares}
                 onChangeText={setHectares}
-                hint={t("book.estimatedSizeHint")}
+                hint={hectaresPrefilled ? t("book.farmSizePrefilled") : t("book.estimatedSizeHint")}
               />
             )}
           </>
@@ -294,6 +306,8 @@ function PostRequest() {
   const [quantity, setQuantity] = useState("1");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Suspend page scroll while a finger is on the map so it pans freely.
+  const [mapActive, setMapActive] = useState(false);
 
   const category: Category | undefined = categories.data?.find((c) => c.id === categoryId);
   const type: ListingType | undefined = category?.type;
@@ -345,7 +359,7 @@ function PostRequest() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + 120, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + 120, gap: spacing.lg }} keyboardShouldPersistTaps="handled" scrollEnabled={!mapActive}>
         <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
           <Ionicons name="megaphone-outline" size={22} color={colors.primary} />
           <Body style={{ flex: 1, color: colors.primary }}>{t("book.postRequestHint")}</Body>
@@ -392,7 +406,7 @@ function PostRequest() {
                     key={f.id}
                     active={effectiveFarmId === f.id}
                     title={f.name}
-                    subtitle={`${f.size_hectares} ${t("common.ha")} · ${f.region ?? f.address ?? t("book.locationSet")}`}
+                    subtitle={[f.size_hectares != null ? `${f.size_hectares} ${t("common.ha")}` : null, f.region ?? f.address ?? t("book.locationSet")].filter(Boolean).join(" · ")}
                     icon="map-outline"
                     onPress={() => setFarmId(f.id)}
                   />
@@ -407,7 +421,7 @@ function PostRequest() {
           ) : (
             <View style={{ gap: spacing.sm }}>
               <Muted>{t("map.pickLocationHint")}</Muted>
-              <MapPicker mode="point" center={center} onChange={setPoint} initialPoint={point} style={{ height: 300 }} />
+              <MapPicker mode="point" center={center} onChange={setPoint} initialPoint={point} onInteractingChange={setMapActive} style={{ height: 300 }} />
               {point && (
                 <Muted>{t("map.locationSelected")}: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}</Muted>
               )}
@@ -454,15 +468,19 @@ function PostRequest() {
 
 function chipStyle(active: boolean) {
   return {
+    // flex:1 so the two location options split the row evenly and never overflow
+    // the screen width (the labels used to push the second oval off-screen).
+    flex: 1,
     flexDirection: "row" as const,
     alignItems: "center" as const,
+    justifyContent: "center" as const,
     gap: 6,
     backgroundColor: active ? colors.primary : colors.card,
     borderWidth: 1,
     borderColor: active ? colors.primary : colors.border,
     borderRadius: radius.pill,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
   };
 }
 

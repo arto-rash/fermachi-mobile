@@ -136,7 +136,14 @@ export interface Booking {
   estimated_hours: number | null;
   actual_hours: number | null;
   quoted_price: number | null;
+  /** Price both sides locked in; the job can't start (and the bill is fixed) once set. */
+  agreed_price: number | null;
+  /** User id of whoever made the current `quoted_price` proposal. */
+  price_proposed_by: number | null;
+  price_agreed_at: string | null;
   final_price: number | null;
+  /** Customers can cancel an accepted job until this moment (6h before start). */
+  cancellable_until: string | null;
   notes: string | null;
   completion_notes: string | null;
   cancellation_reason: string | null;

@@ -171,9 +171,20 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/cancel`, { reason });
     return r.data.data;
   },
-  /** Claim an open request: you become the provider, status -> accepted, chat opens. */
-  async claim(id: number) {
-    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/claim`, {});
+  /** Claim an open request: you become the provider, status -> accepted, chat opens.
+   *  Pass `quoted_price` to make an opening price proposal in the same step. */
+  async claim(id: number, body: { quoted_price?: number | null } = {}) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/claim`, body);
+    return r.data.data;
+  },
+  /** Propose (or counter-propose) a price; voids any prior agreement. */
+  async proposePrice(id: number, price: number) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/propose-price`, { price });
+    return r.data.data;
+  },
+  /** Agree to the counterparty's current proposal — locks the deal. */
+  async agreePrice(id: number) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/agree-price`, {});
     return r.data.data;
   },
   async accept(
@@ -191,15 +202,15 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/start`, {});
     return r.data.data;
   },
+  /** The bill is the pre-agreed price — completion only records actuals. */
   async complete(
     id: number,
     body: {
-      final_price: number;
       actual_hectares?: number | null;
       actual_hours?: number | null;
       quantity?: number | null;
       completion_notes?: string | null;
-    },
+    } = {},
   ) {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/complete`, body);
     return r.data.data;

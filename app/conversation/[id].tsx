@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useHeaderHeight } from "@react-navigation/elements";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -19,6 +20,7 @@ export default function ConversationScreen() {
   const t = useT();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const { user } = useAuth();
   const [draft, setDraft] = useState("");
 
@@ -68,10 +70,12 @@ export default function ConversationScreen() {
   if (messages.isLoading) return <LoadingView />;
 
   return (
+    // "padding" on BOTH platforms: Android runs edge-to-edge (SDK 54+), where
+    // adjustResize is ignored, so without this the keyboard covers the input.
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
       <Stack.Screen options={{ title }} />
       <FlatList

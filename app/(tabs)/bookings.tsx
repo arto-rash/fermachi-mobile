@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -47,11 +48,32 @@ export default function BookingsScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      {/* Open requests near you — keep the work feed one tap away, not buried on Home. */}
+      <Pressable
+        onPress={() => router.push("/requests")}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: spacing.sm,
+          marginHorizontal: spacing.lg,
+          marginTop: spacing.md,
+          paddingVertical: 10,
+          paddingHorizontal: spacing.md,
+          backgroundColor: colors.primarySoft,
+          borderRadius: radius.md,
+        }}
+      >
+        <Ionicons name="megaphone-outline" size={18} color={colors.primary} />
+        <Text style={{ flex: 1, fontWeight: "700", fontSize: font.sm, color: colors.primary }}>{t("requests.title")}</Text>
+        <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+      </Pressable>
+      {/* flexShrink: 0 — a long results list must not compress the filter rows
+          (the FlatList below otherwise overlaps the half-clipped chips). */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md }}
-        style={{ flexGrow: 0 }}
+        style={{ flexGrow: 0, flexShrink: 0 }}
       >
         {SIDE_FILTERS.map((f) => (
           <Chip key={f.key} label={t(f.labelKey)} active={f.key === sideKey} onPress={() => setSideKey(f.key)} small />
@@ -61,7 +83,7 @@ export default function BookingsScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md }}
-        style={{ flexGrow: 0 }}
+        style={{ flexGrow: 0, flexShrink: 0 }}
       >
         {STATUS_FILTERS.map((f) => (
           <Chip key={f.key} label={t(f.labelKey)} active={f.key === statusKey} onPress={() => setStatusKey(f.key)} />
@@ -76,6 +98,7 @@ export default function BookingsScreen() {
         <FlatList
           data={items}
           keyExtractor={(b) => String(b.id)}
+          style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
           renderItem={({ item }) => (

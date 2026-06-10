@@ -35,6 +35,8 @@ export type MapProps =
       /** Read-only: render the boundary without editing controls. */
       readOnly?: boolean;
       style?: ViewStyle;
+      /** Fired true while a finger is on the map — host suspends page scroll. */
+      onInteractingChange?: (active: boolean) => void;
     }
   | {
       mode: "point";
@@ -44,6 +46,8 @@ export type MapProps =
       onChange: (result: PointResult | null) => void;
       readOnly?: boolean;
       style?: ViewStyle;
+      /** Fired true while a finger is on the map — host suspends page scroll. */
+      onInteractingChange?: (active: boolean) => void;
     };
 
 /** Strings the embedded map UI needs, resolved via the app's i18n. */
@@ -81,7 +85,9 @@ export function initialKey(props: MapProps): string {
 type ParsedMsg =
   | { kind: "polygon"; boundary: GeoJsonPolygon; centroid: [number, number]; areaHectares: number }
   | { kind: "point"; lat: number; lng: number }
-  | { kind: "cleared" };
+  | { kind: "cleared" }
+  | { kind: "grab" }
+  | { kind: "release" };
 
 /** Parse a message string posted by the embedded map page. */
 function parseMapMessage(data: string): ParsedMsg | null {
@@ -93,6 +99,8 @@ function parseMapMessage(data: string): ParsedMsg | null {
   }
   if (!msg || typeof msg !== "object") return null;
   const m = msg as Record<string, unknown>;
+  if (m.type === "grab") return { kind: "grab" };
+  if (m.type === "release") return { kind: "release" };
   if (m.type === "cleared") return { kind: "cleared" };
   if (m.type === "polygon" && m.boundary && Array.isArray(m.centroid)) {
     return {
@@ -112,6 +120,10 @@ function parseMapMessage(data: string): ParsedMsg | null {
 export function applyMapMessage(props: MapProps, data: string): void {
   const m = parseMapMessage(data);
   if (!m) return;
+  // Finger-on-map signals: let the host suspend its scroll view so vertical
+  // drags pan the map instead of scrolling the page.
+  if (m.kind === "grab") return props.onInteractingChange?.(true);
+  if (m.kind === "release") return props.onInteractingChange?.(false);
   if (props.mode === "polygon") {
     if (m.kind === "polygon") {
       props.onChange({ boundary: m.boundary, centroid: m.centroid, areaHectares: m.areaHectares });
@@ -229,9 +241,24 @@ export function buildMapHtml(args: BuildArgs): string {
     style: style,
     center: CFG.center,
     zoom: CFG.zoom,
-    attributionControl: true
+    attributionControl: true,
+    // Touch-friendly: drag pans, pinch zooms — but no rotate/tilt. The default
+    // gestures let two fingers spin and tilt the map, which is the main reason
+    // it felt impossible to navigate (you'd accidentally rotate it sideways).
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false
   });
+  map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+  // While a finger is on the map, ask the host to suspend its scroll view —
+  // otherwise the enclosing vertical ScrollView steals up/down drags so the map
+  // only pans left/right. Document-level so any touch on the page counts.
+  document.addEventListener("touchstart", function () { post({ type: "grab" }); }, { passive: true });
+  var release = function () { post({ type: "release" }); };
+  document.addEventListener("touchend", release, { passive: true });
+  document.addEventListener("touchcancel", release, { passive: true });
 
   // The map may initialise before its container has a final size — notably in a
   // web <iframe>, where an unsized canvas renders blank and taps hit-test wrong

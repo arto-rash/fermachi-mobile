@@ -102,22 +102,20 @@ function ContextToggle({ context, onChange }: { context: Context; onChange: (c: 
 function BuyHome() {
   const router = useRouter();
   const t = useT();
-  const { user, hasRole } = useAuth();
+  const { hasRole } = useAuth();
   const [categoryId, setCategoryId] = useState<number | null>(null);
 
   const categories = useQuery({ queryKey: qk.categories(), queryFn: () => CatalogApi.categories() });
 
-  const homeLat = user?.home_lat != null ? Number(user.home_lat) : undefined;
-  const homeLng = user?.home_lng != null ? Number(user.home_lng) : undefined;
+  // No geo filter here: a radius query hides listings without coordinates
+  // (goods) and anything farther away. Show the whole marketplace, newest
+  // first — identical to the web app; "near me" lives in Discover.
   const params = useMemo(
     () => ({
       category_id: categoryId ?? undefined,
-      lat: homeLat,
-      lng: homeLng,
-      radius_km: homeLat != null ? 150 : undefined,
       per_page: 20,
     }),
-    [categoryId, homeLat, homeLng],
+    [categoryId],
   );
 
   const listings = useQuery({
@@ -155,10 +153,19 @@ function BuyHome() {
 
       {hasRole("operator") && <OperatorJobsBanner />}
 
+      <HowItWorks stepKeys={["home.buyStep1", "home.buyStep2", "home.buyStep3", "home.buyStep4"]} />
+
       <View style={{ height: spacing.lg }} />
 
       <SectionHeader>{t("home.browseByCategory")}</SectionHeader>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: 2 }}>
+      {/* flexGrow/Shrink 0 + centered items: RN ScrollViews default to grow/shrink,
+          which can balloon or clip the row and stretch pill chips into circles. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ gap: spacing.sm, paddingVertical: 2, alignItems: "center" }}
+      >
         <Chip label={t("common.all")} active={categoryId === null} onPress={() => setCategoryId(null)} />
         {categories.data?.map((c: Category) => (
           <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
@@ -255,6 +262,8 @@ function SellHome() {
         </Card>
       </Pressable>
 
+      <HowItWorks stepKeys={["home.sellStep1", "home.sellStep2", "home.sellStep3", "home.sellStep4"]} />
+
       <View style={{ height: spacing.xl }} />
 
       <SectionHeader action={<Pressable onPress={() => router.push("/(tabs)/listings")}><Text style={{ color: colors.primary, fontWeight: "600", fontSize: font.sm }}>{t("home.myListings")}</Text></Pressable>}>
@@ -284,6 +293,24 @@ function SellHome() {
         </>
       )}
     </ScrollView>
+  );
+}
+
+/** Four-step explainer so new users understand the order → agree-price → work → pay flow. */
+function HowItWorks({ stepKeys }: { stepKeys: string[] }) {
+  const t = useT();
+  return (
+    <Card style={{ marginTop: spacing.md, gap: spacing.sm, padding: spacing.md }}>
+      <Text style={{ fontSize: font.sm, fontWeight: "800", color: colors.foreground }}>{t("home.howItWorks")}</Text>
+      {stepKeys.map((key, i) => (
+        <View key={key} style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+          <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
+            <Text style={{ fontSize: font.xs, fontWeight: "800", color: colors.primary }}>{i + 1}</Text>
+          </View>
+          <Text style={{ flex: 1, fontSize: font.sm, color: colors.muted }}>{t(key)}</Text>
+        </View>
+      ))}
+    </Card>
   );
 }
 

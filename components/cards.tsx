@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MapPicker } from "@/components/MapPicker";
 import { Avatar, Badge, Card, Stars } from "@/components/ui";
 import { categoryName, fmtDateTime, fmtMoney, priceUnitLabel, relative, statusLabel, titleCase } from "@/lib/format";
@@ -53,8 +53,11 @@ export function ListingPhoto({
   const tint = TYPE_TINT[listing.type];
   if (listing.photo_url) {
     return (
+      // Image is absolutely filled so its intrinsic size never drives layout
+      // height (on native expo-image would otherwise blow the card up to the
+      // photo's natural height); the container's size comes from `style`.
       <View style={[{ backgroundColor: colors.borderSoft, overflow: "hidden" }, style]}>
-        <Image source={listing.photo_url} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+        <Image source={listing.photo_url} style={StyleSheet.absoluteFill} contentFit="cover" />
       </View>
     );
   }
@@ -71,8 +74,10 @@ export function ListingCard({ listing, onPress }: { listing: Listing; onPress: (
   return (
     <Pressable onPress={onPress}>
       <Card style={{ padding: 0, overflow: "hidden" }}>
-        <View style={{ flexDirection: "row" }}>
-          <ListingPhoto listing={l} iconSize={28} style={{ width: 96, height: 96 }} />
+        {/* Row stretches the photo to the full card height (set by the text
+            column) so the image never leaves white space below it. */}
+        <View style={{ flexDirection: "row", alignItems: "stretch", minHeight: 96 }}>
+          <ListingPhoto listing={l} iconSize={28} style={{ width: 96, alignSelf: "stretch" }} />
           <View style={{ flex: 1, padding: spacing.md, gap: 4 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
               <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.foreground, flex: 1 }} numberOfLines={1}>

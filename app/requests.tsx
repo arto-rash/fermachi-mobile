@@ -147,6 +147,11 @@ function RequestCard({ request }: { request: Booking }) {
             <Ionicons name="calendar-outline" size={12} color={colors.muted} /> {fmtDateTime(b.scheduled_for)}
           </Text>
         )}
+        {b.estimated_hectares != null && (
+          <Text style={{ fontSize: font.sm, color: colors.muted }}>
+            <Ionicons name="resize-outline" size={12} color={colors.muted} /> {b.estimated_hectares} {t("common.ha")}
+          </Text>
+        )}
         {b.notes && <Body style={{ color: colors.muted }} numberOfLines={2}>{b.notes}</Body>}
       </View>
 

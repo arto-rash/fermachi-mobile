@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Switch, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MapPicker, type PointResult, type PolygonResult } from "@/components/MapPicker";
 import { Button, Field, Muted } from "@/components/ui";
@@ -49,6 +49,8 @@ export function FarmForm({ farm }: { farm?: Farm }) {
   );
   const [locating, setLocating] = useState(!editing);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Suspend the form's scroll while a finger is on the map so it pans freely.
+  const [mapActive, setMapActive] = useState(false);
 
   // On a new farm, resolve the current location once and drop the marker there.
   useEffect(() => {
@@ -146,6 +148,22 @@ export function FarmForm({ farm }: { farm?: Farm }) {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: () => FarmApi.remove(farm!.id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["farms"] });
+      router.back();
+    },
+    onError: (e) => Alert.alert(t("farms.couldNotDelete"), e instanceof Error ? e.message : t("common.error")),
+  });
+
+  function confirmDelete() {
+    Alert.alert(t("farms.deleteFarm"), t("farms.deleteFarmConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.delete"), style: "destructive", onPress: () => deleteMutation.mutate() },
+    ]);
+  }
+
   function submit() {
     setErrors({});
     const next: Record<string, string> = {};
@@ -164,6 +182,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
+        scrollEnabled={!mapActive}
       >
         <Field label={t("farms.farmName")} placeholder={t("farms.farmNamePlaceholder")} value={name} onChangeText={setName} error={errors.name} required />
 
@@ -193,6 +212,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
               center={center}
               initialBoundary={farm?.boundary ?? null}
               onChange={setPoly}
+              onInteractingChange={setMapActive}
               style={{ height: 340 }}
             />
           ) : (
@@ -201,6 +221,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
               center={center}
               initialPoint={point}
               onChange={setPoint}
+              onInteractingChange={setMapActive}
               style={{ height: 340 }}
             />
           )}
@@ -256,6 +277,17 @@ export function FarmForm({ farm }: { farm?: Farm }) {
           loading={mutation.isPending}
           onPress={submit}
         />
+
+        {editing && (
+          <Button
+            title={t("farms.deleteFarm")}
+            icon="trash-outline"
+            variant="danger"
+            full
+            loading={deleteMutation.isPending}
+            onPress={confirmDelete}
+          />
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );
