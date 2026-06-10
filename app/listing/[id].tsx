@@ -5,7 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListingPhoto, StatusBadge, priceLabel } from "@/components/cards";
 import { Avatar, Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
-import { titleCase } from "@/lib/format";
+import { categoryName, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { DiscoveryApi } from "@/lib/services";
@@ -50,7 +50,7 @@ export default function ListingDetailScreen() {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{l.title}</Text>
               <Text style={{ fontSize: font.sm, color: colors.muted }}>
-                {l.category?.name ?? t(TYPE_LABEL_KEY[l.type])}
+                {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
               </Text>
               <Stars value={l.rating_avg} count={l.rating_count} />
             </View>
@@ -68,7 +68,7 @@ export default function ListingDetailScreen() {
           <Card style={{ gap: 2 }}>
             <SectionHeader>{t("listing.details")}</SectionHeader>
             <InfoRow icon="pricetags-outline" label={t("listing.type")} value={t(TYPE_LABEL_KEY[l.type])} />
-            {l.category && <InfoRow icon="apps-outline" label={t("listing.category")} value={l.category.name} />}
+            {l.category && <InfoRow icon="apps-outline" label={t("listing.category")} value={categoryName(l.category.name, l.category.slug)} />}
             {l.quantity_available != null && (
               <InfoRow icon="cube-outline" label={t("listing.available")} value={`${l.quantity_available}${l.unit ? ` ${l.unit}` : ""}`} />
             )}

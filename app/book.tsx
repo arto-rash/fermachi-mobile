@@ -7,9 +7,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { priceLabel } from "@/components/cards";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { Body, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
+import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
-import { fmtMoney, fmtWeekday } from "@/lib/format";
-import { useT, type Translator } from "@/lib/locale";
+import { categoryName, fmtMoney } from "@/lib/format";
+import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, CatalogApi, DiscoveryApi, FarmApi } from "@/lib/services";
 import type { Category, Farm, Listing, ListingType } from "@/lib/types";
@@ -21,20 +22,12 @@ const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
   goods: "listing.typeGoods",
 };
 
-/** Quick date presets so we don't need a native date picker dependency. */
-function presetDates(t: Translator) {
-  const now = Date.now();
-  const mk = (daysAhead: number, hour: number, label: string) => {
-    const d = new Date(now + daysAhead * 86_400_000);
-    d.setHours(hour, 0, 0, 0);
-    return { iso: d.toISOString(), label, sub: fmtWeekday(d) };
-  };
-  return [
-    mk(1, 8, t("book.tomorrow")),
-    mk(2, 8, t("book.inDays", { n: 2 })),
-    mk(3, 8, t("book.inDays", { n: 3 })),
-    mk(7, 8, t("book.nextWeek")),
-  ];
+/** Sensible default schedule: tomorrow at 08:00, adjustable in the WhenPicker. */
+function defaultWhen(): Date {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  d.setHours(8, 0, 0, 0);
+  return d;
 }
 
 /** Two ways to place an order: book an existing listing, or post an open request. */
@@ -104,14 +97,13 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   });
 
   const farms = useQuery({ queryKey: qk.farms, queryFn: FarmApi.list });
-  const dates = useMemo(() => presetDates(t), [t]);
 
   const [pickedListingId, setPickedListingId] = useState<number | null>(presetListingId);
   const listing: Listing | undefined =
     preListing.data ?? browse.data?.data.find((l) => l.id === pickedListingId);
 
   const [farmId, setFarmId] = useState<number | null>(null);
-  const [scheduledFor, setScheduledFor] = useState<string>(dates[0].iso);
+  const [when, setWhen] = useState<Date>(defaultWhen);
   const [quantity, setQuantity] = useState("1");
   const [hectares, setHectares] = useState("");
   const [notes, setNotes] = useState("");
@@ -138,7 +130,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
       BookingApi.create({
         listing_id: listing!.id,
         farm_id: isGoods ? null : effectiveFarmId,
-        scheduled_for: isGoods ? null : scheduledFor,
+        scheduled_for: isGoods ? null : when.toISOString(),
         quantity: isGoods ? parseFloat(quantity) || 1 : null,
         estimated_hectares: !isGoods && hectares ? parseFloat(hectares) : null,
         notes: notes || null,
@@ -189,7 +181,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
                     key={l.id}
                     active={pickedListingId === l.id}
                     title={l.title}
-                    subtitle={`${l.category?.name ?? t(TYPE_LABEL_KEY[l.type])} · ${priceLabel(l, t)}`}
+                    subtitle={`${categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])} · ${priceLabel(l, t)}`}
                     icon="pricetag-outline"
                     onPress={() => setPickedListingId(l.id)}
                   />
@@ -237,18 +229,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
 
             <View>
               <SectionHeader>{t("book.when")}</SectionHeader>
-              <View style={{ gap: spacing.sm }}>
-                {dates.map((d) => (
-                  <SelectRow
-                    key={d.iso}
-                    active={scheduledFor === d.iso}
-                    title={d.label}
-                    subtitle={`${d.sub} · 08:00`}
-                    icon="calendar-outline"
-                    onPress={() => setScheduledFor(d.iso)}
-                  />
-                ))}
-              </View>
+              <WhenPicker value={when} onChange={setWhen} />
             </View>
 
             {listing.price_unit === "per_hectare" && (
@@ -304,13 +285,12 @@ function PostRequest() {
 
   const categories = useQuery({ queryKey: qk.categories(), queryFn: () => CatalogApi.categories() });
   const farms = useQuery({ queryKey: qk.farms, queryFn: FarmApi.list });
-  const dates = useMemo(() => presetDates(t), [t]);
 
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [locKind, setLocKind] = useState<"farm" | "point">("farm");
   const [farmId, setFarmId] = useState<number | null>(null);
   const [point, setPoint] = useState<PointResult | null>(null);
-  const [scheduledFor, setScheduledFor] = useState<string>(dates[0].iso);
+  const [when, setWhen] = useState<Date>(defaultWhen);
   const [quantity, setQuantity] = useState("1");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -334,7 +314,7 @@ function PostRequest() {
         farm_id: locKind === "farm" ? effectiveFarmId : null,
         location_lat: locKind === "point" ? point?.lat ?? null : null,
         location_lng: locKind === "point" ? point?.lng ?? null : null,
-        scheduled_for: isGoods ? null : scheduledFor,
+        scheduled_for: isGoods ? null : when.toISOString(),
         quantity: isGoods ? parseFloat(quantity) || 1 : null,
         notes: notes || null,
       }),
@@ -383,7 +363,7 @@ function PostRequest() {
                   onPress={() => setCategoryId(c.id)}
                   style={{ backgroundColor: active ? colors.primary : colors.card, borderWidth: 1, borderColor: active ? colors.primary : colors.border, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 }}
                 >
-                  <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{c.name}</Text>
+                  <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
                 </Pressable>
               );
             })}
@@ -448,18 +428,7 @@ function PostRequest() {
           ) : (
             <View>
               <SectionHeader>{t("book.when")}</SectionHeader>
-              <View style={{ gap: spacing.sm }}>
-                {dates.map((d) => (
-                  <SelectRow
-                    key={d.iso}
-                    active={scheduledFor === d.iso}
-                    title={d.label}
-                    subtitle={`${d.sub} · 08:00`}
-                    icon="calendar-outline"
-                    onPress={() => setScheduledFor(d.iso)}
-                  />
-                ))}
-              </View>
+              <WhenPicker value={when} onChange={setWhen} />
             </View>
           )
         )}

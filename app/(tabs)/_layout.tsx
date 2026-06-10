@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, useRouter } from "expo-router";
-import { Pressable, View, Text } from "react-native";
+import { Platform, Pressable, View, Text } from "react-native";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { NotificationApi } from "@/lib/services";
-import { colors, font } from "@/theme";
+import { colors } from "@/theme";
 
 function AiButton() {
   const router = useRouter();
@@ -20,6 +20,22 @@ function AiButton() {
       style={{ marginRight: 18 }}
     >
       <Ionicons name="sparkles-outline" size={23} color={colors.primary} />
+    </Pressable>
+  );
+}
+
+function MessagesButton() {
+  const router = useRouter();
+  const t = useT();
+  return (
+    <Pressable
+      onPress={() => router.push("/(tabs)/messages")}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={t("tabs.messages")}
+      style={{ marginRight: 16 }}
+    >
+      <Ionicons name="chatbubbles-outline" size={23} color={colors.foreground} />
     </Pressable>
   );
 }
@@ -75,6 +91,7 @@ export default function TabsLayout() {
     headerRight: () => (
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <AiButton />
+        <MessagesButton />
         <NotificationBell />
       </View>
     ),
@@ -88,8 +105,16 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
+          // On web the bar reserves a bottom safe-area inset (e.g. the iPhone
+          // home-indicator gap in device emulation), which shows as an empty
+          // white strip. Browsers don't need it — pin a compact flush height.
+          ...(Platform.OS === "web" ? { height: 58, paddingBottom: 6 } : null),
         },
-        tabBarLabelStyle: { fontSize: font.xs, fontWeight: "600" },
+        // 6 tabs share a narrow mobile-web viewport; the web tab bar keeps labels
+        // on one line and ellipsizes overflow ("Ana səhifə" → "Ana sa…"). A smaller
+        // label + tighter item padding lets the longest Azerbaijani labels fit.
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarItemStyle: { paddingHorizontal: 2 },
         ...screen,
       }}
     >
@@ -122,13 +147,9 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="pricetags-outline" size={size} color={color} />,
         }}
       />
-      <Tabs.Screen
-        name="messages"
-        options={{
-          title: t("tabs.messages"),
-          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubbles-outline" size={size} color={color} />,
-        }}
-      />
+      {/* Messages lives in the header (top-right) instead of the bottom bar to
+          keep the tab bar uncrowded on narrow screens; still routable here. */}
+      <Tabs.Screen name="messages" options={{ href: null, title: t("tabs.messages") }} />
       <Tabs.Screen
         name="profile"
         options={{

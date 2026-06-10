@@ -7,7 +7,7 @@ import { Body, Button, Card, EmptyState, ErrorView, LoadingView, Muted, SectionH
 import { StatusBadge } from "@/components/cards";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { fmtDateTime } from "@/lib/format";
+import { categoryName, fmtDateTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, type OpenRequestParams, RequestApi } from "@/lib/services";
@@ -121,7 +121,7 @@ function RequestCard({ request }: { request: Booking }) {
     onError: (e) => Alert.alert(t("requests.couldNotClaim"), e instanceof ApiError ? e.message : t("common.error")),
   });
 
-  const title = b.category?.name ?? (b.kind === "order" ? t("booking.order") : t("booking.booking"));
+  const title = categoryName(b.category?.name, b.category?.slug) || (b.kind === "order" ? t("booking.order") : t("booking.booking"));
 
   return (
     <Card style={{ gap: spacing.sm }}>

@@ -4,7 +4,7 @@ import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { StatusBadge, priceLabel } from "@/components/cards";
 import { ImagePickerField } from "@/components/ImagePickerField";
 import { Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
-import { titleCase } from "@/lib/format";
+import { categoryName, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
@@ -84,7 +84,7 @@ export default function ProviderListingScreen() {
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{l.title}</Text>
-            <Muted>{l.category?.name ?? t(TYPE_LABEL_KEY[l.type])}</Muted>
+            <Muted>{categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}</Muted>
             <View style={{ marginTop: 4 }}><Stars value={l.rating_avg} count={l.rating_count} /></View>
           </View>
           <StatusBadge status={l.status} />

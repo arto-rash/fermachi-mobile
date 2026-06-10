@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { Pressable, Text, View } from "react-native";
 import { MapPicker } from "@/components/MapPicker";
 import { Avatar, Badge, Card, Stars } from "@/components/ui";
-import { fmtDateTime, fmtMoney, priceUnitLabel, relative, statusLabel, titleCase } from "@/lib/format";
+import { categoryName, fmtDateTime, fmtMoney, priceUnitLabel, relative, statusLabel, titleCase } from "@/lib/format";
 import { useT, type Translator } from "@/lib/locale";
 import type { Booking, Conversation, Farm, Listing, User } from "@/lib/types";
 import { colors, font, radius, spacing, statusTone } from "@/theme";
@@ -81,7 +81,7 @@ export function ListingCard({ listing, onPress }: { listing: Listing; onPress: (
               <StatusBadge status={l.status} />
             </View>
             <Text style={{ fontSize: font.sm, color: colors.muted }} numberOfLines={1}>
-              {l.category?.name ?? t(TYPE_LABEL_KEY[l.type])}
+              {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 2 }}>
               <Stars value={l.rating_avg} count={l.rating_count} size={12} />
@@ -116,7 +116,7 @@ export function BookingCard({
   const t = useT();
   const counterparty: User | null | undefined = perspective === "customer" ? b.provider : b.customer;
   const price = b.final_price ?? b.quoted_price;
-  const title = b.listing?.title ?? b.category?.name ?? (b.kind === "order" ? t("booking.order") : t("booking.booking"));
+  const title = b.listing?.title ?? (categoryName(b.category?.name, b.category?.slug) || (b.kind === "order" ? t("booking.order") : t("booking.booking")));
   return (
     <Pressable onPress={onPress}>
       <Card style={{ gap: spacing.sm }}>

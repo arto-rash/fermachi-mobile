@@ -12,6 +12,17 @@ const LOCALE_TAGS: Record<Locale, string> = {
   ru: "ru-RU",
 };
 
+// Currency symbols we render ourselves. Engine Intl support for the AZN symbol
+// (₼) under the az locale is unreliable (some runtimes fall back to the "AZN"
+// code), so we format the number with Intl and append the symbol explicitly.
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  AZN: "₼",
+  USD: "$",
+  EUR: "€",
+  RUB: "₽",
+  TRY: "₺",
+};
+
 let LOCALE_TAG = LOCALE_TAGS.az;
 let activeLocale: Locale = "az";
 
@@ -21,21 +32,86 @@ export function setFormatLocale(locale: Locale): void {
   LOCALE_TAG = LOCALE_TAGS[locale] ?? LOCALE_TAGS.az;
 }
 
+// Backend category names come from the API in Azerbaijani only (one `name`
+// column + a stable English `slug`). Translate by slug for en/ru; az falls
+// through to the API name. Keyed slugs come from the backend CatalogSeeder.
+const CATEGORY_NAMES: Partial<Record<Locale, Record<string, string>>> = {
+  en: {
+    tractor: "Tractor",
+    harvester: "Combine harvester",
+    drone: "Agri-drone",
+    "sprayer-rig": "Sprayer rig",
+    irrigation: "Irrigation equipment",
+    plowing: "Plowing",
+    harrowing: "Harrowing",
+    planting: "Planting",
+    spraying: "Spraying",
+    harvesting: "Harvesting",
+    baling: "Baling",
+    transport: "Transport",
+    agronomy: "Agronomy consulting",
+    veterinary: "Veterinary service",
+    "soil-testing": "Soil testing",
+    "labor-crew": "Labor crew",
+    seed: "Seeds",
+    fertilizer: "Fertilizer",
+    feed: "Animal feed",
+    produce: "Grain & produce",
+    livestock: "Livestock",
+  },
+  ru: {
+    tractor: "Трактор",
+    harvester: "Комбайн",
+    drone: "Агродрон",
+    "sprayer-rig": "Опрыскиватель",
+    irrigation: "Поливочное оборудование",
+    plowing: "Вспашка",
+    harrowing: "Боронование",
+    planting: "Посев",
+    spraying: "Опрыскивание",
+    harvesting: "Уборка урожая",
+    baling: "Тюкование",
+    transport: "Перевозка",
+    agronomy: "Консультация агронома",
+    veterinary: "Ветеринарные услуги",
+    "soil-testing": "Анализ почвы",
+    "labor-crew": "Рабочая бригада",
+    seed: "Семена",
+    fertilizer: "Удобрения",
+    feed: "Корм для животных",
+    produce: "Зерно и урожай",
+    livestock: "Скот",
+  },
+};
+
+/**
+ * Localize a backend category name (stored in Azerbaijani) by its stable slug,
+ * following the active locale. Falls back to the API name for az or any slug we
+ * don't have a translation for. Returns "" when no name is given so callers can
+ * `|| fallback`.
+ */
+export function categoryName(name: string | null | undefined, slug: string | null | undefined): string {
+  if (!name) return "";
+  if (!slug) return name;
+  return CATEGORY_NAMES[activeLocale]?.[slug] ?? name;
+}
+
 export function fmtMoney(
   amount: number | null | undefined,
   currency: string | null | undefined = DEFAULT_CURRENCY,
 ): string {
   if (amount === null || amount === undefined) return "—";
   const ccy = (currency || DEFAULT_CURRENCY).toUpperCase();
+  let num: string;
   try {
-    return new Intl.NumberFormat(LOCALE_TAG, {
-      style: "currency",
-      currency: ccy,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    num = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 0 }).format(amount);
   } catch {
-    return `${ccy} ${amount.toFixed(0)}`;
+    num = amount.toFixed(0);
   }
+  const sym = CURRENCY_SYMBOLS[ccy];
+  // az/ru put the symbol after the amount ("80 ₼"); fall back to the ISO code
+  // before the amount for currencies we don't carry a symbol for.
+  return sym ? `${num} ${sym}` : `${ccy} ${num}`;
 }
 
 export function fmtCompactMoney(
@@ -50,40 +126,63 @@ export function fmtCompactMoney(
   return `${amount} ${sym}`;
 }
 
+// We format month/weekday names ourselves rather than via Intl: the runtime's
+// `az` locale data is incomplete (months render as "M06", weekdays fall back to
+// English), so toLocaleDateString produced ugly mixed output like
+// "M06 11, Thu 11:40". These tables keep dates correct on every engine.
+const MONTHS_LONG: Record<Locale, string[]> = {
+  az: ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  ru: ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"],
+};
+const MONTHS_SHORT: Record<Locale, string[]> = {
+  az: ["Yan", "Fev", "Mar", "Apr", "May", "İyun", "İyul", "Avq", "Sen", "Okt", "Noy", "Dek"],
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  ru: ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"],
+};
+// Short weekday names, indexed by Date.getDay() (0 = Sunday).
+const WEEKDAYS_SHORT: Record<Locale, string[]> = {
+  az: ["B.", "B.E", "Ç.A", "Ç.", "C.A", "C.", "Ş."],
+  en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  ru: ["вс", "пн", "вт", "ср", "чт", "пт", "сб"],
+};
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+const monthShort = (d: Date) => MONTHS_SHORT[activeLocale][d.getMonth()];
+const monthLong = (d: Date) => MONTHS_LONG[activeLocale][d.getMonth()];
+const hhmm = (d: Date) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
 export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleDateString(LOCALE_TAG, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  const d = new Date(iso);
+  return `${pad2(d.getDate())} ${monthShort(d)} ${d.getFullYear()}`;
 }
 
-/** "Mon 12 Jun" style — weekday + day + month, in the active locale. */
-export function fmtWeekday(date: Date): string {
-  return date.toLocaleDateString(LOCALE_TAG, {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  });
+/** Calendar header, e.g. "İyun 2026" — month name + year in the active locale. */
+export function fmtMonthYear(date: Date): string {
+  return `${monthLong(date)} ${date.getFullYear()}`;
+}
+
+/** Short weekday labels, Monday-first, in the active locale (for a calendar grid). */
+export function weekdayLabels(): string[] {
+  const w = WEEKDAYS_SHORT[activeLocale];
+  return [w[1], w[2], w[3], w[4], w[5], w[6], w[0]];
+}
+
+/** Compact "day month, HH:MM" summary for the picker trigger. */
+export function fmtWhenSummary(date: Date): string {
+  return `${date.getDate()} ${monthLong(date)}, ${hhmm(date)}`;
 }
 
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString(LOCALE_TAG, {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const d = new Date(iso);
+  return `${pad2(d.getDate())} ${monthShort(d)}, ${hhmm(d)}`;
 }
 
 export function fmtTime(iso: string | null | undefined): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleTimeString(LOCALE_TAG, {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return hhmm(new Date(iso));
 }
 
 const RELATIVE_STRINGS: Record<
@@ -133,17 +232,20 @@ export function statusLabel(status?: string | null): string {
   return titleCase(status.replace(/_/g, " "));
 }
 
-/** Short suffix for a listing/booking price unit, e.g. "/ha", "/hr". */
+// Localized price-unit suffixes. Kept here (not in the i18n dict) so the plain
+// formatter helpers stay hook-free — callers like cards.tsx render these without
+// a translator. Follows the active locale set via setFormatLocale().
+const PRICE_UNIT_LABELS: Record<Locale, Record<string, string>> = {
+  az: { per_hour: "/saat", per_day: "/gün", per_hectare: "/ha", per_trip: "/reys", per_item: "/ədəd", per_kg: "/kq" },
+  en: { per_hour: "/hr", per_day: "/day", per_hectare: "/ha", per_trip: "/trip", per_item: "/item", per_kg: "/kg" },
+  ru: { per_hour: "/час", per_day: "/день", per_hectare: "/га", per_trip: "/рейс", per_item: "/шт", per_kg: "/кг" },
+};
+
+/** Short suffix for a listing/booking price unit, e.g. "/ha", "/saat". */
 export function priceUnitLabel(unit?: string | null): string {
-  switch (unit) {
-    case "per_hour": return "/hr";
-    case "per_day": return "/day";
-    case "per_hectare": return "/ha";
-    case "per_trip": return "/trip";
-    case "per_item": return "/item";
-    case "per_kg": return "/kg";
-    default: return "";
-  }
+  if (!unit) return "";
+  const table = PRICE_UNIT_LABELS[activeLocale] ?? PRICE_UNIT_LABELS.az;
+  return table[unit] ?? PRICE_UNIT_LABELS.az[unit] ?? "";
 }
 
 /** Distance helper for showing "x km away" when the API didn't compute it. */

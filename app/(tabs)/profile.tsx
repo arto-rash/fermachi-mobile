@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { Avatar, Body, Button, Card, InfoRow, Muted, SectionHeader, Stars } from "@/components/ui";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale";
@@ -82,7 +82,7 @@ export default function ProfileScreen() {
         <LinkRow
           icon="globe-outline"
           label={t("profile.openWebDashboard")}
-          onPress={() => Linking.openURL(API_BASE.replace(":8000", ":3000")).catch(() => undefined)}
+          onPress={() => Linking.openURL(WEB_BASE).catch(() => undefined)}
         />
       </Card>
 

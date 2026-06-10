@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImagePickerField } from "@/components/ImagePickerField";
 import { Button, Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
-import { priceUnitLabel } from "@/lib/format";
+import { categoryName, priceUnitLabel } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, ProviderApi } from "@/lib/services";
@@ -170,7 +170,7 @@ export default function NewListingScreen() {
                     paddingHorizontal: 14,
                   }}
                 >
-                  <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{c.name}</Text>
+                  <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
                 </Pressable>
               );
             })}

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { fmtDateTime, fmtMoney } from "@/lib/format";
+import { categoryName, fmtDateTime, fmtMoney } from "@/lib/format";
 import { useT, type Translator } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, MessagingApi } from "@/lib/services";
@@ -98,7 +98,7 @@ export default function BookingDetailScreen() {
   }
 
   const tone = toneStyles[statusTone(b.status)];
-  const headerTitle = b.listing?.title ?? b.category?.name ?? (isOrder ? t("booking.order") : t("booking.booking"));
+  const headerTitle = b.listing?.title ?? (categoryName(b.category?.name, b.category?.slug) || (isOrder ? t("booking.order") : t("booking.booking")));
 
   return (
     <View style={{ flex: 1 }}>
@@ -128,7 +128,7 @@ export default function BookingDetailScreen() {
         {/* Details */}
         <Card style={{ gap: 2 }}>
           <SectionHeader>{isOrder ? t("booking.orderDetails") : t("booking.jobDetails")}</SectionHeader>
-          {b.category && <InfoRow icon="apps-outline" label={t("booking.category")} value={b.category.name} />}
+          {b.category && <InfoRow icon="apps-outline" label={t("booking.category")} value={categoryName(b.category.name, b.category.slug)} />}
           {b.quantity != null && <InfoRow icon="cube-outline" label={t("booking.quantity")} value={String(b.quantity)} />}
           {b.unit_price != null && <InfoRow icon="pricetag-outline" label={t("booking.unitPrice")} value={fmtMoney(b.unit_price, b.currency)} />}
           {b.farm && <InfoRow icon="map-outline" label={t("booking.farm")} value={b.farm.name} />}
@@ -167,7 +167,7 @@ export default function BookingDetailScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>{b.listing.title}</Text>
-                  <Muted>{b.listing.category?.name ?? t(TYPE_LABEL_KEY[b.listing.type])}</Muted>
+                  <Muted>{categoryName(b.listing.category?.name, b.listing.category?.slug) || t(TYPE_LABEL_KEY[b.listing.type])}</Muted>
                 </View>
                 <Ionicons name="chevron-forward" size={18} color={colors.muted} />
               </View>

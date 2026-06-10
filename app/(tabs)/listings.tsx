@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { StatusBadge, priceLabel } from "@/components/cards";
 import { Card, EmptyState, ErrorView, LoadingView, Muted, Stars } from "@/components/ui";
+import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
@@ -87,7 +88,7 @@ function ProviderListingCard({ listing, onPress }: { listing: Listing; onPress: 
             <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.foreground }} numberOfLines={1}>
               {l.title}
             </Text>
-            <Muted>{l.category?.name ?? t(TYPE_LABEL_KEY[l.type])}</Muted>
+            <Muted>{categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}</Muted>
           </View>
           <StatusBadge status={l.status} />
         </View>

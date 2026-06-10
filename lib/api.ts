@@ -44,6 +44,26 @@ function resolveBaseUrl(): string {
 
 export const API_BASE = resolveBaseUrl();
 
+/**
+ * Resolve the companion web dashboard URL from the API base.
+ *
+ * Precedence:
+ *   1. EXPO_PUBLIC_WEB_BASE_URL env var (set in .env / EAS)
+ *   2. Derive from API_BASE:
+ *      - production:  https://api.fermachi.com  -> https://app.fermachi.com
+ *      - local dev:   http://localhost:8000      -> http://localhost:3000
+ *        (also covers 10.0.2.2 / LAN IP forms)
+ */
+function resolveWebUrl(apiBase: string): string {
+  const fromEnv = process.env.EXPO_PUBLIC_WEB_BASE_URL;
+  if (fromEnv) return fromEnv.replace(/\/$/, "");
+  return apiBase
+    .replace(/\/\/api\./, "//app.") // api.fermachi.com -> app.fermachi.com
+    .replace(":8000", ":3000"); // dev API port -> web dev port
+}
+
+export const WEB_BASE = resolveWebUrl(API_BASE);
+
 export class ApiError extends Error {
   status: number;
   body: unknown;

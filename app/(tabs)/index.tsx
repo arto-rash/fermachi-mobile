@@ -6,7 +6,7 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { BookingCard, ListingCard } from "@/components/cards";
 import { Body, Card, EmptyState, ErrorView, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { fmtMoney } from "@/lib/format";
+import { categoryName, fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, CatalogApi, DiscoveryApi } from "@/lib/services";
@@ -161,7 +161,7 @@ function BuyHome() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm, paddingVertical: 2 }}>
         <Chip label={t("common.all")} active={categoryId === null} onPress={() => setCategoryId(null)} />
         {categories.data?.map((c: Category) => (
-          <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+          <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
         ))}
       </ScrollView>
 

@@ -5,6 +5,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "rea
 import { ListingCard } from "@/components/cards";
 import { EmptyState, ErrorView, Field, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, DiscoveryApi } from "@/lib/services";
@@ -76,7 +77,7 @@ export default function DiscoverScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: spacing.sm }}>
           <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
           {categories.data?.map((c: Category) => (
-            <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+            <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
           ))}
         </ScrollView>
       </View>
