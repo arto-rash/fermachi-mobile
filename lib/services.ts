@@ -50,6 +50,19 @@ export const AuthApi = {
     const r = await http.get<Envelope<User>>("/auth/me");
     return r.data.data;
   },
+  async updateProfile(body: Partial<{
+    name: string;
+    phone: string | null;
+    country: string | null;
+    region: string | null;
+    home_lat: number | null;
+    home_lng: number | null;
+    /** App language — drives the language of server-sent notifications/push. */
+    locale: string;
+  }>) {
+    const r = await http.patch<Envelope<User>>("/auth/profile", body);
+    return r.data.data;
+  },
   async logout() {
     await http.post("/auth/logout");
   },
@@ -140,6 +153,8 @@ export interface CreateBookingBody {
   farm_id?: number | null;
   scheduled_for?: string | null; // ISO
   quantity?: number | null;
+  /** Goods orders: pickup (default, free) | seller_delivery (fee proposed by seller). */
+  delivery_method?: "pickup" | "seller_delivery" | null;
   estimated_hectares?: number | null;
   estimated_hours?: number | null;
   location_lat?: number | null;
@@ -177,19 +192,36 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/claim`, body);
     return r.data.data;
   },
-  /** Propose (or counter-propose) a price; voids any prior agreement. */
-  async proposePrice(id: number, price: number) {
-    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/propose-price`, { price });
+  /** Propose (or counter-propose) new terms — a price, a new time, or both.
+   *  Voids any prior agreement until the other side agrees. */
+  async proposePrice(
+    id: number,
+    body: { price?: number | null; scheduled_for?: string | null; delivery_fee?: number | null },
+  ) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/propose-price`, body);
     return r.data.data;
   },
-  /** Agree to the counterparty's current proposal — locks the deal. */
+  /** Agree to the counterparty's current proposal — locks the price and applies
+   *  any proposed new time. */
   async agreePrice(id: number) {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/agree-price`, {});
     return r.data.data;
   },
+  /** Provider backs out before work starts: an open request reopens for others,
+   *  a direct booking is declined. */
+  async withdraw(id: number, reason?: string) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/withdraw`, { reason });
+    return r.data.data;
+  },
   async accept(
     id: number,
-    body: { operator_id?: number | null; quoted_price?: number | null; scheduled_for?: string | null } = {},
+    body: {
+      operator_id?: number | null;
+      quoted_price?: number | null;
+      scheduled_for?: string | null;
+      /** Seller-delivery fee proposal (goods orders) — needs buyer consent. */
+      delivery_fee?: number | null;
+    } = {},
   ) {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/accept`, body);
     return r.data.data;

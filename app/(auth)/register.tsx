@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -14,7 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandMark } from "@/components/Brand";
 import { Button, Card, Field, Muted } from "@/components/ui";
-import { ApiError } from "@/lib/api";
+import { ApiError, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useLocale, useT } from "@/lib/locale";
 import { localizedCountries, DEFAULT_COUNTRY, countryName } from "@/lib/countries";
@@ -159,6 +160,25 @@ export default function RegisterScreen() {
           />
           {topError && <Text style={{ color: colors.danger, fontSize: font.sm }}>{topError}</Text>}
           <Button title={t("auth.createAccount")} onPress={onSubmit} loading={submitting} full />
+
+          {/* Consent: creating an account implies accepting the legal terms. */}
+          <Text style={{ fontSize: font.xs, color: colors.muted, textAlign: "center", lineHeight: 17 }}>
+            {t("legal.agreePrefix")}{" "}
+            <Text
+              style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }}
+              onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}
+            >
+              {t("legal.terms")}
+            </Text>{" "}
+            {t("legal.agreeAnd")}{" "}
+            <Text
+              style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }}
+              onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
+            >
+              {t("legal.privacy")}
+            </Text>
+            {t("legal.agreeSuffix")}
+          </Text>
         </Card>
 
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>

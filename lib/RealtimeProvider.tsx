@@ -1,11 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
-import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { useAuth } from "./auth";
-import { configurePushHandler, registerForPush } from "./push";
+import { useLocale } from "./locale";
+import { addNotificationTapListener, configurePushHandler, registerForPush } from "./push";
 import { qk } from "./query";
 import { connectRealtime, disconnectRealtime } from "./realtime";
+import { AuthApi } from "./services";
 
 // Foreground push display config — set once at module load.
 configurePushHandler();
@@ -20,6 +21,7 @@ configurePushHandler();
  */
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const { token, user } = useAuth();
+  const { locale } = useLocale();
   const qc = useQueryClient();
   const router = useRouter();
 
@@ -28,17 +30,21 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     if (token && user) registerForPush();
   }, [token, user]);
 
-  // Tapping a push/system notification deep-links to the right screen.
+  // Keep the server's stored locale in sync with the app language, so
+  // notifications + push arrive in the language the user actually uses.
   useEffect(() => {
-    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-      const data = response.notification.request.content.data as {
-        type?: string;
-        booking_id?: number;
-      };
+    if (token && user && user.locale !== locale) {
+      AuthApi.updateProfile({ locale }).catch(() => undefined);
+    }
+  }, [token, user, locale]);
+
+  // Tapping a push/system notification deep-links to the right screen.
+  // No-op in Expo Go (expo-notifications isn't loaded there).
+  useEffect(() => {
+    return addNotificationTapListener((data) => {
       if (data?.type === "open_request") router.push("/requests");
       else if (data?.booking_id) router.push(`/booking/${data.booking_id}`);
     });
-    return () => sub.remove();
   }, [router]);
 
   useEffect(() => {

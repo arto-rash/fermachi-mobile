@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
+import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { categoryName, fmtDateTime, fmtMoney } from "@/lib/format";
@@ -20,7 +21,7 @@ const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
   goods: "listing.typeGoods",
 };
 
-type Panel = null | "accept" | "complete" | "review" | "pay" | "cancel" | "propose";
+type Panel = null | "accept" | "complete" | "review" | "pay" | "cancel" | "propose" | "withdraw";
 
 export default function BookingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -75,19 +76,32 @@ export default function BookingDetailScreen() {
 
   // Price negotiation state: both sides must lock the price before work starts.
   const agreed = b.agreed_price != null;
-  const negotiable = !!b.provider && ["pending", "accepted", "scheduled"].includes(b.status);
+  const expired = !!b.is_expired;
+  const negotiable = !!b.provider && !expired && ["pending", "accepted", "scheduled"].includes(b.status);
   const proposedByMe = b.price_proposed_by != null && b.price_proposed_by === user?.id;
 
-  // Customers can cancel while pending; after acceptance only up to 6h before the start.
+  // Jobs may start at most 2h before their scheduled time (server-enforced).
+  const startWindowOpen =
+    b.scheduled_for == null ||
+    Date.now() >= new Date(b.scheduled_for).getTime() - 2 * 3_600_000;
+
+  // Cancelling is free while pending or before the free-cancel deadline;
+  // later it's still possible but a fee applies (warned in the panel).
   const cancelDeadlinePassed =
     b.status !== "pending" && b.cancellable_until != null && new Date(b.cancellable_until).getTime() < Date.now();
-  const canCancel = !terminal && b.status !== "in_progress" && !cancelDeadlinePassed;
+  const canCancel = !terminal && b.status !== "in_progress";
+
+  // A cancelled booking with an unpaid late-cancellation fee is payable.
+  const owesCancelFee = b.status === "cancelled" && (b.cancellation_fee ?? 0) > 0 && !b.is_paid;
 
   // Which actions are available?
   const actions: { id: string; label: string; icon: keyof typeof Ionicons.glyphMap; variant?: "primary" | "outline" | "danger"; onPress: () => void }[] = [];
 
   if (isCustomer) {
     if (canCancel) actions.push({ id: "cancel", label: isOrder ? t("booking.cancelOrder") : t("booking.cancelRequest"), icon: "close-circle-outline", variant: "danger", onPress: () => setPanel("cancel") });
+    if (owesCancelFee) {
+      actions.push({ id: "pay", label: t("booking.payCancellationFee"), icon: "card-outline", onPress: () => setPanel("pay") });
+    }
     if (b.status === "completed") {
       // One-shot actions disappear once done — no paying or rating twice.
       if (!b.is_paid) actions.push({ id: "pay", label: t("booking.payNow"), icon: "card-outline", onPress: () => setPanel("pay") });
@@ -95,28 +109,40 @@ export default function BookingDetailScreen() {
     }
   }
   if (isProvider && !isCustomer) {
-    if (b.status === "pending") {
+    if (b.status === "pending" && !expired) {
       actions.push({ id: "accept", label: t("booking.accept"), icon: "checkmark-circle-outline", onPress: () => setPanel("accept") });
+    }
+    if (b.status === "pending") {
       actions.push({ id: "decline", label: t("booking.decline"), icon: "close-circle-outline", variant: "danger", onPress: () => setPanel("cancel") });
     }
     // Orders go straight from accepted to completed; bookings have a start step.
-    // Neither can happen until the price is agreed.
-    if (!isOrder && agreed && (b.status === "accepted" || b.status === "scheduled")) {
+    // Neither can happen until the price is agreed, and a job only starts
+    // close to its scheduled time.
+    if (!isOrder && agreed && startWindowOpen && (b.status === "accepted" || b.status === "scheduled")) {
       actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
     }
     if ((b.status === "in_progress" || (isOrder && (b.status === "accepted" || b.status === "scheduled"))) && agreed) {
       actions.push({ id: "complete", label: isOrder ? t("booking.markFulfilled") : t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
+    }
+    // A provider may back out before work starts.
+    if ((isOrder && b.status === "accepted") || (!isOrder && (b.status === "accepted" || b.status === "scheduled"))) {
+      actions.push({ id: "withdraw", label: t("booking.withdraw"), icon: "exit-outline", variant: "danger", onPress: () => setPanel("withdraw") });
     }
     if (b.status === "completed" && !b.has_my_review) {
       actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
     }
   }
   if (isOperator && !isProvider) {
-    if (agreed && (b.status === "accepted" || b.status === "scheduled")) actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
+    if (agreed && startWindowOpen && (b.status === "accepted" || b.status === "scheduled")) actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
     if (b.status === "in_progress") actions.push({ id: "complete", label: t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
   }
 
-  const tone = toneStyles[statusTone(b.status)];
+  // Provider/operator is ready but the start window hasn't opened yet — explain.
+  const showStartWindowHint =
+    (isProvider || isOperator) && !isOrder && agreed && !startWindowOpen &&
+    (b.status === "accepted" || b.status === "scheduled");
+
+  const tone = toneStyles[expired ? "red" : statusTone(b.status)];
   const headerTitle = b.listing?.title ?? (categoryName(b.category?.name, b.category?.slug) || (isOrder ? t("booking.order") : t("booking.booking")));
 
   return (
@@ -129,8 +155,12 @@ export default function BookingDetailScreen() {
             <Ionicons name={statusIcon(b.status)} size={24} color={tone.fg} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: font.lg, fontWeight: "800", color: tone.fg }}>{statusHeadline(b, t)}</Text>
-            <Text style={{ fontSize: font.sm, color: tone.fg, opacity: 0.85 }}>{headerTitle}</Text>
+            <Text style={{ fontSize: font.lg, fontWeight: "800", color: tone.fg }}>
+              {expired ? t("booking.expired") : statusHeadline(b, t)}
+            </Text>
+            <Text style={{ fontSize: font.sm, color: tone.fg, opacity: 0.85 }}>
+              {expired ? t("booking.expiredHint") : headerTitle}
+            </Text>
           </View>
         </View>
 
@@ -156,6 +186,12 @@ export default function BookingDetailScreen() {
                 ) : (
                   <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.muted }}>{t("booking.noPriceYet")}</Text>
                 )}
+                {/* Delivery fee makes the total differ from the goods price. */}
+                {b.total_due != null && price != null && b.total_due !== price && b.status !== "cancelled" && (
+                  <Muted>
+                    {t("booking.totalDue")}: {fmtMoney(b.total_due, b.currency)}
+                  </Muted>
+                )}
               </View>
               <Ionicons
                 name={b.final_price != null || agreed ? "checkmark-circle" : "cash-outline"}
@@ -169,6 +205,21 @@ export default function BookingDetailScreen() {
                 {t("booking.priceAgreedOn")}
                 {b.price_agreed_at ? ` · ${fmtDateTime(b.price_agreed_at)}` : ""}
               </Muted>
+            )}
+
+            {/* Provider/operator sees their take-home after commission. */}
+            {(isProvider || isOperator) && b.provider_net != null && (b.cancellation_fee ?? 0) === 0 && (
+              <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, gap: 2 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Muted>{t("booking.youReceive")}</Muted>
+                  <Text style={{ fontSize: font.md, fontWeight: "800", color: colors.green }}>
+                    {fmtMoney(b.provider_net, b.currency)}
+                  </Text>
+                </View>
+                <Muted style={{ fontSize: font.xs }}>
+                  {t("booking.commissionNote", { rate: Math.round((b.commission_rate ?? 0.05) * 100) })}
+                </Muted>
+              </View>
             )}
 
             {/* Done-state chips: settled bill / review already left */}
@@ -186,6 +237,16 @@ export default function BookingDetailScreen() {
                     <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.amber }}>{t("booking.reviewed")}</Text>
                   </View>
                 )}
+              </View>
+            )}
+
+            {/* A pending schedule-change proposal — applied when the other side agrees. */}
+            {b.proposed_scheduled_for != null && b.final_price == null && negotiable && (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Ionicons name="calendar-outline" size={15} color={colors.amber} />
+                <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.amber }}>
+                  {t("booking.proposedNewTime")}: {fmtDateTime(b.proposed_scheduled_for)}
+                </Text>
               </View>
             )}
 
@@ -222,13 +283,23 @@ export default function BookingDetailScreen() {
           {b.unit_price != null && <InfoRow icon="pricetag-outline" label={t("booking.unitPrice")} value={fmtMoney(b.unit_price, b.currency)} />}
           {b.farm && <InfoRow icon="map-outline" label={t("booking.farm")} value={b.farm.name} />}
           {b.farm?.size_hectares != null && <InfoRow icon="expand-outline" label={t("booking.farmSize")} value={`${b.farm.size_hectares} ${t("common.ha")}`} />}
+          {isOrder && b.delivery_method && (
+            <InfoRow
+              icon={b.delivery_method === "pickup" ? "walk-outline" : "car-outline"}
+              label={t("booking.delivery")}
+              value={b.delivery_method === "pickup" ? t("booking.deliveryPickup") : t("booking.deliverySeller")}
+            />
+          )}
+          {isOrder && b.delivery_method === "seller_delivery" && b.delivery_fee != null && (
+            <InfoRow icon="cash-outline" label={t("booking.deliveryFee")} value={fmtMoney(b.delivery_fee, b.currency)} />
+          )}
+          {(b.cancellation_fee ?? 0) > 0 && (
+            <InfoRow icon="alert-circle-outline" label={t("booking.cancellationFee")} value={fmtMoney(b.cancellation_fee, b.currency)} />
+          )}
           {b.location?.address && <InfoRow icon="location-outline" label={t("booking.address")} value={b.location.address} />}
           {!isOrder && <InfoRow icon="calendar-outline" label={t("booking.scheduled")} value={fmtDateTime(b.scheduled_for)} />}
           {isCustomer && !terminal && b.status !== "pending" && b.status !== "in_progress" && b.cancellable_until != null && (
-            <InfoRow icon="alarm-outline" label={t("booking.cancelDeadline")} value={fmtDateTime(b.cancellable_until)} />
-          )}
-          {isCustomer && !terminal && b.status !== "in_progress" && cancelDeadlinePassed && (
-            <Body style={{ color: colors.danger, fontSize: font.sm, marginTop: 2 }}>{t("booking.cancelTooLate")}</Body>
+            <InfoRow icon="alarm-outline" label={t("booking.freeCancelUntil")} value={fmtDateTime(b.cancellable_until)} />
           )}
           {b.estimated_hectares != null && <InfoRow icon="resize-outline" label={t("booking.estSize")} value={`${b.estimated_hectares} ${t("common.ha")}`} />}
           {b.actual_hectares != null && <InfoRow icon="checkmark-outline" label={t("booking.actualSize")} value={`${b.actual_hectares} ${t("common.ha")}`} />}
@@ -312,6 +383,9 @@ export default function BookingDetailScreen() {
             gap: spacing.sm,
           }}
         >
+          {showStartWindowHint && (
+            <Muted style={{ textAlign: "center", fontSize: font.xs }}>{t("booking.startWindowHint")}</Muted>
+          )}
           {actions.map((a) => (
             <Button key={a.id} title={a.label} icon={a.icon} variant={a.variant ?? "primary"} full loading={a.id === "start" && startMutation.isPending} onPress={a.onPress} />
           ))}
@@ -332,6 +406,7 @@ function ActionPanels({ panel, booking, onClose, onDone }: { panel: Panel; booki
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.sm }} />
         {panel === "accept" && <AcceptPanel booking={booking} onClose={onClose} onDone={onDone} />}
         {panel === "propose" && <ProposePanel booking={booking} onClose={onClose} onDone={onDone} />}
+        {panel === "withdraw" && <WithdrawPanel booking={booking} onClose={onClose} onDone={onDone} />}
         {panel === "complete" && <CompletePanel booking={booking} onClose={onClose} onDone={onDone} />}
         {panel === "review" && <ReviewPanel booking={booking} onClose={onClose} onDone={onDone} />}
         {panel === "pay" && <PayPanel booking={booking} onClose={onClose} onDone={onDone} />}
@@ -348,12 +423,18 @@ function PanelTitle({ children }: { children: React.ReactNode }) {
 function AcceptPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
   const t = useT();
   const [quote, setQuote] = useState(booking.quoted_price != null ? String(booking.quoted_price) : "");
+  // Seller-delivery orders: the seller proposes the delivery fee here.
+  const sellerDelivers = booking.kind === "order" && booking.delivery_method === "seller_delivery";
+  const [deliveryFee, setDeliveryFee] = useState(
+    booking.delivery_fee != null ? String(booking.delivery_fee) : "",
+  );
   const [err, setErr] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: () =>
       BookingApi.accept(booking.id, {
         quoted_price: quote ? parseFloat(quote) : null,
+        delivery_fee: sellerDelivers && deliveryFee ? parseFloat(deliveryFee) : null,
       }),
     onSuccess: () => {
       onDone();
@@ -367,6 +448,15 @@ function AcceptPanel({ booking, onClose, onDone }: { booking: Booking; onClose: 
       <PanelTitle>{booking.kind === "order" ? t("booking.acceptOrder") : t("booking.acceptRequest")}</PanelTitle>
       <Muted>{t("booking.setQuoteHint")}</Muted>
       <Field label={t("booking.quotedPriceAzn")} placeholder={t("common.optional")} keyboardType="decimal-pad" value={quote} onChangeText={setQuote} />
+      {sellerDelivers && (
+        <Field
+          label={t("booking.deliveryFeeAzn")}
+          placeholder={t("common.optional")}
+          keyboardType="decimal-pad"
+          value={deliveryFee}
+          onChangeText={setDeliveryFee}
+        />
+      )}
       {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
       <Button title={t("booking.accept")} icon="checkmark" full loading={mutation.isPending} onPress={() => mutation.mutate()} />
     </>
@@ -376,10 +466,23 @@ function AcceptPanel({ booking, onClose, onDone }: { booking: Booking; onClose: 
 function ProposePanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
   const t = useT();
   const [price, setPrice] = useState(booking.quoted_price != null ? String(booking.quoted_price) : "");
+  // Optionally bundle a new time into the same proposal (rescheduling needs
+  // the other side's consent — same as the price).
+  const [changeTime, setChangeTime] = useState(false);
+  const [when, setWhen] = useState<Date>(() =>
+    booking.scheduled_for ? new Date(booking.scheduled_for) : new Date(Date.now() + 86_400_000),
+  );
   const [err, setErr] = useState<string | null>(null);
 
+  const isOrder = booking.kind === "order";
+  const canSubmit = (!!price && parseFloat(price) > 0) || changeTime;
+
   const mutation = useMutation({
-    mutationFn: () => BookingApi.proposePrice(booking.id, parseFloat(price)),
+    mutationFn: () =>
+      BookingApi.proposePrice(booking.id, {
+        price: price ? parseFloat(price) : undefined,
+        scheduled_for: changeTime ? when.toISOString() : undefined,
+      }),
     onSuccess: () => {
       onDone();
       onClose();
@@ -391,9 +494,48 @@ function ProposePanel({ booking, onClose, onDone }: { booking: Booking; onClose:
     <>
       <PanelTitle>{t("booking.proposePriceTitle")}</PanelTitle>
       <Muted>{t("booking.proposePriceHint")}</Muted>
-      <Field label={t("booking.priceAzn")} placeholder={t("booking.finalPricePlaceholder")} keyboardType="decimal-pad" value={price} onChangeText={setPrice} required />
+      <Field label={t("booking.priceAzn")} placeholder={t("booking.finalPricePlaceholder")} keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
+      {!isOrder && (
+        <>
+          <Pressable
+            onPress={() => setChangeTime((v) => !v)}
+            style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}
+          >
+            <Ionicons name={changeTime ? "checkbox" : "square-outline"} size={22} color={colors.primary} />
+            <Text style={{ fontSize: font.base, fontWeight: "600", color: colors.foreground }}>
+              {t("booking.changeTimeToo")}
+            </Text>
+          </Pressable>
+          {changeTime && <WhenPicker value={when} onChange={setWhen} />}
+        </>
+      )}
       {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
-      <Button title={t("booking.proposePrice")} icon="swap-horizontal" full disabled={!price || !(parseFloat(price) > 0)} loading={mutation.isPending} onPress={() => mutation.mutate()} />
+      <Button title={t("booking.proposePrice")} icon="swap-horizontal" full disabled={!canSubmit} loading={mutation.isPending} onPress={() => mutation.mutate()} />
+    </>
+  );
+}
+
+function WithdrawPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
+  const t = useT();
+  const [reason, setReason] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: () => BookingApi.withdraw(booking.id, reason || undefined),
+    onSuccess: () => {
+      onDone();
+      onClose();
+    },
+    onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.couldNotWithdraw")),
+  });
+
+  return (
+    <>
+      <PanelTitle>{t("booking.withdraw")}</PanelTitle>
+      <Muted>{t("booking.withdrawHint")}</Muted>
+      <Field label={t("booking.reasonOptional")} placeholder={t("booking.reasonPlaceholder")} value={reason} onChangeText={setReason} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />
+      {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+      <Button title={t("booking.withdraw")} icon="exit-outline" variant="danger" full loading={mutation.isPending} onPress={() => mutation.mutate()} />
     </>
   );
 }
@@ -484,7 +626,9 @@ const METHODS: { value: PaymentMethod; labelKey: string; icon: keyof typeof Ioni
 
 function PayPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () => void; onDone: () => void }) {
   const t = useT();
-  const amount = booking.final_price ?? booking.agreed_price ?? booking.quoted_price ?? 0;
+  // The server validates the exact amount: price + delivery fee, or the
+  // late-cancellation fee for a cancelled booking.
+  const amount = booking.total_due ?? booking.final_price ?? booking.agreed_price ?? booking.quoted_price ?? 0;
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [err, setErr] = useState<string | null>(null);
 
@@ -545,9 +689,17 @@ function CancelPanel({ booking, onClose, onDone }: { booking: Booking; onClose: 
       <PanelTitle>{declining ? t("booking.declineRequest") : t("booking.cancel")}</PanelTitle>
       <Muted>{declining ? t("booking.declineReasonHint") : t("booking.cancelHint")}</Muted>
       {!declining && booking.status !== "pending" && booking.cancellable_until != null && (
-        <Muted style={{ fontSize: font.xs }}>
-          {t("booking.cancelDeadline")}: {fmtDateTime(booking.cancellable_until)}
-        </Muted>
+        new Date(booking.cancellable_until).getTime() < Date.now() && booking.agreed_price != null ? (
+          // Past the free window with a committed price — warn about the fee.
+          <View style={{ flexDirection: "row", gap: spacing.sm, backgroundColor: colors.dangerSoft, borderRadius: radius.md, padding: spacing.md }}>
+            <Ionicons name="alert-circle" size={18} color={colors.danger} />
+            <Text style={{ flex: 1, fontSize: font.sm, color: colors.danger }}>{t("booking.lateCancelWarning")}</Text>
+          </View>
+        ) : (
+          <Muted style={{ fontSize: font.xs }}>
+            {t("booking.freeCancelUntil")}: {fmtDateTime(booking.cancellable_until)}
+          </Muted>
+        )
       )}
       <Field label={t("booking.reasonOptional")} placeholder={t("booking.reasonPlaceholder")} value={reason} onChangeText={setReason} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />
       {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}

@@ -50,6 +50,8 @@ export interface User {
   roles: Role[];
   country: string | null;
   region: string | null;
+  /** App language synced from the client; drives notification/push language. */
+  locale: string | null;
   home_lat: string | number | null;
   home_lng: string | number | null;
   rating_avg: number;
@@ -142,7 +144,17 @@ export interface Booking {
   price_proposed_by: number | null;
   price_agreed_at: string | null;
   final_price: number | null;
-  /** Customers can cancel an accepted job until this moment (6h before start). */
+  /** Late-cancellation fee owed (set when cancelling inside the free window). */
+  cancellation_fee?: number | null;
+  /** Goods orders: pickup (free) | seller_delivery (fee) | platform (soon). */
+  delivery_method?: "pickup" | "seller_delivery" | "platform" | null;
+  delivery_fee?: number | null;
+  /** What the customer owes right now (price + delivery, or the cancel fee). */
+  total_due?: number | null;
+  /** Platform commission rate (e.g. 0.05) and the provider's net after it. */
+  commission_rate?: number;
+  provider_net?: number | null;
+  /** FREE cancellation deadline; later cancellations incur the fee. */
   cancellable_until: string | null;
   /** A completed payment exists — hide the pay action. */
   is_paid?: boolean;
@@ -153,6 +165,10 @@ export interface Booking {
   cancellation_reason: string | null;
   requested_at: string | null;
   scheduled_for: string | null;
+  /** A schedule-change proposal awaiting the other side's consent. */
+  proposed_scheduled_for: string | null;
+  /** Pending + scheduled time already passed → can no longer be accepted. */
+  is_expired?: boolean;
   started_at: string | null;
   completed_at: string | null;
   cancelled_at: string | null;

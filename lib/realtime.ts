@@ -1,6 +1,15 @@
 import Echo from "laravel-echo";
-import Pusher from "pusher-js/react-native";
+import * as PusherRN from "pusher-js/react-native";
 import { REVERB } from "./api";
+
+// pusher-js's React Native build exports the class as a *named* `Pusher` at
+// runtime (no default export), even though its TypeScript types declare a
+// default. A plain `import Pusher from …` therefore yields the module object,
+// not the class, and Echo's `new this.options.Pusher()` throws "constructor is
+// not callable". Normalize across both shapes:
+const Pusher = ((PusherRN as Record<string, unknown>).Pusher ??
+  (PusherRN as { default?: unknown }).default ??
+  PusherRN) as typeof import("pusher-js/react-native").default;
 
 /**
  * Real-time transport (Laravel Reverb over the Pusher protocol). One Echo

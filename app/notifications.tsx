@@ -20,6 +20,8 @@ const TYPE_META: Record<string, { titleKey: string; bodyKey: string; icon: keyof
   price_agreed: { titleKey: "notifications.typePriceAgreedTitle", bodyKey: "notifications.typePriceAgreedBody", icon: "checkmark-done-outline" },
   booking_cancelled: { titleKey: "notifications.typeBookingCancelledTitle", bodyKey: "notifications.typeBookingCancelledBody", icon: "close-circle-outline" },
   booking_completed: { titleKey: "notifications.typeBookingCompletedTitle", bodyKey: "notifications.typeBookingCompletedBody", icon: "flag-outline" },
+  booking_withdrawn: { titleKey: "notifications.typeBookingWithdrawnTitle", bodyKey: "notifications.typeBookingWithdrawnBody", icon: "exit-outline" },
+  booking_expired: { titleKey: "notifications.typeBookingExpiredTitle", bodyKey: "notifications.typeBookingExpiredBody", icon: "time-outline" },
 };
 
 function describe(n: AppNotification, t: Translator): { title: string; body: string; icon: keyof typeof Ionicons.glyphMap } {

@@ -118,6 +118,9 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   const [when, setWhen] = useState<Date>(defaultWhen);
   const [quantity, setQuantity] = useState("1");
   const [hectares, setHectares] = useState("");
+  // Goods: how the goods reach the buyer. Pickup is free; seller delivery
+  // carries a fee the seller proposes (agreed like the price).
+  const [delivery, setDelivery] = useState<"pickup" | "seller_delivery">("pickup");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -153,9 +156,11 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     mutationFn: () =>
       BookingApi.create({
         listing_id: listing!.id,
-        farm_id: isGoods ? null : effectiveFarmId,
+        // Seller delivery needs a destination — the buyer's farm.
+        farm_id: isGoods ? (delivery === "seller_delivery" ? effectiveFarmId : null) : effectiveFarmId,
         scheduled_for: isGoods ? null : when.toISOString(),
         quantity: isGoods ? parseFloat(quantity) || 1 : null,
+        delivery_method: isGoods ? delivery : null,
         estimated_hectares: !isGoods && hectares ? parseFloat(hectares) : null,
         notes: notes || null,
       }),
@@ -177,6 +182,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     if (!listing) return setError(t("book.pickListingFirst"));
     if (isGoods) {
       if (!(parseFloat(quantity) > 0)) return setError(t("book.enterQuantity"));
+      if (delivery === "seller_delivery" && !effectiveFarmId) return setError(t("book.addFarmFirst"));
     } else if (!effectiveFarmId) {
       return setError(t("book.addFarmFirst"));
     }
@@ -243,14 +249,73 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
         )}
 
         {listing && isGoods && (
-          <Field
-            label={`${t("book.quantity")}${listing.unit ? ` (${listing.unit})` : ""}`}
-            placeholder={t("book.quantityPlaceholder")}
-            keyboardType="decimal-pad"
-            value={quantity}
-            onChangeText={setQuantity}
-            hint={listing.quantity_available != null ? `${listing.quantity_available} ${t("book.available")}` : undefined}
-          />
+          <>
+            <Field
+              label={`${t("book.quantity")}${listing.unit ? ` (${listing.unit})` : ""}`}
+              placeholder={t("book.quantityPlaceholder")}
+              keyboardType="decimal-pad"
+              value={quantity}
+              onChangeText={setQuantity}
+              hint={listing.quantity_available != null ? `${listing.quantity_available} ${t("book.available")}` : undefined}
+            />
+
+            {/* Delivery: pickup is free; seller delivery has a fee proposed by
+                the seller; platform transport is on the roadmap. */}
+            <View>
+              <SectionHeader>{t("booking.delivery")}</SectionHeader>
+              <View style={{ gap: spacing.sm }}>
+                <SelectRow
+                  active={delivery === "pickup"}
+                  title={t("booking.deliveryPickup")}
+                  subtitle={t("booking.deliveryFreePickup")}
+                  icon="walk-outline"
+                  onPress={() => setDelivery("pickup")}
+                />
+                <SelectRow
+                  active={delivery === "seller_delivery"}
+                  title={t("booking.deliverySeller")}
+                  subtitle={t("booking.deliveryFee")}
+                  icon="car-outline"
+                  onPress={() => setDelivery("seller_delivery")}
+                />
+                <View style={{ opacity: 0.45 }}>
+                  <SelectRow
+                    active={false}
+                    title={`${t("booking.deliveryPlatform")} · ${t("booking.comingSoon")}`}
+                    subtitle="Fermachi"
+                    icon="cube-outline"
+                    onPress={() => undefined}
+                  />
+                </View>
+              </View>
+            </View>
+
+            {/* Seller delivery needs a destination — pick the farm. */}
+            {delivery === "seller_delivery" && (
+              <View>
+                <SectionHeader>{t("book.whichFarm")}</SectionHeader>
+                {farms.data?.length ? (
+                  <View style={{ gap: spacing.sm }}>
+                    {farms.data.map((f: Farm) => (
+                      <SelectRow
+                        key={f.id}
+                        active={effectiveFarmId === f.id}
+                        title={f.name}
+                        subtitle={[f.size_hectares != null ? `${f.size_hectares} ${t("common.ha")}` : null, f.region ?? f.address ?? t("book.locationSet")].filter(Boolean).join(" · ")}
+                        icon="map-outline"
+                        onPress={() => setFarmId(f.id)}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <Card style={{ gap: spacing.md }}>
+                    <Body style={{ color: colors.muted }}>{t("book.noFarmsYet")}</Body>
+                    <Button title={t("book.addAFarm")} icon="add" variant="outline" onPress={() => router.push("/farm/new")} />
+                  </Card>
+                )}
+              </View>
+            )}
+          </>
         )}
 
         {listing && !isGoods && (

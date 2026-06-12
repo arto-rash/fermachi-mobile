@@ -84,6 +84,16 @@ export default function ProfileScreen() {
           label={t("profile.openWebDashboard")}
           onPress={() => Linking.openURL(WEB_BASE).catch(() => undefined)}
         />
+        <LinkRow
+          icon="document-text-outline"
+          label={t("legal.terms")}
+          onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}
+        />
+        <LinkRow
+          icon="shield-checkmark-outline"
+          label={t("legal.privacy")}
+          onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
+        />
       </Card>
 
       <Card style={{ gap: spacing.sm }}>
