@@ -8,9 +8,9 @@ import { qk } from "@/lib/query";
 import { MessagingApi, NotificationApi } from "@/lib/services";
 import { colors } from "@/theme";
 
-// Demo-friendly "instant" updates: Expo Go can't do real push notifications
-// (needs a dev build), so the header badges poll fast instead.
-const BADGE_POLL_MS = 5_000;
+// Realtime (Reverb/Echo) pushes updates instantly; this poll is just a fallback
+// for when the WebSocket is down, so it can be slow.
+const BADGE_POLL_MS = 25_000;
 
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;

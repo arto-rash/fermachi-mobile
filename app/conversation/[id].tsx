@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
+import { getRealtime } from "@/lib/realtime";
 import { MessagingApi } from "@/lib/services";
 import type { Message } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
@@ -47,8 +48,27 @@ export default function ConversationScreen() {
     queryKey: qk.messages(conversationId),
     queryFn: () => MessagingApi.messages(conversationId),
     enabled: Number.isFinite(conversationId),
-    refetchInterval: 5_000,
+    // Realtime delivers new messages instantly; this is just a safety net.
+    refetchInterval: 20_000,
   });
+
+  // Live message stream for this thread (instant; falls back to the poll above).
+  useEffect(() => {
+    const echo = getRealtime();
+    if (!echo || !Number.isFinite(conversationId)) return;
+    const channel = echo.private(`conversation.${conversationId}`);
+    channel.listen(".message.sent", () => {
+      qc.invalidateQueries({ queryKey: qk.messages(conversationId) });
+      qc.invalidateQueries({ queryKey: qk.conversations });
+    });
+    return () => {
+      try {
+        echo.leave(`conversation.${conversationId}`);
+      } catch {
+        // ignore
+      }
+    };
+  }, [conversationId, qc]);
 
   // Mark the thread read whenever it's opened/refreshed, and refresh the
   // conversation list so unread badges clear right away.

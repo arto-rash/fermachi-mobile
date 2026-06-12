@@ -64,6 +64,33 @@ function resolveWebUrl(apiBase: string): string {
 
 export const WEB_BASE = resolveWebUrl(API_BASE);
 
+/**
+ * Reverb (WebSocket) connection config for real-time messaging/notifications.
+ * The WS host mirrors the API host (same machine) but on the Reverb port; all
+ * pieces are overridable via EXPO_PUBLIC_REVERB_* for non-default deployments.
+ * `key` is the public Reverb app key (not a secret) — must match the backend's
+ * REVERB_APP_KEY.
+ */
+function reverbHostFromApi(): string {
+  try {
+    return new URL(API_BASE).hostname;
+  } catch {
+    return "localhost";
+  }
+}
+
+const REVERB_SCHEME = process.env.EXPO_PUBLIC_REVERB_SCHEME ?? (API_BASE.startsWith("https") ? "https" : "http");
+
+export const REVERB = {
+  key: process.env.EXPO_PUBLIC_REVERB_KEY ?? "5xttexbrhjcfr5lfzot4",
+  host: process.env.EXPO_PUBLIC_REVERB_HOST ?? reverbHostFromApi(),
+  // Behind nginx+TLS in prod, Reverb is served on 443; locally it's 8080.
+  port: Number(process.env.EXPO_PUBLIC_REVERB_PORT ?? (REVERB_SCHEME === "https" ? 443 : 8080)),
+  scheme: REVERB_SCHEME,
+  /** The Sanctum-guarded channel-auth endpoint (no /api prefix). */
+  authEndpoint: `${API_BASE}/broadcasting/auth`,
+} as const;
+
 export class ApiError extends Error {
   status: number;
   body: unknown;

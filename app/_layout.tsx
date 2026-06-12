@@ -9,6 +9,7 @@ import { LoadingView } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { LocaleProvider, useT } from "@/lib/locale";
 import { queryClient } from "@/lib/query";
+import { RealtimeProvider } from "@/lib/RealtimeProvider";
 import { colors } from "@/theme";
 
 export const unstable_settings = {
@@ -74,8 +75,10 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <LocaleProvider>
             <AuthProvider>
-              <StatusBar style="dark" />
-              <RootNavigator />
+              <RealtimeProvider>
+                <StatusBar style="dark" />
+                <RootNavigator />
+              </RealtimeProvider>
             </AuthProvider>
           </LocaleProvider>
         </QueryClientProvider>
