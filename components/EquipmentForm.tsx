@@ -1,0 +1,291 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Badge, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
+import { ApiError } from "@/lib/api";
+import { categoryName } from "@/lib/format";
+import { useT } from "@/lib/locale";
+import { qk } from "@/lib/query";
+import { CatalogApi, EquipmentApi } from "@/lib/services";
+import type { Category } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+type TypeChoice = number | "other" | null;
+
+/**
+ * Which service functions each equipment TYPE can perform (by category slug).
+ * A tractor pulls implements but can't give agronomy advice; a drone only
+ * sprays. Types absent here (and "Other") accept any service. Kept in sync with
+ * the backend `EquipmentController::TYPE_FUNCTIONS`.
+ */
+const EQUIPMENT_FUNCTION_SLUGS: Record<string, string[]> = {
+  tractor: ["plowing", "harrowing", "planting", "spraying", "baling", "transport"],
+  harvester: ["harvesting"],
+  drone: ["spraying"],
+  "sprayer-rig": ["spraying"],
+  irrigation: [],
+};
+
+/** Allowed function slugs for a type, or null when any service is allowed. */
+function allowedFunctionsFor(typeSlug: string | null): string[] | null {
+  if (!typeSlug || typeSlug === "other") return null;
+  return EQUIPMENT_FUNCTION_SLUGS[typeSlug] ?? null;
+}
+
+/** Create/edit a piece of machinery. Pass `id` to edit an existing one. */
+export function EquipmentForm({ id }: { id?: number }) {
+  const router = useRouter();
+  const t = useT();
+  const qc = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const isEdit = id != null;
+
+  // Equipment types are the `rental` categories (tractor, drone, …); functions
+  // are the `service` categories (plowing, spraying, …).
+  const types = useQuery({ queryKey: qk.categories("rental"), queryFn: () => CatalogApi.categories("rental") });
+  const functions = useQuery({ queryKey: qk.categories("service"), queryFn: () => CatalogApi.categories("service") });
+  const existing = useQuery({
+    queryKey: qk.equipmentItem(id ?? 0),
+    queryFn: () => EquipmentApi.get(id!),
+    enabled: isEdit,
+  });
+
+  const [typeChoice, setTypeChoice] = useState<TypeChoice>(null);
+  const [typeOther, setTypeOther] = useState("");
+  const [name, setName] = useState("");
+  const [serial, setSerial] = useState("");
+  const [notes, setNotes] = useState("");
+  const [fnIds, setFnIds] = useState<number[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Prefill once the existing equipment loads (edit mode).
+  useEffect(() => {
+    const e = existing.data;
+    if (!e) return;
+    setTypeChoice(e.category_id ?? (e.type_other ? "other" : null));
+    setTypeOther(e.type_other ?? "");
+    setName(e.name);
+    setSerial(e.serial_number ?? "");
+    setNotes(e.notes ?? "");
+    setFnIds(e.function_ids ?? []);
+  }, [existing.data]);
+
+  const save = useMutation({
+    mutationFn: () => {
+      const body = {
+        name: name.trim(),
+        serial_number: serial.trim() || null,
+        category_id: typeof typeChoice === "number" ? typeChoice : null,
+        type_other: typeChoice === "other" ? typeOther.trim() || null : null,
+        function_ids: fnIds,
+        notes: notes.trim() || null,
+      };
+      return isEdit ? EquipmentApi.update(id!, body) : EquipmentApi.create(body);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.equipment });
+      if (isEdit) qc.invalidateQueries({ queryKey: qk.equipmentItem(id!) });
+      router.back();
+    },
+    onError: (e) => {
+      if (e instanceof ApiError && e.errors) {
+        const mapped: Record<string, string> = {};
+        for (const [k, v] of Object.entries(e.errors)) mapped[k] = v[0];
+        setErrors(mapped);
+      } else {
+        setErrors({ name: e instanceof Error ? e.message : t("equipment.saveFailed") });
+      }
+    },
+  });
+
+  const remove = useMutation({
+    mutationFn: () => EquipmentApi.remove(id!),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.equipment });
+      router.back();
+    },
+  });
+
+  function confirmDelete() {
+    Alert.alert(t("equipment.remove"), t("equipment.deleteConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.delete"), style: "destructive", onPress: () => remove.mutate() },
+    ]);
+  }
+
+  function submit() {
+    setErrors({});
+    if (!name.trim()) return setErrors({ name: t("equipment.nameRequired") });
+    save.mutate();
+  }
+
+  function toggleFn(cid: number) {
+    setFnIds((prev) => (prev.includes(cid) ? prev.filter((x) => x !== cid) : [...prev, cid]));
+  }
+
+  // Functions the currently-selected type can perform.
+  const selectedTypeSlug =
+    typeof typeChoice === "number"
+      ? (types.data?.find((c) => c.id === typeChoice)?.slug ?? null)
+      : typeChoice === "other"
+        ? "other"
+        : null;
+  const allowedSlugs = allowedFunctionsFor(selectedTypeSlug);
+  const visibleFunctions = (functions.data ?? []).filter(
+    (c) => !allowedSlugs || allowedSlugs.includes(c.slug),
+  );
+
+  function pickType(choice: TypeChoice) {
+    setTypeChoice(choice);
+    // Drop any selected functions the new type can't perform.
+    const slug =
+      typeof choice === "number"
+        ? (types.data?.find((c) => c.id === choice)?.slug ?? null)
+        : choice === "other"
+          ? "other"
+          : null;
+    const allowed = allowedFunctionsFor(slug);
+    if (allowed) {
+      setFnIds((prev) =>
+        prev.filter((id) => {
+          const s = functions.data?.find((c) => c.id === id)?.slug;
+          return s != null && allowed.includes(s);
+        }),
+      );
+    }
+  }
+
+  if (isEdit && existing.isLoading) return <LoadingView />;
+
+  return (
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Type */}
+        <View style={{ gap: spacing.sm }}>
+          <SectionHeader>{t("equipment.typeLabel")}</SectionHeader>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+            {(types.data ?? []).map((c: Category) => (
+              <Chip
+                key={c.id}
+                label={categoryName(c.name, c.slug)}
+                active={typeChoice === c.id}
+                onPress={() => pickType(c.id)}
+              />
+            ))}
+            <Chip label={t("equipment.typeOther")} active={typeChoice === "other"} onPress={() => pickType("other")} />
+          </View>
+          {typeChoice === "other" && (
+            <Field
+              label={t("equipment.otherTypeLabel")}
+              placeholder={t("equipment.otherTypePlaceholder")}
+              value={typeOther}
+              onChangeText={setTypeOther}
+            />
+          )}
+        </View>
+
+        {/* Identity */}
+        <Card style={{ gap: spacing.md }}>
+          <SectionHeader>{t("equipment.title")}</SectionHeader>
+          <Field
+            label={t("equipment.nameLabel")}
+            placeholder={t("equipment.namePlaceholder")}
+            value={name}
+            onChangeText={setName}
+            error={errors.name}
+            required
+          />
+          <Field
+            label={t("equipment.serialLabel")}
+            placeholder={t("equipment.serialPlaceholder")}
+            value={serial}
+            onChangeText={setSerial}
+            autoCapitalize="characters"
+          />
+          <Field
+            label={t("equipment.notesLabel")}
+            placeholder={t("equipment.notesPlaceholder")}
+            value={notes}
+            onChangeText={setNotes}
+            multiline
+            style={{ minHeight: 60, textAlignVertical: "top" }}
+          />
+        </Card>
+
+        {/* Functions — only those the selected type can perform. */}
+        {visibleFunctions.length > 0 && (
+          <View style={{ gap: spacing.sm }}>
+            <SectionHeader>{t("equipment.functionsLabel")}</SectionHeader>
+            <Muted>{t("equipment.functionsHint")}</Muted>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+              {visibleFunctions.map((c: Category) => (
+                <Chip
+                  key={c.id}
+                  label={categoryName(c.name, c.slug)}
+                  active={fnIds.includes(c.id)}
+                  onPress={() => toggleFn(c.id)}
+                />
+              ))}
+            </View>
+          </View>
+        )}
+
+        {/* GPS — coming soon */}
+        <Card style={{ gap: spacing.sm }}>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+              <Ionicons name="navigate-circle-outline" size={18} color={colors.primary} />
+              <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>
+                {t("equipment.trackingLabel")}
+              </Text>
+            </View>
+            <Badge label={t("equipment.trackingComingSoon")} tone="amber" />
+          </View>
+          <Muted>{t("equipment.trackingNote")}</Muted>
+        </Card>
+
+        <Button
+          title={t("equipment.save")}
+          icon="checkmark"
+          full
+          loading={save.isPending}
+          onPress={submit}
+        />
+        {isEdit && (
+          <Button
+            title={t("equipment.remove")}
+            icon="trash-outline"
+            variant="danger"
+            full
+            loading={remove.isPending}
+            onPress={confirmDelete}
+          />
+        )}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        backgroundColor: active ? colors.primary : colors.card,
+        borderWidth: 1,
+        borderColor: active ? colors.primary : colors.border,
+        borderRadius: radius.pill,
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+      }}
+    >
+      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{label}</Text>
+    </Pressable>
+  );
+}

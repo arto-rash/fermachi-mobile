@@ -79,6 +79,7 @@ export default function ProfileScreen() {
         <LinkRow icon="receipt-outline" label={t("profile.ordersAndBookings")} onPress={() => router.push("/(tabs)/bookings")} />
         <LinkRow icon="pricetags-outline" label={t("profile.myListings")} onPress={() => router.push("/(tabs)/listings")} />
         <LinkRow icon="map-outline" label={t("profile.myFarms")} onPress={() => router.push("/(tabs)/farms")} />
+        <LinkRow icon="construct-outline" label={t("equipment.myEquipment")} onPress={() => router.push("/equipment")} />
         <LinkRow
           icon="globe-outline"
           label={t("profile.openWebDashboard")}

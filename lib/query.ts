@@ -26,6 +26,8 @@ export const qk = {
   listing: (id: number) => ["listing", id] as const,
   farms: ["farms"] as const,
   farm: (id: number) => ["farm", id] as const,
+  equipment: ["equipment"] as const,
+  equipmentItem: (id: number) => ["equipment", id] as const,
   bookings: (filters: object) => ["bookings", filters] as const,
   booking: (id: number) => ["booking", id] as const,
   openRequests: (params: object) => ["open-requests", params] as const,

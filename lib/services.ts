@@ -8,6 +8,7 @@ import type {
   Category,
   Conversation,
   Envelope,
+  Equipment,
   Farm,
   GeoJsonPolygon,
   Listing,
@@ -141,6 +142,44 @@ export const FarmApi = {
   },
   async remove(id: number) {
     await http.delete(`/farms/${id}`);
+  },
+};
+
+// ---------------------------------------------------------------- Equipment / machinery
+export interface EquipmentBody {
+  name: string;
+  serial_number?: string | null;
+  /** Equipment type as a rental category id; omit/null for "Other". */
+  category_id?: number | null;
+  type_other?: string | null;
+  /** Service category ids this machine can perform. */
+  function_ids?: number[];
+  tracking_status?: "coming_soon" | "manual" | "live";
+  last_lat?: number | null;
+  last_lng?: number | null;
+  is_active?: boolean;
+  notes?: string | null;
+}
+
+export const EquipmentApi = {
+  async list() {
+    const r = await http.get<Paginated<Equipment>>("/equipment");
+    return r.data.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<Equipment>>(`/equipment/${id}`);
+    return r.data.data;
+  },
+  async create(body: EquipmentBody) {
+    const r = await http.post<Envelope<Equipment>>("/equipment", body);
+    return r.data.data;
+  },
+  async update(id: number, body: Partial<EquipmentBody>) {
+    const r = await http.put<Envelope<Equipment>>(`/equipment/${id}`, body);
+    return r.data.data;
+  },
+  async remove(id: number) {
+    await http.delete(`/equipment/${id}`);
   },
 };
 

@@ -10,7 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { categoryName, fmtDateTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
-import { BookingApi, type OpenRequestParams, RequestApi } from "@/lib/services";
+import { BookingApi, EquipmentApi, type OpenRequestParams, RequestApi } from "@/lib/services";
 import type { Booking } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -121,6 +121,18 @@ function RequestCard({ request }: { request: Booking }) {
     onError: (e) => Alert.alert(t("requests.couldNotClaim"), e instanceof ApiError ? e.message : t("common.error")),
   });
 
+  // Only owners of matching equipment can take this job (the backend enforces
+  // it too). Goods orders need no equipment; stay optimistic until it loads.
+  const equipment = useQuery({ queryKey: qk.equipment, queryFn: EquipmentApi.list });
+  const cat = b.category;
+  const capable = useMemo(() => {
+    if (!cat || cat.type === "goods" || !equipment.data) return true;
+    const list = equipment.data;
+    return cat.type === "service"
+      ? list.some((e) => e.function_ids.includes(cat.id))
+      : list.some((e) => e.category_id === cat.id);
+  }, [cat, equipment.data]);
+
   const title = categoryName(b.category?.name, b.category?.slug) || (b.kind === "order" ? t("booking.order") : t("booking.booking"));
 
   return (
@@ -162,7 +174,20 @@ function RequestCard({ request }: { request: Booking }) {
         </View>
       )}
 
-      <Button title={t("requests.claim")} icon="hand-left-outline" full loading={claim.isPending} onPress={() => claim.mutate()} />
+      {capable ? (
+        <Button title={t("requests.claim")} icon="hand-left-outline" full loading={claim.isPending} onPress={() => claim.mutate()} />
+      ) : (
+        <View style={{ gap: 6 }}>
+          <Muted>{t("equipment.requiresType", { type: title })}</Muted>
+          <Button
+            title={t("equipment.addToClaim", { type: title })}
+            icon="construct-outline"
+            variant="outline"
+            full
+            onPress={() => router.push("/equipment/new")}
+          />
+        </View>
+      )}
     </Card>
   );
 }
