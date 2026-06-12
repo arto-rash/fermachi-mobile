@@ -144,6 +144,10 @@ export interface Booking {
   final_price: number | null;
   /** Customers can cancel an accepted job until this moment (6h before start). */
   cancellable_until: string | null;
+  /** A completed payment exists — hide the pay action. */
+  is_paid?: boolean;
+  /** The current user already left a review — hide the review action. */
+  has_my_review?: boolean;
   notes: string | null;
   completion_notes: string | null;
   cancellation_reason: string | null;
@@ -207,6 +211,8 @@ export interface Conversation {
   booking_id: number | null;
   subject: string | null;
   last_message_at: string | null;
+  /** Messages from others since my last read (list endpoint only). */
+  unread_count?: number;
   participants?: User[];
   messages?: Message[];
 }

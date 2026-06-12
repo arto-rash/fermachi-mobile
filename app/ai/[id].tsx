@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
   View,
 } from "react-native";
 import Markdown from "react-native-markdown-display";
+import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadingView } from "@/components/ui";
 import { fmtTime } from "@/lib/format";
@@ -36,6 +36,17 @@ export default function AiChatScreen() {
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<RowItem>>(null);
+
+  // Native keyboard tracking (same approach as the messaging chat): the true
+  // keyboard height from the OS, animated in sync. KeyboardAvoidingView
+  // mis-measures under headers/edge-to-edge and was wrong on several devices.
+  const keyboard = useAnimatedKeyboard();
+  const bottomInset = insets.bottom;
+  const keyboardPad = useAnimatedStyle(() => ({
+    // The composer already carries `insets.bottom` padding; subtract it so
+    // the bar sits flush on the keyboard instead of floating above it.
+    paddingBottom: Math.max(keyboard.height.value - bottomInset, 0),
+  }));
 
   const [draft, setDraft] = useState("");
   // Message the user just sent that's still awaiting a reply (kept local so it
@@ -111,11 +122,7 @@ export default function AiChatScreen() {
   const showEmpty = rows.length === 0;
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-    >
+    <Animated.View style={[{ flex: 1 }, keyboardPad]}>
       <Stack.Screen options={{ title }} />
 
       {showEmpty ? (
@@ -170,7 +177,7 @@ export default function AiChatScreen() {
         disabled={send.isPending}
         bottomInset={insets.bottom}
       />
-    </KeyboardAvoidingView>
+    </Animated.View>
   );
 }
 

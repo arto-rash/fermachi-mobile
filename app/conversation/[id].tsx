@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -20,9 +20,22 @@ export default function ConversationScreen() {
   const t = useT();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const { user } = useAuth();
   const [draft, setDraft] = useState("");
+
+  // Keyboard handling via Reanimated's native keyboard tracker — the one
+  // mechanism that reports the true keyboard height on every device (RN's
+  // KeyboardAvoidingView mis-measures under headers/edge-to-edge, and manual
+  // window measurements disagree across OEMs). The hook also takes over from
+  // any OS window resizing, so the height is never double-counted, and the
+  // padding animates in sync with the keyboard like a native chat app.
+  const keyboard = useAnimatedKeyboard();
+  const bottomInset = insets.bottom;
+  const keyboardPad = useAnimatedStyle(() => ({
+    // The input bar already carries `insets.bottom` padding; subtract it so
+    // the bar sits flush on the keyboard instead of floating above it.
+    paddingBottom: Math.max(keyboard.height.value - bottomInset, 0),
+  }));
 
   const meta = useQuery({
     queryKey: qk.conversation(conversationId),
@@ -34,15 +47,18 @@ export default function ConversationScreen() {
     queryKey: qk.messages(conversationId),
     queryFn: () => MessagingApi.messages(conversationId),
     enabled: Number.isFinite(conversationId),
-    refetchInterval: 15_000,
+    refetchInterval: 5_000,
   });
 
-  // Mark the thread read whenever it's opened/refreshed.
+  // Mark the thread read whenever it's opened/refreshed, and refresh the
+  // conversation list so unread badges clear right away.
   useEffect(() => {
     if (Number.isFinite(conversationId)) {
-      MessagingApi.markRead(conversationId).catch(() => undefined);
+      MessagingApi.markRead(conversationId)
+        .then(() => qc.invalidateQueries({ queryKey: qk.conversations }))
+        .catch(() => undefined);
     }
-  }, [conversationId, messages.dataUpdatedAt]);
+  }, [conversationId, messages.dataUpdatedAt, qc]);
 
   const send = useMutation({
     mutationFn: (body: string) => MessagingApi.send(conversationId, body),
@@ -70,13 +86,7 @@ export default function ConversationScreen() {
   if (messages.isLoading) return <LoadingView />;
 
   return (
-    // "padding" on BOTH platforms: Android runs edge-to-edge (SDK 54+), where
-    // adjustResize is ignored, so without this the keyboard covers the input.
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior="padding"
-      keyboardVerticalOffset={headerHeight}
-    >
+    <Animated.View style={[{ flex: 1 }, keyboardPad]}>
       <Stack.Screen options={{ title }} />
       <FlatList
         data={data}
@@ -132,7 +142,7 @@ export default function ConversationScreen() {
           <Ionicons name="send" size={20} color="#fff" />
         </Pressable>
       </View>
-    </KeyboardAvoidingView>
+    </Animated.View>
   );
 }
 

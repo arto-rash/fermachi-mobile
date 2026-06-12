@@ -89,8 +89,9 @@ export default function BookingDetailScreen() {
   if (isCustomer) {
     if (canCancel) actions.push({ id: "cancel", label: isOrder ? t("booking.cancelOrder") : t("booking.cancelRequest"), icon: "close-circle-outline", variant: "danger", onPress: () => setPanel("cancel") });
     if (b.status === "completed") {
-      actions.push({ id: "pay", label: t("booking.payNow"), icon: "card-outline", onPress: () => setPanel("pay") });
-      actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
+      // One-shot actions disappear once done — no paying or rating twice.
+      if (!b.is_paid) actions.push({ id: "pay", label: t("booking.payNow"), icon: "card-outline", onPress: () => setPanel("pay") });
+      if (!b.has_my_review) actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
     }
   }
   if (isProvider && !isCustomer) {
@@ -106,7 +107,7 @@ export default function BookingDetailScreen() {
     if ((b.status === "in_progress" || (isOrder && (b.status === "accepted" || b.status === "scheduled"))) && agreed) {
       actions.push({ id: "complete", label: isOrder ? t("booking.markFulfilled") : t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
     }
-    if (b.status === "completed") {
+    if (b.status === "completed" && !b.has_my_review) {
       actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
     }
   }
@@ -168,6 +169,24 @@ export default function BookingDetailScreen() {
                 {t("booking.priceAgreedOn")}
                 {b.price_agreed_at ? ` · ${fmtDateTime(b.price_agreed_at)}` : ""}
               </Muted>
+            )}
+
+            {/* Done-state chips: settled bill / review already left */}
+            {(b.is_paid || (b.has_my_review && b.status === "completed")) && (
+              <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
+                {b.is_paid && (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.greenSoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 10 }}>
+                    <Ionicons name="checkmark-circle" size={14} color={colors.green} />
+                    <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.green }}>{t("booking.paid")}</Text>
+                  </View>
+                )}
+                {b.has_my_review && b.status === "completed" && (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 10 }}>
+                    <Ionicons name="star" size={13} color={colors.amber} />
+                    <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.amber }}>{t("booking.reviewed")}</Text>
+                  </View>
+                )}
+              </View>
             )}
 
             {/* Negotiation controls: agree / counter-offer until both sides lock the price. */}

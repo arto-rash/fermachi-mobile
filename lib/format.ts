@@ -194,6 +194,14 @@ const RELATIVE_STRINGS: Record<
   ru: { just: "только что", past: (s) => `${s} назад`, future: (s) => `через ${s}` },
 };
 
+// Localized duration units: "21 saat əvvəl" / "21h ago" / "21 ч назад".
+// English keeps the compact no-space style; az/ru read as words with a space.
+const RELATIVE_UNITS: Record<Locale, { sep: string; m: string; h: string; d: string }> = {
+  az: { sep: " ", m: "dəq", h: "saat", d: "gün" },
+  en: { sep: "", m: "m", h: "h", d: "d" },
+  ru: { sep: " ", m: "мин", h: "ч", d: "дн" },
+};
+
 export function relative(iso: string | null | undefined): string {
   if (!iso) return "—";
   const diffMs = new Date(iso).getTime() - Date.now();
@@ -203,12 +211,15 @@ export function relative(iso: string | null | undefined): string {
   const days = Math.round(abs / 86_400_000);
   const past = diffMs < 0;
   const r = RELATIVE_STRINGS[activeLocale] ?? RELATIVE_STRINGS.az;
-  const fmt = (n: number, unit: string) =>
-    past ? r.past(`${n}${unit}`) : r.future(`${n}${unit}`);
+  const u = RELATIVE_UNITS[activeLocale] ?? RELATIVE_UNITS.az;
+  const fmt = (n: number, unit: string) => {
+    const s = `${n}${u.sep}${unit}`;
+    return past ? r.past(s) : r.future(s);
+  };
   if (mins < 1) return r.just;
-  if (mins < 60) return fmt(mins, "m");
-  if (hrs < 24) return fmt(hrs, "h");
-  return fmt(days, "d");
+  if (mins < 60) return fmt(mins, u.m);
+  if (hrs < 24) return fmt(hrs, u.h);
+  return fmt(days, u.d);
 }
 
 export function initials(name?: string | null): string {

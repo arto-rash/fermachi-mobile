@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { priceLabel } from "@/components/cards";
+import { ListingCard } from "@/components/cards";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { Body, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
@@ -15,12 +15,6 @@ import { qk } from "@/lib/query";
 import { BookingApi, CatalogApi, DiscoveryApi, FarmApi } from "@/lib/services";
 import type { Category, Farm, Listing, ListingType } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
-
-const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
-  rental: "listing.typeRental",
-  service: "listing.typeService",
-  goods: "listing.typeGoods",
-};
 
 /** Sensible default schedule: tomorrow at 08:00, adjustable in the WhenPicker. */
 function defaultWhen(): Date {
@@ -97,10 +91,28 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   });
 
   const farms = useQuery({ queryKey: qk.farms, queryFn: FarmApi.list });
+  const categories = useQuery({
+    queryKey: qk.categories(),
+    queryFn: () => CatalogApi.categories(),
+    enabled: presetListingId == null,
+  });
 
   const [pickedListingId, setPickedListingId] = useState<number | null>(presetListingId);
+  // Picker filters: free-text search + category chips over the browse results.
+  const [search, setSearch] = useState("");
+  const [pickCategoryId, setPickCategoryId] = useState<number | null>(null);
   const listing: Listing | undefined =
     preListing.data ?? browse.data?.data.find((l) => l.id === pickedListingId);
+
+  const browseResults = useMemo(() => {
+    const all = browse.data?.data ?? [];
+    const q = search.trim().toLowerCase();
+    return all.filter(
+      (l) =>
+        (pickCategoryId === null || l.category?.id === pickCategoryId) &&
+        (!q || l.title.toLowerCase().includes(q)),
+    );
+  }, [browse.data, search, pickCategoryId]);
 
   const [farmId, setFarmId] = useState<number | null>(null);
   const [when, setWhen] = useState<Date>(defaultWhen);
@@ -180,21 +192,48 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
         {presetListingId != null ? (
           listing && <SelectedListing listing={listing} />
         ) : (
-          <View>
+          <View style={{ gap: spacing.sm }}>
             <SectionHeader>{t("book.whatDoYouNeed")}</SectionHeader>
+
+            {/* Search + category chips over the marketplace, like Discover */}
+            <Field
+              placeholder={t("discover.searchPlaceholder")}
+              value={search}
+              onChangeText={setSearch}
+              autoCapitalize="none"
+            />
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ flexGrow: 0, flexShrink: 0 }}
+              contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
+            >
+              <CategoryChip
+                label={t("common.all")}
+                active={pickCategoryId === null}
+                onPress={() => setPickCategoryId(null)}
+              />
+              {categories.data?.map((c) => (
+                <CategoryChip
+                  key={c.id}
+                  label={categoryName(c.name, c.slug)}
+                  active={pickCategoryId === c.id}
+                  onPress={() => setPickCategoryId(c.id)}
+                />
+              ))}
+            </ScrollView>
+
             {browse.isLoading ? (
               <View style={{ height: 120 }}><LoadingView /></View>
-            ) : !browse.data?.data.length ? (
+            ) : !browseResults.length ? (
               <Card><Body style={{ color: colors.muted }}>{t("book.noListingsAvailable")}</Body></Card>
             ) : (
               <View style={{ gap: spacing.sm }}>
-                {browse.data.data.map((l) => (
-                  <SelectRow
+                {browseResults.map((l) => (
+                  <ListingCard
                     key={l.id}
-                    active={pickedListingId === l.id}
-                    title={l.title}
-                    subtitle={`${categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])} · ${priceLabel(l, t)}`}
-                    icon="pricetag-outline"
+                    listing={l}
+                    selected={pickedListingId === l.id}
                     onPress={() => setPickedListingId(l.id)}
                   />
                 ))}
@@ -463,6 +502,24 @@ function PostRequest() {
         />
       </BottomBar>
     </KeyboardAvoidingView>
+  );
+}
+
+function CategoryChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        backgroundColor: active ? colors.primary : colors.card,
+        borderWidth: 1,
+        borderColor: active ? colors.primary : colors.border,
+        borderRadius: radius.pill,
+        paddingVertical: 7,
+        paddingHorizontal: 14,
+      }}
+    >
+      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{label}</Text>
+    </Pressable>
   );
 }
 

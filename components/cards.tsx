@@ -68,16 +68,51 @@ export function ListingPhoto({
   );
 }
 
-export function ListingCard({ listing, onPress }: { listing: Listing; onPress: () => void }) {
+export function ListingCard({
+  listing,
+  onPress,
+  selected,
+}: {
+  listing: Listing;
+  onPress: () => void;
+  /** Picker mode: highlights the card with a primary ring + checkmark. */
+  selected?: boolean;
+}) {
   const l = listing;
   const t = useT();
   return (
     <Pressable onPress={onPress}>
-      <Card style={{ padding: 0, overflow: "hidden" }}>
+      <Card
+        style={{
+          padding: 0,
+          overflow: "hidden",
+          ...(selected != null
+            ? { borderWidth: 2, borderColor: selected ? colors.primary : colors.border }
+            : {}),
+        }}
+      >
         {/* Row stretches the photo to the full card height (set by the text
             column) so the image never leaves white space below it. */}
         <View style={{ flexDirection: "row", alignItems: "stretch", minHeight: 96 }}>
           <ListingPhoto listing={l} iconSize={28} style={{ width: 96, alignSelf: "stretch" }} />
+          {selected && (
+            <View
+              style={{
+                position: "absolute",
+                top: 8,
+                left: 8,
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                backgroundColor: colors.primary,
+                alignItems: "center",
+                justifyContent: "center",
+                zIndex: 1,
+              }}
+            >
+              <Ionicons name="checkmark" size={14} color="#fff" />
+            </View>
+          )}
           <View style={{ flex: 1, padding: spacing.md, gap: 4 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
               <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.foreground, flex: 1 }} numberOfLines={1}>
@@ -223,19 +258,56 @@ export function ConversationRow({ conversation, meId, onPress }: { conversation:
   const others = (conversation.participants ?? []).filter((p) => p.id !== meId);
   const title = conversation.subject || others.map((o) => o.name).join(", ") || t("messages.conversation");
   const lead = others[0];
+  const unread = conversation.unread_count ?? 0;
   return (
     <Pressable onPress={onPress}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md }}>
         <Avatar name={lead?.name ?? title} size={46} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }} numberOfLines={1}>
+          <Text
+            style={{ fontSize: font.base, fontWeight: unread > 0 ? "800" : "700", color: colors.foreground }}
+            numberOfLines={1}
+          >
             {title}
           </Text>
-          <Text style={{ fontSize: font.sm, color: colors.muted }} numberOfLines={1}>
+          <Text
+            style={{
+              fontSize: font.sm,
+              color: unread > 0 ? colors.foreground : colors.muted,
+              fontWeight: unread > 0 ? "600" : "400",
+            }}
+            numberOfLines={1}
+          >
             {others.map((o) => o.name).join(", ") || "—"}
           </Text>
         </View>
-        <Text style={{ fontSize: font.xs, color: colors.muted }}>{relative(conversation.last_message_at)}</Text>
+        {/* WhatsApp-style: time turns green and an unread-count pill appears */}
+        <View style={{ alignItems: "flex-end", gap: 4 }}>
+          <Text
+            style={{
+              fontSize: font.xs,
+              color: unread > 0 ? colors.primary : colors.muted,
+              fontWeight: unread > 0 ? "700" : "400",
+            }}
+          >
+            {relative(conversation.last_message_at)}
+          </Text>
+          {unread > 0 && (
+            <View
+              style={{
+                minWidth: 20,
+                height: 20,
+                borderRadius: 10,
+                backgroundColor: colors.primary,
+                alignItems: "center",
+                justifyContent: "center",
+                paddingHorizontal: 5,
+              }}
+            >
+              <Text style={{ color: "#fff", fontSize: 11, fontWeight: "800" }}>{unread > 99 ? "99+" : unread}</Text>
+            </View>
+          )}
+        </View>
       </View>
     </Pressable>
   );

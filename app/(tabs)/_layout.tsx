@@ -5,8 +5,34 @@ import { Platform, Pressable, View, Text } from "react-native";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
-import { NotificationApi } from "@/lib/services";
+import { MessagingApi, NotificationApi } from "@/lib/services";
 import { colors } from "@/theme";
+
+// Demo-friendly "instant" updates: Expo Go can't do real push notifications
+// (needs a dev build), so the header badges poll fast instead.
+const BADGE_POLL_MS = 5_000;
+
+function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <View
+      style={{
+        position: "absolute",
+        top: -4,
+        right: -6,
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
+        backgroundColor: colors.danger,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: 3,
+      }}
+    >
+      <Text style={{ color: "#fff", fontSize: 10, fontWeight: "700" }}>{count > 9 ? "9+" : count}</Text>
+    </View>
+  );
+}
 
 function AiButton() {
   const router = useRouter();
@@ -27,6 +53,12 @@ function AiButton() {
 function MessagesButton() {
   const router = useRouter();
   const t = useT();
+  const { data } = useQuery({
+    queryKey: qk.conversations,
+    queryFn: MessagingApi.conversations,
+    refetchInterval: BADGE_POLL_MS,
+  });
+  const unread = (data ?? []).reduce((sum, c) => sum + (c.unread_count ?? 0), 0);
   return (
     <Pressable
       onPress={() => router.push("/(tabs)/messages")}
@@ -36,6 +68,7 @@ function MessagesButton() {
       style={{ marginRight: 16 }}
     >
       <Ionicons name="chatbubbles-outline" size={23} color={colors.foreground} />
+      <CountBadge count={unread} />
     </Pressable>
   );
 }
@@ -45,7 +78,7 @@ function NotificationBell() {
   const { data } = useQuery({
     queryKey: qk.notifications,
     queryFn: () => NotificationApi.list(),
-    refetchInterval: 60_000,
+    refetchInterval: BADGE_POLL_MS,
   });
   const unread = data?.unread_count ?? 0;
   return (
@@ -55,26 +88,7 @@ function NotificationBell() {
       style={{ marginRight: 16 }}
     >
       <Ionicons name="notifications-outline" size={24} color={colors.foreground} />
-      {unread > 0 && (
-        <View
-          style={{
-            position: "absolute",
-            top: -4,
-            right: -6,
-            minWidth: 16,
-            height: 16,
-            borderRadius: 8,
-            backgroundColor: colors.danger,
-            alignItems: "center",
-            justifyContent: "center",
-            paddingHorizontal: 3,
-          }}
-        >
-          <Text style={{ color: "#fff", fontSize: 10, fontWeight: "700" }}>
-            {unread > 9 ? "9+" : unread}
-          </Text>
-        </View>
-      )}
+      <CountBadge count={unread} />
     </Pressable>
   );
 }
