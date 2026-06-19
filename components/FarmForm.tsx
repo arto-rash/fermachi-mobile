@@ -92,7 +92,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
   }, [coords, locale]);
 
   // When editing a farm that already has a boundary, keep it if the user turns
-  // the toggle on but doesn't redraw — so "edit just the name" still works.
+  // the toggle on but doesn't redraw – so "edit just the name" still works.
   const keepExistingBoundary = drawing && !poly && editing && farm?.boundary != null;
 
   const mutation = useMutation({
@@ -246,7 +246,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
           )}
         </View>
 
-        {/* Manual size only when no boundary is drawn — and it's optional. */}
+        {/* Manual size only when no boundary is drawn – and it's optional. */}
         {!drawing && (
           <Field
             label={`${t("farms.sizeHectares")} ${t("common.optional")}`}

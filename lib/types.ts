@@ -175,16 +175,19 @@ export interface Booking {
   /** Goods orders: pickup (free) | seller_delivery (fee) | platform (soon). */
   delivery_method?: "pickup" | "seller_delivery" | "platform" | null;
   delivery_fee?: number | null;
-  /** What the customer owes right now (price + delivery, or the cancel fee). */
+  /** What the customer owes right now (price + delivery + buyer fee, or the cancel fee). */
   total_due?: number | null;
-  /** Platform commission rate (e.g. 0.05) and the provider's net after it. */
+  /** Buyer-side commission baked into total_due (the 5% service fee) and its rate. */
+  buyer_commission_rate?: number;
+  buyer_fee?: number | null;
+  /** Seller-side commission rate (e.g. 0.05) and the provider's net after it. */
   commission_rate?: number;
   provider_net?: number | null;
   /** FREE cancellation deadline; later cancellations incur the fee. */
   cancellable_until: string | null;
-  /** A completed payment exists — hide the pay action. */
+  /** A completed payment exists – hide the pay action. */
   is_paid?: boolean;
-  /** The current user already left a review — hide the review action. */
+  /** The current user already left a review – hide the review action. */
   has_my_review?: boolean;
   notes: string | null;
   completion_notes: string | null;

@@ -55,7 +55,7 @@ function describe(n: AppNotification, t: Translator): { title: string; body: str
 /** Where tapping the notification should take the user. */
 function destination(n: AppNotification): string | null {
   const d = n.data ?? {};
-  // An open request isn't ours yet — view it in the nearby-requests feed.
+  // An open request isn't ours yet – view it in the nearby-requests feed.
   if (d.type === "open_request") return "/requests";
   if (d.booking_id) return `/booking/${d.booking_id}`;
   return null;

@@ -14,7 +14,7 @@ const sameDay = (a: Date, b: Date) =>
 const dateOnly = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 /**
- * Tap-to-expand date + time picker — works identically on native and
+ * Tap-to-expand date + time picker – works identically on native and
  * react-native-web. The booking screen is itself presented as a modal, so this
  * deliberately avoids a nested RN <Modal> (which renders unreliably on web in
  * that case). Tapping the field reveals an inline month calendar (any day, past

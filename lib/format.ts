@@ -1,4 +1,4 @@
-// Display formatters — mirrors hello-farmer-web/lib/format.ts.
+// Display formatters – mirrors hello-farmer-web/lib/format.ts.
 // The marketplace targets Azerbaijan: AZN currency by default. The Intl locale
 // tag follows the app's active locale; LocaleProvider calls setFormatLocale on
 // change since these functions are plain helpers, not hooks.
@@ -100,7 +100,7 @@ export function fmtMoney(
   amount: number | null | undefined,
   currency: string | null | undefined = DEFAULT_CURRENCY,
 ): string {
-  if (amount === null || amount === undefined) return "—";
+  if (amount === null || amount === undefined) return "–";
   const ccy = (currency || DEFAULT_CURRENCY).toUpperCase();
   let num: string;
   try {
@@ -118,7 +118,7 @@ export function fmtCompactMoney(
   amount: number | null | undefined,
   currency: string | null | undefined = DEFAULT_CURRENCY,
 ): string {
-  if (amount === null || amount === undefined) return "—";
+  if (amount === null || amount === undefined) return "–";
   const ccy = (currency || DEFAULT_CURRENCY).toUpperCase();
   const sym = ccy === "AZN" ? "₼" : ccy + " ";
   if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1)}M ${sym}`;
@@ -153,12 +153,12 @@ const monthLong = (d: Date) => MONTHS_LONG[activeLocale][d.getMonth()];
 const hhmm = (d: Date) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 
 export function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "–";
   const d = new Date(iso);
   return `${pad2(d.getDate())} ${monthShort(d)} ${d.getFullYear()}`;
 }
 
-/** Calendar header, e.g. "İyun 2026" — month name + year in the active locale. */
+/** Calendar header, e.g. "İyun 2026" – month name + year in the active locale. */
 export function fmtMonthYear(date: Date): string {
   return `${monthLong(date)} ${date.getFullYear()}`;
 }
@@ -175,13 +175,13 @@ export function fmtWhenSummary(date: Date): string {
 }
 
 export function fmtDateTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "–";
   const d = new Date(iso);
   return `${pad2(d.getDate())} ${monthShort(d)}, ${hhmm(d)}`;
 }
 
 export function fmtTime(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "–";
   return hhmm(new Date(iso));
 }
 
@@ -203,7 +203,7 @@ const RELATIVE_UNITS: Record<Locale, { sep: string; m: string; h: string; d: str
 };
 
 export function relative(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return "–";
   const diffMs = new Date(iso).getTime() - Date.now();
   const abs = Math.abs(diffMs);
   const mins = Math.round(abs / 60_000);
@@ -239,12 +239,12 @@ export function titleCase(s?: string | null): string {
 }
 
 export function statusLabel(status?: string | null): string {
-  if (!status) return "—";
+  if (!status) return "–";
   return titleCase(status.replace(/_/g, " "));
 }
 
 // Localized price-unit suffixes. Kept here (not in the i18n dict) so the plain
-// formatter helpers stay hook-free — callers like cards.tsx render these without
+// formatter helpers stay hook-free – callers like cards.tsx render these without
 // a translator. Follows the active locale set via setFormatLocale().
 const PRICE_UNIT_LABELS: Record<Locale, Record<string, string>> = {
   az: { per_hour: "/saat", per_day: "/gün", per_hectare: "/ha", per_trip: "/reys", per_item: "/ədəd", per_kg: "/kq" },

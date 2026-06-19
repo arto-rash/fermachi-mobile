@@ -8,6 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingView } from "@/components/ui";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { LocaleProvider, useT } from "@/lib/locale";
+import { OnboardingProvider, useOnboarding } from "@/lib/onboarding";
 import { queryClient } from "@/lib/query";
 import { RealtimeProvider } from "@/lib/RealtimeProvider";
 import { colors } from "@/theme";
@@ -18,21 +19,33 @@ export const unstable_settings = {
 
 function RootNavigator() {
   const { user, loading } = useAuth();
+  const { onboarded } = useOnboarding();
   const t = useT();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || onboarded === null) return;
+    const onOnboarding = segments[0] === "onboarding";
+
+    // First-time downloaders see the walkthrough before anything else.
+    if (!onboarded) {
+      if (!onOnboarding) router.replace("/onboarding");
+      return;
+    }
+
+    // Already onboarded: fall through to the normal auth gate.
     const inAuthGroup = segments[0] === "(auth)";
-    if (!user && !inAuthGroup) {
+    if (onOnboarding) {
+      router.replace(user ? "/(tabs)" : "/(auth)/login");
+    } else if (!user && !inAuthGroup) {
       router.replace("/(auth)/login");
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)");
     }
-  }, [user, loading, segments, router]);
+  }, [user, loading, onboarded, segments, router]);
 
-  if (loading) {
+  if (loading || onboarded === null) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
         <LoadingView label="Fermachi" />
@@ -50,6 +63,7 @@ function RootNavigator() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="listing/[id]" options={{ title: t("nav.listing") }} />
@@ -77,12 +91,14 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <LocaleProvider>
-            <AuthProvider>
-              <RealtimeProvider>
-                <StatusBar style="dark" />
-                <RootNavigator />
-              </RealtimeProvider>
-            </AuthProvider>
+            <OnboardingProvider>
+              <AuthProvider>
+                <RealtimeProvider>
+                  <StatusBar style="dark" />
+                  <RootNavigator />
+                </RealtimeProvider>
+              </AuthProvider>
+            </OnboardingProvider>
           </LocaleProvider>
         </QueryClientProvider>
       </SafeAreaProvider>

@@ -103,7 +103,7 @@ export default function BookingDetailScreen() {
       actions.push({ id: "pay", label: t("booking.payCancellationFee"), icon: "card-outline", onPress: () => setPanel("pay") });
     }
     if (b.status === "completed") {
-      // One-shot actions disappear once done — no paying or rating twice.
+      // One-shot actions disappear once done – no paying or rating twice.
       if (!b.is_paid) actions.push({ id: "pay", label: t("booking.payNow"), icon: "card-outline", onPress: () => setPanel("pay") });
       if (!b.has_my_review) actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
     }
@@ -137,7 +137,7 @@ export default function BookingDetailScreen() {
     if (b.status === "in_progress") actions.push({ id: "complete", label: t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
   }
 
-  // Provider/operator is ready but the start window hasn't opened yet — explain.
+  // Provider/operator is ready but the start window hasn't opened yet – explain.
   const showStartWindowHint =
     (isProvider || isOperator) && !isOrder && agreed && !startWindowOpen &&
     (b.status === "accepted" || b.status === "scheduled");
@@ -186,7 +186,13 @@ export default function BookingDetailScreen() {
                 ) : (
                   <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.muted }}>{t("booking.noPriceYet")}</Text>
                 )}
-                {/* Delivery fee makes the total differ from the goods price. */}
+                {/* Buyer's breakdown: the agreed price plus the 5% service fee = total. */}
+                {isCustomer && (b.buyer_fee ?? 0) > 0 && b.status !== "cancelled" && (
+                  <Muted>
+                    {t("booking.serviceFee", { rate: Math.round((b.buyer_commission_rate ?? 0.05) * 100) })}: {fmtMoney(b.buyer_fee, b.currency)}
+                  </Muted>
+                )}
+                {/* Buyer fee and/or delivery make the total differ from the price. */}
                 {b.total_due != null && price != null && b.total_due !== price && b.status !== "cancelled" && (
                   <Muted>
                     {t("booking.totalDue")}: {fmtMoney(b.total_due, b.currency)}
@@ -240,7 +246,7 @@ export default function BookingDetailScreen() {
               </View>
             )}
 
-            {/* A pending schedule-change proposal — applied when the other side agrees. */}
+            {/* A pending schedule-change proposal – applied when the other side agrees. */}
             {b.proposed_scheduled_for != null && b.final_price == null && negotiable && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                 <Ionicons name="calendar-outline" size={15} color={colors.amber} />
@@ -467,7 +473,7 @@ function ProposePanel({ booking, onClose, onDone }: { booking: Booking; onClose:
   const t = useT();
   const [price, setPrice] = useState(booking.quoted_price != null ? String(booking.quoted_price) : "");
   // Optionally bundle a new time into the same proposal (rescheduling needs
-  // the other side's consent — same as the price).
+  // the other side's consent – same as the price).
   const [changeTime, setChangeTime] = useState(false);
   const [when, setWhen] = useState<Date>(() =>
     booking.scheduled_for ? new Date(booking.scheduled_for) : new Date(Date.now() + 86_400_000),
@@ -690,7 +696,7 @@ function CancelPanel({ booking, onClose, onDone }: { booking: Booking; onClose: 
       <Muted>{declining ? t("booking.declineReasonHint") : t("booking.cancelHint")}</Muted>
       {!declining && booking.status !== "pending" && booking.cancellable_until != null && (
         new Date(booking.cancellable_until).getTime() < Date.now() && booking.agreed_price != null ? (
-          // Past the free window with a committed price — warn about the fee.
+          // Past the free window with a committed price – warn about the fee.
           <View style={{ flexDirection: "row", gap: spacing.sm, backgroundColor: colors.dangerSoft, borderRadius: radius.md, padding: spacing.md }}>
             <Ionicons name="alert-circle" size={18} color={colors.danger} />
             <Text style={{ flex: 1, fontSize: font.sm, color: colors.danger }}>{t("booking.lateCancelWarning")}</Text>

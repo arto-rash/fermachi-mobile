@@ -24,7 +24,7 @@ export default function ConversationScreen() {
   const { user } = useAuth();
   const [draft, setDraft] = useState("");
 
-  // Keyboard handling via Reanimated's native keyboard tracker — the one
+  // Keyboard handling via Reanimated's native keyboard tracker – the one
   // mechanism that reports the true keyboard height on every device (RN's
   // KeyboardAvoidingView mis-measures under headers/edge-to-edge, and manual
   // window measurements disagree across OEMs). The hook also takes over from

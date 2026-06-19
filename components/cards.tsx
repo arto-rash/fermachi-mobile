@@ -190,7 +190,7 @@ export function BookingCard({
             </View>
           ) : (
             <Text style={{ fontSize: font.sm, color: colors.muted }}>
-              {perspective === "customer" ? t("booking.waitingForProvider") : "—"}
+              {perspective === "customer" ? t("booking.waitingForProvider") : "–"}
             </Text>
           )}
           <Text style={{ fontSize: font.xs, color: colors.muted }}>
@@ -278,7 +278,7 @@ export function ConversationRow({ conversation, meId, onPress }: { conversation:
             }}
             numberOfLines={1}
           >
-            {others.map((o) => o.name).join(", ") || "—"}
+            {others.map((o) => o.name).join(", ") || "–"}
           </Text>
         </View>
         {/* WhatsApp-style: time turns green and an unread-count pill appears */}

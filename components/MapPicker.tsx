@@ -14,7 +14,7 @@ export type { PolygonResult, PointResult } from "./mapShared";
 
 /**
  * Native (iOS/Android) map: a react-native-webview that loads MapLibre GL from a
- * CDN — no native map module, so it runs in Expo Go. The web build uses
+ * CDN – no native map module, so it runs in Expo Go. The web build uses
  * MapPicker.web.tsx instead (react-native-webview has no web support).
  */
 export function MapPicker(props: MapProps) {

@@ -8,7 +8,7 @@ import { qk } from "./query";
 import { connectRealtime, disconnectRealtime } from "./realtime";
 import { AuthApi } from "./services";
 
-// Foreground push display config — set once at module load.
+// Foreground push display config – set once at module load.
 configurePushHandler();
 
 /**

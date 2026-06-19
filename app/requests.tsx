@@ -48,7 +48,7 @@ export default function NearbyRequestsScreen() {
         <Muted>{nearMe ? t("requests.subtitle") : t("requests.allRequestsHint")}</Muted>
       </View>
 
-      {/* Near me toggle — only useful when the user has home coordinates. */}
+      {/* Near me toggle – only useful when the user has home coordinates. */}
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
           <Ionicons name="navigate-outline" size={16} color={colors.muted} />

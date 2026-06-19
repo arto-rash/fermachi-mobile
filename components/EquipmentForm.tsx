@@ -218,7 +218,7 @@ export function EquipmentForm({ id }: { id?: number }) {
           />
         </Card>
 
-        {/* Functions — only those the selected type can perform. */}
+        {/* Functions – only those the selected type can perform. */}
         {visibleFunctions.length > 0 && (
           <View style={{ gap: spacing.sm }}>
             <SectionHeader>{t("equipment.functionsLabel")}</SectionHeader>
@@ -236,7 +236,7 @@ export function EquipmentForm({ id }: { id?: number }) {
           </View>
         )}
 
-        {/* GPS — coming soon */}
+        {/* GPS – coming soon */}
         <Card style={{ gap: spacing.sm }}>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>

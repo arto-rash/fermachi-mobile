@@ -8,7 +8,7 @@ import { NotificationApi } from "./services";
  *
  * IMPORTANT: remote push was removed from Expo Go in SDK 53+, and merely
  * *importing* `expo-notifications` there throws at startup. So this module never
- * imports it statically — it lazy-`require`s it only outside Expo Go. In Expo
+ * imports it statically – it lazy-`require`s it only outside Expo Go. In Expo
  * Go every function below is a safe no-op (realtime still works over WebSocket);
  * a development/production build is needed for real background push.
  */
@@ -63,7 +63,7 @@ export function addNotificationTapListener(
 
 /**
  * Ask permission, fetch the Expo push token, and register it with the backend.
- * Safe to call unconditionally — returns null (no-op) in Expo Go, on a
+ * Safe to call unconditionally – returns null (no-op) in Expo Go, on a
  * simulator, or if permission is denied.
  */
 export async function registerForPush(): Promise<string | null> {
@@ -97,7 +97,7 @@ export async function registerForPush(): Promise<string | null> {
     await NotificationApi.registerDevice(token, Platform.OS as "ios" | "android", Device.deviceName ?? undefined);
     return token;
   } catch {
-    // Never let push setup break the app — polling/WebSocket still work.
+    // Never let push setup break the app – polling/WebSocket still work.
     return null;
   }
 }

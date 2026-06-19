@@ -68,7 +68,7 @@ export const WEB_BASE = resolveWebUrl(API_BASE);
  * Reverb (WebSocket) connection config for real-time messaging/notifications.
  * The WS host mirrors the API host (same machine) but on the Reverb port; all
  * pieces are overridable via EXPO_PUBLIC_REVERB_* for non-default deployments.
- * `key` is the public Reverb app key (not a secret) — must match the backend's
+ * `key` is the public Reverb app key (not a secret) – must match the backend's
  * REVERB_APP_KEY.
  */
 function reverbHostFromApi(): string {

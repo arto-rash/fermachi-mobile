@@ -58,7 +58,7 @@ export const AuthApi = {
     region: string | null;
     home_lat: number | null;
     home_lng: number | null;
-    /** App language — drives the language of server-sent notifications/push. */
+    /** App language – drives the language of server-sent notifications/push. */
     locale: string;
   }>) {
     const r = await http.patch<Envelope<User>>("/auth/profile", body);
@@ -231,7 +231,7 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/claim`, body);
     return r.data.data;
   },
-  /** Propose (or counter-propose) new terms — a price, a new time, or both.
+  /** Propose (or counter-propose) new terms – a price, a new time, or both.
    *  Voids any prior agreement until the other side agrees. */
   async proposePrice(
     id: number,
@@ -240,7 +240,7 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/propose-price`, body);
     return r.data.data;
   },
-  /** Agree to the counterparty's current proposal — locks the price and applies
+  /** Agree to the counterparty's current proposal – locks the price and applies
    *  any proposed new time. */
   async agreePrice(id: number) {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/agree-price`, {});
@@ -258,7 +258,7 @@ export const BookingApi = {
       operator_id?: number | null;
       quoted_price?: number | null;
       scheduled_for?: string | null;
-      /** Seller-delivery fee proposal (goods orders) — needs buyer consent. */
+      /** Seller-delivery fee proposal (goods orders) – needs buyer consent. */
       delivery_fee?: number | null;
     } = {},
   ) {
@@ -273,7 +273,7 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/start`, {});
     return r.data.data;
   },
-  /** The bill is the pre-agreed price — completion only records actuals. */
+  /** The bill is the pre-agreed price – completion only records actuals. */
   async complete(
     id: number,
     body: {

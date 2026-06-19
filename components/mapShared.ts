@@ -1,6 +1,6 @@
 // Platform-agnostic map internals shared by MapPicker.tsx (native, react-native-
 // webview) and MapPicker.web.tsx (web, <iframe>). This file must NOT import
-// react-native-webview — that module has no web build and would crash expo web.
+// react-native-webview – that module has no web build and would crash expo web.
 import { useMemo } from "react";
 import type { ViewStyle } from "react-native";
 import { useT } from "@/lib/locale";
@@ -10,7 +10,7 @@ import { colors } from "@/theme";
 /** Result emitted when drawing a farm boundary (polygon mode). */
 export interface PolygonResult {
   boundary: GeoJsonPolygon;
-  /** [lng, lat] polygon centroid — maps to latitude/longitude on the API. */
+  /** [lng, lat] polygon centroid – maps to latitude/longitude on the API. */
   centroid: [number, number];
   /** Spherical-shoelace area in hectares. */
   areaHectares: number;
@@ -35,7 +35,7 @@ export type MapProps =
       /** Read-only: render the boundary without editing controls. */
       readOnly?: boolean;
       style?: ViewStyle;
-      /** Fired true while a finger is on the map — host suspends page scroll. */
+      /** Fired true while a finger is on the map – host suspends page scroll. */
       onInteractingChange?: (active: boolean) => void;
     }
   | {
@@ -46,7 +46,7 @@ export type MapProps =
       onChange: (result: PointResult | null) => void;
       readOnly?: boolean;
       style?: ViewStyle;
-      /** Fired true while a finger is on the map — host suspends page scroll. */
+      /** Fired true while a finger is on the map – host suspends page scroll. */
       onInteractingChange?: (active: boolean) => void;
     };
 
@@ -242,7 +242,7 @@ export function buildMapHtml(args: BuildArgs): string {
     center: CFG.center,
     zoom: CFG.zoom,
     attributionControl: true,
-    // Touch-friendly: drag pans, pinch zooms — but no rotate/tilt. The default
+    // Touch-friendly: drag pans, pinch zooms – but no rotate/tilt. The default
     // gestures let two fingers spin and tilt the map, which is the main reason
     // it felt impossible to navigate (you'd accidentally rotate it sideways).
     dragRotate: false,
@@ -252,7 +252,7 @@ export function buildMapHtml(args: BuildArgs): string {
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
-  // While a finger is on the map, ask the host to suspend its scroll view —
+  // While a finger is on the map, ask the host to suspend its scroll view –
   // otherwise the enclosing vertical ScrollView steals up/down drags so the map
   // only pans left/right. Document-level so any touch on the page counts.
   document.addEventListener("touchstart", function () { post({ type: "grab" }); }, { passive: true });
@@ -260,7 +260,7 @@ export function buildMapHtml(args: BuildArgs): string {
   document.addEventListener("touchend", release, { passive: true });
   document.addEventListener("touchcancel", release, { passive: true });
 
-  // The map may initialise before its container has a final size — notably in a
+  // The map may initialise before its container has a final size – notably in a
   // web <iframe>, where an unsized canvas renders blank and taps hit-test wrong
   // (no visible pin/polygon). Force resizes once laid out.
   function fixSize() { try { map.resize(); } catch (e) {} }

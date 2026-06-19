@@ -121,7 +121,7 @@ export default function TabsLayout() {
           borderTopColor: colors.border,
           // On web the bar reserves a bottom safe-area inset (e.g. the iPhone
           // home-indicator gap in device emulation), which shows as an empty
-          // white strip. Browsers don't need it — pin a compact flush height.
+          // white strip. Browsers don't need it – pin a compact flush height.
           ...(Platform.OS === "web" ? { height: 58, paddingBottom: 6 } : null),
         },
         // 6 tabs share a narrow mobile-web viewport; the web tab bar keeps labels

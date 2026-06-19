@@ -37,7 +37,7 @@ export default function DiscoverScreen() {
   const hasHome = homeLat != null && homeLng != null;
   // Geo filtering is OPT-IN: a radius query also drops listings without
   // coordinates (all goods), which silently hid most of the marketplace.
-  // Default shows everything, newest first — same result set as the web app.
+  // Default shows everything, newest first – same result set as the web app.
   const [nearMe, setNearMe] = useState(false);
   const params = useMemo(
     () => ({

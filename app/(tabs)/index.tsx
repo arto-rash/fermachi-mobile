@@ -109,7 +109,7 @@ function BuyHome() {
 
   // No geo filter here: a radius query hides listings without coordinates
   // (goods) and anything farther away. Show the whole marketplace, newest
-  // first — identical to the web app; "near me" lives in Discover.
+  // first – identical to the web app; "near me" lives in Discover.
   const params = useMemo(
     () => ({
       category_id: categoryId ?? undefined,

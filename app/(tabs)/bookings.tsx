@@ -48,7 +48,7 @@ export default function BookingsScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      {/* Open requests near you — keep the work feed one tap away, not buried on Home. */}
+      {/* Open requests near you – keep the work feed one tap away, not buried on Home. */}
       <Pressable
         onPress={() => router.push("/requests")}
         style={{
@@ -67,7 +67,7 @@ export default function BookingsScreen() {
         <Text style={{ flex: 1, fontWeight: "700", fontSize: font.sm, color: colors.primary }}>{t("requests.title")}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.primary} />
       </Pressable>
-      {/* flexShrink: 0 — a long results list must not compress the filter rows
+      {/* flexShrink: 0 – a long results list must not compress the filter rows
           (the FlatList below otherwise overlaps the half-clipped chips). */}
       <ScrollView
         horizontal

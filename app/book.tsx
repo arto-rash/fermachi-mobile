@@ -128,7 +128,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   const effectiveFarmId = farmId ?? farms.data?.[0]?.id ?? null;
   const selectedFarm = farms.data?.find((f: Farm) => f.id === effectiveFarmId);
 
-  // The farm already knows its area — prefill so the estimate (and the quote
+  // The farm already knows its area – prefill so the estimate (and the quote
   // the provider sees) is based on real hectares, not a guess.
   useEffect(() => {
     if (selectedFarm?.size_hectares != null) {
@@ -156,7 +156,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     mutationFn: () =>
       BookingApi.create({
         listing_id: listing!.id,
-        // Seller delivery needs a destination — the buyer's farm.
+        // Seller delivery needs a destination – the buyer's farm.
         farm_id: isGoods ? (delivery === "seller_delivery" ? effectiveFarmId : null) : effectiveFarmId,
         scheduled_for: isGoods ? null : when.toISOString(),
         quantity: isGoods ? parseFloat(quantity) || 1 : null,
@@ -290,7 +290,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
               </View>
             </View>
 
-            {/* Seller delivery needs a destination — pick the farm. */}
+            {/* Seller delivery needs a destination – pick the farm. */}
             {delivery === "seller_delivery" && (
               <View>
                 <SectionHeader>{t("book.whichFarm")}</SectionHeader>

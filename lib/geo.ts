@@ -11,7 +11,7 @@ export type LngLat = [number, number];
 export const DEFAULT_CENTER: LngLat = [47.5769, 40.1431];
 
 export interface CurrentLocation {
-  /** [lng, lat] — ready to hand to MapPicker `center`. */
+  /** [lng, lat] – ready to hand to MapPicker `center`. */
   center: LngLat;
   lat: number;
   lng: number;
@@ -46,7 +46,7 @@ export async function getCurrentLocation(fallback: LngLat = DEFAULT_CENTER): Pro
 
 /**
  * Best-effort reverse-geocode via OpenStreetMap Nominatim. Returns a coarse
- * region/locality name or null. Never throws — callers treat it as optional.
+ * region/locality name or null. Never throws – callers treat it as optional.
  */
 export async function reverseGeocodeRegion(
   lat: number,
