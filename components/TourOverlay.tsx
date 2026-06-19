@@ -18,7 +18,8 @@ const DIM = "rgba(15, 23, 19, 0.72)";
 // Breathing room left around a spotlit target.
 const PAD = 6;
 // How long to keep retrying a measurement while the target screen mounts/lays out.
-const RETRY_DELAYS = [90, 280, 550, 850, 1200];
+// Starts at 0 so same-screen targets resolve on the next frame (no visible gap).
+const RETRY_DELAYS = [0, 140, 380, 680, 1000];
 
 /**
  * Full-screen coach-mark overlay, mounted once at the root above the navigator.
@@ -46,8 +47,7 @@ export function TourOverlay() {
   const ah = useRef(new Animated.Value(0)).current;
   const holeOp = useRef(new Animated.Value(0)).current; // spotlight (4 dims + ring)
   const dimOp = useRef(new Animated.Value(0)).current; // full-screen dim (centered)
-  const cardOp = useRef(new Animated.Value(0)).current;
-  const cardTy = useRef(new Animated.Value(10)).current;
+  const cardTy = useRef(new Animated.Value(10)).current; // card lifts in (opacity stays 1)
   const hadRect = useRef(false);
 
   const onRootLayout = useCallback((e: LayoutChangeEvent) => {
@@ -69,9 +69,12 @@ export function TourOverlay() {
       return;
     }
 
-    // Drive navigation: go to this step's screen before showing it.
+    // Drive navigation: go to this step's screen before showing it. Crossing to a
+    // new screen should snap the spotlight to the next target, not slide across
+    // from the old screen's position.
     if (step.route && step.route !== lastRouteRef.current) {
       lastRouteRef.current = step.route;
+      hadRect.current = false;
       try {
         router.navigate(step.route as never);
       } catch {
@@ -116,45 +119,43 @@ export function TourOverlay() {
     };
   }, [running, step, stepIndex, getTarget, origin.x, origin.y, size.h]);
 
-  // Animate the spotlight + card whenever the resolved rect (or step) changes.
+  // Animate once per step, when the resolved rect settles (keying on `rect`, not
+  // `stepIndex`, avoids a double-fire that made the card blink). The card never
+  // drops to 0 opacity — it just lifts in — so there is no flash between steps.
   useEffect(() => {
     if (!running) return;
-    // Card fades + lifts in on every step.
-    cardOp.setValue(0);
-    cardTy.setValue(10);
-    Animated.parallel([
-      Animated.timing(cardOp, { toValue: 1, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.timing(cardTy, { toValue: 0, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-    ]).start();
+
+    cardTy.setValue(8);
+    Animated.timing(cardTy, { toValue: 0, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
 
     if (rect) {
-      // Coming from a centered/none state: place the hole without sliding from a
-      // stale position; subsequent target-to-target moves slide smoothly.
+      // Same-screen step-to-step slides the spotlight; arriving from a centered
+      // step or a new screen snaps it into place (hadRect was cleared).
       if (!hadRect.current) {
         ax.setValue(rect.x);
         ay.setValue(rect.y);
         aw.setValue(rect.width);
         ah.setValue(rect.height);
       }
-      const ease = { duration: 300, easing: Easing.inOut(Easing.cubic), useNativeDriver: false } as const;
+      const ease = { duration: 320, easing: Easing.inOut(Easing.cubic), useNativeDriver: false } as const;
       Animated.parallel([
         Animated.timing(ax, { toValue: rect.x, ...ease }),
         Animated.timing(ay, { toValue: rect.y, ...ease }),
         Animated.timing(aw, { toValue: rect.width, ...ease }),
         Animated.timing(ah, { toValue: rect.height, ...ease }),
-        Animated.timing(holeOp, { toValue: 1, duration: 200, useNativeDriver: false }),
-        Animated.timing(dimOp, { toValue: 0, duration: 200, useNativeDriver: false }),
+        Animated.timing(holeOp, { toValue: 1, duration: 220, useNativeDriver: false }),
+        Animated.timing(dimOp, { toValue: 0, duration: 220, useNativeDriver: false }),
       ]).start();
       hadRect.current = true;
     } else {
       Animated.parallel([
-        Animated.timing(holeOp, { toValue: 0, duration: 200, useNativeDriver: false }),
-        Animated.timing(dimOp, { toValue: 1, duration: 200, useNativeDriver: false }),
+        Animated.timing(holeOp, { toValue: 0, duration: 220, useNativeDriver: false }),
+        Animated.timing(dimOp, { toValue: 1, duration: 220, useNativeDriver: false }),
       ]).start();
       hadRect.current = false;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rect, stepIndex, running]);
+  }, [rect, running]);
 
   if (!running || !step) {
     // Keep an invisible probe mounted so the overlay origin is ready instantly
@@ -213,7 +214,7 @@ export function TourOverlay() {
       />
 
       <View style={[styles.cardWrap, cardPos]} pointerEvents="box-none">
-        <Animated.View style={[styles.card, { opacity: cardOp, transform: [{ translateY: cardTy }] }]}>
+        <Animated.View style={[styles.card, { transform: [{ translateY: cardTy }] }]}>
           <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.foreground }}>{t(step.titleKey)}</Text>
           <Text style={{ fontSize: font.sm, color: colors.muted, lineHeight: 20 }}>{t(step.bodyKey)}</Text>
           <View style={{ flexDirection: "row", gap: 5, marginTop: 2, flexWrap: "wrap" }}>
