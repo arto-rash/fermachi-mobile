@@ -9,6 +9,7 @@ import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, DiscoveryApi } from "@/lib/services";
+import { useTourTarget } from "@/lib/tour";
 import type { Category, ListingType } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -23,6 +24,8 @@ export default function DiscoverScreen() {
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
+  const searchRef = useTourTarget("discover.search");
+  const filtersRef = useTourTarget("discover.filters");
   const [type, setType] = useState<ListingType | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
@@ -60,37 +63,41 @@ export default function DiscoverScreen() {
   return (
     <View style={{ flex: 1 }}>
       <View style={{ padding: spacing.lg, paddingBottom: spacing.sm, gap: spacing.md }}>
-        <Field
-          placeholder={t("discover.searchPlaceholder")}
-          value={query}
-          onChangeText={setQuery}
-          autoCapitalize="none"
-        />
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
-        >
-          {TYPES.map((ty) => (
-            <Chip
-              key={ty.labelKey}
-              label={t(ty.labelKey)}
-              active={type === ty.value}
-              onPress={() => {
-                setType(ty.value);
-                setCategoryId(null);
-              }}
-            />
-          ))}
-          {hasHome && (
-            <Chip
-              label={`📍 ${t("requests.nearMe")}`}
-              active={nearMe}
-              onPress={() => setNearMe((v) => !v)}
-            />
-          )}
-        </ScrollView>
+        <View ref={searchRef}>
+          <Field
+            placeholder={t("discover.searchPlaceholder")}
+            value={query}
+            onChangeText={setQuery}
+            autoCapitalize="none"
+          />
+        </View>
+        <View ref={filtersRef}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0, flexShrink: 0 }}
+            contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
+          >
+            {TYPES.map((ty) => (
+              <Chip
+                key={ty.labelKey}
+                label={t(ty.labelKey)}
+                active={type === ty.value}
+                onPress={() => {
+                  setType(ty.value);
+                  setCategoryId(null);
+                }}
+              />
+            ))}
+            {hasHome && (
+              <Chip
+                label={`📍 ${t("requests.nearMe")}`}
+                active={nearMe}
+                onPress={() => setNearMe((v) => !v)}
+              />
+            )}
+          </ScrollView>
+        </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}

@@ -9,6 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi } from "@/lib/services";
+import { useTourTarget } from "@/lib/tour";
 import type { BookingStatus } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -29,6 +30,8 @@ export default function BookingsScreen() {
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
+  const requestsRef = useTourTarget("bookings.requests");
+  const filtersRef = useTourTarget("bookings.filters");
   const [statusKey, setStatusKey] = useState("active");
   const [sideKey, setSideKey] = useState("all");
 
@@ -50,6 +53,7 @@ export default function BookingsScreen() {
     <View style={{ flex: 1 }}>
       {/* Open requests near you – keep the work feed one tap away, not buried on Home. */}
       <Pressable
+        ref={requestsRef}
         onPress={() => router.push("/requests")}
         style={{
           flexDirection: "row",
@@ -79,16 +83,18 @@ export default function BookingsScreen() {
           <Chip key={f.key} label={t(f.labelKey)} active={f.key === sideKey} onPress={() => setSideKey(f.key)} small />
         ))}
       </ScrollView>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md }}
-        style={{ flexGrow: 0, flexShrink: 0 }}
-      >
-        {STATUS_FILTERS.map((f) => (
-          <Chip key={f.key} label={t(f.labelKey)} active={f.key === statusKey} onPress={() => setStatusKey(f.key)} />
-        ))}
-      </ScrollView>
+      <View ref={filtersRef}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md }}
+          style={{ flexGrow: 0, flexShrink: 0 }}
+        >
+          {STATUS_FILTERS.map((f) => (
+            <Chip key={f.key} label={t(f.labelKey)} active={f.key === statusKey} onPress={() => setStatusKey(f.key)} />
+          ))}
+        </ScrollView>
+      </View>
 
       {query.isLoading ? (
         <LoadingView />

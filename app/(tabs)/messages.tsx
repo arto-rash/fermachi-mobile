@@ -7,12 +7,14 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { MessagingApi } from "@/lib/services";
+import { useTourTarget } from "@/lib/tour";
 import { spacing } from "@/theme";
 
 export default function MessagesScreen() {
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
+  const listRef = useTourTarget("messages.list");
   const query = useQuery({
     queryKey: qk.conversations,
     queryFn: MessagingApi.conversations,
@@ -23,6 +25,7 @@ export default function MessagesScreen() {
   if (query.isError) return <ErrorView message={(query.error as Error).message} onRetry={() => query.refetch()} />;
 
   return (
+    <View ref={listRef} style={{ flex: 1 }}>
     <FlatList
       data={query.data ?? []}
       keyExtractor={(c) => String(c.id)}
@@ -42,5 +45,6 @@ export default function MessagesScreen() {
         </View>
       }
     />
+    </View>
   );
 }

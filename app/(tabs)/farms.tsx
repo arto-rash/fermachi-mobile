@@ -7,11 +7,13 @@ import { Button, EmptyState, ErrorView, LoadingView } from "@/components/ui";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { FarmApi } from "@/lib/services";
+import { useTourTarget } from "@/lib/tour";
 import { colors, spacing } from "@/theme";
 
 export default function FarmsScreen() {
   const router = useRouter();
   const t = useT();
+  const addRef = useTourTarget("farms.add");
   const query = useQuery({ queryKey: qk.farms, queryFn: FarmApi.list });
 
   if (query.isLoading) return <LoadingView />;
@@ -43,6 +45,7 @@ export default function FarmsScreen() {
         }
       />
       <Pressable
+        ref={addRef}
         onPress={() => router.push("/farm/new")}
         style={{
           position: "absolute",

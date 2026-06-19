@@ -39,9 +39,11 @@ export default function BookingDetailScreen() {
     enabled: Number.isFinite(bookingId),
   });
 
-  // Find an existing conversation for this booking (created server-side on accept).
+  // The chat thread is created server-side on accept. Prefer the booking's own
+  // conversation_id (a shared per-user thread); fall back to the older
+  // one-conversation-per-booking lookup so this works against an un-updated API.
   const conversations = useQuery({ queryKey: qk.conversations, queryFn: MessagingApi.conversations });
-  const convo = conversations.data?.find((c) => c.booking_id === bookingId);
+  const convoId = query.data?.conversation_id ?? conversations.data?.find((c) => c.booking_id === bookingId)?.id ?? null;
 
   function refresh() {
     qc.invalidateQueries({ queryKey: qk.booking(bookingId) });
@@ -359,7 +361,7 @@ export default function BookingDetailScreen() {
                 <Stars value={counterparty.rating_avg} count={counterparty.rating_count} size={12} />
               </View>
             </View>
-            {convo && <Button title={t("booking.message")} icon="chatbubble-outline" variant="outline" onPress={() => router.push(`/conversation/${convo.id}`)} />}
+            {convoId != null && <Button title={t("booking.message")} icon="chatbubble-outline" variant="outline" onPress={() => router.push(`/conversation/${convoId}`)} />}
           </Card>
         )}
 

@@ -96,8 +96,8 @@ export default function ConversationScreen() {
   }
 
   const title =
+    (meta.data?.participants ?? []).filter((p) => p.id !== user?.id).map((p) => p.name).filter(Boolean).join(", ") ||
     meta.data?.subject ||
-    (meta.data?.participants ?? []).filter((p) => p.id !== user?.id).map((p) => p.name).join(", ") ||
     t("messages.conversation");
 
   // API returns newest-first; FlatList inverted shows newest at the bottom.

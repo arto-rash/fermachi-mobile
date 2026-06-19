@@ -256,7 +256,9 @@ export function FarmCard({ farm, onPress, onEdit }: { farm: Farm; onPress?: () =
 export function ConversationRow({ conversation, meId, onPress }: { conversation: Conversation; meId?: number; onPress: () => void }) {
   const t = useT();
   const others = (conversation.participants ?? []).filter((p) => p.id !== meId);
-  const title = conversation.subject || others.map((o) => o.name).join(", ") || t("messages.conversation");
+  // Messaging is person-to-person, so lead with the other user's name. (The
+  // server's auto "Booking …" subject is only a last-ditch fallback.)
+  const title = others.map((o) => o.name).filter(Boolean).join(", ") || conversation.subject || t("messages.conversation");
   const lead = others[0];
   const unread = conversation.unread_count ?? 0;
   return (

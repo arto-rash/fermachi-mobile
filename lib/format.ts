@@ -238,9 +238,67 @@ export function titleCase(s?: string | null): string {
   return s.replace(/(^|[-_\s])(\w)/g, (_, sep, ch) => (sep ? " " : "") + ch.toUpperCase());
 }
 
+// Localized status labels for the badges on listing/booking cards. Kept here
+// (like PRICE_UNIT_LABELS) so the formatter stays hook-free. Covers booking,
+// listing and payment statuses; an unknown status falls back to title case.
+const STATUS_LABELS: Record<Locale, Record<string, string>> = {
+  az: {
+    pending: "Gözləyir",
+    accepted: "Qəbul edildi",
+    declined: "İmtina edildi",
+    scheduled: "Planlaşdırıldı",
+    in_progress: "İcra olunur",
+    completed: "Tamamlandı",
+    cancelled: "Ləğv edildi",
+    available: "Mövcuddur",
+    busy: "Məşğuldur",
+    maintenance: "Təmirdə",
+    inactive: "Deaktiv",
+    out_of_stock: "Stokda yoxdur",
+    processing: "Emal olunur",
+    failed: "Uğursuz",
+    refunded: "Geri qaytarıldı",
+  },
+  en: {
+    pending: "Pending",
+    accepted: "Accepted",
+    declined: "Declined",
+    scheduled: "Scheduled",
+    in_progress: "In progress",
+    completed: "Completed",
+    cancelled: "Cancelled",
+    available: "Available",
+    busy: "Busy",
+    maintenance: "Maintenance",
+    inactive: "Inactive",
+    out_of_stock: "Out of stock",
+    processing: "Processing",
+    failed: "Failed",
+    refunded: "Refunded",
+  },
+  ru: {
+    pending: "Ожидает",
+    accepted: "Принято",
+    declined: "Отклонено",
+    scheduled: "Запланировано",
+    in_progress: "В процессе",
+    completed: "Завершено",
+    cancelled: "Отменено",
+    available: "Доступно",
+    busy: "Занято",
+    maintenance: "На обслуживании",
+    inactive: "Неактивно",
+    out_of_stock: "Нет в наличии",
+    processing: "Обработка",
+    failed: "Ошибка",
+    refunded: "Возвращено",
+  },
+};
+
 export function statusLabel(status?: string | null): string {
   if (!status) return "–";
-  return titleCase(status.replace(/_/g, " "));
+  const table = STATUS_LABELS[activeLocale] ?? STATUS_LABELS.az;
+  return table[status] ?? STATUS_LABELS.az[status] ?? titleCase(status.replace(/_/g, " "));
 }
 
 // Localized price-unit suffixes. Kept here (not in the i18n dict) so the plain

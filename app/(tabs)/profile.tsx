@@ -1,20 +1,48 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { useRef } from "react";
+import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
 import { Avatar, Body, Button, Card, InfoRow, Muted, SectionHeader, Stars } from "@/components/ui";
 import { API_BASE, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale";
 import { fmtDate, titleCase } from "@/lib/format";
+import { useTour, useTourTarget } from "@/lib/tour";
+import type { Role } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
+
+// Localized role chips. Without this, raw slugs ("member") render in English
+// even when the app is in Azerbaijani/Russian.
+const ROLE_KEY: Record<Role, string> = {
+  member: "auth.roleMember",
+  operator: "auth.roleOperator",
+  admin: "auth.roleAdmin",
+};
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const { locale, setLocale, t } = useLocale();
+  const { start: startTour } = useTour();
   const router = useRouter();
+  // Tour targets in this scroll view register the scroller so off-screen sections
+  // (e.g. Language) scroll into view before they're spotlit.
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollY = useRef(0);
+  const scroll = { ref: scrollRef, offsetRef: scrollY };
+  const headerRef = useTourTarget("profile.header", scroll);
+  const languageRef = useTourTarget("profile.language", scroll);
 
   if (!user) return null;
+
+  function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    scrollY.current = e.nativeEvent.contentOffset.y;
+  }
+
+  function replayTour() {
+    router.navigate("/(tabs)");
+    startTour();
+  }
 
   function confirmSignOut() {
     Alert.alert(t("profile.signOut"), t("profile.signOutConfirm"), [
@@ -24,19 +52,21 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
-      <Card style={{ alignItems: "center", gap: spacing.sm }}>
-        <Avatar name={user.name} size={76} />
-        <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
-        <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center" }}>
-          {user.roles.map((r) => (
-            <View key={r} style={{ backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 }}>
-              <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.xs }}>{titleCase(r)}</Text>
-            </View>
-          ))}
-        </View>
-        {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}
-      </Card>
+    <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
+      <View ref={headerRef}>
+        <Card style={{ alignItems: "center", gap: spacing.sm }}>
+          <Avatar name={user.name} size={76} />
+          <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
+          <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center" }}>
+            {user.roles.map((r) => (
+              <View key={r} style={{ backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 }}>
+                <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.xs }}>{t(ROLE_KEY[r] ?? "auth.roleMember")}</Text>
+              </View>
+            ))}
+          </View>
+          {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}
+        </Card>
+      </View>
 
       <Card style={{ gap: 2 }}>
         <SectionHeader>{t("profile.account")}</SectionHeader>
@@ -47,10 +77,11 @@ export default function ProfileScreen() {
         <InfoRow icon="calendar-outline" label={t("profile.joined")} value={fmtDate(user.created_at)} />
       </Card>
 
-      <Card style={{ gap: spacing.sm }}>
-        <SectionHeader>{t("profile.language")}</SectionHeader>
-        <View style={{ flexDirection: "row", backgroundColor: colors.borderSoft, borderRadius: radius.pill, padding: 4 }}>
-          {LOCALES.map((loc: Locale) => {
+      <View ref={languageRef}>
+        <Card style={{ gap: spacing.sm }}>
+          <SectionHeader>{t("profile.language")}</SectionHeader>
+          <View style={{ flexDirection: "row", backgroundColor: colors.borderSoft, borderRadius: radius.pill, padding: 4 }}>
+            {LOCALES.map((loc: Locale) => {
             const active = locale === loc;
             return (
               <Pressable
@@ -72,7 +103,8 @@ export default function ProfileScreen() {
             );
           })}
         </View>
-      </Card>
+        </Card>
+      </View>
 
       <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
         <LinkRow icon="notifications-outline" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />
@@ -95,6 +127,8 @@ export default function ProfileScreen() {
           label={t("legal.privacy")}
           onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
         />
+        <LinkRow icon="compass-outline" label={t("tour.replay")} onPress={replayTour} />
+        <LinkRow icon="play-circle-outline" label={t("tour.demoReplay")} onPress={() => router.push("/demo-walkthrough")} />
       </Card>
 
       <Card style={{ gap: spacing.sm }}>

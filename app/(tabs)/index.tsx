@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { BookingCard, ListingCard } from "@/components/cards";
 import { Body, Card, EmptyState, ErrorView, LoadingView, Muted, SectionHeader } from "@/components/ui";
@@ -10,6 +10,7 @@ import { categoryName, fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, CatalogApi, DiscoveryApi } from "@/lib/services";
+import { useTour, useTourTarget } from "@/lib/tour";
 import type { Category, ListingType } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -18,6 +19,13 @@ type Context = "buy" | "sell";
 
 export default function HomeScreen() {
   const [context, setContext] = useState<Context>("buy");
+  const { maybeStart } = useTour();
+
+  // First arrival on home (after intro slides + login) kicks off the tour once.
+  useEffect(() => {
+    maybeStart();
+  }, [maybeStart]);
+
   return (
     <ScrollViewHost context={context} onContext={setContext}>
       {context === "buy" ? <BuyHome /> : <SellHome />}
@@ -35,10 +43,13 @@ function ScrollViewHost({
   children: React.ReactNode;
 }) {
   const t = useT();
+  const toggleRef = useTourTarget("toggle");
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
       <Greeting subtitle={t("home.subtitle")} />
-      <ContextToggle context={context} onChange={onContext} />
+      <View ref={toggleRef}>
+        <ContextToggle context={context} onChange={onContext} />
+      </View>
       <View style={{ height: spacing.lg }} />
       {children}
     </ScrollView>
@@ -104,6 +115,8 @@ function BuyHome() {
   const t = useT();
   const { hasRole } = useAuth();
   const [categoryId, setCategoryId] = useState<number | null>(null);
+  const orderRef = useTourTarget("order");
+  const aiRef = useTourTarget("ai");
 
   const categories = useQuery({ queryKey: qk.categories(), queryFn: () => CatalogApi.categories() });
 
@@ -125,31 +138,35 @@ function BuyHome() {
 
   return (
     <>
-      <Pressable onPress={() => router.push("/book")}>
-        <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.primary, borderColor: colors.primary }}>
-          <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="add" size={26} color="#fff" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: font.md }}>{t("home.placeAnOrder")}</Text>
-            <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: font.sm }}>{t("home.equipmentServicesSupplies")}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.85)" />
-        </Card>
-      </Pressable>
+      <View ref={orderRef}>
+        <Pressable onPress={() => router.push("/book")}>
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.primary, borderColor: colors.primary }}>
+            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(255,255,255,0.18)", alignItems: "center", justifyContent: "center" }}>
+              <Ionicons name="add" size={26} color="#fff" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: "#fff", fontWeight: "700", fontSize: font.md }}>{t("home.placeAnOrder")}</Text>
+              <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: font.sm }}>{t("home.equipmentServicesSupplies")}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="rgba(255,255,255,0.85)" />
+          </Card>
+        </Pressable>
+      </View>
 
-      <Pressable onPress={() => router.push("/ai")} style={{ marginTop: spacing.md }}>
-        <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-          <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="sparkles" size={22} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.foreground, fontWeight: "700", fontSize: font.md }}>{t("ai.title")}</Text>
-            <Text style={{ color: colors.muted, fontSize: font.sm }}>{t("ai.subtitle")}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-        </Card>
-      </Pressable>
+      <View ref={aiRef} style={{ marginTop: spacing.md }}>
+        <Pressable onPress={() => router.push("/ai")}>
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
+              <Ionicons name="sparkles" size={22} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: colors.foreground, fontWeight: "700", fontSize: font.md }}>{t("ai.title")}</Text>
+              <Text style={{ color: colors.muted, fontSize: font.sm }}>{t("ai.subtitle")}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Card>
+        </Pressable>
+      </View>
 
       {hasRole("operator") && <OperatorJobsBanner />}
 

@@ -150,6 +150,8 @@ export interface Listing {
 export interface Booking {
   id: number;
   reference: string;
+  /** The shared user-to-user conversation for this booking's chat, if started. */
+  conversation_id?: number | null;
   kind: BookingKind;
   status: BookingStatus;
   /** True when this is an open request not yet tied to a listing/provider. */

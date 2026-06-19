@@ -6,12 +6,14 @@ import { Badge, Button, Card, EmptyState, ErrorView, LoadingView, Muted } from "
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { EquipmentApi } from "@/lib/services";
+import { useTourTarget } from "@/lib/tour";
 import type { Equipment } from "@/lib/types";
 import { colors, font, spacing } from "@/theme";
 
 export default function EquipmentListScreen() {
   const router = useRouter();
   const t = useT();
+  const addRef = useTourTarget("equipment.add");
   const query = useQuery({ queryKey: qk.equipment, queryFn: EquipmentApi.list });
 
   if (query.isLoading) return <LoadingView />;
@@ -38,6 +40,7 @@ export default function EquipmentListScreen() {
         }
       />
       <Pressable
+        ref={addRef}
         onPress={() => router.push("/equipment/new")}
         style={{
           position: "absolute",

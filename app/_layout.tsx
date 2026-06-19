@@ -6,11 +6,13 @@ import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingView } from "@/components/ui";
+import { TourOverlay } from "@/components/TourOverlay";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { LocaleProvider, useT } from "@/lib/locale";
 import { OnboardingProvider, useOnboarding } from "@/lib/onboarding";
 import { queryClient } from "@/lib/query";
 import { RealtimeProvider } from "@/lib/RealtimeProvider";
+import { TourProvider } from "@/lib/tour";
 import { colors } from "@/theme";
 
 export const unstable_settings = {
@@ -37,7 +39,9 @@ function RootNavigator() {
     // Already onboarded: fall through to the normal auth gate.
     const inAuthGroup = segments[0] === "(auth)";
     if (onOnboarding) {
-      router.replace(user ? "/(tabs)" : "/(auth)/login");
+      // First-time visitors land on the sign-up form (it links to sign-in for
+      // returning users); already-signed-in users skip straight to the app.
+      router.replace(user ? "/(tabs)" : "/(auth)/register");
     } else if (!user && !inAuthGroup) {
       router.replace("/(auth)/login");
     } else if (user && inAuthGroup) {
@@ -54,6 +58,7 @@ function RootNavigator() {
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
@@ -81,7 +86,10 @@ function RootNavigator() {
       <Stack.Screen name="ai/[id]" options={{ title: t("nav.aiChat") }} />
       <Stack.Screen name="notifications" options={{ title: t("nav.notifications") }} />
       <Stack.Screen name="requests" options={{ title: t("nav.requests") }} />
+      <Stack.Screen name="demo-walkthrough" options={{ headerShown: false, presentation: "modal" }} />
     </Stack>
+      <TourOverlay />
+    </View>
   );
 }
 
@@ -94,8 +102,10 @@ export default function RootLayout() {
             <OnboardingProvider>
               <AuthProvider>
                 <RealtimeProvider>
-                  <StatusBar style="dark" />
-                  <RootNavigator />
+                  <TourProvider>
+                    <StatusBar style="dark" />
+                    <RootNavigator />
+                  </TourProvider>
                 </RealtimeProvider>
               </AuthProvider>
             </OnboardingProvider>

@@ -8,6 +8,7 @@ import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
+import { useTourTarget } from "@/lib/tour";
 import type { Listing } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -26,6 +27,7 @@ const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
 export default function MyListingsScreen() {
   const router = useRouter();
   const t = useT();
+  const addRef = useTourTarget("listings.add");
   const query = useQuery({ queryKey: qk.providerListings, queryFn: ProviderApi.list });
 
   if (query.isLoading) return <LoadingView />;
@@ -50,6 +52,7 @@ export default function MyListingsScreen() {
         }
       />
       <Pressable
+        ref={addRef}
         onPress={() => router.push("/listings/new")}
         style={{
           position: "absolute",
