@@ -46,7 +46,7 @@ export const TOUR_STEPS: TourStep[] = [
   { id: "discoverFilters", route: "/(tabs)/discover", target: "discover.filters", titleKey: "tour.discoverFiltersTitle", bodyKey: "tour.discoverFiltersBody" },
   { id: "requests", route: "/(tabs)/bookings", target: "bookings.requests", titleKey: "tour.requestsTitle", bodyKey: "tour.requestsBody" },
   { id: "orders", route: "/(tabs)/bookings", target: "bookings.filters", titleKey: "tour.ordersTitle", bodyKey: "tour.ordersBody" },
-  { id: "messages", route: "/(tabs)/messages", target: "messages.list", titleKey: "tour.messagesTitle", bodyKey: "tour.messagesBody" },
+  { id: "messages", route: "/(tabs)/messages", target: null, titleKey: "tour.messagesTitle", bodyKey: "tour.messagesBody" },
   { id: "offers", route: "/(tabs)/listings", target: "listings.add", titleKey: "tour.offersTitle", bodyKey: "tour.offersBody" },
   { id: "profile", route: "/(tabs)/profile", target: "profile.header", titleKey: "tour.profileTitle", bodyKey: "tour.profileBody" },
   { id: "language", route: "/(tabs)/profile", target: "profile.language", titleKey: "tour.languageTitle", bodyKey: "tour.languageBody" },

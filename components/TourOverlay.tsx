@@ -164,11 +164,20 @@ export function TourOverlay() {
 
   const isLast = stepIndex >= total - 1;
 
-  // Place the card opposite the spotlight so it never covers the target.
+  // Place the card opposite the spotlight so it never covers the target. If the
+  // target leaves no room above or below (e.g. it fills the screen), center it so
+  // the card (and its Next button) always stays fully visible.
+  const CARD_SPACE = 220;
   let cardPos: { top?: number; bottom?: number; justifyContent?: "center" };
-  if (!rect) cardPos = { top: 0, bottom: 0, justifyContent: "center" };
-  else if (rect.y > size.h * 0.5) cardPos = { bottom: size.h - rect.y + 14 };
-  else cardPos = { top: rect.y + rect.height + 14 };
+  if (!rect) {
+    cardPos = { top: 0, bottom: 0, justifyContent: "center" };
+  } else {
+    const above = rect.y;
+    const below = size.h - (rect.y + rect.height);
+    if (above < CARD_SPACE && below < CARD_SPACE) cardPos = { top: 0, bottom: 0, justifyContent: "center" };
+    else if (below >= above) cardPos = { top: rect.y + rect.height + 14 };
+    else cardPos = { bottom: size.h - rect.y + 14 };
+  }
 
   // Spotlight rectangles derived from the animated geometry.
   const holeTop = Animated.subtract(ay, PAD);
