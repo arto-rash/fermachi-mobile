@@ -1,15 +1,34 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { MapPicker } from "@/components/MapPicker";
 import { Avatar, Badge, Card, Stars } from "@/components/ui";
 import { categoryName, fmtDateTime, fmtMoney, priceUnitLabel, relative, statusLabel, titleCase } from "@/lib/format";
 import { useT, type Translator } from "@/lib/locale";
-import type { Booking, Conversation, Farm, Listing, User } from "@/lib/types";
+import type { ApprovalStatus, Booking, Conversation, Farm, Listing, User } from "@/lib/types";
 import { colors, font, radius, spacing, statusTone } from "@/theme";
 
 export function StatusBadge({ status }: { status?: string | null }) {
   return <Badge label={statusLabel(status)} tone={statusTone(status)} />;
+}
+
+const MODERATION_TONE: Record<ApprovalStatus, { bg: string; fg: string }> = {
+  pending: { bg: "#fef3c7", fg: "#92400e" },
+  approved: { bg: "#dcfce7", fg: "#166534" },
+  rejected: { bg: "#fee2e2", fg: "#991b1b" },
+};
+
+/** Moderation state of a seller's own listing (hidden on approved to reduce noise). */
+export function ModerationBadge({ status, showApproved = false }: { status?: ApprovalStatus | null; showApproved?: boolean }) {
+  const t = useT();
+  if (!status || (status === "approved" && !showApproved)) return null;
+  const c = MODERATION_TONE[status];
+  return (
+    <View style={{ backgroundColor: c.bg, borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: 10, alignSelf: "flex-start" }}>
+      <Text style={{ color: c.fg, fontWeight: "700", fontSize: font.xs }}>{t(`listingModeration.${status}`)}</Text>
+    </View>
+  );
 }
 
 const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
@@ -64,6 +83,55 @@ export function ListingPhoto({
   return (
     <View style={[{ backgroundColor: tint.bg, alignItems: "center", justifyContent: "center" }, style]}>
       <Ionicons name={TYPE_ICON[listing.type]} size={iconSize} color={tint.fg} />
+    </View>
+  );
+}
+
+/**
+ * Full-width swipeable photo gallery for a listing detail (paging + dots).
+ * Falls back to a single image or the tinted placeholder.
+ */
+export function ListingGallery({
+  listing,
+  height = 220,
+}: {
+  listing: Pick<Listing, "type" | "photo_url" | "photos">;
+  height?: number;
+}) {
+  const { width } = useWindowDimensions();
+  const [index, setIndex] = useState(0);
+  const photos = listing.photos?.length ? listing.photos : listing.photo_url ? [listing.photo_url] : [];
+
+  if (photos.length === 0) return <ListingPhoto listing={listing} iconSize={64} style={{ height }} />;
+  if (photos.length === 1) {
+    return (
+      <View style={{ height, backgroundColor: colors.borderSoft }}>
+        <Image source={photos[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ height, backgroundColor: colors.borderSoft }}>
+      <ScrollView
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={(e) => {
+          const i = Math.round(e.nativeEvent.contentOffset.x / Math.max(width, 1));
+          if (i !== index) setIndex(i);
+        }}
+      >
+        {photos.map((p, i) => (
+          <Image key={`${p}-${i}`} source={p} style={{ width, height }} contentFit="cover" />
+        ))}
+      </ScrollView>
+      <View style={{ position: "absolute", bottom: 8, left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 6 }}>
+        {photos.map((_, i) => (
+          <View key={i} style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? "#fff" : "rgba(255,255,255,0.6)" }} />
+        ))}
+      </View>
     </View>
   );
 }

@@ -21,7 +21,7 @@ const ROLE_KEY: Record<Role, string> = {
 };
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, hasRole } = useAuth();
   const { locale, setLocale, t } = useLocale();
   const { start: startTour } = useTour();
   const router = useRouter();
@@ -105,6 +105,12 @@ export default function ProfileScreen() {
         </View>
         </Card>
       </View>
+
+      {hasRole("admin") && (
+        <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
+          <LinkRow icon="shield-checkmark-outline" label={t("admin.panel")} onPress={() => router.push("/admin")} />
+        </Card>
+      )}
 
       <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
         <LinkRow icon="notifications-outline" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />

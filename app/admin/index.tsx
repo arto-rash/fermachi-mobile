@@ -1,0 +1,72 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { Card, ErrorView, LoadingView, SectionHeader } from "@/components/ui";
+import { fmtMoney } from "@/lib/format";
+import { useT } from "@/lib/locale";
+import { AdminApi } from "@/lib/services";
+import { colors, font, radius, spacing } from "@/theme";
+
+export default function AdminDashboard() {
+  const t = useT();
+  const router = useRouter();
+  const q = useQuery({ queryKey: ["admin", "stats"], queryFn: AdminApi.stats });
+
+  if (q.isLoading) return <LoadingView />;
+  if (q.isError || !q.data) {
+    return <ErrorView message={q.error instanceof Error ? q.error.message : t("common.error")} onRetry={() => q.refetch()} />;
+  }
+
+  const s = q.data;
+  const hasPending = s.listings.pending_approval > 0;
+
+  return (
+    <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
+      <Pressable onPress={() => router.push("/admin/listings")}>
+        <Card
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.md,
+            backgroundColor: hasPending ? colors.primary : colors.card,
+            borderColor: hasPending ? colors.primary : colors.border,
+          }}
+        >
+          <Ionicons name="shield-checkmark-outline" size={26} color={hasPending ? "#fff" : colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: "800", fontSize: font.md, color: hasPending ? "#fff" : colors.foreground }}>
+              {t("admin.pendingListings")}
+            </Text>
+            <Text style={{ color: hasPending ? "rgba(255,255,255,0.85)" : colors.muted, fontSize: font.sm }}>
+              {t("admin.pendingCount", { count: s.listings.pending_approval })}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={hasPending ? "#fff" : colors.muted} />
+        </Card>
+      </Pressable>
+
+      <View>
+        <SectionHeader>{t("admin.overview")}</SectionHeader>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
+          <Stat icon="people-outline" label={t("admin.users")} value={String(s.users.total)} />
+          <Stat icon="pricetags-outline" label={t("admin.listingsTotal")} value={String(s.listings.total)} />
+          <Stat icon="receipt-outline" label={t("admin.bookings")} value={String(s.bookings.total)} />
+          <Stat icon="person-remove-outline" label={t("admin.suspended")} value={String(s.users.suspended)} tone={colors.danger} />
+          <Stat icon="cash-outline" label={t("admin.revenue")} value={fmtMoney(s.payments.completed_total)} tone={colors.primary} />
+          <Stat icon="time-outline" label={t("admin.inEscrow")} value={fmtMoney(s.payments.pending_total)} tone={colors.accent} />
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+function Stat({ icon, label, value, tone }: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string; tone?: string }) {
+  return (
+    <Card style={{ width: "47%", gap: 6, padding: spacing.md, borderRadius: radius.lg }}>
+      <Ionicons name={icon} size={20} color={tone ?? colors.muted} />
+      <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.foreground }} numberOfLines={1}>{value}</Text>
+      <Text style={{ fontSize: font.xs, color: colors.muted }}>{label}</Text>
+    </Card>
+  );
+}

@@ -340,6 +340,8 @@ export interface ProviderListingBody {
   service_radius_km?: number | null;
   operator_id?: number | null;
   photo_url?: string | null;
+  /** All listing images; the backend mirrors photos[0] into photo_url. */
+  photo_urls?: string[];
   attributes?: Record<string, unknown>;
 }
 
@@ -362,6 +364,36 @@ export const ProviderApi = {
   },
   async remove(id: number) {
     await http.delete(`/provider/listings/${id}`);
+  },
+};
+
+// ---------------------------------------------------------------- Admin
+export interface AdminStats {
+  users: { total: number; members: number; operators: number; providers: number; suspended: number };
+  listings: { total: number; available: number; pending_approval: number; by_type: Record<string, number> };
+  bookings: { total: number; pending: number; in_progress: number; completed: number; cancelled: number; by_kind: Record<string, number> };
+  payments: { completed_total: number; pending_total: number };
+}
+
+export const AdminApi = {
+  /** Moderation queue. Defaults to pending; pass "approved" | "rejected" | "all". */
+  async listings(status = "pending") {
+    const r = await http.get<Paginated<Listing>>("/admin/listings", {
+      params: status === "pending" ? {} : { status },
+    });
+    return r.data.data;
+  },
+  async approveListing(id: number) {
+    const r = await http.patch<Envelope<Listing>>(`/admin/listings/${id}/approve`, {});
+    return r.data.data;
+  },
+  async rejectListing(id: number, reason?: string) {
+    const r = await http.patch<Envelope<Listing>>(`/admin/listings/${id}/reject`, { reason });
+    return r.data.data;
+  },
+  async stats() {
+    const r = await http.get<AdminStats>("/admin/stats");
+    return r.data;
   },
 };
 
@@ -424,8 +456,20 @@ export const UploadApi = {
       // Let RN generate the multipart boundary; axios must not re-serialize.
       headers: { "Content-Type": undefined },
       transformRequest: (d) => d,
+      // Photos are multi-MB over mobile networks; the default 20s is too tight.
+      timeout: 60000,
     });
     return r.data;
+  },
+
+  /** Upload several local images in sequence, returning their hosted URLs. */
+  async images(localUris: string[]): Promise<string[]> {
+    const urls: string[] = [];
+    for (const uri of localUris) {
+      const { url } = await this.image(uri);
+      urls.push(url);
+    }
+    return urls;
   },
 };
 

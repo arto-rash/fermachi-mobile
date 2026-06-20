@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ImagePickerField } from "@/components/ImagePickerField";
+import { ImagesField } from "@/components/ImagesField";
 import { Button, Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { categoryName, priceUnitLabel } from "@/lib/format";
@@ -45,7 +45,7 @@ export default function NewListingScreen() {
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [price, setPrice] = useState("");
   const [priceUnit, setPriceUnit] = useState<PriceUnit>("per_day");
   // Goods-specific
@@ -93,12 +93,13 @@ export default function NewListingScreen() {
         location_lat: isGoods ? null : region.lat,
         location_lng: isGoods ? null : region.lng,
         service_radius_km: isGoods ? null : 100,
-        photo_url: photoUrl,
+        photo_urls: photoUrls,
         attributes,
       });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.providerListings });
+      Alert.alert(t("newListing.submittedTitle"), t("newListing.submittedBody"));
       router.back();
     },
     onError: (e) => {
@@ -181,8 +182,8 @@ export default function NewListingScreen() {
         <Card style={{ gap: spacing.md }}>
           <SectionHeader>{t("newListing.details")}</SectionHeader>
           <View style={{ gap: 6 }}>
-            <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.photo")}</Text>
-            <ImagePickerField value={photoUrl} onChange={setPhotoUrl} />
+            <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.photos")}</Text>
+            <ImagesField value={photoUrls} onChange={setPhotoUrls} />
           </View>
           <Field label={t("newListing.title")} placeholder={isGoods ? t("newListing.titlePlaceholderGoods") : t("newListing.titlePlaceholderEquip")} value={title} onChangeText={setTitle} error={errors.title} required />
           <Field label={t("newListing.description")} placeholder={t("newListing.descriptionPlaceholder")} value={description} onChangeText={setDescription} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />

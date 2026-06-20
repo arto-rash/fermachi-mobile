@@ -22,6 +22,9 @@ const TYPE_META: Record<string, { titleKey: string; bodyKey: string; icon: keyof
   booking_completed: { titleKey: "notifications.typeBookingCompletedTitle", bodyKey: "notifications.typeBookingCompletedBody", icon: "flag-outline" },
   booking_withdrawn: { titleKey: "notifications.typeBookingWithdrawnTitle", bodyKey: "notifications.typeBookingWithdrawnBody", icon: "exit-outline" },
   booking_expired: { titleKey: "notifications.typeBookingExpiredTitle", bodyKey: "notifications.typeBookingExpiredBody", icon: "time-outline" },
+  listing_submitted: { titleKey: "notifications.typeListingSubmittedTitle", bodyKey: "notifications.typeListingSubmittedBody", icon: "pricetag-outline" },
+  listing_approved: { titleKey: "notifications.typeListingApprovedTitle", bodyKey: "notifications.typeListingApprovedBody", icon: "checkmark-circle-outline" },
+  listing_rejected: { titleKey: "notifications.typeListingRejectedTitle", bodyKey: "notifications.typeListingRejectedBody", icon: "close-circle-outline" },
 };
 
 function describe(n: AppNotification, t: Translator): { title: string; body: string; icon: keyof typeof Ionicons.glyphMap } {
@@ -34,6 +37,7 @@ function describe(n: AppNotification, t: Translator): { title: string; body: str
       category: String(d.category ?? ""),
       price: String(d.price ?? ""),
       currency: String(d.currency ?? "AZN"),
+      title: String(d.listing_title ?? ""),
     };
     // Bodies that interpolate a price/category only read well when the value exists.
     const needsPrice = meta.bodyKey.includes("Price") || meta.bodyKey.includes("Completed");
@@ -57,6 +61,10 @@ function destination(n: AppNotification): string | null {
   const d = n.data ?? {};
   // An open request isn't ours yet – view it in the nearby-requests feed.
   if (d.type === "open_request") return "/requests";
+  if (d.type === "listing_submitted") return "/admin/listings";
+  if (d.type === "listing_approved" || d.type === "listing_rejected") {
+    return d.listing_id ? `/listings/${d.listing_id}` : "/(tabs)/listings";
+  }
   if (d.booking_id) return `/booking/${d.booking_id}`;
   return null;
 }

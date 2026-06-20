@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
-import { StatusBadge, priceLabel } from "@/components/cards";
-import { ImagePickerField } from "@/components/ImagePickerField";
+import { ModerationBadge, StatusBadge, priceLabel } from "@/components/cards";
+import { ImagesField } from "@/components/ImagesField";
 import { Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { categoryName, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -41,7 +41,7 @@ export default function ProviderListingScreen() {
   });
 
   const photoMutation = useMutation({
-    mutationFn: (photo_url: string | null) => ProviderApi.update(listingId, { photo_url }),
+    mutationFn: (photo_urls: string[]) => ProviderApi.update(listingId, { photo_urls }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.providerListing(listingId) });
       qc.invalidateQueries({ queryKey: qk.providerListings });
@@ -77,8 +77,8 @@ export default function ProviderListingScreen() {
 
       <View style={{ padding: spacing.lg, gap: spacing.md }}>
         <Card style={{ gap: spacing.sm }}>
-          <SectionHeader>{t("newListing.photo")}</SectionHeader>
-          <ImagePickerField value={l.photo_url} onChange={(url) => photoMutation.mutate(url)} />
+          <SectionHeader>{t("newListing.photos")}</SectionHeader>
+          <ImagesField value={l.photos} onChange={(urls) => photoMutation.mutate(urls)} />
         </Card>
 
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -87,8 +87,23 @@ export default function ProviderListingScreen() {
             <Muted>{categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}</Muted>
             <View style={{ marginTop: 4 }}><Stars value={l.rating_avg} count={l.rating_count} /></View>
           </View>
-          <StatusBadge status={l.status} />
+          <View style={{ alignItems: "flex-end", gap: 6 }}>
+            <StatusBadge status={l.status} />
+            <ModerationBadge status={l.approval_status} />
+          </View>
         </View>
+
+        {l.approval_status === "pending" && (
+          <Card style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: colors.accentSoft, borderColor: colors.accentSoft }}>
+            <Muted style={{ flex: 1, color: colors.foreground }}>{t("listing.pendingReviewNote")}</Muted>
+          </Card>
+        )}
+        {l.approval_status === "rejected" && (
+          <Card style={{ gap: 4, backgroundColor: "#fdecea", borderColor: "#f5c6c0" }}>
+            <Text style={{ fontWeight: "800", color: colors.danger }}>{t("listing.rejectedTitle")}</Text>
+            <Muted style={{ color: colors.foreground }}>{l.rejection_reason || t("listing.rejectedNoReason")}</Muted>
+          </Card>
+        )}
 
         <Card style={{ gap: spacing.sm }}>
           <SectionHeader>{t("myListings.status")}</SectionHeader>

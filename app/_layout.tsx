@@ -87,6 +87,7 @@ function RootNavigator() {
       <Stack.Screen name="notifications" options={{ title: t("nav.notifications") }} />
       <Stack.Screen name="requests" options={{ title: t("nav.requests") }} />
       <Stack.Screen name="demo-walkthrough" options={{ headerShown: false, presentation: "modal" }} />
+      <Stack.Screen name="admin" options={{ headerShown: false }} />
     </Stack>
       <TourOverlay />
     </View>

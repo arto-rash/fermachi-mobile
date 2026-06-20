@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { StatusBadge, priceLabel } from "@/components/cards";
+import { ModerationBadge, StatusBadge, priceLabel } from "@/components/cards";
 import { Card, EmptyState, ErrorView, LoadingView, Muted, Stars } from "@/components/ui";
 import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -93,7 +93,10 @@ function ProviderListingCard({ listing, onPress }: { listing: Listing; onPress: 
             </Text>
             <Muted>{categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}</Muted>
           </View>
-          <StatusBadge status={l.status} />
+          <View style={{ alignItems: "flex-end", gap: 4 }}>
+            <StatusBadge status={l.status} />
+            <ModerationBadge status={l.approval_status} />
+          </View>
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Stars value={l.rating_avg} count={l.rating_count} size={12} />

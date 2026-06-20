@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ListingPhoto, StatusBadge, priceLabel } from "@/components/cards";
+import { ListingGallery, StatusBadge, priceLabel } from "@/components/cards";
 import { Avatar, Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { categoryName, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -43,7 +43,7 @@ export default function ListingDetailScreen() {
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: l.title }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
-        <ListingPhoto listing={l} iconSize={64} style={{ height: 220 }} />
+        <ListingGallery listing={l} height={240} />
 
         <View style={{ padding: spacing.lg, gap: spacing.md }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>

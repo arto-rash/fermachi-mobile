@@ -143,9 +143,17 @@ export interface Listing {
   rating_avg: number;
   rating_count: number;
   photo_url: string | null;
+  /** All listing images (falls back to [photo_url] from older data). */
+  photos: string[];
+  /** Moderation state: hidden from public discovery until "approved". */
+  approval_status?: ApprovalStatus;
+  approved_at?: string | null;
+  rejection_reason?: string | null;
   provider: User;
   operator: User | null;
 }
+
+export type ApprovalStatus = "pending" | "approved" | "rejected";
 
 export interface Booking {
   id: number;
