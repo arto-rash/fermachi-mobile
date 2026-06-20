@@ -20,6 +20,8 @@ import type {
   PaymentMethod,
   PriceUnit,
   Review,
+  SupportMessage,
+  SupportThread,
   User,
 } from "./types";
 
@@ -394,6 +396,38 @@ export const AdminApi = {
   async stats() {
     const r = await http.get<AdminStats>("/admin/stats");
     return r.data;
+  },
+  /** Support inbox. Defaults to open threads; pass "resolved" | "all". */
+  async supportThreads(status = "open") {
+    const r = await http.get<Paginated<SupportThread>>("/admin/support", {
+      params: status === "open" ? {} : { status },
+    });
+    return r.data.data;
+  },
+  async supportThread(id: number) {
+    const r = await http.get<Envelope<SupportThread>>(`/admin/support/${id}`);
+    return r.data.data;
+  },
+  async supportReply(id: number, body: string) {
+    const r = await http.post<Envelope<SupportMessage>>(`/admin/support/${id}/messages`, { body });
+    return r.data.data;
+  },
+  async supportResolve(id: number) {
+    const r = await http.patch<Envelope<SupportThread>>(`/admin/support/${id}/resolve`, {});
+    return r.data.data;
+  },
+};
+
+// ------------------------------------------------------------------ Support
+export const SupportApi = {
+  /** The signed-in member's support thread (created on first view). */
+  async thread() {
+    const r = await http.get<Envelope<SupportThread>>("/support");
+    return r.data.data;
+  },
+  async send(body: string) {
+    const r = await http.post<Envelope<SupportMessage>>("/support/messages", { body });
+    return r.data.data;
   },
 };
 

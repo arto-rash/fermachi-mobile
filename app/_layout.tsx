@@ -85,6 +85,7 @@ function RootNavigator() {
       <Stack.Screen name="ai/index" options={{ title: t("nav.ai") }} />
       <Stack.Screen name="ai/[id]" options={{ title: t("nav.aiChat") }} />
       <Stack.Screen name="notifications" options={{ title: t("nav.notifications") }} />
+      <Stack.Screen name="support" options={{ title: t("support.title") }} />
       <Stack.Screen name="requests" options={{ title: t("nav.requests") }} />
       <Stack.Screen name="demo-walkthrough" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen name="admin" options={{ headerShown: false }} />

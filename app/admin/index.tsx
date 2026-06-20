@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const t = useT();
   const router = useRouter();
   const q = useQuery({ queryKey: ["admin", "stats"], queryFn: AdminApi.stats });
+  const support = useQuery({ queryKey: ["admin", "support", "open"], queryFn: () => AdminApi.supportThreads("open") });
 
   if (q.isLoading) return <LoadingView />;
   if (q.isError || !q.data) {
@@ -43,6 +44,19 @@ export default function AdminDashboard() {
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={hasPending ? "#fff" : colors.muted} />
+        </Card>
+      </Pressable>
+
+      <Pressable onPress={() => router.push("/admin/support")}>
+        <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+          <Ionicons name="chatbubbles-outline" size={26} color={colors.primary} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: "800", fontSize: font.md, color: colors.foreground }}>{t("admin.support")}</Text>
+            <Text style={{ color: colors.muted, fontSize: font.sm }}>
+              {t("admin.supportOpenCount", { count: support.data?.length ?? 0 })}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
         </Card>
       </Pressable>
 

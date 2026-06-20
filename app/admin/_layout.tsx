@@ -24,6 +24,8 @@ export default function AdminLayout() {
     >
       <Stack.Screen name="index" options={{ title: t("admin.title") }} />
       <Stack.Screen name="listings" options={{ title: t("admin.moderation") }} />
+      <Stack.Screen name="support" options={{ title: t("admin.support") }} />
+      <Stack.Screen name="support/[id]" options={{ title: t("admin.supportThreadTitle") }} />
     </Stack>
   );
 }

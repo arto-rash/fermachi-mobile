@@ -114,6 +114,7 @@ export default function ProfileScreen() {
 
       <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
         <LinkRow icon="notifications-outline" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />
+        <LinkRow icon="chatbubble-ellipses-outline" label={t("support.title")} onPress={() => router.push("/support")} />
         <LinkRow icon="receipt-outline" label={t("profile.ordersAndBookings")} onPress={() => router.push("/(tabs)/bookings")} />
         <LinkRow icon="pricetags-outline" label={t("profile.myListings")} onPress={() => router.push("/(tabs)/listings")} />
         <LinkRow icon="map-outline" label={t("profile.myFarms")} onPress={() => router.push("/(tabs)/farms")} />
