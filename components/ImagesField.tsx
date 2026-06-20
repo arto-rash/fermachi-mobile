@@ -49,7 +49,7 @@ export function ImagesField({
       mediaTypes: "images",
       allowsMultipleSelection: true,
       selectionLimit: Math.max(1, MAX - value.length),
-      quality: 0.7,
+      quality: 0.6,
     });
     if (!result.canceled) await addUris(result.assets.map((a) => a.uri));
   }

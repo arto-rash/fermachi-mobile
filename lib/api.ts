@@ -115,6 +115,11 @@ export function setAuthToken(token: string | null) {
   authToken = token;
 }
 
+/** Current bearer token (for non-axios requests like the fetch-based uploader). */
+export function getAuthToken(): string | null {
+  return authToken;
+}
+
 /** Register a callback fired when the API returns 401 (token expired/revoked). */
 export function setUnauthorizedHandler(fn: (() => void) | null) {
   onUnauthorized = fn;

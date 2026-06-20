@@ -1,4 +1,4 @@
-import { http } from "./api";
+import { API_BASE, ApiError, getAuthToken, http } from "./api";
 import type {
   AiConversation,
   AiMessage,
@@ -433,33 +433,48 @@ export const UploadApi = {
   /**
    * Upload a local image (from expo-image-picker) to `POST /api/uploads/image`.
    *
-   * Builds a React Native multipart `FormData` with the `{ uri, name, type }`
-   * descriptor RN's networking layer expects. We must NOT force
-   * `application/json` (or a boundary-less `multipart/form-data`): instead we
-   * drop the Content-Type so React Native sets `multipart/form-data` with the
-   * correct boundary, and use `transformRequest` to pass the FormData through
-   * untouched (otherwise axios would try to JSON-serialize it). The bearer
-   * token is attached by the shared request interceptor in `lib/api.ts`.
+   * Uses React Native's native `fetch` + `FormData` rather than axios: RN's fetch
+   * sets `multipart/form-data` with the correct boundary on its own and reliably
+   * streams a `file://` URI, whereas axios' transformRequest/Content-Type dance is
+   * fragile on-device (a common source of "Network Error"). We attach the bearer
+   * token manually since this bypasses the axios interceptor.
    */
   async image(localUri: string): Promise<UploadResult> {
     const name = localUri.split("/").pop() || `upload-${Date.now()}.jpg`;
-    // Derive a mime type from the extension; default to jpeg.
     const ext = (name.split(".").pop() || "jpg").toLowerCase();
     const type =
       ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "heic" ? "image/heic" : "image/jpeg";
 
     const form = new FormData();
-    // RN's FormData accepts this file descriptor object; cast for TS DOM typings.
+    // RN's FormData accepts this file descriptor; cast for the DOM typings.
     form.append("file", { uri: localUri, name, type } as unknown as Blob);
 
-    const r = await http.post<UploadResult>("/uploads/image", form, {
-      // Let RN generate the multipart boundary; axios must not re-serialize.
-      headers: { "Content-Type": undefined },
-      transformRequest: (d) => d,
-      // Photos are multi-MB over mobile networks; the default 20s is too tight.
-      timeout: 60000,
-    });
-    return r.data;
+    const token = getAuthToken();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90000);
+    try {
+      const res = await fetch(`${API_BASE}/api/uploads/image`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          // No Content-Type: RN fills in multipart/form-data; boundary included.
+        },
+        body: form,
+        signal: controller.signal,
+      });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : {};
+      if (!res.ok) {
+        throw new ApiError(res.status, (data as { message?: string })?.message || `Upload failed (${res.status})`, data);
+      }
+      return data as UploadResult;
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError(0, e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      clearTimeout(timer);
+    }
   },
 
   /** Upload several local images in sequence, returning their hosted URLs. */
