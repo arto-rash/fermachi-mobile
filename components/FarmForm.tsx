@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MapPicker, type PointResult, type PolygonResult } from "@/components/MapPicker";
-import { SeedDrop } from "@/components/SeedDrop";
 import { Button, Field, Muted } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { DEFAULT_CENTER, getCurrentLocation, type LngLat, reverseGeocodeRegion } from "@/lib/geo";
@@ -96,8 +95,6 @@ export function FarmForm({ farm }: { farm?: Farm }) {
   // the toggle on but doesn't redraw – so "edit just the name" still works.
   const keepExistingBoundary = drawing && !poly && editing && farm?.boundary != null;
 
-  const [celebrating, setCelebrating] = useState(false);
-
   const mutation = useMutation({
     mutationFn: () => {
       const usePoly = drawing && poly;
@@ -137,12 +134,8 @@ export function FarmForm({ farm }: { farm?: Farm }) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["farms"] });
-      if (editing) {
-        qc.invalidateQueries({ queryKey: ["farm", farm!.id] });
-        router.back();
-      } else {
-        setCelebrating(true); // plant a seed for a brand-new farm, then go back
-      }
+      if (editing) qc.invalidateQueries({ queryKey: ["farm", farm!.id] });
+      router.back();
     },
     onError: (e) => {
       if (e instanceof ApiError && e.errors) {
@@ -296,7 +289,6 @@ export function FarmForm({ farm }: { farm?: Farm }) {
           />
         )}
       </ScrollView>
-      {celebrating && <SeedDrop onDone={() => router.back()} />}
     </KeyboardAvoidingView>
   );
 }
