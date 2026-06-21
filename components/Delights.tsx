@@ -9,6 +9,7 @@ import Animated, {
   withRepeat,
   withSequence,
   withTiming,
+  type SharedValue,
 } from "react-native-reanimated";
 import { LeafBurst } from "./LeafBurst";
 import { TractorDriveBy } from "./TractorDriveBy";
@@ -141,8 +142,92 @@ export function Butterfly({ onDone }: { onDone?: () => void }) {
   );
 }
 
+// ---- Watering can (tilts and pours) ----------------------------------
+const CAN = "#3a945a";
+const WATER = "#5fb8e0";
+export function WateringCan({ onDone }: { onDone?: () => void }) {
+  const enter = useSharedValue(0);
+  const drop = useSharedValue(0);
+  useEffect(() => {
+    enter.value = withTiming(1, { duration: 420, easing: Easing.out(Easing.back(1.2)) });
+    drop.value = withRepeat(withTiming(1, { duration: 540, easing: Easing.in(Easing.quad) }), -1, false);
+    const id = setTimeout(() => {
+      enter.value = withTiming(0, { duration: 420 }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 2300);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const wrap = useAnimatedStyle(() => {
+    const e = Math.min(1, enter.value);
+    return { opacity: Math.min(1, enter.value * 1.4), transform: [{ scale: 0.75 + 0.25 * e }, { rotate: `${-15 * e}deg` }] };
+  });
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: 120, height: 96 }, wrap]}>
+        <View style={{ position: "absolute", right: 12, bottom: 12, width: 52, height: 40, backgroundColor: CAN, borderWidth: 2.5, borderColor: INK, borderRadius: 10 }} />
+        <View style={{ position: "absolute", right: 22, bottom: 46, width: 30, height: 18, borderWidth: 3, borderBottomWidth: 0, borderColor: INK, borderTopLeftRadius: 15, borderTopRightRadius: 15 }} />
+        <View style={{ position: "absolute", left: 12, bottom: 32, width: 42, height: 10, backgroundColor: CAN, borderWidth: 2.5, borderColor: INK, borderRadius: 5, transform: [{ rotate: "-24deg" }] }} />
+        <View style={{ position: "absolute", left: 6, bottom: 46, width: 15, height: 12, backgroundColor: CAN, borderWidth: 2.5, borderColor: INK, borderRadius: 4, transform: [{ rotate: "-24deg" }] }} />
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Droplet key={i} i={i} drop={drop} />
+        ))}
+      </Animated.View>
+    </View>
+  );
+}
+function Droplet({ i, drop }: { i: number; drop: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => {
+    const t = (drop.value + i * 0.22) % 1;
+    return { opacity: t < 0.88 ? 1 : 0, transform: [{ translateY: t * 58 }] };
+  });
+  return <Animated.View style={[{ position: "absolute", left: 8 + (i % 3) * 5, bottom: 46, width: 6, height: 9, borderRadius: 3, backgroundColor: WATER, borderWidth: 1.2, borderColor: "#2c7fa3" }, style]} />;
+}
+
+// ---- Wheat (stalks sway in the breeze) -------------------------------
+const WHEAT = "#e0b84a";
+const WHEAT_STALK = "#7fa05a";
+export function Wheat({ onDone }: { onDone?: () => void }) {
+  const enter = useSharedValue(0);
+  const sway = useSharedValue(0);
+  useEffect(() => {
+    enter.value = withTiming(1, { duration: 400 });
+    sway.value = withRepeat(withSequence(withTiming(1, { duration: 820 }), withTiming(-1, { duration: 820 })), -1, true);
+    const id = setTimeout(() => {
+      enter.value = withTiming(0, { duration: 460 }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 2400);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const wrap = useAnimatedStyle(() => ({ opacity: enter.value }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: 150, height: 150 }, wrap]}>
+        {[-30, -11, 9, 28].map((x, i) => (
+          <Stalk key={i} x={x} i={i} sway={sway} />
+        ))}
+      </Animated.View>
+    </View>
+  );
+}
+function Stalk({ x, i, sway }: { x: number; i: number; sway: SharedValue<number> }) {
+  const phase = i % 2 === 0 ? 1 : -1;
+  const h = 96 + (i % 2) * 16;
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${sway.value * phase * 6}deg` }] }));
+  return (
+    <Animated.View style={[{ position: "absolute", bottom: 10, left: 75 + x - 8, width: 16, height: h, alignItems: "center", transformOrigin: "center bottom" }, style]}>
+      <View style={{ position: "absolute", top: -8, width: 1.5, height: 11, backgroundColor: WHEAT }} />
+      <View style={{ width: 14, height: 28, borderRadius: 7, backgroundColor: WHEAT, borderWidth: 2, borderColor: INK }} />
+      <View style={{ width: 3, height: h - 28, backgroundColor: WHEAT_STALK, borderWidth: 1, borderColor: INK }} />
+    </Animated.View>
+  );
+}
+
 // ---- Random pick (a different hand-drawn delight each time) -----------
-export const DELIGHT_POOL = [TractorDriveBy, LeafBurst, Bee, Butterfly, Sun];
+export const DELIGHT_POOL = [TractorDriveBy, LeafBurst, Bee, Butterfly, Sun, WateringCan, Wheat];
 
 export function RandomCelebration({ onDone }: { onDone?: () => void }) {
   const [Pick] = useState(() => DELIGHT_POOL[Math.floor(Math.random() * DELIGHT_POOL.length)]);

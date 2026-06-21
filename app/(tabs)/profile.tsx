@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
-import { Bee, Butterfly, RandomCelebration, Sun } from "@/components/Delights";
+import { Bee, Butterfly, RandomCelebration, Sun, WateringCan, Wheat } from "@/components/Delights";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
@@ -27,7 +27,7 @@ const ROLE_KEY: Record<Role, string> = {
 export default function ProfileScreen() {
   const { user, signOut, hasRole } = useAuth();
   const [demo, setDemo] = useState<
-    null | "tractor" | "plant" | "leaf" | "bee" | "butterfly" | "sun" | "random"
+    null | "tractor" | "plant" | "leaf" | "bee" | "butterfly" | "sun" | "watering" | "wheat" | "random"
   >(null);
   const { locale, setLocale, t } = useLocale();
   const { start: startTour } = useTour();
@@ -156,6 +156,8 @@ export default function ProfileScreen() {
             <View style={{ width: "48%" }}><Button title="🐝 Bee" variant="outline" size="sm" full onPress={() => setDemo("bee")} /></View>
             <View style={{ width: "48%" }}><Button title="🦋 Butterfly" variant="outline" size="sm" full onPress={() => setDemo("butterfly")} /></View>
             <View style={{ width: "48%" }}><Button title="☀️ Sun" variant="outline" size="sm" full onPress={() => setDemo("sun")} /></View>
+            <View style={{ width: "48%" }}><Button title="💧 Watering" variant="outline" size="sm" full onPress={() => setDemo("watering")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌾 Wheat" variant="outline" size="sm" full onPress={() => setDemo("wheat")} /></View>
             <View style={{ width: "100%" }}><Button title="🎲 Random" variant="outline" size="sm" full onPress={() => setDemo("random")} /></View>
           </View>
         </Card>
@@ -176,6 +178,8 @@ export default function ProfileScreen() {
       {demo === "bee" && <Bee onDone={() => setDemo(null)} />}
       {demo === "butterfly" && <Butterfly onDone={() => setDemo(null)} />}
       {demo === "sun" && <Sun onDone={() => setDemo(null)} />}
+      {demo === "watering" && <WateringCan onDone={() => setDemo(null)} />}
+      {demo === "wheat" && <Wheat onDone={() => setDemo(null)} />}
       {demo === "random" && <RandomCelebration onDone={() => setDemo(null)} />}
     </>
   );

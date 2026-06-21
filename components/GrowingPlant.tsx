@@ -23,7 +23,7 @@ const POT_RIM = "#d8915a";
 
 const BASE = 70; // horizontal centre (container is 140 wide)
 const PETALS = 12;
-const FLOWER_BOTTOM = 86; // flower-head centre, from container bottom
+const FLOWER_BOTTOM = 98; // flower-head centre, from container bottom (taller trunk)
 
 /** A hand-drawn sunflower: stem grows, two leaves pop, petals bloom open, sways. */
 export function GrowingPlant({ onDone }: { onDone?: () => void }) {
@@ -48,11 +48,11 @@ export function GrowingPlant({ onDone }: { onDone?: () => void }) {
   const stem = useAnimatedStyle(() => ({ height: interpolate(p.value, [0, 0.5], [0, FLOWER_BOTTOM - 38], "clamp") }));
   const leafL = useAnimatedStyle(() => {
     const s = interpolate(p.value, [0.28, 0.5], [0, 1], "clamp");
-    return { opacity: s, transform: [{ scale: s }, { rotate: "-32deg" }] };
+    return { opacity: s, transform: [{ scale: s }, { rotate: "-42deg" }] };
   });
   const leafR = useAnimatedStyle(() => {
     const s = interpolate(p.value, [0.34, 0.56], [0, 1], "clamp");
-    return { opacity: s, transform: [{ scale: s }, { rotate: "32deg" }] };
+    return { opacity: s, transform: [{ scale: s }, { rotate: "42deg" }] };
   });
   const core = useAnimatedStyle(() => {
     const s = interpolate(p.value, [0.5, 0.72], [0, 1], "clamp");
@@ -65,9 +65,9 @@ export function GrowingPlant({ onDone }: { onDone?: () => void }) {
         {/* stem */}
         <Animated.View style={[{ position: "absolute", bottom: 38, left: BASE - 3, width: 6, backgroundColor: STEM, borderWidth: 2, borderColor: INK, borderRadius: 4 }, stem]} />
 
-        {/* two leaves on the stem */}
-        <Animated.View style={[{ position: "absolute", bottom: 56, left: BASE - 34, width: 32, height: 17, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderTopLeftRadius: 14, borderBottomRightRadius: 14, borderTopRightRadius: 3, borderBottomLeftRadius: 3 }, leafL]} />
-        <Animated.View style={[{ position: "absolute", bottom: 56, left: BASE + 2, width: 32, height: 17, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderTopRightRadius: 14, borderBottomLeftRadius: 14, borderTopLeftRadius: 3, borderBottomRightRadius: 3 }, leafR]} />
+        {/* two leaves on the stem — smaller ovals that angle up + out from the base */}
+        <Animated.View style={[{ position: "absolute", bottom: 52, left: BASE - 8, width: 16, height: 24, borderRadius: 8, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, transformOrigin: "center bottom" }, leafL]} />
+        <Animated.View style={[{ position: "absolute", bottom: 52, left: BASE - 8, width: 16, height: 24, borderRadius: 8, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, transformOrigin: "center bottom" }, leafR]} />
 
         {/* flower head: petals + core, centred on the stem top */}
         {Array.from({ length: PETALS }).map((_, i) => (
