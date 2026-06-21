@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
+import { BeeFlyBy, ButterflyFlyBy, FlowerBurst, RandomCelebration, StarBurst } from "@/components/Delights";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
@@ -25,7 +26,9 @@ const ROLE_KEY: Record<Role, string> = {
 
 export default function ProfileScreen() {
   const { user, signOut, hasRole } = useAuth();
-  const [demo, setDemo] = useState<null | "tractor" | "plant" | "leaf">(null);
+  const [demo, setDemo] = useState<
+    null | "tractor" | "plant" | "leaf" | "bee" | "butterfly" | "flowers" | "stars" | "random"
+  >(null);
   const { locale, setLocale, t } = useLocale();
   const { start: startTour } = useTour();
   const router = useRouter();
@@ -146,16 +149,15 @@ export default function ProfileScreen() {
       {hasRole("admin") && (
         <Card style={{ gap: spacing.sm }}>
           <SectionHeader>Demo animations</SectionHeader>
-          <View style={{ flexDirection: "row", gap: spacing.sm }}>
-            <View style={{ flex: 1 }}>
-              <Button title="🚜 Tractor" variant="outline" size="sm" full onPress={() => setDemo("tractor")} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button title="🌿 Plant" variant="outline" size="sm" full onPress={() => setDemo("plant")} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button title="🍃 Leaves" variant="outline" size="sm" full onPress={() => setDemo("leaf")} />
-            </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+            <View style={{ width: "48%" }}><Button title="🚜 Tractor" variant="outline" size="sm" full onPress={() => setDemo("tractor")} /></View>
+            <View style={{ width: "48%" }}><Button title="🪴 Plant" variant="outline" size="sm" full onPress={() => setDemo("plant")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍃 Leaves" variant="outline" size="sm" full onPress={() => setDemo("leaf")} /></View>
+            <View style={{ width: "48%" }}><Button title="🐝 Bee" variant="outline" size="sm" full onPress={() => setDemo("bee")} /></View>
+            <View style={{ width: "48%" }}><Button title="🦋 Butterfly" variant="outline" size="sm" full onPress={() => setDemo("butterfly")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌸 Flowers" variant="outline" size="sm" full onPress={() => setDemo("flowers")} /></View>
+            <View style={{ width: "48%" }}><Button title="⭐ Stars" variant="outline" size="sm" full onPress={() => setDemo("stars")} /></View>
+            <View style={{ width: "48%" }}><Button title="🎲 Random" variant="outline" size="sm" full onPress={() => setDemo("random")} /></View>
           </View>
         </Card>
       )}
@@ -172,6 +174,11 @@ export default function ProfileScreen() {
       {demo === "tractor" && <TractorDriveBy onDone={() => setDemo(null)} />}
       {demo === "plant" && <GrowingPlant onDone={() => setDemo(null)} />}
       {demo === "leaf" && <LeafBurst onDone={() => setDemo(null)} />}
+      {demo === "bee" && <BeeFlyBy onDone={() => setDemo(null)} />}
+      {demo === "butterfly" && <ButterflyFlyBy onDone={() => setDemo(null)} />}
+      {demo === "flowers" && <FlowerBurst onDone={() => setDemo(null)} />}
+      {demo === "stars" && <StarBurst onDone={() => setDemo(null)} />}
+      {demo === "random" && <RandomCelebration onDone={() => setDemo(null)} />}
     </>
   );
 }

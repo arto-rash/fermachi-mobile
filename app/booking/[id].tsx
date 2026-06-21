@@ -4,7 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LeafBurst } from "@/components/LeafBurst";
+import { RandomCelebration } from "@/components/Delights";
 import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
@@ -412,7 +412,7 @@ export default function BookingDetailScreen() {
           refresh();
         }}
       />
-      {celebrate && <LeafBurst onDone={() => setCelebrate(false)} />}
+      {celebrate && <RandomCelebration onDone={() => setCelebrate(false)} />}
     </View>
   );
 }
