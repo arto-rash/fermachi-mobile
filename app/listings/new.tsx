@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImagesField } from "@/components/ImagesField";
+import { TractorDriveBy } from "@/components/TractorDriveBy";
 import { Button, Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { categoryName, priceUnitLabel } from "@/lib/format";
@@ -71,6 +72,8 @@ export default function NewListingScreen() {
     setPriceUnit(next === "goods" ? "per_item" : "per_day");
   }
 
+  const [celebrating, setCelebrating] = useState(false);
+
   const mutation = useMutation({
     mutationFn: () => {
       const attributes: Record<string, unknown> = {};
@@ -99,8 +102,7 @@ export default function NewListingScreen() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.providerListings });
-      Alert.alert(t("newListing.submittedTitle"), t("newListing.submittedBody"));
-      router.back();
+      setCelebrating(true); // the tractor drives by, then we inform + go back
     },
     onError: (e) => {
       if (e instanceof ApiError && e.errors) {
@@ -275,6 +277,15 @@ export default function NewListingScreen() {
 
         <Button title={t("newListing.createListing")} icon="checkmark" full loading={mutation.isPending} onPress={submit} />
       </ScrollView>
+      {celebrating && (
+        <TractorDriveBy
+          onDone={() =>
+            Alert.alert(t("newListing.submittedTitle"), t("newListing.submittedBody"), [
+              { text: "OK", onPress: () => router.back() },
+            ])
+          }
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }

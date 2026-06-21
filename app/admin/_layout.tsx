@@ -2,7 +2,6 @@ import { Redirect, Stack } from "expo-router";
 import { LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
-import { colors } from "@/theme";
 
 /** Admin-only stack. Non-admins are bounced back to the app. */
 export default function AdminLayout() {
@@ -15,11 +14,12 @@ export default function AdminLayout() {
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.foreground,
-        headerTitleStyle: { fontWeight: "700" },
+        // Distinct dark "console" chrome so admin never reads as the consumer app.
+        headerStyle: { backgroundColor: "#13261b" },
+        headerTintColor: "#ffffff",
+        headerTitleStyle: { fontWeight: "800", color: "#ffffff" },
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: colors.background },
+        contentStyle: { backgroundColor: "#eef2ec" },
       }}
     >
       <Stack.Screen name="index" options={{ title: t("admin.title") }} />
