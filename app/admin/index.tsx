@@ -2,14 +2,26 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
 import { Bouncy } from "@/components/Bouncy";
 import { CountUp } from "@/components/CountUp";
-import { Card, ErrorView, LoadingView, SectionHeader } from "@/components/ui";
+import { ErrorView, LoadingView } from "@/components/ui";
 import { fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { AdminApi } from "@/lib/services";
-import { colors, font, radius, spacing } from "@/theme";
+import { font, radius, spacing } from "@/theme";
+
+// Dark "console" palette — deliberately unlike the light consumer app.
+const A = {
+  bg: "#0e1a14",
+  surface: "#172a20",
+  surfaceHi: "#1d3528",
+  border: "#28402f",
+  text: "#e9f1ea",
+  muted: "#8aa396",
+  lime: "#6cc24a",
+  gold: "#e0a92e",
+  red: "#e87a6b",
+};
 
 export default function AdminDashboard() {
   const t = useT();
@@ -17,69 +29,104 @@ export default function AdminDashboard() {
   const q = useQuery({ queryKey: ["admin", "stats"], queryFn: AdminApi.stats });
   const support = useQuery({ queryKey: ["admin", "support", "open"], queryFn: () => AdminApi.supportThreads("open") });
 
-  if (q.isLoading) return <LoadingView />;
+  if (q.isLoading) return <View style={{ flex: 1, backgroundColor: A.bg }}><LoadingView /></View>;
   if (q.isError || !q.data) {
-    return <ErrorView message={q.error instanceof Error ? q.error.message : t("common.error")} onRetry={() => q.refetch()} />;
+    return (
+      <View style={{ flex: 1, backgroundColor: A.bg }}>
+        <ErrorView message={q.error instanceof Error ? q.error.message : t("common.error")} onRetry={() => q.refetch()} />
+      </View>
+    );
   }
 
   const s = q.data;
-  const hasPending = s.listings.pending_approval > 0;
+  const pending = s.listings.pending_approval;
+  const openSupport = support.data?.length ?? 0;
 
   return (
-    <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}>
-      <Animated.View entering={FadeInDown.duration(450)}>
-        <Bouncy onPress={() => router.push("/admin/listings")}>
-          <Card
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              gap: spacing.md,
-              backgroundColor: hasPending ? colors.primary : colors.card,
-              borderColor: hasPending ? colors.primary : colors.border,
-              ...(hasPending ? { shadowColor: colors.primary, shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 6 } : null),
-            }}
-          >
-            <Ionicons name="shield-checkmark-outline" size={26} color={hasPending ? "#fff" : colors.primary} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "800", fontSize: font.md, color: hasPending ? "#fff" : colors.foreground }}>
-                {t("admin.pendingListings")}
-              </Text>
-              <Text style={{ color: hasPending ? "rgba(255,255,255,0.85)" : colors.muted, fontSize: font.sm }}>
-                {t("admin.pendingCount", { count: s.listings.pending_approval })}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={hasPending ? "#fff" : colors.muted} />
-          </Card>
-        </Bouncy>
-      </Animated.View>
+    <ScrollView style={{ backgroundColor: A.bg }} contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}>
+      {/* console banner */}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: 2 }}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: A.lime }} />
+        <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 1, textTransform: "uppercase", fontWeight: "700" }}>
+          {t("admin.title")}
+        </Text>
+      </View>
 
-      <Animated.View entering={FadeInDown.duration(450).delay(90)}>
-        <Bouncy onPress={() => router.push("/admin/support")}>
-          <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-            <Ionicons name="chatbubbles-outline" size={26} color={colors.primary} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "800", fontSize: font.md, color: colors.foreground }}>{t("admin.support")}</Text>
-              <Text style={{ color: colors.muted, fontSize: font.sm }}>
-                {t("admin.supportOpenCount", { count: support.data?.length ?? 0 })}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-          </Card>
-        </Bouncy>
-      </Animated.View>
+      {/* primary actions */}
+      <Bouncy onPress={() => router.push("/admin/listings")}>
+        <ActionRow
+          icon="shield-checkmark-outline"
+          title={t("admin.pendingListings")}
+          subtitle={t("admin.pendingCount", { count: pending })}
+          count={pending}
+          tone={pending > 0 ? A.gold : A.muted}
+        />
+      </Bouncy>
+      <Bouncy onPress={() => router.push("/admin/support")}>
+        <ActionRow
+          icon="chatbubbles-outline"
+          title={t("admin.support")}
+          subtitle={t("admin.supportOpenCount", { count: openSupport })}
+          count={openSupport}
+          tone={openSupport > 0 ? A.lime : A.muted}
+        />
+      </Bouncy>
 
-      <Animated.View entering={FadeInDown.duration(450).delay(180)}>
-        <SectionHeader>{t("admin.overview")}</SectionHeader>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
-          <Stat icon="people-outline" label={t("admin.users")} value={s.users.total} />
-          <Stat icon="pricetags-outline" label={t("admin.listingsTotal")} value={s.listings.total} />
-          <Stat icon="receipt-outline" label={t("admin.bookings")} value={s.bookings.total} />
-          <Stat icon="person-remove-outline" label={t("admin.suspended")} value={s.users.suspended} tone={colors.danger} />
-          <Stat icon="cash-outline" label={t("admin.revenue")} value={fmtMoney(s.payments.completed_total)} tone={colors.primary} />
-          <Stat icon="time-outline" label={t("admin.inEscrow")} value={fmtMoney(s.payments.pending_total)} tone={colors.accent} />
-        </View>
-      </Animated.View>
+      {/* overview */}
+      <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 0.5, textTransform: "uppercase", fontWeight: "700", marginTop: spacing.sm }}>
+        {t("admin.overview")}
+      </Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
+        <Stat icon="people-outline" label={t("admin.users")} value={s.users.total} tone={A.lime} />
+        <Stat icon="pricetags-outline" label={t("admin.listingsTotal")} value={s.listings.total} tone={A.lime} />
+        <Stat icon="receipt-outline" label={t("admin.bookings")} value={s.bookings.total} tone={A.lime} />
+        <Stat icon="person-remove-outline" label={t("admin.suspended")} value={s.users.suspended} tone={A.red} />
+        <Stat icon="cash-outline" label={t("admin.revenue")} valueText={fmtMoney(s.payments.completed_total)} tone={A.gold} />
+        <Stat icon="time-outline" label={t("admin.inEscrow")} valueText={fmtMoney(s.payments.pending_total)} tone={A.gold} />
+      </View>
     </ScrollView>
+  );
+}
+
+function ActionRow({
+  icon,
+  title,
+  subtitle,
+  count,
+  tone,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  subtitle: string;
+  count: number;
+  tone: string;
+}) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+        backgroundColor: A.surface,
+        borderWidth: 1,
+        borderColor: A.border,
+        borderRadius: radius.lg,
+        padding: spacing.md,
+      }}
+    >
+      <View style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: A.surfaceHi }}>
+        <Ionicons name={icon} size={20} color={tone} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: A.text, fontWeight: "700", fontSize: font.md }}>{title}</Text>
+        <Text style={{ color: A.muted, fontSize: font.sm }}>{subtitle}</Text>
+      </View>
+      {count > 0 && (
+        <View style={{ minWidth: 26, paddingHorizontal: 8, height: 26, borderRadius: 13, backgroundColor: tone, alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: A.bg, fontWeight: "800", fontSize: font.sm }}>{count}</Text>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -87,25 +134,26 @@ function Stat({
   icon,
   label,
   value,
+  valueText,
   tone,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   label: string;
-  value: string | number;
-  tone?: string;
+  value?: number;
+  valueText?: string;
+  tone: string;
 }) {
-  const numStyle = { fontSize: font.xl, fontWeight: "800" as const, color: colors.foreground };
   return (
-    <Card style={{ width: "47%", gap: 6, padding: spacing.md, borderRadius: radius.lg }}>
-      <Ionicons name={icon} size={20} color={tone ?? colors.muted} />
+    <View style={{ width: "47%", gap: 6, padding: spacing.md, borderRadius: radius.lg, backgroundColor: A.surface, borderWidth: 1, borderColor: A.border }}>
+      <Ionicons name={icon} size={18} color={tone} />
       {typeof value === "number" ? (
-        <CountUp value={value} style={numStyle} />
+        <CountUp value={value} style={{ fontSize: font.xl, fontWeight: "800", color: A.text }} />
       ) : (
-        <Text style={numStyle} numberOfLines={1}>
-          {value}
+        <Text style={{ fontSize: font.xl, fontWeight: "800", color: A.text }} numberOfLines={1}>
+          {valueText}
         </Text>
       )}
-      <Text style={{ fontSize: font.xs, color: colors.muted }}>{label}</Text>
-    </Card>
+      <Text style={{ fontSize: font.xs, color: A.muted }}>{label}</Text>
+    </View>
   );
 }

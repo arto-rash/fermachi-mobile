@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { BookingCard, ListingCard } from "@/components/cards";
+import { GrowingPlant } from "@/components/GrowingPlant";
 import { Body, Card, EmptyState, ErrorView, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { categoryName, fmtMoney } from "@/lib/format";
@@ -17,19 +18,31 @@ import { colors, font, radius, spacing } from "@/theme";
 /** Buy = find & book listings. Sell = manage your own listings & incoming work. */
 type Context = "buy" | "sell";
 
+// Reset each app launch — the welcome sprout plays only on the first home view.
+let plantShownThisLaunch = false;
+
 export default function HomeScreen() {
   const [context, setContext] = useState<Context>("buy");
+  const [plant, setPlant] = useState(false);
   const { maybeStart } = useTour();
 
-  // First arrival on home (after intro slides + login) kicks off the tour once.
+  // First arrival on home (after intro slides + login) kicks off the tour once,
+  // and plays a one-time growing-seedling flourish.
   useEffect(() => {
     maybeStart();
+    if (!plantShownThisLaunch) {
+      plantShownThisLaunch = true;
+      setPlant(true);
+    }
   }, [maybeStart]);
 
   return (
-    <ScrollViewHost context={context} onContext={setContext}>
-      {context === "buy" ? <BuyHome /> : <SellHome />}
-    </ScrollViewHost>
+    <>
+      <ScrollViewHost context={context} onContext={setContext}>
+        {context === "buy" ? <BuyHome /> : <SellHome />}
+      </ScrollViewHost>
+      {plant && <GrowingPlant onDone={() => setPlant(false)} />}
+    </>
   );
 }
 
