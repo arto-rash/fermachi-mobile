@@ -72,10 +72,10 @@ export const font = {
 export const shadow = {
   card: {
     shadowColor: "#10231a",
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
   },
   // A stronger lift for things that should feel premium (sheets, the gallery).
   raised: {
