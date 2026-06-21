@@ -6,105 +6,67 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withTiming,
 } from "react-native-reanimated";
 import { LeafBurst } from "./LeafBurst";
 import { TractorDriveBy } from "./TractorDriveBy";
 
-const { width: W, height: H } = Dimensions.get("window");
+const W = Dimensions.get("window").width;
+const H = Dimensions.get("window").height;
 
-// ---- Emoji fly-by (bee / butterfly drift across the screen) -----------
-function EmojiFlyBy({
-  emoji,
-  onDone,
-  duration = 2200,
-  amp = 36,
-  size = 46,
-  yFrac = 0.5,
-  waves = 3,
-}: {
-  emoji: string;
-  onDone?: () => void;
-  duration?: number;
-  amp?: number;
-  size?: number;
-  yFrac?: number;
-  waves?: number;
-}) {
-  const p = useSharedValue(0);
+const INK = "#2b2a26";
+const YELLOW = "#f4c430";
+const WING = "rgba(206,234,245,0.9)";
+
+/**
+ * A hand-drawn bumblebee that flies across — wings actually flap, body tilts with
+ * the wave. Reanimated + Views, ships OTA. "Animated", not just an emoji sliding.
+ */
+export function Bee({ onDone }: { onDone?: () => void }) {
+  const p = useSharedValue(0); // flight across the screen
+  const flap = useSharedValue(0); // wing beat
+
   useEffect(() => {
-    p.value = withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }, (f) => {
+    flap.value = withRepeat(withTiming(1, { duration: 85, easing: Easing.inOut(Easing.quad) }), -1, true);
+    p.value = withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.quad) }, (f) => {
       if (f && onDone) runOnJS(onDone)();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const style = useAnimatedStyle(() => {
+
+  const group = useAnimatedStyle(() => {
     const x = interpolate(p.value, [0, 1], [-90, W + 90]);
-    const y = H * yFrac + Math.sin(p.value * Math.PI * waves) * amp;
-    return { transform: [{ translateX: x }, { translateY: y }] };
+    const wave = Math.sin(p.value * Math.PI * 5);
+    return { transform: [{ translateX: x }, { translateY: H * 0.4 + wave * 44 }, { rotate: `${wave * 9}deg` }] };
   });
+  const lWing = useAnimatedStyle(() => ({ transform: [{ rotate: `${-16 - flap.value * 44}deg` }] }));
+  const rWing = useAnimatedStyle(() => ({ transform: [{ rotate: `${16 + flap.value * 44}deg` }] }));
+
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { zIndex: 80 }]}>
-      <Animated.Text style={[{ position: "absolute", fontSize: size }, style]}>{emoji}</Animated.Text>
+      <Animated.View style={[{ position: "absolute", width: 62, height: 46 }, group]}>
+        {/* wings (flapping) */}
+        <Animated.View style={[{ position: "absolute", left: 14, top: 1, width: 22, height: 13, borderRadius: 8, backgroundColor: WING, borderWidth: 1.5, borderColor: INK }, lWing]} />
+        <Animated.View style={[{ position: "absolute", left: 26, top: 1, width: 22, height: 13, borderRadius: 8, backgroundColor: WING, borderWidth: 1.5, borderColor: INK }, rWing]} />
+        {/* stinger */}
+        <View style={{ position: "absolute", left: 3, top: 21, width: 9, height: 6, backgroundColor: INK, borderTopRightRadius: 3, borderBottomRightRadius: 3 }} />
+        {/* body with stripes */}
+        <View style={{ position: "absolute", left: 9, top: 13, width: 36, height: 24, borderRadius: 12, backgroundColor: YELLOW, borderWidth: 2, borderColor: INK, overflow: "hidden" }}>
+          <View style={{ position: "absolute", left: 9, top: 0, width: 6, height: 24, backgroundColor: INK }} />
+          <View style={{ position: "absolute", left: 21, top: 0, width: 6, height: 24, backgroundColor: INK }} />
+        </View>
+        {/* head */}
+        <View style={{ position: "absolute", left: 41, top: 15, width: 16, height: 16, borderRadius: 8, backgroundColor: "#23221f", borderWidth: 2, borderColor: INK }} />
+        {/* antenna */}
+        <View style={{ position: "absolute", left: 52, top: 7, width: 2, height: 9, backgroundColor: INK, transform: [{ rotate: "28deg" }] }} />
+      </Animated.View>
     </View>
   );
 }
 
-export function BeeFlyBy({ onDone }: { onDone?: () => void }) {
-  return <EmojiFlyBy emoji="🐝" onDone={onDone} duration={2000} amp={46} waves={5} size={40} yFrac={0.44} />;
-}
-export function ButterflyFlyBy({ onDone }: { onDone?: () => void }) {
-  return <EmojiFlyBy emoji="🦋" onDone={onDone} duration={2700} amp={58} waves={3} size={46} yFrac={0.5} />;
-}
-
-// ---- Emoji burst (flowers / stars fly out and fall) -------------------
-function EmojiBurst({ emojis, onDone, count = 14, size = 30 }: { emojis: string[]; onDone?: () => void; count?: number; size?: number }) {
-  useEffect(() => {
-    const id = setTimeout(() => onDone?.(), 1800);
-    return () => clearTimeout(id);
-  }, [onDone]);
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { zIndex: 80 }]}>
-      {Array.from({ length: count }).map((_, i) => (
-        <BurstParticle key={i} i={i} total={count} emoji={emojis[i % emojis.length]} size={size} />
-      ))}
-    </View>
-  );
-}
-
-function BurstParticle({ i, total, emoji, size }: { i: number; total: number; emoji: string; size: number }) {
-  const p = useSharedValue(0);
-  useEffect(() => {
-    p.value = withTiming(1, { duration: 1300 + (i % 5) * 110, easing: Easing.out(Easing.quad) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const angle = (i / total) * Math.PI * 2 + (i % 3) * 0.4;
-  const dist = 100 + (i % 4) * 42;
-  const sx = W / 2;
-  const sy = H * 0.42;
-  const dir = i % 2 === 0 ? 1 : -1;
-  const style = useAnimatedStyle(() => {
-    const t = p.value;
-    const out = Math.min(t * 2, 1);
-    const x = Math.cos(angle) * dist * out;
-    const y = Math.sin(angle) * dist * out + t * t * 300;
-    return {
-      opacity: t < 0.82 ? 1 : Math.max(0, (1 - t) / 0.18),
-      transform: [{ translateX: x }, { translateY: y }, { rotate: `${dir * t * 360}deg` }],
-    };
-  });
-  return <Animated.Text style={[{ position: "absolute", left: sx - size / 2, top: sy - size / 2, fontSize: size }, style]}>{emoji}</Animated.Text>;
-}
-
-export function FlowerBurst({ onDone }: { onDone?: () => void }) {
-  return <EmojiBurst emojis={["🌸", "🌼", "🌻", "🌷", "🌹"]} onDone={onDone} count={14} size={30} />;
-}
-export function StarBurst({ onDone }: { onDone?: () => void }) {
-  return <EmojiBurst emojis={["⭐", "✨", "🌟", "💫"]} onDone={onDone} count={16} size={26} />;
-}
-
-// ---- Random pick (a different delight each time) ----------------------
-export const DELIGHT_POOL = [TractorDriveBy, LeafBurst, BeeFlyBy, ButterflyFlyBy, FlowerBurst, StarBurst];
+// ---- Random pick (a different hand-drawn delight each time) -----------
+export const DELIGHT_POOL = [TractorDriveBy, LeafBurst, Bee];
 
 export function RandomCelebration({ onDone }: { onDone?: () => void }) {
   const [Pick] = useState(() => DELIGHT_POOL[Math.floor(Math.random() * DELIGHT_POOL.length)]);
