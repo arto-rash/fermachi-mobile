@@ -3,6 +3,7 @@ import { Image } from "expo-image";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Celebrate } from "@/components/Celebrate";
 import { ModerationBadge, priceLabel } from "@/components/cards";
 import { Button, Card, ErrorView, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { categoryName } from "@/lib/format";
@@ -18,6 +19,7 @@ export default function AdminListingReview() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [removed, setRemoved] = useState<Record<string, boolean>>({});
+  const [celebrating, setCelebrating] = useState(false);
 
   const q = useQuery({
     queryKey: ["admin", "listing", listingId],
@@ -43,7 +45,7 @@ export default function AdminListingReview() {
       }),
     onSuccess: () => {
       invalidate();
-      router.back();
+      setCelebrating(true);
     },
   });
   const reject = useMutation({
@@ -129,6 +131,7 @@ export default function AdminListingReview() {
           </View>
         </View>
       </ScrollView>
+      {celebrating && <Celebrate onDone={() => router.back()} />}
     </>
   );
 }

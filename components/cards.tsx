@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Bouncy } from "@/components/Bouncy";
 import { MapPicker } from "@/components/MapPicker";
 import { Avatar, Badge, Card, Stars } from "@/components/ui";
 import { categoryName, fmtDateTime, fmtMoney, priceUnitLabel, relative, statusLabel, titleCase } from "@/lib/format";
@@ -149,7 +150,7 @@ export function ListingCard({
   const l = listing;
   const t = useT();
   return (
-    <Pressable onPress={onPress}>
+    <Bouncy onPress={onPress}>
       <Card
         style={{
           padding: 0,
@@ -203,7 +204,7 @@ export function ListingCard({
           </View>
         </View>
       </Card>
-    </Pressable>
+    </Bouncy>
   );
 }
 
@@ -226,7 +227,7 @@ export function BookingCard({
   const price = b.final_price ?? b.quoted_price;
   const title = b.listing?.title ?? (categoryName(b.category?.name, b.category?.slug) || (b.kind === "order" ? t("booking.order") : t("booking.booking")));
   return (
-    <Pressable onPress={onPress}>
+    <Bouncy onPress={onPress}>
       <Card style={{ gap: spacing.sm }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Text style={{ fontSize: font.sm, color: colors.muted, fontWeight: "600" }}>#{b.reference}</Text>
@@ -266,14 +267,14 @@ export function BookingCard({
           </Text>
         </View>
       </Card>
-    </Pressable>
+    </Bouncy>
   );
 }
 
 export function FarmCard({ farm, onPress, onEdit }: { farm: Farm; onPress?: () => void; onEdit?: () => void }) {
   const t = useT();
   return (
-    <Pressable onPress={onPress} disabled={!onPress}>
+    <Bouncy onPress={onPress} disabled={!onPress}>
       <Card style={{ gap: 6 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.foreground, flex: 1 }} numberOfLines={1}>
@@ -317,7 +318,7 @@ export function FarmCard({ farm, onPress, onEdit }: { farm: Farm; onPress?: () =
           />
         )}
       </Card>
-    </Pressable>
+    </Bouncy>
   );
 }
 
@@ -330,7 +331,7 @@ export function ConversationRow({ conversation, meId, onPress }: { conversation:
   const lead = others[0];
   const unread = conversation.unread_count ?? 0;
   return (
-    <Pressable onPress={onPress}>
+    <Bouncy onPress={onPress}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md }}>
         <Avatar name={lead?.name ?? title} size={46} />
         <View style={{ flex: 1, gap: 2 }}>
@@ -379,6 +380,6 @@ export function ConversationRow({ conversation, meId, onPress }: { conversation:
           )}
         </View>
       </View>
-    </Pressable>
+    </Bouncy>
   );
 }
