@@ -83,7 +83,8 @@ export function Button({
         size === "sm" && styles.btnSm,
         full && { alignSelf: "stretch" },
         { backgroundColor: v.bg, borderColor: v.border },
-        pressed && !isDisabled && { opacity: 0.85 },
+        variant === "primary" && !isDisabled && shadow.primary,
+        pressed && !isDisabled && { opacity: 0.85, transform: [{ translateY: 1 }] },
         isDisabled && { opacity: 0.5 },
         style as object,
       ]}

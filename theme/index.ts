@@ -71,11 +71,27 @@ export const font = {
 
 export const shadow = {
   card: {
-    shadowColor: "#1f2a20",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
+    shadowColor: "#10231a",
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
+  },
+  // A stronger lift for things that should feel premium (sheets, the gallery).
+  raised: {
+    shadowColor: "#10231a",
+    shadowOpacity: 0.12,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 6,
+  },
+  // Tinted green glow so the primary action reads as the hero control.
+  primary: {
+    shadowColor: "#1f6b3a",
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
   },
 } as const;
 
