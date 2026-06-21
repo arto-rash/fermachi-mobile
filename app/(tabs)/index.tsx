@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { BookingCard, ListingCard } from "@/components/cards";
@@ -22,19 +22,25 @@ type Context = "buy" | "sell";
 let plantShownThisLaunch = false;
 
 export default function HomeScreen() {
+  const { hasRole } = useAuth();
+  const isAdmin = hasRole("admin");
   const [context, setContext] = useState<Context>("buy");
   const [plant, setPlant] = useState(false);
   const { maybeStart } = useTour();
 
   // First arrival on home (after intro slides + login) kicks off the tour once,
-  // and plays a one-time growing-seedling flourish.
+  // and plays a one-time growing-seedling flourish. Admins skip the consumer home
+  // entirely — they go straight to the admin console.
   useEffect(() => {
+    if (isAdmin) return;
     maybeStart();
     if (!plantShownThisLaunch) {
       plantShownThisLaunch = true;
       setPlant(true);
     }
-  }, [maybeStart]);
+  }, [maybeStart, isAdmin]);
+
+  if (isAdmin) return <Redirect href="/admin" />;
 
   return (
     <>

@@ -84,7 +84,39 @@ export default function AdminDashboard() {
         <Stat icon="cash-outline" label={t("admin.revenue")} valueText={fmtMoney(s.payments.completed_total)} tone={A.gold} />
         <Stat icon="time-outline" label={t("admin.inEscrow")} valueText={fmtMoney(s.payments.pending_total)} tone={A.gold} />
       </View>
+
+      {/* escape hatches: admins are unified accounts, so let them dip into the
+          marketplace or open their profile (sign out lives there). */}
+      <View style={{ flexDirection: "row", gap: spacing.md, marginTop: spacing.sm }}>
+        <Bouncy onPress={() => router.push("/(tabs)/discover")} style={{ flex: 1 }}>
+          <NavLink icon="storefront-outline" label={t("tabs.discover")} />
+        </Bouncy>
+        <Bouncy onPress={() => router.push("/(tabs)/profile")} style={{ flex: 1 }}>
+          <NavLink icon="person-circle-outline" label={t("tabs.profile")} />
+        </Bouncy>
+      </View>
     </ScrollView>
+  );
+}
+
+function NavLink({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: spacing.sm,
+        backgroundColor: A.surface,
+        borderWidth: 1,
+        borderColor: A.border,
+        borderRadius: radius.lg,
+        paddingVertical: spacing.md,
+      }}
+    >
+      <Ionicons name={icon} size={18} color={A.muted} />
+      <Text style={{ color: A.text, fontWeight: "600", fontSize: font.sm }}>{label}</Text>
+    </View>
   );
 }
 
