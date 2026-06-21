@@ -7,6 +7,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
+  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import { LeafBurst } from "./LeafBurst";
@@ -17,6 +18,7 @@ const H = Dimensions.get("window").height;
 
 const INK = "#2b2a26";
 const YELLOW = "#f4c430";
+const GOLD = "#f3b829";
 const WING = "rgba(206,234,245,0.9)";
 
 /**
@@ -65,8 +67,82 @@ export function Bee({ onDone }: { onDone?: () => void }) {
   );
 }
 
+// ---- Sun (rays turn, gentle pulse) -----------------------------------
+export function Sun({ onDone }: { onDone?: () => void }) {
+  const enter = useSharedValue(0);
+  const spin = useSharedValue(0);
+  const pulse = useSharedValue(0);
+  useEffect(() => {
+    enter.value = withTiming(1, { duration: 440, easing: Easing.out(Easing.back(1.5)) });
+    spin.value = withRepeat(withTiming(1, { duration: 9000, easing: Easing.linear }), -1, false);
+    pulse.value = withRepeat(withSequence(withTiming(1, { duration: 650 }), withTiming(0, { duration: 650 })), -1, true);
+    const id = setTimeout(() => {
+      enter.value = withTiming(0, { duration: 460 }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 2300);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const wrap = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.5), transform: [{ scale: 0.6 + 0.4 * enter.value + pulse.value * 0.05 }] }));
+  const rays = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value * 360}deg` }] }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: 128, height: 128, alignItems: "center", justifyContent: "center" }, wrap]}>
+        <Animated.View style={[{ position: "absolute", width: 128, height: 128, alignItems: "center" }, rays]}>
+          {Array.from({ length: 12 }).map((_, i) => (
+            <View key={i} style={{ position: "absolute", width: 128, height: 128, alignItems: "center", transform: [{ rotate: `${i * 30}deg` }] }}>
+              <View style={{ width: 9, height: 22, backgroundColor: GOLD, borderWidth: 1.5, borderColor: INK, borderRadius: 3, marginTop: 1 }} />
+            </View>
+          ))}
+        </Animated.View>
+        <View style={{ width: 66, height: 66, borderRadius: 33, backgroundColor: YELLOW, borderWidth: 3, borderColor: INK }} />
+      </Animated.View>
+    </View>
+  );
+}
+
+// ---- Butterfly (wings flap, wavy flight) -----------------------------
+const BWING = "#e8732b";
+const BWING2 = "#f2b134";
+export function Butterfly({ onDone }: { onDone?: () => void }) {
+  const p = useSharedValue(0);
+  const flap = useSharedValue(0);
+  useEffect(() => {
+    flap.value = withRepeat(withTiming(1, { duration: 230, easing: Easing.inOut(Easing.quad) }), -1, true);
+    p.value = withTiming(1, { duration: 3000, easing: Easing.inOut(Easing.quad) }, (f) => {
+      if (f && onDone) runOnJS(onDone)();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const group = useAnimatedStyle(() => {
+    const x = interpolate(p.value, [0, 1], [-80, W + 80]);
+    const wave = Math.sin(p.value * Math.PI * 4);
+    return { transform: [{ translateX: x }, { translateY: H * 0.46 + wave * 60 }, { rotate: `${wave * 10}deg` }] };
+  });
+  const lWing = useAnimatedStyle(() => ({ transform: [{ scaleX: 0.45 + 0.55 * (1 - flap.value) }] }));
+  const rWing = useAnimatedStyle(() => ({ transform: [{ scaleX: 0.45 + 0.55 * (1 - flap.value) }] }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { zIndex: 80 }]}>
+      <Animated.View style={[{ position: "absolute", width: 56, height: 48, alignItems: "center", justifyContent: "center" }, group]}>
+        <Animated.View style={[{ position: "absolute", left: 0, top: 5, alignItems: "flex-end", transformOrigin: "right center" }, lWing]}>
+          <View style={{ width: 24, height: 18, backgroundColor: BWING, borderWidth: 2, borderColor: INK, borderTopLeftRadius: 14, borderBottomLeftRadius: 10, borderTopRightRadius: 4, borderBottomRightRadius: 4, marginBottom: 2 }} />
+          <View style={{ width: 18, height: 14, backgroundColor: BWING2, borderWidth: 2, borderColor: INK, borderBottomLeftRadius: 12, borderTopLeftRadius: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4 }} />
+        </Animated.View>
+        <Animated.View style={[{ position: "absolute", right: 0, top: 5, alignItems: "flex-start", transformOrigin: "left center" }, rWing]}>
+          <View style={{ width: 24, height: 18, backgroundColor: BWING, borderWidth: 2, borderColor: INK, borderTopRightRadius: 14, borderBottomRightRadius: 10, borderTopLeftRadius: 4, borderBottomLeftRadius: 4, marginBottom: 2 }} />
+          <View style={{ width: 18, height: 14, backgroundColor: BWING2, borderWidth: 2, borderColor: INK, borderBottomRightRadius: 12, borderTopRightRadius: 4, borderTopLeftRadius: 4, borderBottomLeftRadius: 4 }} />
+        </Animated.View>
+        <View style={{ width: 6, height: 30, borderRadius: 3, backgroundColor: "#23221f", borderWidth: 1.5, borderColor: INK }} />
+        <View style={{ position: "absolute", top: 1, left: 25, width: 1.5, height: 9, backgroundColor: INK, transform: [{ rotate: "-22deg" }] }} />
+        <View style={{ position: "absolute", top: 1, left: 30, width: 1.5, height: 9, backgroundColor: INK, transform: [{ rotate: "22deg" }] }} />
+      </Animated.View>
+    </View>
+  );
+}
+
 // ---- Random pick (a different hand-drawn delight each time) -----------
-export const DELIGHT_POOL = [TractorDriveBy, LeafBurst, Bee];
+export const DELIGHT_POOL = [TractorDriveBy, LeafBurst, Bee, Butterfly, Sun];
 
 export function RandomCelebration({ onDone }: { onDone?: () => void }) {
   const [Pick] = useState(() => DELIGHT_POOL[Math.floor(Math.random() * DELIGHT_POOL.length)]);
