@@ -385,8 +385,12 @@ export const AdminApi = {
     });
     return r.data.data;
   },
-  async approveListing(id: number) {
-    const r = await http.patch<Envelope<Listing>>(`/admin/listings/${id}/approve`, {});
+  async listing(id: number) {
+    const r = await http.get<Envelope<Listing>>(`/admin/listings/${id}`);
+    return r.data.data;
+  },
+  async approveListing(id: number, opts?: { note?: string; photos?: string[] }) {
+    const r = await http.patch<Envelope<Listing>>(`/admin/listings/${id}/approve`, opts ?? {});
     return r.data.data;
   },
   async rejectListing(id: number, reason?: string) {
