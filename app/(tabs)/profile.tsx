@@ -1,7 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
+import { GrowingPlant } from "@/components/GrowingPlant";
+import { LeafBurst } from "@/components/LeafBurst";
+import { TractorDriveBy } from "@/components/TractorDriveBy";
 import { Avatar, Body, Button, Card, InfoRow, Muted, SectionHeader, Stars } from "@/components/ui";
 import { API_BASE, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -22,6 +25,7 @@ const ROLE_KEY: Record<Role, string> = {
 
 export default function ProfileScreen() {
   const { user, signOut, hasRole } = useAuth();
+  const [demo, setDemo] = useState<null | "tractor" | "plant" | "leaf">(null);
   const { locale, setLocale, t } = useLocale();
   const { start: startTour } = useTour();
   const router = useRouter();
@@ -52,6 +56,7 @@ export default function ProfileScreen() {
   }
 
   return (
+    <>
     <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
       <View ref={headerRef}>
         <Card style={{ alignItems: "center", gap: spacing.sm }}>
@@ -138,6 +143,23 @@ export default function ProfileScreen() {
         <LinkRow icon="play-circle-outline" label={t("tour.demoReplay")} onPress={() => router.push("/demo-walkthrough")} />
       </Card>
 
+      {hasRole("admin") && (
+        <Card style={{ gap: spacing.sm }}>
+          <SectionHeader>Demo animations</SectionHeader>
+          <View style={{ flexDirection: "row", gap: spacing.sm }}>
+            <View style={{ flex: 1 }}>
+              <Button title="🚜 Tractor" variant="outline" size="sm" full onPress={() => setDemo("tractor")} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button title="🌿 Plant" variant="outline" size="sm" full onPress={() => setDemo("plant")} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button title="🍃 Leaves" variant="outline" size="sm" full onPress={() => setDemo("leaf")} />
+            </View>
+          </View>
+        </Card>
+      )}
+
       <Card style={{ gap: spacing.sm }}>
         <SectionHeader>{t("profile.connection")}</SectionHeader>
         <Body style={{ color: colors.muted, fontSize: font.sm }}>{t("profile.apiEndpoint")}</Body>
@@ -147,6 +169,10 @@ export default function ProfileScreen() {
       <Button title={t("profile.signOut")} icon="log-out-outline" variant="outline" full onPress={confirmSignOut} />
       <Muted style={{ textAlign: "center" }}>{t("profile.version")}</Muted>
     </ScrollView>
+      {demo === "tractor" && <TractorDriveBy onDone={() => setDemo(null)} />}
+      {demo === "plant" && <GrowingPlant onDone={() => setDemo(null)} />}
+      {demo === "leaf" && <LeafBurst onDone={() => setDemo(null)} />}
+    </>
   );
 }
 
