@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
-import { Bee, Butterfly, RandomCelebration, Sun, WateringCan, Wheat } from "@/components/Delights";
+import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Cherries, Corn, Dragonfly, Drone, Feijoa, Grapes, Kiwi, Ladybug, Lemon, Mushrooms, Orange, Pumpkin, RainCloud, RandomCelebration, Snail, Sun, WateringCan, Watermelon, Wheat, Windmill } from "@/components/Delights";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
@@ -27,7 +27,35 @@ const ROLE_KEY: Record<Role, string> = {
 export default function ProfileScreen() {
   const { user, signOut, hasRole } = useAuth();
   const [demo, setDemo] = useState<
-    null | "tractor" | "plant" | "leaf" | "bee" | "butterfly" | "sun" | "watering" | "wheat" | "random"
+    | null
+    | "tractor"
+    | "plant"
+    | "leaf"
+    | "bee"
+    | "butterfly"
+    | "sun"
+    | "watering"
+    | "wheat"
+    | "drone"
+    | "windmill"
+    | "rain"
+    | "ladybug"
+    | "snail"
+    | "dragonfly"
+    | "carrot"
+    | "beehive"
+    | "apple"
+    | "corn"
+    | "grapes"
+    | "pumpkin"
+    | "mushrooms"
+    | "orange"
+    | "lemon"
+    | "kiwi"
+    | "feijoa"
+    | "watermelon"
+    | "cherries"
+    | "random"
   >(null);
   const { locale, setLocale, t } = useLocale();
   const { start: startTour } = useTour();
@@ -158,6 +186,25 @@ export default function ProfileScreen() {
             <View style={{ width: "48%" }}><Button title="☀️ Sun" variant="outline" size="sm" full onPress={() => setDemo("sun")} /></View>
             <View style={{ width: "48%" }}><Button title="💧 Watering" variant="outline" size="sm" full onPress={() => setDemo("watering")} /></View>
             <View style={{ width: "48%" }}><Button title="🌾 Wheat" variant="outline" size="sm" full onPress={() => setDemo("wheat")} /></View>
+            <View style={{ width: "48%" }}><Button title="🚁 Drone" variant="outline" size="sm" full onPress={() => setDemo("drone")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌬️ Windmill" variant="outline" size="sm" full onPress={() => setDemo("windmill")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌧️ Rain" variant="outline" size="sm" full onPress={() => setDemo("rain")} /></View>
+            <View style={{ width: "48%" }}><Button title="🐞 Ladybug" variant="outline" size="sm" full onPress={() => setDemo("ladybug")} /></View>
+            <View style={{ width: "48%" }}><Button title="🐌 Snail" variant="outline" size="sm" full onPress={() => setDemo("snail")} /></View>
+            <View style={{ width: "48%" }}><Button title="🪰 Dragonfly" variant="outline" size="sm" full onPress={() => setDemo("dragonfly")} /></View>
+            <View style={{ width: "48%" }}><Button title="🥕 Carrot" variant="outline" size="sm" full onPress={() => setDemo("carrot")} /></View>
+            <View style={{ width: "48%" }}><Button title="🐝 Beehive" variant="outline" size="sm" full onPress={() => setDemo("beehive")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍎 Apple" variant="outline" size="sm" full onPress={() => setDemo("apple")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌽 Corn" variant="outline" size="sm" full onPress={() => setDemo("corn")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍇 Grapes" variant="outline" size="sm" full onPress={() => setDemo("grapes")} /></View>
+            <View style={{ width: "48%" }}><Button title="🎃 Pumpkin" variant="outline" size="sm" full onPress={() => setDemo("pumpkin")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍄 Mushrooms" variant="outline" size="sm" full onPress={() => setDemo("mushrooms")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍊 Orange" variant="outline" size="sm" full onPress={() => setDemo("orange")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍋 Lemon" variant="outline" size="sm" full onPress={() => setDemo("lemon")} /></View>
+            <View style={{ width: "48%" }}><Button title="🥝 Kiwi" variant="outline" size="sm" full onPress={() => setDemo("kiwi")} /></View>
+            <View style={{ width: "48%" }}><Button title="🟢 Feijoa" variant="outline" size="sm" full onPress={() => setDemo("feijoa")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍉 Watermelon" variant="outline" size="sm" full onPress={() => setDemo("watermelon")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍒 Cherries" variant="outline" size="sm" full onPress={() => setDemo("cherries")} /></View>
             <View style={{ width: "100%" }}><Button title="🎲 Random" variant="outline" size="sm" full onPress={() => setDemo("random")} /></View>
           </View>
         </Card>
@@ -180,6 +227,25 @@ export default function ProfileScreen() {
       {demo === "sun" && <Sun onDone={() => setDemo(null)} />}
       {demo === "watering" && <WateringCan onDone={() => setDemo(null)} />}
       {demo === "wheat" && <Wheat onDone={() => setDemo(null)} />}
+      {demo === "drone" && <Drone onDone={() => setDemo(null)} />}
+      {demo === "windmill" && <Windmill onDone={() => setDemo(null)} />}
+      {demo === "rain" && <RainCloud onDone={() => setDemo(null)} />}
+      {demo === "ladybug" && <Ladybug onDone={() => setDemo(null)} />}
+      {demo === "snail" && <Snail onDone={() => setDemo(null)} />}
+      {demo === "dragonfly" && <Dragonfly onDone={() => setDemo(null)} />}
+      {demo === "carrot" && <CarrotPull onDone={() => setDemo(null)} />}
+      {demo === "beehive" && <Beehive onDone={() => setDemo(null)} />}
+      {demo === "apple" && <AppleWorm onDone={() => setDemo(null)} />}
+      {demo === "corn" && <Corn onDone={() => setDemo(null)} />}
+      {demo === "grapes" && <Grapes onDone={() => setDemo(null)} />}
+      {demo === "pumpkin" && <Pumpkin onDone={() => setDemo(null)} />}
+      {demo === "mushrooms" && <Mushrooms onDone={() => setDemo(null)} />}
+      {demo === "orange" && <Orange onDone={() => setDemo(null)} />}
+      {demo === "lemon" && <Lemon onDone={() => setDemo(null)} />}
+      {demo === "kiwi" && <Kiwi onDone={() => setDemo(null)} />}
+      {demo === "feijoa" && <Feijoa onDone={() => setDemo(null)} />}
+      {demo === "watermelon" && <Watermelon onDone={() => setDemo(null)} />}
+      {demo === "cherries" && <Cherries onDone={() => setDemo(null)} />}
       {demo === "random" && <RandomCelebration onDone={() => setDemo(null)} />}
     </>
   );
