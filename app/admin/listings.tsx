@@ -1,11 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { ListingPhoto, ModerationBadge, priceLabel } from "@/components/cards";
-import { Card, EmptyState, ErrorView, LoadingView, Muted } from "@/components/ui";
+import { Card, EmptyState, ErrorView, InfiniteFooter, LoadingView, Muted } from "@/components/ui";
 import { useT } from "@/lib/locale";
 import { AdminApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import type { ApprovalStatus } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -20,7 +20,10 @@ export default function AdminListingsScreen() {
   const t = useT();
   const router = useRouter();
   const [status, setStatus] = useState<ApprovalStatus>("pending");
-  const q = useQuery({ queryKey: ["admin", "listings", status], queryFn: () => AdminApi.listings(status) });
+  const { query: q, items, loadMore } = useInfiniteList(
+    ["admin", "listings", status, "feed"],
+    (page) => AdminApi.listingsPage(status, page),
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -55,10 +58,13 @@ export default function AdminListingsScreen() {
         <ErrorView message={q.error instanceof Error ? q.error.message : t("common.error")} onRetry={() => q.refetch()} />
       ) : (
         <FlatList
-          data={q.data ?? []}
+          data={items}
           keyExtractor={(l) => String(l.id)}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.sm, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} />}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={<InfiniteFooter loading={q.isFetchingNextPage} />}
           renderItem={({ item }) => (
             <Pressable onPress={() => router.push(`/admin/listings/${item.id}`)}>
               <Card style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}>

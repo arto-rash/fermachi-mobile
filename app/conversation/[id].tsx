@@ -7,7 +7,7 @@ import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { fmtTime } from "@/lib/format";
+import { dayKey, fmtDate, fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { getRealtime } from "@/lib/realtime";
@@ -103,6 +103,16 @@ export default function ConversationScreen() {
   // API returns newest-first; FlatList inverted shows newest at the bottom.
   const data = messages.data ?? [];
 
+  // WhatsApp-style day separators: Today / Yesterday / the date.
+  const todayKey = dayKey(new Date().toISOString());
+  const yesterdayKey = dayKey(new Date(Date.now() - 86_400_000).toISOString());
+  const dayLabel = (iso: string) => {
+    const k = dayKey(iso);
+    if (k === todayKey) return t("messages.today");
+    if (k === yesterdayKey) return t("messages.yesterday");
+    return fmtDate(iso);
+  };
+
   if (messages.isLoading) return <LoadingView />;
 
   return (
@@ -113,7 +123,19 @@ export default function ConversationScreen() {
         inverted
         keyExtractor={(m) => String(m.id)}
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm }}
-        renderItem={({ item }) => <Bubble message={item} mine={item.sender_id === user?.id} />}
+        renderItem={({ item, index }) => {
+          // `data` is newest-first; in an inverted list data[index + 1] is the
+          // message shown just ABOVE this one (older). Show the day label above
+          // the first (oldest) message of each day.
+          const older = data[index + 1];
+          const newDay = !older || dayKey(older.created_at) !== dayKey(item.created_at);
+          return (
+            <View>
+              {newDay && <DaySeparator label={dayLabel(item.created_at)} />}
+              <Bubble message={item} mine={item.sender_id === user?.id} />
+            </View>
+          );
+        }}
       />
       <View
         style={{
@@ -163,6 +185,27 @@ export default function ConversationScreen() {
         </Pressable>
       </View>
     </Animated.View>
+  );
+}
+
+function DaySeparator({ label }: { label: string }) {
+  return (
+    <View style={{ alignItems: "center", paddingVertical: spacing.sm }}>
+      <Text
+        style={{
+          fontSize: font.xs,
+          fontWeight: "600",
+          color: colors.muted,
+          backgroundColor: colors.graySoft,
+          paddingHorizontal: 10,
+          paddingVertical: 3,
+          borderRadius: radius.pill,
+          overflow: "hidden",
+        }}
+      >
+        {label}
+      </Text>
+    </View>
   );
 }
 

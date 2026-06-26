@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Alert, FlatList, Pressable, Switch, Text, View } from "react-native";
-import { Body, Button, Card, EmptyState, ErrorView, LoadingView, Muted, SectionHeader } from "@/components/ui";
+import { Body, Button, Card, EmptyState, ErrorView, InfiniteFooter, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/cards";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -11,6 +11,7 @@ import { categoryName, fmtDateTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, EquipmentApi, type OpenRequestParams, RequestApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import type { Booking } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -36,10 +37,10 @@ export default function NearbyRequestsScreen() {
     [nearMe, hasHome, homeLat, homeLng, radiusKm],
   );
 
-  const query = useQuery({
-    queryKey: qk.openRequests(params),
-    queryFn: () => RequestApi.openRequests(params),
-  });
+  const { query, items, loadMore } = useInfiniteList(
+    [...qk.openRequests(params), "feed"],
+    (page) => RequestApi.openRequests({ ...params, page }),
+  );
 
   const header = (
     <View style={{ gap: spacing.md, marginBottom: spacing.md }}>
@@ -88,12 +89,15 @@ export default function NearbyRequestsScreen() {
 
   return (
     <FlatList
-      data={query.data?.data ?? []}
+      data={items}
       keyExtractor={(b) => String(b.id)}
       contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
       ListHeaderComponent={header}
       onRefresh={() => query.refetch()}
       refreshing={query.isRefetching}
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.4}
+      ListFooterComponent={<InfiniteFooter loading={query.isFetchingNextPage} />}
       renderItem={({ item }) => <RequestCard request={item} />}
       ListEmptyComponent={
         <View style={{ height: 360 }}>

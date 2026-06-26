@@ -94,6 +94,7 @@ export interface ListingSearch {
   radius_km?: number;
   min_hp?: number;
   per_page?: number;
+  page?: number;
 }
 
 export const DiscoveryApi = {
@@ -128,6 +129,11 @@ export const FarmApi = {
   async list() {
     const r = await http.get<Paginated<Farm>>("/farms");
     return r.data.data;
+  },
+  /** One page of farms (full envelope) for the infinite list screen. */
+  async page(page = 1) {
+    const r = await http.get<Paginated<Farm>>("/farms", { params: { page } });
+    return r.data;
   },
   async get(id: number) {
     const r = await http.get<Envelope<Farm>>(`/farms/${id}`);
@@ -166,6 +172,11 @@ export const EquipmentApi = {
   async list() {
     const r = await http.get<Paginated<Equipment>>("/equipment");
     return r.data.data;
+  },
+  /** One page of equipment (full envelope) for the infinite list screen. */
+  async page(page = 1) {
+    const r = await http.get<Paginated<Equipment>>("/equipment", { params: { page } });
+    return r.data;
   },
   async get(id: number) {
     const r = await http.get<Envelope<Equipment>>(`/equipment/${id}`);
@@ -207,6 +218,7 @@ export interface BookingFilters {
   status?: string;
   /** Perspective filter: "customer" (placed by me) or "provider"/"operator" (served by me). */
   role?: "customer" | "provider" | "operator";
+  page?: number;
 }
 
 export const BookingApi = {
@@ -311,6 +323,7 @@ export interface OpenRequestParams {
   radius_km?: number;
   category_id?: number;
   per_page?: number;
+  page?: number;
 }
 
 export const RequestApi = {
@@ -384,6 +397,13 @@ export const AdminApi = {
     });
     return r.data.data;
   },
+  /** One page of the moderation queue (full envelope) for the infinite list. */
+  async listingsPage(status = "pending", page = 1) {
+    const r = await http.get<Paginated<Listing>>("/admin/listings", {
+      params: { ...(status === "pending" ? {} : { status }), page },
+    });
+    return r.data;
+  },
   async listing(id: number) {
     const r = await http.get<Envelope<Listing>>(`/admin/listings/${id}`);
     return r.data.data;
@@ -406,6 +426,13 @@ export const AdminApi = {
       params: status === "open" ? {} : { status },
     });
     return r.data.data;
+  },
+  /** One page of the support inbox (full envelope) for the infinite list. */
+  async supportThreadsPage(status = "open", page = 1) {
+    const r = await http.get<Paginated<SupportThread>>("/admin/support", {
+      params: { ...(status === "open" ? {} : { status }), page },
+    });
+    return r.data;
   },
   async supportThread(id: number) {
     const r = await http.get<Envelope<SupportThread>>(`/admin/support/${id}`);
@@ -439,6 +466,11 @@ export const MessagingApi = {
   async conversations() {
     const r = await http.get<Paginated<Conversation>>("/conversations");
     return r.data.data;
+  },
+  /** One page of conversations (full envelope) for the infinite list screen. */
+  async conversationsPage(page = 1) {
+    const r = await http.get<Paginated<Conversation>>("/conversations", { params: { page } });
+    return r.data;
   },
   async conversation(id: number) {
     const r = await http.get<Envelope<Conversation>>(`/conversations/${id}`);
@@ -550,6 +582,11 @@ export const AiApi = {
     const r = await http.get<Paginated<AiConversation>>("/ai/conversations");
     return r.data.data;
   },
+  /** One page of saved chats (full envelope) for the infinite list screen. */
+  async page(page = 1) {
+    const r = await http.get<Paginated<AiConversation>>("/ai/conversations", { params: { page } });
+    return r.data;
+  },
   async create(title?: string) {
     const r = await http.post<Envelope<AiConversation>>("/ai/conversations", title ? { title } : {});
     return r.data.data;
@@ -579,6 +616,13 @@ export const AiApi = {
 export const NotificationApi = {
   async list() {
     const r = await http.get<{ data: AppNotification[]; unread_count: number }>("/notifications");
+    return r.data;
+  },
+  /** One page of notifications (full envelope + unread_count) for the infinite list. */
+  async page(page = 1) {
+    const r = await http.get<Paginated<AppNotification> & { unread_count: number }>("/notifications", {
+      params: { page },
+    });
     return r.data;
   },
   async markRead(id: string) {

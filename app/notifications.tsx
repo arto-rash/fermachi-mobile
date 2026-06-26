@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { Divider, EmptyState, LoadingView, Muted } from "@/components/ui";
+import { Divider, EmptyState, InfiniteFooter, LoadingView, Muted } from "@/components/ui";
 import { relative } from "@/lib/format";
 import { useT, type Translator } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -83,7 +83,16 @@ export default function NotificationsScreen() {
   const t = useT();
   const qc = useQueryClient();
   const router = useRouter();
-  const query = useQuery({ queryKey: qk.notifications, queryFn: NotificationApi.list });
+  const query = useInfiniteQuery({
+    queryKey: [...qk.notifications, "feed"],
+    queryFn: ({ pageParam }) => NotificationApi.page(pageParam as number),
+    initialPageParam: 1,
+    getNextPageParam: (last) =>
+      last.meta && last.meta.current_page < last.meta.last_page ? last.meta.current_page + 1 : undefined,
+  });
+  const loadMore = () => {
+    if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+  };
 
   const markAll = useMutation({
     mutationFn: () => NotificationApi.markAllRead(),
@@ -96,8 +105,9 @@ export default function NotificationsScreen() {
 
   if (query.isLoading) return <LoadingView />;
 
-  const items = query.data?.data ?? [];
-  const unread = query.data?.unread_count ?? 0;
+  const items = query.data?.pages.flatMap((p) => p.data) ?? [];
+  // unread_count is a server total; the first page carries the freshest value.
+  const unread = query.data?.pages[0]?.unread_count ?? 0;
 
   return (
     <View style={{ flex: 1 }}>
@@ -117,6 +127,9 @@ export default function NotificationsScreen() {
         keyExtractor={(n) => n.id}
         contentContainerStyle={{ paddingHorizontal: spacing.lg, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={<InfiniteFooter loading={query.isFetchingNextPage} />}
         ItemSeparatorComponent={Divider}
         renderItem={({ item }) => {
           const { title, body, icon } = describe(item, t);

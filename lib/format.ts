@@ -185,6 +185,16 @@ export function fmtTime(iso: string | null | undefined): string {
   return hhmm(new Date(iso));
 }
 
+/**
+ * Local calendar-day key (e.g. "2026-06-26") for grouping chat messages into
+ * day buckets (date separators). Same local-time basis as fmtTime/fmtDate.
+ */
+export function dayKey(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
 const RELATIVE_STRINGS: Record<
   Locale,
   { just: string; past: (s: string) => string; future: (s: string) => string }

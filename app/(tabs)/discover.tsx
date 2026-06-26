@@ -3,12 +3,13 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { ListingCard } from "@/components/cards";
-import { EmptyState, ErrorView, Field, LoadingView } from "@/components/ui";
+import { EmptyState, ErrorView, Field, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, DiscoveryApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import { useTourTarget } from "@/lib/tour";
 import type { Category, ListingType } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
@@ -55,10 +56,10 @@ export default function DiscoverScreen() {
     [type, categoryId, query, nearMe, hasHome, homeLat, homeLng],
   );
 
-  const listings = useQuery({
-    queryKey: qk.listings(params),
-    queryFn: () => DiscoveryApi.search(params),
-  });
+  const { query: listings, items, loadMore } = useInfiniteList(
+    [...qk.listings(params), "feed"],
+    (page) => DiscoveryApi.search({ ...params, page }),
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -117,11 +118,14 @@ export default function DiscoverScreen() {
         <ErrorView message={(listings.error as Error).message} onRetry={() => listings.refetch()} />
       ) : (
         <FlatList
-          data={listings.data?.data ?? []}
+          data={items}
           keyExtractor={(l) => String(l.id)}
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={listings.isRefetching} onRefresh={() => listings.refetch()} />}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={<InfiniteFooter loading={listings.isFetchingNextPage} />}
           renderItem={({ item }) => (
             <ListingCard listing={item} onPress={() => router.push(`/listing/${item.id}`)} />
           )}

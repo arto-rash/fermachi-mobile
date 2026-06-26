@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { Badge, Button, Card, EmptyState, ErrorView, LoadingView, Muted } from "@/components/ui";
+import { Badge, Button, Card, EmptyState, ErrorView, InfiniteFooter, LoadingView, Muted } from "@/components/ui";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { EquipmentApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import { useTourTarget } from "@/lib/tour";
 import type { Equipment } from "@/lib/types";
 import { colors, font, spacing } from "@/theme";
@@ -14,7 +14,7 @@ export default function EquipmentListScreen() {
   const router = useRouter();
   const t = useT();
   const addRef = useTourTarget("equipment.add");
-  const query = useQuery({ queryKey: qk.equipment, queryFn: EquipmentApi.list });
+  const { query, items, loadMore } = useInfiniteList([...qk.equipment, "feed"], (page) => EquipmentApi.page(page));
 
   if (query.isLoading) return <LoadingView />;
   if (query.isError) return <ErrorView message={(query.error as Error).message} onRetry={() => query.refetch()} />;
@@ -22,11 +22,14 @@ export default function EquipmentListScreen() {
   return (
     <View style={{ flex: 1 }}>
       <FlatList
-        data={query.data ?? []}
+        data={items}
         keyExtractor={(e) => String(e.id)}
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.md, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
         ListHeaderComponent={<Muted style={{ marginBottom: spacing.xs }}>{t("equipment.subtitle")}</Muted>}
+        ListFooterComponent={<InfiniteFooter loading={query.isFetchingNextPage} />}
         renderItem={({ item }) => <EquipmentCard item={item} onPress={() => router.push(`/equipment/${item.id}`)} />}
         ListEmptyComponent={
           <View style={{ height: 420 }}>

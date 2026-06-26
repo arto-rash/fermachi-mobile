@@ -2,11 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
-import { Divider, EmptyState, ErrorView, LoadingView } from "@/components/ui";
+import { Divider, EmptyState, ErrorView, InfiniteFooter, LoadingView } from "@/components/ui";
 import { relative } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { AiApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import type { AiConversation } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -15,10 +16,10 @@ export default function AiListScreen() {
   const t = useT();
   const qc = useQueryClient();
 
-  const query = useQuery({
-    queryKey: qk.aiConversations,
-    queryFn: AiApi.list,
-  });
+  const { query, items, loadMore } = useInfiniteList(
+    [...qk.aiConversations, "feed"],
+    (page) => AiApi.page(page),
+  );
 
   // Total account usage for the unobtrusive progress bar. Failures stay silent
   // (the bar simply hides when there's no numeric percent).
@@ -85,10 +86,13 @@ export default function AiListScreen() {
       <Stack.Screen options={{ title: t("ai.title"), headerRight: () => newChatButton }} />
       {percent != null ? <UsageBar percent={percent} /> : null}
       <FlatList
-        data={query.data ?? []}
+        data={items}
         keyExtractor={(c) => String(c.id)}
         contentContainerStyle={{ paddingHorizontal: spacing.lg, flexGrow: 1 }}
         ItemSeparatorComponent={Divider}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={<InfiniteFooter loading={query.isFetchingNextPage} />}
         renderItem={({ item }) => (
           <AiConversationRow
             conversation={item}

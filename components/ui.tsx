@@ -213,6 +213,16 @@ export function LoadingView({ label }: { label?: string }) {
   );
 }
 
+/** Spinner shown at the bottom of an infinite list while the next page loads. */
+export function InfiniteFooter({ loading }: { loading: boolean }) {
+  if (!loading) return null;
+  return (
+    <View style={{ paddingVertical: spacing.lg, alignItems: "center" }}>
+      <ActivityIndicator color={colors.primary} />
+    </View>
+  );
+}
+
 export function EmptyState({
   icon = "leaf-outline",
   title,

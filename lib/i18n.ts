@@ -571,6 +571,8 @@ const az = {
     chatsOpenUp: "Söhbətlər bron qəbul edildikdən sonra açılır.",
     conversation: "Söhbət",
     messagePlaceholder: "Mesaj…",
+    today: "Bu gün",
+    yesterday: "Dünən",
   },
   profile: {
     account: "Hesab",
@@ -1263,6 +1265,8 @@ const en: Dict = {
     chatsOpenUp: "Chats open up once a booking is accepted.",
     conversation: "Conversation",
     messagePlaceholder: "Message…",
+    today: "Today",
+    yesterday: "Yesterday",
   },
   profile: {
     account: "Account",
@@ -1947,6 +1951,8 @@ const ru: Dict = {
     chatsOpenUp: "Чаты открываются после принятия бронирования.",
     conversation: "Переписка",
     messagePlaceholder: "Сообщение…",
+    today: "Сегодня",
+    yesterday: "Вчера",
   },
   profile: {
     account: "Аккаунт",

@@ -1,14 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { BookingCard } from "@/components/cards";
-import { EmptyState, ErrorView, LoadingView } from "@/components/ui";
+import { EmptyState, ErrorView, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import { useTourTarget } from "@/lib/tour";
 import type { BookingStatus } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
@@ -35,19 +35,28 @@ export default function BookingsScreen() {
   const [statusKey, setStatusKey] = useState("active");
   const [sideKey, setSideKey] = useState("all");
 
-  const query = useQuery({
-    queryKey: qk.bookings({}),
-    queryFn: () => BookingApi.list({}),
-  });
+  const { query, items: all, loadMore } = useInfiniteList(
+    [...qk.bookings({}), "feed"],
+    (page) => BookingApi.list({ page }),
+  );
 
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)!;
-  const items = (query.data?.data ?? [])
+  const items = all
     .filter((b) => statusFilter.statuses === null || statusFilter.statuses.includes(b.status))
     .filter((b) => {
       if (sideKey === "all") return true;
       const iAmProvider = b.provider?.id === user?.id;
       return sideKey === "selling" ? iAmProvider : !iAmProvider;
     });
+
+  // Status/side filtering is client-side, so a selective filter can leave the
+  // visible list too short to scroll (and thus never trigger onEndReached).
+  // Keep pulling pages until the screen is filled or there are no more.
+  useEffect(() => {
+    if (query.hasNextPage && !query.isFetchingNextPage && items.length < 8) {
+      query.fetchNextPage();
+    }
+  }, [items.length, query.hasNextPage, query.isFetchingNextPage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <View style={{ flex: 1 }}>
@@ -107,6 +116,9 @@ export default function BookingsScreen() {
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => query.refetch()} />}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.4}
+          ListFooterComponent={<InfiniteFooter loading={query.isFetchingNextPage} />}
           renderItem={({ item }) => (
             <BookingCard
               booking={item}

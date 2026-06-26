@@ -1,30 +1,33 @@
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { Avatar, Card, EmptyState, ErrorView, LoadingView, Muted } from "@/components/ui";
+import { Avatar, Card, EmptyState, ErrorView, InfiniteFooter, LoadingView, Muted } from "@/components/ui";
 import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { AdminApi } from "@/lib/services";
+import { useInfiniteList } from "@/lib/useInfiniteList";
 import { colors, font, spacing } from "@/theme";
 
 export default function AdminSupportInbox() {
   const t = useT();
   const router = useRouter();
-  const q = useQuery({
-    queryKey: ["admin", "support", "open"],
-    queryFn: () => AdminApi.supportThreads("open"),
-    refetchInterval: 20_000,
-  });
+  const { query: q, items, loadMore } = useInfiniteList(
+    ["admin", "support", "open", "feed"],
+    (page) => AdminApi.supportThreadsPage("open", page),
+    { refetchInterval: 20_000 },
+  );
 
   if (q.isLoading) return <LoadingView />;
   if (q.isError) return <ErrorView message={q.error instanceof Error ? q.error.message : t("common.error")} onRetry={() => q.refetch()} />;
 
   return (
     <FlatList
-      data={q.data ?? []}
+      data={items}
       keyExtractor={(th) => String(th.id)}
       contentContainerStyle={{ padding: spacing.lg, gap: spacing.sm, flexGrow: 1 }}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => q.refetch()} />}
+      onEndReached={loadMore}
+      onEndReachedThreshold={0.4}
+      ListFooterComponent={<InfiniteFooter loading={q.isFetchingNextPage} />}
       renderItem={({ item }) => (
         <Pressable onPress={() => router.push(`/admin/support/${item.id}`)}>
           <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
