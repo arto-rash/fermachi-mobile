@@ -132,7 +132,6 @@ function ContextToggle({ context, onChange }: { context: Context; onChange: (c: 
 function BuyHome() {
   const router = useRouter();
   const t = useT();
-  const { hasRole } = useAuth();
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const orderRef = useTourTarget("order");
   const aiRef = useTourTarget("ai");
@@ -187,8 +186,6 @@ function BuyHome() {
         </Pressable>
       </View>
 
-      {hasRole("operator") && <OperatorJobsBanner />}
-
       <HowItWorks stepKeys={["home.buyStep1", "home.buyStep2", "home.buyStep3", "home.buyStep4"]} />
 
       <View style={{ height: spacing.lg }} />
@@ -229,29 +226,6 @@ function BuyHome() {
         </View>
       )}
     </>
-  );
-}
-
-function OperatorJobsBanner() {
-  const router = useRouter();
-  const t = useT();
-  const jobs = useQuery({
-    queryKey: qk.bookings({ role: "operator" }),
-    queryFn: () => BookingApi.list({ role: "operator" }),
-  });
-  const active = (jobs.data?.data ?? []).filter((b) => !["completed", "cancelled", "declined"].includes(b.status));
-  if (!active.length) return null;
-  return (
-    <Pressable onPress={() => router.push("/(tabs)/bookings")} style={{ marginTop: spacing.md }}>
-      <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.accentSoft, borderColor: colors.accentSoft }}>
-        <Ionicons name="briefcase-outline" size={22} color={colors.accent} />
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontWeight: "700", color: colors.foreground }}>{t(active.length > 1 ? "home.activeJobMany" : "home.activeJobOne", { count: active.length })}</Text>
-          <Muted>{t("home.tapToViewWork")}</Muted>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-      </Card>
-    </Pressable>
   );
 }
 

@@ -1,8 +1,8 @@
 // Wire types matching the Fermachi Laravel backend.
-// Unified-accounts marketplace: every user is a "member"; some also act as
-// operators or admins. Listings span rentals, services and goods.
+// Unified-accounts marketplace: every user is a "member"; some are also admins.
+// Listings span rentals, services and goods.
 
-export type Role = "member" | "operator" | "admin";
+export type Role = "member" | "admin";
 
 export type ListingType = "rental" | "service" | "goods";
 
@@ -150,7 +150,6 @@ export interface Listing {
   approved_at?: string | null;
   rejection_reason?: string | null;
   provider: User;
-  operator: User | null;
 }
 
 export type ApprovalStatus = "pending" | "approved" | "rejected";
@@ -218,7 +217,6 @@ export interface Booking {
   } | null;
   customer?: User;
   provider?: User | null;
-  operator?: User | null;
   farm?: Farm | null;
   category?: Category | null;
   listing?: Listing | null;

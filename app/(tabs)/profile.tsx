@@ -20,7 +20,6 @@ import { colors, font, radius, spacing } from "@/theme";
 // even when the app is in Azerbaijani/Russian.
 const ROLE_KEY: Record<Role, string> = {
   member: "auth.roleMember",
-  operator: "auth.roleOperator",
   admin: "auth.roleAdmin",
 };
 

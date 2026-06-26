@@ -34,7 +34,7 @@ const AuthContext = createContext<AuthState | undefined>(undefined);
 
 /** Priority order when a user has multiple roles. */
 function pickPrimaryRole(roles: Role[] = []): Role | null {
-  for (const r of ["admin", "operator", "member"] as Role[]) {
+  for (const r of ["admin", "member"] as Role[]) {
     if (roles.includes(r)) return r;
   }
   return roles[0] ?? null;

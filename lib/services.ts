@@ -216,8 +216,8 @@ export interface CreateBookingBody {
 
 export interface BookingFilters {
   status?: string;
-  /** Perspective filter: "customer" (placed by me) or "provider"/"operator" (served by me). */
-  role?: "customer" | "provider" | "operator";
+  /** Perspective filter: "customer" (placed by me) or "provider" (served by me). */
+  role?: "customer" | "provider";
   page?: number;
 }
 
@@ -268,7 +268,6 @@ export const BookingApi = {
   async accept(
     id: number,
     body: {
-      operator_id?: number | null;
       quoted_price?: number | null;
       scheduled_for?: string | null;
       /** Seller-delivery fee proposal (goods orders) – needs buyer consent. */
@@ -352,7 +351,6 @@ export interface ProviderListingBody {
   location_lat?: number | null;
   location_lng?: number | null;
   service_radius_km?: number | null;
-  operator_id?: number | null;
   photo_url?: string | null;
   /** All listing images; the backend mirrors photos[0] into photo_url. */
   photo_urls?: string[];
@@ -383,7 +381,7 @@ export const ProviderApi = {
 
 // ---------------------------------------------------------------- Admin
 export interface AdminStats {
-  users: { total: number; members: number; operators: number; providers: number; suspended: number };
+  users: { total: number; members: number; providers: number; suspended: number };
   listings: { total: number; available: number; pending_approval: number; by_type: Record<string, number> };
   bookings: { total: number; pending: number; in_progress: number; completed: number; cancelled: number; by_kind: Record<string, number> };
   payments: { completed_total: number; pending_total: number };

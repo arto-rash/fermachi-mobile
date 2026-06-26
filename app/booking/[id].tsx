@@ -73,8 +73,7 @@ export default function BookingDetailScreen() {
   const isOrder = b.kind === "order";
   const isCustomer = user?.id === b.customer?.id;
   const isProvider = user?.id === b.provider?.id;
-  const isOperator = user?.id === b.operator?.id;
-  const counterparty = isProvider || isOperator ? b.customer : b.provider;
+  const counterparty = isProvider ? b.customer : b.provider;
   const terminal = ["completed", "cancelled", "declined"].includes(b.status);
   const price = b.final_price ?? b.agreed_price ?? b.quoted_price;
 
@@ -136,14 +135,9 @@ export default function BookingDetailScreen() {
       actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
     }
   }
-  if (isOperator && !isProvider) {
-    if (agreed && startWindowOpen && (b.status === "accepted" || b.status === "scheduled")) actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
-    if (b.status === "in_progress") actions.push({ id: "complete", label: t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
-  }
-
-  // Provider/operator is ready but the start window hasn't opened yet – explain.
+  // Provider is ready but the start window hasn't opened yet – explain.
   const showStartWindowHint =
-    (isProvider || isOperator) && !isOrder && agreed && !startWindowOpen &&
+    isProvider && !isOrder && agreed && !startWindowOpen &&
     (b.status === "accepted" || b.status === "scheduled");
 
   const tone = toneStyles[expired ? "red" : statusTone(b.status)];
@@ -217,8 +211,8 @@ export default function BookingDetailScreen() {
               </Muted>
             )}
 
-            {/* Provider/operator sees their take-home after commission. */}
-            {(isProvider || isOperator) && b.provider_net != null && (b.cancellation_fee ?? 0) === 0 && (
+            {/* Provider sees their take-home after commission. */}
+            {isProvider && b.provider_net != null && (b.cancellation_fee ?? 0) === 0 && (
               <View style={{ borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, gap: 2 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                   <Muted>{t("booking.youReceive")}</Muted>

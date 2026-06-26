@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, useRouter } from "expo-router";
 import { Platform, Pressable, View, Text } from "react-native";
-import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { MessagingApi, NotificationApi } from "@/lib/services";
@@ -94,9 +93,7 @@ function NotificationBell() {
 }
 
 export default function TabsLayout() {
-  const { hasRole } = useAuth();
   const t = useT();
-  const isOperator = hasRole("operator");
 
   const screen = {
     headerStyle: { backgroundColor: colors.background },
@@ -149,8 +146,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="bookings"
         options={{
-          // Members track their orders; operators also see assigned jobs here.
-          title: isOperator ? t("tabs.jobs") : t("tabs.orders"),
+          title: t("tabs.orders"),
           tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} />,
         }}
       />

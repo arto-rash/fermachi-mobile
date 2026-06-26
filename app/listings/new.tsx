@@ -49,8 +49,10 @@ export default function NewListingScreen() {
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [price, setPrice] = useState("");
   const [priceUnit, setPriceUnit] = useState<PriceUnit>("per_day");
-  // Goods-specific
+  // Goods-specific. `unit` holds the final value (a preset label or, in "other"
+  // mode, whatever the user types).
   const [unit, setUnit] = useState("");
+  const [unitMode, setUnitMode] = useState<"preset" | "other">("preset");
   const [quantity, setQuantity] = useState("");
   // Attribute fields (rental/service)
   const [make, setMake] = useState("");
@@ -223,13 +225,46 @@ export default function NewListingScreen() {
         {isGoods ? (
           <Card style={{ gap: spacing.md }}>
             <SectionHeader>{t("newListing.stock")}</SectionHeader>
-            <View style={{ flexDirection: "row", gap: spacing.md }}>
-              <View style={{ flex: 1 }}>
-                <Field label={t("newListing.quantityAvailable")} placeholder="100" keyboardType="decimal-pad" value={quantity} onChangeText={setQuantity} />
+            <Field label={t("newListing.quantityAvailable")} placeholder="100" keyboardType="decimal-pad" value={quantity} onChangeText={setQuantity} />
+            <View style={{ gap: spacing.sm }}>
+              <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                {["kg", "ton", "litr", "ədəd", "kisə"].map((u) => {
+                  const active = unitMode === "preset" && unit === u;
+                  return (
+                    <Pressable
+                      key={u}
+                      onPress={() => { setUnitMode("preset"); setUnit(u); }}
+                      style={{
+                        backgroundColor: active ? colors.primary : colors.card,
+                        borderWidth: 1,
+                        borderColor: active ? colors.primary : colors.border,
+                        borderRadius: radius.pill,
+                        paddingVertical: 8,
+                        paddingHorizontal: 16,
+                      }}
+                    >
+                      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{u}</Text>
+                    </Pressable>
+                  );
+                })}
+                <Pressable
+                  onPress={() => { setUnitMode("other"); setUnit(""); }}
+                  style={{
+                    backgroundColor: unitMode === "other" ? colors.primary : colors.card,
+                    borderWidth: 1,
+                    borderColor: unitMode === "other" ? colors.primary : colors.border,
+                    borderRadius: radius.pill,
+                    paddingVertical: 8,
+                    paddingHorizontal: 16,
+                  }}
+                >
+                  <Text style={{ color: unitMode === "other" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("newListing.unitOther")}</Text>
+                </Pressable>
               </View>
-              <View style={{ flex: 1 }}>
-                <Field label={t("newListing.unit")} placeholder={t("newListing.unitPlaceholder")} value={unit} onChangeText={setUnit} />
-              </View>
+              {unitMode === "other" && (
+                <Field placeholder={t("newListing.unitPlaceholder")} value={unit} onChangeText={setUnit} autoFocus />
+              )}
             </View>
           </Card>
         ) : (

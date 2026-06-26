@@ -17,12 +17,12 @@ import { useT } from "@/lib/locale";
 import { colors, font, spacing } from "@/theme";
 
 const DEMO = [
-  // Two members (a seller with listings + a buyer with a farm) so you can emulate
-  // the order flow, matching the web demo logins. All passwords are `password`.
-  { labelKey: "auth.roleSeller", email: "owner@fermachi.test" },
-  { labelKey: "auth.roleBuyer", email: "farmer@fermachi.test" },
-  { labelKey: "auth.roleOperator", email: "operator@fermachi.test" },
-  { labelKey: "auth.roleAdmin", email: "admin@fermachi.test" },
+  // Three interchangeable members (anyone can buy and sell) + an admin, matching
+  // the web demo logins. All passwords are `password`.
+  { label: "Üzv 1", email: "uzv1@fermachi.test" },
+  { label: "Üzv 2", email: "uzv2@fermachi.test" },
+  { label: "Üzv 3", email: "uzv3@fermachi.test" },
+  { label: "Admin", email: "admin@fermachi.test" },
 ];
 
 export default function LoginScreen() {
@@ -141,7 +141,7 @@ export default function LoginScreen() {
                 }}
               >
                 <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
-                  {t(d.labelKey)}
+                  {d.label}
                 </Text>
               </Pressable>
             ))}
