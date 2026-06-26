@@ -5,6 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListingGallery, StatusBadge, priceLabel } from "@/components/cards";
 import { Avatar, Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { categoryName, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -24,6 +25,8 @@ export default function ListingDetailScreen() {
   const router = useRouter();
   const t = useT();
   const insets = useSafeAreaInsets();
+  const { user } = useAuth();
+  const isAdmin = user?.roles?.includes("admin") ?? false;
 
   const query = useQuery({
     queryKey: qk.listing(listingId),
@@ -124,12 +127,18 @@ export default function ListingDetailScreen() {
             borderTopColor: colors.border,
           }}
         >
-          <Button
-            title={ctaLabel}
-            icon={l.type === "goods" ? "cart" : "calendar"}
-            full
-            onPress={() => router.push({ pathname: "/book", params: { listing_id: String(l.id) } })}
-          />
+          {isAdmin ? (
+            <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>
+              {t("listing.adminBrowseOnly")}
+            </Text>
+          ) : (
+            <Button
+              title={ctaLabel}
+              icon={l.type === "goods" ? "cart" : "calendar"}
+              full
+              onPress={() => router.push({ pathname: "/book", params: { listing_id: String(l.id) } })}
+            />
+          )}
         </View>
       )}
     </View>

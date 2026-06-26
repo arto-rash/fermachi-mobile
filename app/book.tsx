@@ -9,6 +9,7 @@ import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { Body, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { categoryName, fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -28,10 +29,23 @@ function defaultWhen(): Date {
 type Mode = "listing" | "request";
 
 export default function BookScreen() {
+  const t = useT();
+  const { user } = useAuth();
   const params = useLocalSearchParams<{ listing_id?: string }>();
   const presetListingId = params.listing_id ? Number(params.listing_id) : null;
   // A preselected listing forces the listing flow.
   const [mode, setMode] = useState<Mode>("listing");
+
+  // Admins can browse but not order (also enforced server-side).
+  if (user?.roles?.includes("admin")) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: spacing.xl }}>
+        <Text style={{ fontSize: font.base, color: colors.muted, textAlign: "center" }}>
+          {t("book.adminBrowseOnly")}
+        </Text>
+      </View>
+    );
+  }
 
   if (presetListingId != null) {
     return <BookListing presetListingId={presetListingId} />;

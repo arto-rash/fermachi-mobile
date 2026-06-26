@@ -256,6 +256,7 @@ const az = {
   listing: {
     orderThis: "Bunu sifariş et",
     requestThis: "Bunu istə",
+    adminBrowseOnly: "Admin kimi baxa bilərsiniz, lakin sifariş verə bilməzsiniz.",
     price: "Qiymət",
     details: "Təfərrüatlar",
     type: "Növ",
@@ -376,6 +377,7 @@ const az = {
     inDays: "{n} gün sonra",
     nextWeek: "Gələn həftə",
     modeBookListing: "Elan sifariş et",
+    adminBrowseOnly: "Admin kimi baxa bilərsiniz, lakin sifariş verə bilməzsiniz.",
     modePostRequest: "Sorğu göndər",
     postRequest: "Sorğu göndər",
     postRequestHint: "Kateqoriya seçin və təchizatçıların təklif etməsi üçün sorğunuzu yerləşdirin.",
@@ -946,6 +948,7 @@ const en: Dict = {
   listing: {
     orderThis: "Order this",
     requestThis: "Request this",
+    adminBrowseOnly: "As an admin you can browse but not place orders.",
     price: "Price",
     details: "Details",
     type: "Type",
@@ -1066,6 +1069,7 @@ const en: Dict = {
     inDays: "In {n} days",
     nextWeek: "Next week",
     modeBookListing: "Book a listing",
+    adminBrowseOnly: "As an admin you can browse but not place orders.",
     modePostRequest: "Post a request",
     postRequest: "Post a request",
     postRequestHint: "Choose a category and post your request for providers to offer on.",
@@ -1628,6 +1632,7 @@ const ru: Dict = {
   listing: {
     orderThis: "Заказать",
     requestThis: "Запросить",
+    adminBrowseOnly: "Как администратор вы можете просматривать, но не заказывать.",
     price: "Цена",
     details: "Детали",
     type: "Тип",
@@ -1748,6 +1753,7 @@ const ru: Dict = {
     inDays: "Через {n} дн.",
     nextWeek: "На следующей неделе",
     modeBookListing: "Заказать объявление",
+    adminBrowseOnly: "Как администратор вы можете просматривать, но не заказывать.",
     modePostRequest: "Оставить заявку",
     postRequest: "Оставить заявку",
     postRequestHint: "Выберите категорию и разместите заявку, чтобы поставщики могли откликнуться.",
