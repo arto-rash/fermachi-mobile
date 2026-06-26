@@ -1,7 +1,6 @@
 import { API_BASE, ApiError, getAuthToken, http } from "./api";
 import type {
   AiConversation,
-  AiMessage,
   AppNotification,
   AuthResponse,
   Booking,
@@ -562,9 +561,13 @@ export const AiApi = {
   async remove(id: number) {
     await http.delete(`/ai/conversations/${id}`);
   },
-  /** Send a user message; resolves with the assistant reply + updated conversation. */
+  /**
+   * Send a user message. The backend returns 202 and generates the reply on its
+   * queue; the answer streams back over the user's private channel as
+   * `ai.reply.delta` chunks then `ai.reply.done` (see the AI chat screen).
+   */
   async send(id: number, content: string) {
-    const r = await http.post<{ message: AiMessage; conversation: AiConversation }>(
+    const r = await http.post<{ conversation: AiConversation }>(
       `/ai/conversations/${id}/messages`,
       { content },
     );

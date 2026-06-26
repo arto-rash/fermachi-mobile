@@ -16,18 +16,25 @@ import Markdown from "react-native-markdown-display";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadingView } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
+import { getRealtime } from "@/lib/realtime";
 import { AiApi } from "@/lib/services";
 import type { AiMessage } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
-/** A locally-rendered message: either a persisted AiMessage or a transient pending bubble. */
+/** If no ai.reply.done arrives within this long (Reverb down, or a very slow
+ *  model), refetch the saved thread from the server instead. */
+const REPLY_FALLBACK_MS = 40_000;
+
+/** A locally-rendered message: either a persisted AiMessage or a transient bubble. */
 type RowItem =
   | { kind: "message"; message: AiMessage }
   | { kind: "pending"; id: string; content: string } // user message in-flight
-  | { kind: "thinking"; id: string }; // awaiting assistant reply
+  | { kind: "streaming"; id: string; content: string } // assistant reply arriving
+  | { kind: "thinking"; id: string }; // awaiting the first chunk
 
 export default function AiChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,11 +55,39 @@ export default function AiChatScreen() {
     paddingBottom: Math.max(keyboard.height.value - bottomInset, 0),
   }));
 
+  const { user } = useAuth();
+
   const [draft, setDraft] = useState("");
-  // Message the user just sent that's still awaiting a reply (kept local so it
-  // shows immediately, even though the request is a single awaited round-trip).
+  // The user message just sent, shown optimistically until the server refetch
+  // (on ai.reply.done) includes it.
   const [pending, setPending] = useState<string | null>(null);
+  // Accumulating assistant reply (null when idle). `streamingActive` covers the
+  // window from send() until done/error, including before the first chunk.
+  const [streaming, setStreaming] = useState<string | null>(null);
+  const [streamingActive, setStreamingActive] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+
+  const inflightRef = useRef<string | null>(null);
+  const fallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearFallback = () => {
+    if (fallbackRef.current) {
+      clearTimeout(fallbackRef.current);
+      fallbackRef.current = null;
+    }
+  };
+
+  // Re-arm on each chunk; fires only if the WebSocket reply never completes.
+  const armFallback = () => {
+    clearFallback();
+    fallbackRef.current = setTimeout(() => {
+      qc.invalidateQueries({ queryKey: qk.aiConversation(conversationId) });
+      qc.invalidateQueries({ queryKey: qk.aiConversations });
+      setStreamingActive(false);
+      setStreaming(null);
+      setPending(null);
+    }, REPLY_FALLBACK_MS);
+  };
 
   const convo = useQuery({
     queryKey: qk.aiConversation(conversationId),
@@ -64,14 +99,16 @@ export default function AiChatScreen() {
 
   const send = useMutation({
     mutationFn: (content: string) => AiApi.send(conversationId, content),
-    onSuccess: async () => {
-      setPending(null);
+    onSuccess: () => {
+      // 202 accepted; the reply streams in over WebSocket. Keep the optimistic
+      // bubbles until ai.reply.done (handled in the realtime effect below).
       setFailed(null);
-      await qc.invalidateQueries({ queryKey: qk.aiConversation(conversationId) });
-      qc.invalidateQueries({ queryKey: qk.aiConversations });
     },
     onError: (_e, content) => {
-      // Keep the typed text recoverable so the user can retry.
+      // The send itself failed: drop the pending state, keep the text to retry.
+      clearFallback();
+      setStreamingActive(false);
+      setStreaming(null);
       setPending(null);
       setFailed(content);
     },
@@ -79,12 +116,60 @@ export default function AiChatScreen() {
 
   function submit(text?: string) {
     const content = (text ?? draft).trim();
-    if (!content || send.isPending) return;
+    if (!content || send.isPending || streamingActive) return;
     setDraft("");
     setFailed(null);
     setPending(content);
+    setStreaming("");
+    setStreamingActive(true);
+    inflightRef.current = content;
+    armFallback();
     send.mutate(content);
   }
+
+  // Receive the streamed reply on the user's private channel (the same channel
+  // RealtimeProvider uses; we only add/remove our own listeners so we don't tear
+  // down its notification subscription).
+  useEffect(() => {
+    const echo = getRealtime();
+    if (!echo || !user || !Number.isFinite(conversationId)) return;
+
+    const channel = echo.private(`App.Models.User.${user.id}`);
+    const onDelta = (e: { conversation_id?: number; content?: string }) => {
+      if (e?.conversation_id !== conversationId) return;
+      armFallback();
+      setStreaming((prev) => (prev ?? "") + (e.content ?? ""));
+    };
+    const onDone = (e: { conversation_id?: number; error?: string | null }) => {
+      if (e?.conversation_id !== conversationId) return;
+      clearFallback();
+      setStreamingActive(false);
+      setStreaming(null);
+      if (e?.error) {
+        setPending(null);
+        setFailed(inflightRef.current);
+      } else {
+        setPending(null);
+        qc.invalidateQueries({ queryKey: qk.aiConversation(conversationId) });
+        qc.invalidateQueries({ queryKey: qk.aiConversations });
+      }
+    };
+
+    channel.listen(".ai.reply.delta", onDelta);
+    channel.listen(".ai.reply.done", onDone);
+    return () => {
+      channel.stopListening(".ai.reply.delta", onDelta);
+      channel.stopListening(".ai.reply.done", onDone);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, user?.id, qc]);
+
+  // Drop a pending fallback timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (fallbackRef.current) clearTimeout(fallbackRef.current);
+    };
+  }, []);
 
   function retry() {
     if (failed) submit(failed);
@@ -96,17 +181,24 @@ export default function AiChatScreen() {
     const out: RowItem[] = messages.map((m) => ({ kind: "message" as const, message: m }));
     if (pending != null) {
       out.push({ kind: "pending", id: "pending-user", content: pending });
-      if (send.isPending) out.push({ kind: "thinking", id: "thinking" });
+    }
+    if (streamingActive) {
+      if (streaming && streaming.length > 0) {
+        out.push({ kind: "streaming", id: "streaming", content: streaming });
+      } else {
+        out.push({ kind: "thinking", id: "thinking" });
+      }
     }
     return out;
-  }, [messages, pending, send.isPending]);
+  }, [messages, pending, streaming, streamingActive]);
 
-  // Auto-scroll to the latest message whenever the list grows or a reply lands.
+  // Auto-scroll to the latest content whenever the list grows, a chunk arrives,
+  // or a reply lands.
   useEffect(() => {
     if (rows.length === 0) return;
     const h = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
     return () => clearTimeout(h);
-  }, [rows.length, convo.dataUpdatedAt]);
+  }, [rows.length, streaming, convo.dataUpdatedAt]);
 
   const title = convo.data?.title || t("ai.title");
 
@@ -138,6 +230,7 @@ export default function AiChatScreen() {
           renderItem={({ item }) => {
             if (item.kind === "thinking") return <ThinkingBubble />;
             if (item.kind === "pending") return <UserBubble content={item.content} />;
+            if (item.kind === "streaming") return <AssistantBubble content={item.content} />;
             const m = item.message;
             return m.role === "user" ? (
               <UserBubble content={m.content} createdAt={m.created_at} />
@@ -174,7 +267,7 @@ export default function AiChatScreen() {
         value={draft}
         onChange={setDraft}
         onSend={() => submit()}
-        disabled={send.isPending}
+        disabled={send.isPending || streamingActive}
         bottomInset={insets.bottom}
       />
     </Animated.View>
