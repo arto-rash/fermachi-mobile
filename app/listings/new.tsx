@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImagesField } from "@/components/ImagesField";
-import { RandomCelebration } from "@/components/Delights";
 import { Button, Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { categoryName, priceUnitLabel } from "@/lib/format";
@@ -74,7 +73,6 @@ export default function NewListingScreen() {
     setPriceUnit(next === "goods" ? "per_item" : "per_day");
   }
 
-  const [celebrating, setCelebrating] = useState(false);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -103,8 +101,11 @@ export default function NewListingScreen() {
       });
     },
     onSuccess: () => {
+      // Confirm + leave immediately — never make the user wait on an animation.
       qc.invalidateQueries({ queryKey: qk.providerListings });
-      setCelebrating(true); // the tractor drives by, then we inform + go back
+      Alert.alert(t("newListing.submittedTitle"), t("newListing.submittedBody"), [
+        { text: "OK", onPress: () => router.back() },
+      ]);
     },
     onError: (e) => {
       if (e instanceof ApiError && e.errors) {
@@ -312,15 +313,6 @@ export default function NewListingScreen() {
 
         <Button title={t("newListing.createListing")} icon="checkmark" full loading={mutation.isPending} onPress={submit} />
       </ScrollView>
-      {celebrating && (
-        <RandomCelebration
-          onDone={() =>
-            Alert.alert(t("newListing.submittedTitle"), t("newListing.submittedBody"), [
-              { text: "OK", onPress: () => router.back() },
-            ])
-          }
-        />
-      )}
     </KeyboardAvoidingView>
   );
 }

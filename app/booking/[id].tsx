@@ -4,7 +4,6 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { RandomCelebration } from "@/components/Delights";
 import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
@@ -33,7 +32,6 @@ export default function BookingDetailScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [panel, setPanel] = useState<Panel>(null);
-  const [celebrate, setCelebrate] = useState(false);
 
   const query = useQuery({
     queryKey: qk.booking(bookingId),
@@ -401,12 +399,10 @@ export default function BookingDetailScreen() {
         booking={b}
         onClose={() => setPanel(null)}
         onDone={() => {
-          // A leaf-burst rewards the happy milestones (not cancel/withdraw).
-          if (panel === "complete" || panel === "pay" || panel === "review") setCelebrate(true);
+          // Proceed immediately; delights live in the ambient layer, not here.
           refresh();
         }}
       />
-      {celebrate && <RandomCelebration onDone={() => setCelebrate(false)} />}
     </View>
   );
 }

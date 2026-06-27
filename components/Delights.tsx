@@ -1431,173 +1431,221 @@ function FruitLeaf({ left, top, deg, w = 24, h = 14 }: { left: number; top: numb
     </View>
   );
 }
-// Shared idle bob/sway + enter/exit for the simple stationary fruits.
-function useFruitLife(onDone?: () => void, hold = 2700) {
-  const enter = useSharedValue(0);
-  const bob = useSharedValue(0);
-  const exit = useSharedValue(0);
+// A juice/seed droplet sprayed out of the cut. Flies outward radially, spins,
+// then falls with gravity and fades.
+// A little hand-drawn kitchen knife: steel blade + wooden handle.
+function Knife() {
+  return (
+    <View style={{ width: 30, height: 104 }}>
+      <View style={{ position: "absolute", top: 0, left: 9, width: 13, height: 64, backgroundColor: "#dfe4e8", borderWidth: 2.5, borderColor: INK, borderTopLeftRadius: 3, borderTopRightRadius: 9, borderBottomRightRadius: 4, borderBottomLeftRadius: 2 }} />
+      <View style={{ position: "absolute", top: 9, left: 12, width: 3, height: 42, backgroundColor: "rgba(255,255,255,0.75)", borderRadius: 2 }} />
+      <View style={{ position: "absolute", top: 62, left: 5, width: 20, height: 9, backgroundColor: "#c2c8cd", borderWidth: 2.5, borderColor: INK, borderRadius: 3 }} />
+      <View style={{ position: "absolute", top: 69, left: 7, width: 16, height: 33, backgroundColor: "#8a5a32", borderWidth: 2.5, borderColor: INK, borderRadius: 6 }} />
+      <View style={{ position: "absolute", top: 76, left: 13, width: 3.5, height: 3.5, borderRadius: 2, backgroundColor: INK }} />
+      <View style={{ position: "absolute", top: 85, left: 13, width: 3.5, height: 3.5, borderRadius: 2, backgroundColor: INK }} />
+    </View>
+  );
+}
+
+// A round fruit that a little knife slowly, deliberately slices in two — you see
+// the blade glide down through the middle and the halves gently fall open. Calm
+// and satisfying, never a sudden burst.
+function SlicedFruit({ bodyW, bodyH, flesh, draw, onDone }: { bodyW: number; bodyH: number; flesh: string; draw: React.ReactNode; onDone?: () => void }) {
+  const appear = useSharedValue(0);
+  const knife = useSharedValue(0); // 0 = above the fruit, 1 = passed below it
+  const part = useSharedValue(0); // the two halves fall open
+  const fade = useSharedValue(0);
+
   useEffect(() => {
-    enter.value = withTiming(1, { duration: 440, easing: Easing.out(Easing.back(1.3)) });
-    bob.value = withRepeat(withSequence(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.sin) }), withTiming(-1, { duration: 900, easing: Easing.inOut(Easing.sin) })), -1, true);
-    const id = setTimeout(() => {
-      exit.value = withTiming(1, { duration: 460 }, (f) => {
-        if (f && onDone) runOnJS(onDone)();
-      });
-    }, hold);
-    return () => clearTimeout(id);
+    appear.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.back(1.3)) });
+    knife.value = withDelay(640, withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }));
+    part.value = withDelay(1150, withTiming(1, { duration: 1500, easing: Easing.out(Easing.cubic) }));
+    fade.value = withDelay(2950, withTiming(1, { duration: 700 }, (f) => {
+      if (f && onDone) runOnJS(onDone)();
+    }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return { enter, bob, exit };
+
+  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, appear.value * 2) * (1 - fade.value), transform: [{ scale: 0.55 + 0.45 * appear.value }] }));
+  // The knife glides down through the centre at a slight angle, easing in and out.
+  const knifeStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, knife.value * 8, (1 - knife.value) * 8),
+    transform: [
+      { translateX: bodyW / 2 - 4 },
+      { translateY: -bodyH * 0.75 + knife.value * bodyH * 1.85 },
+      { rotate: "-15deg" },
+    ],
+  }));
+  const leftHalf = useAnimatedStyle(() => ({ transform: [{ translateX: -part.value * 15 }, { translateY: part.value * 14 }, { rotate: `${-part.value * 19}deg` }] }));
+  const rightHalf = useAnimatedStyle(() => ({ transform: [{ translateX: part.value * 15 }, { translateY: part.value * 14 }, { rotate: `${part.value * 19}deg` }] }));
+  const cut = useAnimatedStyle(() => ({ opacity: Math.min(1, part.value * 2.4) }));
+
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: bodyW, height: bodyH }, scene]}>
+        <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: bodyW / 2, height: bodyH, overflow: "hidden" }, leftHalf]}>
+          <View style={{ position: "absolute", left: 0, top: 0, width: bodyW, height: bodyH }}>{draw}</View>
+          <Animated.View style={[{ position: "absolute", right: 0, top: bodyH * 0.16, bottom: bodyH * 0.16, width: 7, backgroundColor: flesh, borderTopRightRadius: 5, borderBottomRightRadius: 5 }, cut]} />
+        </Animated.View>
+        <Animated.View style={[{ position: "absolute", left: bodyW / 2, top: 0, width: bodyW / 2, height: bodyH, overflow: "hidden" }, rightHalf]}>
+          <View style={{ position: "absolute", left: -bodyW / 2, top: 0, width: bodyW, height: bodyH }}>{draw}</View>
+          <Animated.View style={[{ position: "absolute", left: 0, top: bodyH * 0.16, bottom: bodyH * 0.16, width: 7, backgroundColor: flesh, borderTopLeftRadius: 5, borderBottomLeftRadius: 5 }, cut]} />
+        </Animated.View>
+        <Animated.View style={[{ position: "absolute", left: 0, top: 0 }, knifeStyle]}>
+          <Knife />
+        </Animated.View>
+      </Animated.View>
+    </View>
+  );
 }
 
 // ---- Orange: a round citrus with a leaf ----
 const ORANGE_F = "#f5982f";
 const ORANGE_DK = "#dd7a1a";
-export function Orange({ onDone }: { onDone?: () => void }) {
-  const { enter, bob, exit } = useFruitLife(onDone);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.4) * (1 - exit.value), transform: [{ scale: 0.6 + 0.4 * Math.min(1, enter.value) }] }));
-  const wrap = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value * 4 }, { rotate: `${bob.value * 3}deg` }] }));
+function OrangeBody() {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
-      <Animated.View style={[{ width: 120, height: 130 }, scene]}>
-        <Animated.View style={[{ width: 100, height: 110, transformOrigin: "center bottom" }, wrap]}>
-          <View style={{ position: "absolute", top: 8, left: 47, width: 5, height: 14, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transform: [{ rotate: "-10deg" }] }} />
-          <FruitLeaf left={51} top={4} deg={-26} />
-          <View style={{ position: "absolute", top: 20, left: 16, width: 68, height: 68, borderRadius: 34, backgroundColor: ORANGE_F, borderWidth: 3, borderColor: INK }} />
-          <View style={{ position: "absolute", top: 30, left: 28, width: 16, height: 11, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.4)" }} />
-          <View style={{ position: "absolute", top: 52, left: 56, width: 4, height: 4, borderRadius: 2, backgroundColor: ORANGE_DK }} />
-          <View style={{ position: "absolute", top: 64, left: 40, width: 4, height: 4, borderRadius: 2, backgroundColor: ORANGE_DK }} />
-        </Animated.View>
-      </Animated.View>
+    <View style={{ width: 100, height: 110 }}>
+      <View style={{ position: "absolute", top: 8, left: 47, width: 5, height: 14, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transform: [{ rotate: "-10deg" }] }} />
+      <FruitLeaf left={51} top={4} deg={-26} />
+      <View style={{ position: "absolute", top: 20, left: 16, width: 68, height: 68, borderRadius: 34, backgroundColor: ORANGE_F, borderWidth: 3, borderColor: INK }} />
+      <View style={{ position: "absolute", top: 30, left: 28, width: 16, height: 11, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.4)" }} />
+      <View style={{ position: "absolute", top: 52, left: 56, width: 4, height: 4, borderRadius: 2, backgroundColor: ORANGE_DK }} />
+      <View style={{ position: "absolute", top: 64, left: 40, width: 4, height: 4, borderRadius: 2, backgroundColor: ORANGE_DK }} />
     </View>
   );
+}
+export function Orange({ onDone }: { onDone?: () => void }) {
+  return <SlicedFruit bodyW={100} bodyH={110} flesh="#ffb24d" draw={<OrangeBody />} onDone={onDone} />;
 }
 
 // ---- Lemon: an oval citrus with little nubs ----
 const LEMON = "#f4d23c";
 const LEMON_DK = "#d9b62a";
-export function Lemon({ onDone }: { onDone?: () => void }) {
-  const { enter, bob, exit } = useFruitLife(onDone);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.4) * (1 - exit.value), transform: [{ scale: 0.6 + 0.4 * Math.min(1, enter.value) }] }));
-  const wrap = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value * 4 }, { rotate: `${-8 + bob.value * 3}deg` }] }));
+function LemonBody() {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
-      <Animated.View style={[{ width: 130, height: 120 }, scene]}>
-        <Animated.View style={[{ width: 110, height: 90, transformOrigin: "center bottom" }, wrap]}>
-          {/* nubs at both ends */}
-          <View style={{ position: "absolute", top: 40, left: 8, width: 12, height: 12, borderRadius: 6, backgroundColor: LEMON_DK, borderWidth: 2.5, borderColor: INK }} />
-          <View style={{ position: "absolute", top: 40, right: 8, width: 12, height: 12, borderRadius: 6, backgroundColor: LEMON_DK, borderWidth: 2.5, borderColor: INK }} />
-          {/* body */}
-          <View style={{ position: "absolute", top: 24, left: 14, width: 82, height: 46, borderRadius: 26, backgroundColor: LEMON, borderWidth: 3, borderColor: INK }} />
-          <View style={{ position: "absolute", top: 31, left: 28, width: 18, height: 9, borderRadius: 5, backgroundColor: "rgba(255,255,255,0.4)" }} />
-          {/* leaf at the top */}
-          <FruitLeaf left={56} top={6} deg={-22} />
-          <View style={{ position: "absolute", top: 18, left: 52, width: 4, height: 12, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transform: [{ rotate: "-6deg" }] }} />
-        </Animated.View>
-      </Animated.View>
+    <View style={{ width: 110, height: 90 }}>
+      {/* nubs at both ends */}
+      <View style={{ position: "absolute", top: 40, left: 8, width: 12, height: 12, borderRadius: 6, backgroundColor: LEMON_DK, borderWidth: 2.5, borderColor: INK }} />
+      <View style={{ position: "absolute", top: 40, right: 8, width: 12, height: 12, borderRadius: 6, backgroundColor: LEMON_DK, borderWidth: 2.5, borderColor: INK }} />
+      {/* body */}
+      <View style={{ position: "absolute", top: 24, left: 14, width: 82, height: 46, borderRadius: 26, backgroundColor: LEMON, borderWidth: 3, borderColor: INK }} />
+      <View style={{ position: "absolute", top: 31, left: 28, width: 18, height: 9, borderRadius: 5, backgroundColor: "rgba(255,255,255,0.4)" }} />
+      {/* leaf at the top */}
+      <FruitLeaf left={56} top={6} deg={-22} />
+      <View style={{ position: "absolute", top: 18, left: 52, width: 4, height: 12, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transform: [{ rotate: "-6deg" }] }} />
     </View>
   );
+}
+export function Lemon({ onDone }: { onDone?: () => void }) {
+  return <SlicedFruit bodyW={110} bodyH={90} flesh="#fbe6a0" draw={<LemonBody />} onDone={onDone} />;
 }
 
 // ---- Kiwi: a slice showing the seed ring ----
 const KIWI_SKIN = "#8a6a3e";
 const KIWI_FLESH = "#7cb342";
 const KIWI_CORE = "#eef3df";
-export function Kiwi({ onDone }: { onDone?: () => void }) {
-  const { enter, bob, exit } = useFruitLife(onDone);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.4) * (1 - exit.value), transform: [{ scale: 0.6 + 0.4 * Math.min(1, enter.value) }] }));
-  const wrap = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value * 3 }, { rotate: `${bob.value * 4}deg` }] }));
+function KiwiBody() {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
-      <Animated.View style={[{ width: 110, height: 110, alignItems: "center", justifyContent: "center" }, scene]}>
-        <Animated.View style={[{ width: 80, height: 80, alignItems: "center", justifyContent: "center" }, wrap]}>
-          <View style={{ position: "absolute", width: 80, height: 80, borderRadius: 40, backgroundColor: KIWI_SKIN, borderWidth: 3, borderColor: INK }} />
-          <View style={{ position: "absolute", width: 70, height: 70, borderRadius: 35, backgroundColor: KIWI_FLESH }} />
-          <View style={{ position: "absolute", width: 18, height: 18, borderRadius: 9, backgroundColor: KIWI_CORE }} />
-          {Array.from({ length: 11 }).map((_, i) => {
-            const a = (i / 11) * Math.PI * 2;
-            return <View key={i} style={{ position: "absolute", width: 4, height: 6, borderRadius: 2, backgroundColor: INK, transform: [{ translateX: Math.cos(a) * 23 }, { translateY: Math.sin(a) * 23 }] }} />;
-          })}
-        </Animated.View>
-      </Animated.View>
+    <View style={{ width: 80, height: 80, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ position: "absolute", width: 80, height: 80, borderRadius: 40, backgroundColor: KIWI_SKIN, borderWidth: 3, borderColor: INK }} />
+      <View style={{ position: "absolute", width: 70, height: 70, borderRadius: 35, backgroundColor: KIWI_FLESH }} />
+      <View style={{ position: "absolute", width: 18, height: 18, borderRadius: 9, backgroundColor: KIWI_CORE }} />
+      {Array.from({ length: 11 }).map((_, i) => {
+        const a = (i / 11) * Math.PI * 2;
+        return <View key={i} style={{ position: "absolute", width: 4, height: 6, borderRadius: 2, backgroundColor: INK, transform: [{ translateX: Math.cos(a) * 23 }, { translateY: Math.sin(a) * 23 }] }} />;
+      })}
     </View>
   );
+}
+export function Kiwi({ onDone }: { onDone?: () => void }) {
+  return <SlicedFruit bodyW={80} bodyH={80} flesh={KIWI_FLESH} draw={<KiwiBody />} onDone={onDone} />;
 }
 
 // ---- Feijoa: a green egg-shaped fruit with a little crown ----
 const FEIJOA = "#86a85c";
 const FEIJOA_DK = "#6e8f47";
-export function Feijoa({ onDone }: { onDone?: () => void }) {
-  const { enter, bob, exit } = useFruitLife(onDone);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.4) * (1 - exit.value), transform: [{ scale: 0.6 + 0.4 * Math.min(1, enter.value) }] }));
-  const wrap = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value * 4 }, { rotate: `${bob.value * 3}deg` }] }));
+function FeijoaBody() {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
-      <Animated.View style={[{ width: 110, height: 140 }, scene]}>
-        <Animated.View style={[{ width: 90, height: 120, alignItems: "center", transformOrigin: "center bottom" }, wrap]}>
-          {/* dried calyx crown at the top */}
-          {[-22, 0, 22].map((d, i) => (
-            <View key={i} style={{ position: "absolute", top: 6, width: 4, height: 9, backgroundColor: FEIJOA_DK, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transformOrigin: "bottom center", transform: [{ rotate: `${d}deg` }] }} />
-          ))}
-          {/* egg-shaped body */}
-          <View style={{ position: "absolute", top: 16, width: 64, height: 88, borderRadius: 32, backgroundColor: FEIJOA, borderWidth: 3, borderColor: INK }} />
-          <View style={{ position: "absolute", top: 30, left: 22, width: 14, height: 10, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.28)" }} />
-          {/* a leaf to the side */}
-          <FruitLeaf left={58} top={20} deg={-18} />
-        </Animated.View>
-      </Animated.View>
+    <View style={{ width: 90, height: 120, alignItems: "center" }}>
+      {/* dried calyx crown at the top */}
+      {[-22, 0, 22].map((d, i) => (
+        <View key={i} style={{ position: "absolute", top: 6, width: 4, height: 9, backgroundColor: FEIJOA_DK, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transformOrigin: "bottom center", transform: [{ rotate: `${d}deg` }] }} />
+      ))}
+      {/* egg-shaped body */}
+      <View style={{ position: "absolute", top: 16, width: 64, height: 88, borderRadius: 32, backgroundColor: FEIJOA, borderWidth: 3, borderColor: INK }} />
+      <View style={{ position: "absolute", top: 30, left: 22, width: 14, height: 10, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.28)" }} />
+      {/* a leaf to the side */}
+      <FruitLeaf left={58} top={20} deg={-18} />
     </View>
   );
+}
+export function Feijoa({ onDone }: { onDone?: () => void }) {
+  return <SlicedFruit bodyW={90} bodyH={120} flesh="#e3edc6" draw={<FeijoaBody />} onDone={onDone} />;
 }
 
 // ---- Watermelon: a whole striped melon ----
 const WM_BODY = "#6fb84f";
 const WM_STRIPE = "#3a7a33";
-export function Watermelon({ onDone }: { onDone?: () => void }) {
-  const { enter, bob, exit } = useFruitLife(onDone);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.4) * (1 - exit.value), transform: [{ scale: 0.6 + 0.4 * Math.min(1, enter.value) }] }));
-  const wrap = useAnimatedStyle(() => ({ transform: [{ translateY: bob.value * 4 }, { rotate: `${bob.value * 3}deg` }] }));
+function WatermelonBody() {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
-      <Animated.View style={[{ width: 130, height: 120 }, scene]}>
-        <Animated.View style={[{ width: 110, height: 100, transformOrigin: "center bottom" }, wrap]}>
-          {/* little stem + leaf */}
-          <View style={{ position: "absolute", top: 8, left: 52, width: 5, height: 12, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transform: [{ rotate: "-12deg" }] }} />
-          <FruitLeaf left={56} top={4} deg={-24} />
-          {/* body: green oval with dark stripes clipped to it */}
-          <View style={{ position: "absolute", top: 18, left: 9, width: 92, height: 78, borderRadius: 40, backgroundColor: WM_BODY, borderWidth: 3, borderColor: INK, overflow: "hidden" }}>
-            {[12, 28, 44, 60, 76].map((lx, i) => (
-              <View key={i} style={{ position: "absolute", top: -6, left: lx, width: 7, height: 90, borderRadius: 4, backgroundColor: WM_STRIPE }} />
-            ))}
-            <View style={{ position: "absolute", top: 12, left: 16, width: 18, height: 11, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.25)" }} />
-          </View>
-        </Animated.View>
-      </Animated.View>
+    <View style={{ width: 110, height: 100 }}>
+      {/* little stem + leaf */}
+      <View style={{ position: "absolute", top: 8, left: 52, width: 5, height: 12, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transform: [{ rotate: "-12deg" }] }} />
+      <FruitLeaf left={56} top={4} deg={-24} />
+      {/* body: green oval with dark stripes clipped to it */}
+      <View style={{ position: "absolute", top: 18, left: 9, width: 92, height: 78, borderRadius: 40, backgroundColor: WM_BODY, borderWidth: 3, borderColor: INK, overflow: "hidden" }}>
+        {[12, 28, 44, 60, 76].map((lx, i) => (
+          <View key={i} style={{ position: "absolute", top: -6, left: lx, width: 7, height: 90, borderRadius: 4, backgroundColor: WM_STRIPE }} />
+        ))}
+        <View style={{ position: "absolute", top: 12, left: 16, width: 18, height: 11, borderRadius: 6, backgroundColor: "rgba(255,255,255,0.25)" }} />
+      </View>
     </View>
   );
+}
+export function Watermelon({ onDone }: { onDone?: () => void }) {
+  return <SlicedFruit bodyW={110} bodyH={100} flesh="#e8455a" draw={<WatermelonBody />} onDone={onDone} />;
 }
 
 // ---- Cherries: a pair on a stem, swaying ----
 const CHERRY = "#d6273c";
 const CHERRY_DK = "#b51f31";
 export function Cherries({ onDone }: { onDone?: () => void }) {
-  const { enter, bob, exit } = useFruitLife(onDone);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.4) * (1 - exit.value), transform: [{ scale: 0.6 + 0.4 * Math.min(1, enter.value) }] }));
-  const sway = useAnimatedStyle(() => ({ transform: [{ rotate: `${bob.value * 6}deg` }] }));
+  const enter = useSharedValue(0);
+  const pop = useSharedValue(0);
+  useEffect(() => {
+    enter.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.back(1.6)) });
+    const id = setTimeout(() => {
+      pop.value = withTiming(1, { duration: 720, easing: Easing.out(Easing.cubic) }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 880);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // drop in with a full spin, then the two cherries burst off the stem,
+  // spinning and falling apart.
+  const scene = useAnimatedStyle(() => ({
+    opacity: Math.min(1, enter.value * 2.2),
+    transform: [{ translateY: (1 - enter.value) * -170 }, { rotate: `${(1 - enter.value) * 380}deg` }, { scale: 0.4 + 0.6 * enter.value }],
+  }));
+  const stem = useAnimatedStyle(() => ({ opacity: 1 - pop.value }));
+  const c1 = useAnimatedStyle(() => ({ opacity: 1 - pop.value * 0.65, transform: [{ translateX: -pop.value * 62 }, { translateY: pop.value * pop.value * 120 }, { rotate: `${-pop.value * 460}deg` }] }));
+  const c2 = useAnimatedStyle(() => ({ opacity: 1 - pop.value * 0.65, transform: [{ translateX: pop.value * 58 }, { translateY: pop.value * pop.value * 130 }, { rotate: `${pop.value * 460}deg` }] }));
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
       <Animated.View style={[{ width: 130, height: 150 }, scene]}>
-        <Animated.View style={[{ position: "absolute", top: 12, left: 30, width: 70, height: 120, transformOrigin: "top center" }, sway]}>
-          {/* leaf at the top join */}
+        <Animated.View style={[{ position: "absolute", top: 12, left: 30, width: 70, height: 120 }, stem]}>
           <FruitLeaf left={36} top={0} deg={-24} w={26} h={14} />
-          {/* two stems meeting at the top */}
           <View style={{ position: "absolute", top: 8, left: 33, width: 4, height: 52, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transformOrigin: "top center", transform: [{ rotate: "-20deg" }] }} />
           <View style={{ position: "absolute", top: 8, left: 33, width: 4, height: 62, backgroundColor: FRUIT_STEM, borderWidth: 1.5, borderColor: INK, borderRadius: 2, transformOrigin: "top center", transform: [{ rotate: "20deg" }] }} />
-          {/* two cherries */}
-          <View style={{ position: "absolute", top: 64, left: 2, width: 36, height: 36, borderRadius: 18, backgroundColor: CHERRY, borderWidth: 3, borderColor: INK }}>
+        </Animated.View>
+        <Animated.View style={[{ position: "absolute", top: 76, left: 32, width: 36, height: 36 }, c1]}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: CHERRY, borderWidth: 3, borderColor: INK }}>
             <View style={{ position: "absolute", top: 7, left: 7, width: 9, height: 6, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.4)" }} />
           </View>
-          <View style={{ position: "absolute", top: 72, left: 36, width: 34, height: 34, borderRadius: 17, backgroundColor: CHERRY_DK, borderWidth: 3, borderColor: INK }}>
+        </Animated.View>
+        <Animated.View style={[{ position: "absolute", top: 84, left: 66, width: 34, height: 34 }, c2]}>
+          <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: CHERRY_DK, borderWidth: 3, borderColor: INK }}>
             <View style={{ position: "absolute", top: 7, left: 7, width: 8, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.35)" }} />
           </View>
         </Animated.View>

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AmbientDelights } from "@/components/AmbientDelights";
 import { LoadingView } from "@/components/ui";
 import { TourOverlay } from "@/components/TourOverlay";
 import { AuthProvider, useAuth } from "@/lib/auth";
@@ -91,6 +92,8 @@ function RootNavigator() {
       <Stack.Screen name="admin" options={{ headerShown: false }} />
     </Stack>
       <TourOverlay />
+      {/* Occasional background life, low on the screen — never blocks touches. */}
+      {user && <AmbientDelights />}
     </View>
   );
 }
