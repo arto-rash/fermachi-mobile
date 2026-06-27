@@ -64,6 +64,21 @@ export default function BookingDetailScreen() {
     });
   }
 
+  // Customer releases the held escrow once the provider has marked the job done.
+  const confirmDoneMutation = useMutation({ mutationFn: () => BookingApi.confirmDone(bookingId), onSuccess: refresh });
+  function doConfirmDone() {
+    Alert.alert(t("booking.confirmDone"), t("booking.confirmDoneBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("booking.confirmDoneCta"),
+        onPress: () =>
+          confirmDoneMutation.mutate(undefined, {
+            onError: (e) => Alert.alert(t("booking.couldNotConfirm"), e instanceof Error ? e.message : t("common.error")),
+          }),
+      },
+    ]);
+  }
+
   if (query.isLoading) return <LoadingView />;
   if (query.isError || !query.data) return <Body style={{ padding: spacing.xl }}>{t("booking.couldNotLoad")}</Body>;
 
@@ -95,6 +110,38 @@ export default function BookingDetailScreen() {
   // A cancelled booking with an unpaid late-cancellation fee is payable.
   const owesCancelFee = b.status === "cancelled" && (b.cancellation_fee ?? 0) > 0 && !b.is_paid;
 
+  // Escrow: the buyer funds upfront (held), then both sides confirm done to
+  // release the payout. Mirror the server rules so we hide actions it'd reject.
+  const funded = !!b.is_funded;
+  const providerMarkedDone = b.provider_done_at != null;
+  const customerConfirmedDone = b.customer_done_at != null;
+  const inEscrow = funded && !b.is_paid && !terminal;
+  // Fund escrow once the price is agreed, before work, exactly once.
+  const canFund = isCustomer && agreed && !funded && !terminal && ["accepted", "scheduled", "in_progress"].includes(b.status);
+  // After the provider marks done, the customer confirms to release the payout.
+  const canConfirmDone =
+    isCustomer && funded && providerMarkedDone && !customerConfirmedDone && !terminal &&
+    (isOrder ? b.status === "accepted" || b.status === "scheduled" : b.status === "in_progress");
+
+  // A plain-language "what to do next" line so the order's state is never a
+  // guessing game (the most common confusion in the flow).
+  let nextStep: string | null = null;
+  if (!terminal) {
+    if (isCustomer) {
+      if (b.status === "pending") nextStep = t("booking.nextWaitingAccept");
+      else if (!agreed) nextStep = t("booking.nextAgreePrice");
+      else if (canFund) nextStep = t("booking.nextFund");
+      else if (canConfirmDone) nextStep = t("booking.nextConfirm");
+      else if (inEscrow) nextStep = t("booking.nextWaitingWork");
+    } else if (isProvider) {
+      if (b.status === "pending") nextStep = t("booking.nextReviewRequest");
+      else if (!agreed) nextStep = t("booking.nextAgreePrice");
+      else if (!funded) nextStep = t("booking.nextWaitingPayment");
+      else if (providerMarkedDone && !customerConfirmedDone) nextStep = t("booking.nextWaitingCustomerConfirm");
+      else nextStep = t("booking.nextDoWork");
+    }
+  }
+
   // Which actions are available?
   const actions: { id: string; label: string; icon: keyof typeof Ionicons.glyphMap; variant?: "primary" | "outline" | "danger"; onPress: () => void }[] = [];
 
@@ -103,9 +150,12 @@ export default function BookingDetailScreen() {
     if (owesCancelFee) {
       actions.push({ id: "pay", label: t("booking.payCancellationFee"), icon: "card-outline", onPress: () => setPanel("pay") });
     }
+    // Fund escrow upfront, once the price is agreed.
+    if (canFund) actions.push({ id: "pay", label: t("booking.payIntoEscrow"), icon: "lock-closed-outline", onPress: () => setPanel("pay") });
+    // Release the held payout once the provider has marked the job done.
+    if (canConfirmDone) actions.push({ id: "confirmDone", label: t("booking.confirmDone"), icon: "checkmark-done-outline", onPress: () => doConfirmDone() });
     if (b.status === "completed") {
-      // One-shot actions disappear once done – no paying or rating twice.
-      if (!b.is_paid) actions.push({ id: "pay", label: t("booking.payNow"), icon: "card-outline", onPress: () => setPanel("pay") });
+      // One-shot actions disappear once done – no rating twice.
       if (!b.has_my_review) actions.push({ id: "review", label: t("booking.leaveReview"), icon: "star-outline", variant: "outline", onPress: () => setPanel("review") });
     }
   }
@@ -119,11 +169,13 @@ export default function BookingDetailScreen() {
     // Orders go straight from accepted to completed; bookings have a start step.
     // Neither can happen until the price is agreed, and a job only starts
     // close to its scheduled time.
-    if (!isOrder && agreed && startWindowOpen && (b.status === "accepted" || b.status === "scheduled")) {
+    // A job can only start once the buyer has funded escrow.
+    if (!isOrder && agreed && funded && startWindowOpen && (b.status === "accepted" || b.status === "scheduled")) {
       actions.push({ id: "start", label: t("booking.startJob"), icon: "play-circle-outline", onPress: () => doStart() });
     }
-    if ((b.status === "in_progress" || (isOrder && (b.status === "accepted" || b.status === "scheduled"))) && agreed) {
-      actions.push({ id: "complete", label: isOrder ? t("booking.markFulfilled") : t("booking.completeAndInvoice"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
+    // Provider marks their side done (once) — the customer then confirms to release.
+    if (!providerMarkedDone && funded && agreed && (b.status === "in_progress" || (isOrder && (b.status === "accepted" || b.status === "scheduled")))) {
+      actions.push({ id: "complete", label: t("booking.markDone"), icon: "checkmark-done-outline", onPress: () => setPanel("complete") });
     }
     // A provider may back out before work starts.
     if ((isOrder && b.status === "accepted") || (!isOrder && (b.status === "accepted" || b.status === "scheduled"))) {
@@ -159,6 +211,14 @@ export default function BookingDetailScreen() {
             </Text>
           </View>
         </View>
+
+        {/* Plain "what to do next" so the order status is never a guessing game. */}
+        {nextStep && !expired && (
+          <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: colors.primarySoft, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.lg }}>
+            <Ionicons name="arrow-forward-circle" size={20} color={colors.primary} />
+            <Text style={{ flex: 1, fontSize: font.sm, fontWeight: "600", color: colors.primary }}>{nextStep}</Text>
+          </View>
+        )}
 
         {(price != null || negotiable) && (
           <Card style={{ gap: spacing.sm }}>
@@ -224,13 +284,19 @@ export default function BookingDetailScreen() {
               </View>
             )}
 
-            {/* Done-state chips: settled bill / review already left */}
-            {(b.is_paid || (b.has_my_review && b.status === "completed")) && (
+            {/* Escrow / done-state chips: held in escrow, released, review left */}
+            {(inEscrow || b.is_paid || (b.has_my_review && b.status === "completed")) && (
               <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" }}>
+                {inEscrow && (
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 10 }}>
+                    <Ionicons name="lock-closed" size={13} color={colors.amber} />
+                    <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.amber }}>{t("booking.inEscrow")}</Text>
+                  </View>
+                )}
                 {b.is_paid && (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.greenSoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 10 }}>
                     <Ionicons name="checkmark-circle" size={14} color={colors.green} />
-                    <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.green }}>{t("booking.paid")}</Text>
+                    <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.green }}>{t("booking.released")}</Text>
                   </View>
                 )}
                 {b.has_my_review && b.status === "completed" && (
@@ -356,6 +422,16 @@ export default function BookingDetailScreen() {
               </View>
             </View>
             {convoId != null && <Button title={t("booking.message")} icon="chatbubble-outline" variant="outline" onPress={() => router.push(`/conversation/${convoId}`)} />}
+          </Card>
+        )}
+
+        {/* The job's done on one side — waiting on the other to confirm + release. */}
+        {providerMarkedDone && !customerConfirmedDone && !terminal && (
+          <Card style={{ flexDirection: "row", gap: spacing.md, alignItems: "center" }}>
+            <Ionicons name="hourglass-outline" size={22} color={colors.amber} />
+            <Body style={{ flex: 1, fontSize: font.sm }}>
+              {isCustomer ? t("booking.confirmDonePrompt") : t("booking.awaitingCustomerConfirm")}
+            </Body>
           </Card>
         )}
 
@@ -639,6 +715,8 @@ function PayPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () 
   // The server validates the exact amount: price + delivery fee, or the
   // late-cancellation fee for a cancelled booking.
   const amount = booking.total_due ?? booking.final_price ?? booking.agreed_price ?? booking.quoted_price ?? 0;
+  // A cancelled booking pays a late fee immediately; everything else funds escrow.
+  const isFee = booking.status === "cancelled";
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [err, setErr] = useState<string | null>(null);
 
@@ -647,7 +725,7 @@ function PayPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () 
     onSuccess: () => {
       onDone();
       onClose();
-      Alert.alert(t("booking.paymentComplete"), t("booking.paymentRecorded"));
+      Alert.alert(t(isFee ? "booking.paymentComplete" : "booking.escrowHeldTitle"), t(isFee ? "booking.paymentRecorded" : "booking.escrowHeldBody"));
     },
     onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.paymentFailed")),
   });
@@ -655,6 +733,7 @@ function PayPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () 
   return (
     <>
       <PanelTitle>{t("booking.pay")} {fmtMoney(amount, booking.currency)}</PanelTitle>
+      {!isFee && <Muted>{t("booking.escrowNote")}</Muted>}
       <Muted>{t("booking.choosePaymentMethod")}</Muted>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
         {METHODS.map((m) => {

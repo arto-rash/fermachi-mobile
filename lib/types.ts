@@ -194,8 +194,14 @@ export interface Booking {
   provider_net?: number | null;
   /** FREE cancellation deadline; later cancellations incur the fee. */
   cancellable_until: string | null;
-  /** A completed payment exists – hide the pay action. */
+  /** The escrow has been RELEASED to the provider (held → completed). */
   is_paid?: boolean;
+  /** The buyer has funded escrow (money held or released). */
+  is_funded?: boolean;
+  /** The provider has confirmed their side is done. */
+  provider_done_at?: string | null;
+  /** The customer has confirmed the job is done (releases the escrow). */
+  customer_done_at?: string | null;
   /** The current user already left a review – hide the review action. */
   has_my_review?: boolean;
   notes: string | null;

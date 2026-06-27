@@ -298,6 +298,11 @@ export const BookingApi = {
     const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/complete`, body);
     return r.data.data;
   },
+  /** Customer confirms the job is done → releases the held escrow to the provider. */
+  async confirmDone(id: number) {
+    const r = await http.patch<Envelope<Booking>>(`/bookings/${id}/confirm-done`, {});
+    return r.data.data;
+  },
   async review(id: number, body: { rating: number; comment?: string | null }) {
     const r = await http.post<Envelope<Review>>(`/bookings/${id}/review`, body);
     return r.data.data;
@@ -406,7 +411,7 @@ export const AdminApi = {
     const r = await http.get<Envelope<Listing>>(`/admin/listings/${id}`);
     return r.data.data;
   },
-  async approveListing(id: number, opts?: { note?: string; photos?: string[] }) {
+  async approveListing(id: number, opts?: { note?: string; photos?: string[]; photos_reason?: string }) {
     const r = await http.patch<Envelope<Listing>>(`/admin/listings/${id}/approve`, opts ?? {});
     return r.data.data;
   },

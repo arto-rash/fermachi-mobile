@@ -51,6 +51,7 @@ function describe(n: AppNotification, t: Translator): { title: string; body: str
   const body = (d.body as string) || (d.reference ? t("notifications.bookingRef", { ref: String(d.reference) }) : "");
   let icon: keyof typeof Ionicons.glyphMap = "notifications-outline";
   if (n.type.toLowerCase().includes("support")) icon = "chatbubbles-outline";
+  else if (n.type.toLowerCase().includes("listing") || n.type.toLowerCase().includes("photo")) icon = "images-outline";
   else if (n.type.toLowerCase().includes("booking")) icon = "receipt-outline";
   else if (n.type.toLowerCase().includes("payment")) icon = "cash-outline";
   else if (n.type.toLowerCase().includes("message")) icon = "chatbubble-outline";
@@ -67,7 +68,7 @@ function destination(n: AppNotification): string | null {
     return d.support_thread_id ? `/admin/support/${d.support_thread_id}` : "/admin/support";
   }
   if (d.type === "listing_submitted") return "/admin/listings";
-  if (d.type === "listing_approved" || d.type === "listing_rejected") {
+  if (d.type === "listing_approved" || d.type === "listing_rejected" || d.type === "listing_photos_removed") {
     return d.listing_id ? `/listings/${d.listing_id}` : "/(tabs)/listings";
   }
   if (d.booking_id) return `/booking/${d.booking_id}`;

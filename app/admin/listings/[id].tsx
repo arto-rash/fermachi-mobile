@@ -18,6 +18,8 @@ export default function AdminListingReview() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [removed, setRemoved] = useState<Record<string, boolean>>({});
+  const [photosReason, setPhotosReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   const q = useQuery({
     queryKey: ["admin", "listing", listingId],
@@ -35,24 +37,45 @@ export default function AdminListingReview() {
     qc.invalidateQueries({ queryKey: ["admin"] });
     qc.invalidateQueries({ queryKey: ["listings"] });
   };
+  const removedCount = photos.filter((p) => removed[p]).length;
   const approve = useMutation({
     mutationFn: () =>
       AdminApi.approveListing(listingId, {
         note: message.trim() || undefined,
         photos: photos.filter((p) => !removed[p]),
+        photos_reason: removedCount > 0 ? photosReason.trim() : undefined,
       }),
     onSuccess: () => {
       invalidate();
       router.back();
     },
+    onError: (e) => setError(e instanceof Error ? e.message : t("common.error")),
   });
   const reject = useMutation({
-    mutationFn: () => AdminApi.rejectListing(listingId, message.trim() || undefined),
+    mutationFn: () => AdminApi.rejectListing(listingId, message.trim()),
     onSuccess: () => {
       invalidate();
       router.back();
     },
+    onError: (e) => setError(e instanceof Error ? e.message : t("common.error")),
   });
+
+  function doApprove() {
+    if (removedCount > 0 && !photosReason.trim()) {
+      setError(t("admin.needPhotosReason"));
+      return;
+    }
+    setError(null);
+    approve.mutate();
+  }
+  function doReject() {
+    if (!message.trim()) {
+      setError(t("admin.needRejectMessage"));
+      return;
+    }
+    setError(null);
+    reject.mutate();
+  }
 
   if (q.isLoading) return <LoadingView />;
   if (q.isError || !q.data) {
@@ -111,6 +134,19 @@ export default function AdminListingReview() {
           </Card>
         </View>
 
+        {removedCount > 0 && (
+          <View style={{ backgroundColor: "#fdf3df", borderColor: "#eccf8a", borderWidth: 1, borderRadius: radius.md, padding: spacing.md }}>
+            <Field
+              label={`${t("admin.photosReason")} *`}
+              placeholder={t("admin.photosReasonPlaceholder")}
+              value={photosReason}
+              onChangeText={setPhotosReason}
+              multiline
+              style={{ minHeight: 60, textAlignVertical: "top" }}
+            />
+          </View>
+        )}
+
         <Field
           label={t("admin.message")}
           placeholder={t("admin.messagePlaceholder")}
@@ -120,12 +156,18 @@ export default function AdminListingReview() {
           style={{ minHeight: 70, textAlignVertical: "top" }}
         />
 
+        {error && (
+          <View style={{ backgroundColor: colors.dangerSoft, borderRadius: radius.md, padding: spacing.md }}>
+            <Text style={{ color: colors.danger, fontSize: font.sm }}>{error}</Text>
+          </View>
+        )}
+
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <View style={{ flex: 1 }}>
-            <Button title={t("admin.approve")} icon="checkmark" full loading={approve.isPending} disabled={busy} onPress={() => approve.mutate()} />
+            <Button title={t("admin.approve")} icon="checkmark" full loading={approve.isPending} disabled={busy} onPress={doApprove} />
           </View>
           <View style={{ flex: 1 }}>
-            <Button title={t("admin.reject")} icon="close" variant="danger" full loading={reject.isPending} disabled={busy} onPress={() => reject.mutate()} />
+            <Button title={t("admin.reject")} icon="close" variant="danger" full loading={reject.isPending} disabled={busy} onPress={doReject} />
           </View>
         </View>
       </ScrollView>

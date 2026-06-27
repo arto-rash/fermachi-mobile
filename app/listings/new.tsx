@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImagesField } from "@/components/ImagesField";
@@ -21,6 +21,9 @@ const TYPES: { value: ListingType; labelKey: string; hintKey: string }[] = [
 
 const PRICE_UNITS: PriceUnit[] = ["per_hour", "per_day", "per_hectare", "per_trip", "per_item", "per_kg"];
 
+// Quick-pick goods units; anything else goes through the "other" free-text field.
+const PRESET_UNITS = ["kq", "ton", "litr", "ədəd", "kisə"];
+
 // A few common Azerbaijani regions for a quick coordinate prefill (rental/service).
 const REGIONS: { name: string; lat: number; lng: number }[] = [
   { name: "Bakı", lat: 40.4093, lng: 49.8671 },
@@ -35,6 +38,11 @@ export default function NewListingScreen() {
   const t = useT();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
+
+  // When an `id` is passed we edit that listing instead of creating a new one.
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const editingId = id ? Number(id) : null;
+  const isEditing = editingId != null;
 
   const [type, setType] = useState<ListingType>("rental");
   const categories = useQuery({
@@ -73,6 +81,34 @@ export default function NewListingScreen() {
     setPriceUnit(next === "goods" ? "per_item" : "per_day");
   }
 
+  // When editing, load the listing once and prefill every field.
+  const existing = useQuery({
+    queryKey: editingId != null ? qk.providerListing(editingId) : ["provider-listing-edit-none"],
+    queryFn: () => ProviderApi.get(editingId!),
+    enabled: isEditing,
+  });
+  const prefilled = useRef(false);
+  useEffect(() => {
+    const l = existing.data;
+    if (!l || prefilled.current) return;
+    prefilled.current = true;
+    setType(l.type);
+    setCategoryId(l.category_id ?? l.category?.id ?? null);
+    setTitle(l.title ?? "");
+    setDescription(l.description ?? "");
+    setPhotoUrls(l.photos?.length ? l.photos : l.photo_url ? [l.photo_url] : []);
+    setPrice(l.price != null ? String(l.price) : "");
+    if (l.price_unit) setPriceUnit(l.price_unit);
+    if (l.unit) {
+      setUnit(l.unit);
+      setUnitMode(PRESET_UNITS.includes(l.unit) ? "preset" : "other");
+    }
+    setQuantity(l.quantity_available != null ? String(l.quantity_available) : "");
+    const a = (l.attributes ?? {}) as Record<string, unknown>;
+    if (a.make) setMake(String(a.make));
+    if (a.model) setModel(String(a.model));
+    if (a.horsepower) setHp(String(a.horsepower));
+  }, [existing.data]);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -82,12 +118,12 @@ export default function NewListingScreen() {
         if (model.trim()) attributes.model = model.trim();
         if (hp) attributes.horsepower = parseInt(hp, 10);
       }
-      return ProviderApi.create({
+      const body = {
         type,
         category_id: categoryId!,
         title: title.trim(),
         description: description.trim() || null,
-        status: "available",
+        status: "available" as const,
         price: price ? parseFloat(price) : null,
         price_unit: selectedCategory?.default_price_unit ?? priceUnit,
         currency: "AZN",
@@ -98,14 +134,18 @@ export default function NewListingScreen() {
         service_radius_km: isGoods ? null : 100,
         photo_urls: photoUrls,
         attributes,
-      });
+      };
+      return isEditing ? ProviderApi.update(editingId!, body) : ProviderApi.create(body);
     },
     onSuccess: () => {
       // Confirm + leave immediately — never make the user wait on an animation.
       qc.invalidateQueries({ queryKey: qk.providerListings });
-      Alert.alert(t("newListing.submittedTitle"), t("newListing.submittedBody"), [
-        { text: "OK", onPress: () => router.back() },
-      ]);
+      if (editingId != null) qc.invalidateQueries({ queryKey: qk.providerListing(editingId) });
+      Alert.alert(
+        t(isEditing ? "newListing.updatedTitle" : "newListing.submittedTitle"),
+        t(isEditing ? "newListing.updatedBody" : "newListing.submittedBody"),
+        [{ text: "OK", onPress: () => router.back() }],
+      );
     },
     onError: (e) => {
       if (e instanceof ApiError && e.errors) {
@@ -129,6 +169,7 @@ export default function NewListingScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      {isEditing && <Stack.Screen options={{ title: t("newListing.editNavTitle") }} />}
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         <View style={{ gap: spacing.sm }}>
           <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.whatAreYouListing")}</Text>
@@ -230,7 +271,7 @@ export default function NewListingScreen() {
             <View style={{ gap: spacing.sm }}>
               <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-                {["kg", "ton", "litr", "ədəd", "kisə"].map((u) => {
+                {PRESET_UNITS.map((u) => {
                   const active = unitMode === "preset" && unit === u;
                   return (
                     <Pressable
@@ -311,7 +352,7 @@ export default function NewListingScreen() {
           </>
         )}
 
-        <Button title={t("newListing.createListing")} icon="checkmark" full loading={mutation.isPending} onPress={submit} />
+        <Button title={t(isEditing ? "newListing.saveChanges" : "newListing.createListing")} icon="checkmark" full loading={mutation.isPending} onPress={submit} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

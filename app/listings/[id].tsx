@@ -159,6 +159,7 @@ export default function ProviderListingScreen() {
           </Card>
         )}
 
+        <Button title={t("myListings.editListing")} icon="create-outline" variant="outline" full onPress={() => router.push({ pathname: "/listings/new", params: { id: String(l.id) } })} />
         <Button title={t("myListings.deleteListing")} icon="trash-outline" variant="danger" full loading={deleteMutation.isPending} onPress={confirmDelete} />
       </View>
     </ScrollView>
