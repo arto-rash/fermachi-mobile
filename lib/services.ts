@@ -3,6 +3,7 @@ import type {
   AiConversation,
   AppNotification,
   AuthResponse,
+  Banner,
   Booking,
   Category,
   Conversation,
@@ -104,6 +105,15 @@ export const DiscoveryApi = {
   },
   async get(id: number) {
     const r = await http.get<Envelope<Listing>>(`/listings/${id}`);
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Banners (public)
+export const BannersApi = {
+  /** Active promo banners for the dashboard carousel (empty = render nothing). */
+  async list() {
+    const r = await http.get<{ data: Banner[] }>("/banners");
     return r.data.data;
   },
 };
@@ -381,6 +391,11 @@ export const ProviderApi = {
   },
   async remove(id: number) {
     await http.delete(`/provider/listings/${id}`);
+  },
+  /** Pay the monthly fee to promote this listing to the top of discovery. */
+  async makePremium(id: number) {
+    const r = await http.post<Envelope<Listing>>(`/provider/listings/${id}/premium`, {});
+    return r.data.data;
   },
 };
 

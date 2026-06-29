@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Redirect, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { BannerCarousel } from "@/components/BannerCarousel";
 import { BookingCard, ListingCard } from "@/components/cards";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { Body, Card, EmptyState, ErrorView, LoadingView, Muted, SectionHeader } from "@/components/ui";
@@ -65,6 +66,7 @@ function ScrollViewHost({
   const toggleRef = useTourTarget("toggle");
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
+      <BannerCarousel />
       <Greeting subtitle={t("home.subtitle")} />
       <View ref={toggleRef}>
         <ContextToggle context={context} onChange={onContext} />

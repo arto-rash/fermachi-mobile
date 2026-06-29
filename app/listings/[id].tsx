@@ -1,10 +1,11 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { ModerationBadge, StatusBadge, priceLabel } from "@/components/cards";
 import { ImagesField } from "@/components/ImagesField";
 import { Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
-import { categoryName, titleCase } from "@/lib/format";
+import { categoryName, fmtDate, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
@@ -62,6 +63,25 @@ export default function ProviderListingScreen() {
     Alert.alert(t("myListings.deleteListing"), t("myListings.deleteListingConfirm"), [
       { text: t("common.cancel"), style: "cancel" },
       { text: t("common.delete"), style: "destructive", onPress: () => deleteMutation.mutate() },
+    ]);
+  }
+
+  const premiumMutation = useMutation({
+    mutationFn: () => ProviderApi.makePremium(listingId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.providerListing(listingId) });
+      qc.invalidateQueries({ queryKey: qk.providerListings });
+      // The discovery feed re-orders once a listing becomes premium.
+      qc.invalidateQueries({ queryKey: ["listings"] });
+      Alert.alert(t("premium.success"));
+    },
+    onError: (e) => Alert.alert(t("premium.failed"), e instanceof Error ? e.message : t("common.error")),
+  });
+
+  function confirmPremium() {
+    Alert.alert(t("premium.confirmTitle"), t("premium.confirmBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("premium.confirm"), onPress: () => premiumMutation.mutate() },
     ]);
   }
 
@@ -158,6 +178,29 @@ export default function ProviderListingScreen() {
             <Body style={{ color: colors.muted }}>{l.description}</Body>
           </Card>
         )}
+
+        <Card style={{ gap: spacing.sm, backgroundColor: colors.accentSoft, borderColor: "#f0dcae" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+            <Ionicons name="star" size={18} color={colors.accent} />
+            <Text style={{ fontSize: font.md, fontWeight: "800", color: colors.foreground, flex: 1 }}>
+              {l.is_premium ? t("premium.badge") : t("premium.make")}
+            </Text>
+            <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.accent }}>{t("premium.priceMonthly")}</Text>
+          </View>
+          <Muted style={{ color: colors.foreground }}>
+            {l.is_premium && l.premium_until
+              ? t("premium.activeUntil", { date: fmtDate(l.premium_until) })
+              : t("premium.subtitle")}
+          </Muted>
+          <Button
+            title={l.is_premium ? t("premium.extend") : t("premium.make")}
+            icon="star"
+            variant="primary"
+            full
+            loading={premiumMutation.isPending}
+            onPress={confirmPremium}
+          />
+        </Card>
 
         <Button title={t("myListings.editListing")} icon="create-outline" variant="outline" full onPress={() => router.push({ pathname: "/listings/new", params: { id: String(l.id) } })} />
         <Button title={t("myListings.deleteListing")} icon="trash-outline" variant="danger" full loading={deleteMutation.isPending} onPress={confirmDelete} />

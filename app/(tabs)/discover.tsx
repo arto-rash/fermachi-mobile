@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { ListingCard } from "@/components/cards";
+import { ListingGridCard } from "@/components/cards";
 import { EmptyState, ErrorView, Field, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { categoryName } from "@/lib/format";
@@ -121,13 +121,15 @@ export default function DiscoverScreen() {
           data={items}
           keyExtractor={(l) => String(l.id)}
           style={{ flex: 1 }}
+          numColumns={2}
+          columnWrapperStyle={{ gap: spacing.md }}
           contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.md, flexGrow: 1 }}
           refreshControl={<RefreshControl refreshing={listings.isRefetching} onRefresh={() => listings.refetch()} />}
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
           ListFooterComponent={<InfiniteFooter loading={listings.isFetchingNextPage} />}
           renderItem={({ item }) => (
-            <ListingCard listing={item} onPress={() => router.push(`/listing/${item.id}`)} />
+            <ListingGridCard listing={item} onPress={() => router.push(`/listing/${item.id}`)} />
           )}
           ListEmptyComponent={
             <View style={{ height: 360 }}>

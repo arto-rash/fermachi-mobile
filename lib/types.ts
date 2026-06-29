@@ -149,10 +149,26 @@ export interface Listing {
   approval_status?: ApprovalStatus;
   approved_at?: string | null;
   rejection_reason?: string | null;
+  /** Paid promotion: true while the promotion window is active (floats to top). */
+  is_premium?: boolean;
+  /** ISO timestamp the premium promotion runs until, or null when not promoted. */
+  premium_until?: string | null;
   provider: User;
 }
 
 export type ApprovalStatus = "pending" | "approved" | "rejected";
+
+/** Admin-managed promo banner shown in the dashboard carousel. */
+export interface Banner {
+  id: number;
+  title: string | null;
+  image_url: string;
+  /** Where a tap navigates: an in-app path (e.g. "/discover") or a full URL. */
+  link_url: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+}
 
 export interface Booking {
   id: number;

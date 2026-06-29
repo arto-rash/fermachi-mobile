@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
-import { ModerationBadge, StatusBadge, priceLabel } from "@/components/cards";
+import { ModerationBadge, PremiumBadge, StatusBadge, priceLabel } from "@/components/cards";
 import { Card, EmptyState, ErrorView, LoadingView, Muted, Stars } from "@/components/ui";
 import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -96,6 +96,7 @@ function ProviderListingCard({ listing, onPress }: { listing: Listing; onPress: 
           <View style={{ alignItems: "flex-end", gap: 4 }}>
             <StatusBadge status={l.status} />
             <ModerationBadge status={l.approval_status} />
+            {l.is_premium && <PremiumBadge />}
           </View>
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>

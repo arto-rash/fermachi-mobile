@@ -1,0 +1,122 @@
+import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { qk } from "@/lib/query";
+import { BannersApi } from "@/lib/services";
+import type { Banner } from "@/lib/types";
+import { colors, font, radius, spacing } from "@/theme";
+
+const AUTO_ADVANCE_MS = 5000;
+// Wide rectangular banner (image width : height).
+const ASPECT = 2.4;
+
+/**
+ * Promo banner carousel for the top of the home dashboard. Slides are
+ * swipeable AND auto-advance every 5s; a tap opens the banner's link (an
+ * external URL via Linking, or an in-app path via the router). Renders nothing
+ * when the admin has published no active banners.
+ */
+export function BannerCarousel() {
+  const router = useRouter();
+  const { width: screenW } = useWindowDimensions();
+  const { data: banners } = useQuery({
+    queryKey: qk.banners,
+    queryFn: BannersApi.list,
+    staleTime: 5 * 60_000,
+  });
+  const scrollRef = useRef<ScrollView>(null);
+  const [index, setIndex] = useState(0);
+
+  // The home ScrollView pads its content by spacing.lg on each side, so a
+  // full-bleed slide is the screen width minus that padding.
+  const slideW = screenW - spacing.lg * 2;
+  const height = Math.round(slideW / ASPECT);
+  const count = banners?.length ?? 0;
+
+  // Auto-advance every 5s, wrapping back to the first slide.
+  useEffect(() => {
+    if (count <= 1) return;
+    const id = setInterval(() => {
+      setIndex((prev) => {
+        const next = (prev + 1) % count;
+        scrollRef.current?.scrollTo({ x: next * slideW, animated: true });
+        return next;
+      });
+    }, AUTO_ADVANCE_MS);
+    return () => clearInterval(id);
+  }, [count, slideW]);
+
+  if (!banners || banners.length === 0) return null;
+
+  function openBanner(b: Banner) {
+    const link = b.link_url?.trim();
+    if (!link) return;
+    if (/^https?:\/\//i.test(link)) {
+      Linking.openURL(link).catch(() => undefined);
+    } else {
+      // In-app deep link / path, e.g. "/discover" or "/listing/42".
+      router.push(link as never);
+    }
+  }
+
+  return (
+    <View style={{ marginBottom: spacing.lg }}>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onMomentumScrollEnd={(e) => {
+          const i = Math.round(e.nativeEvent.contentOffset.x / Math.max(slideW, 1));
+          if (i !== index) setIndex(i);
+        }}
+      >
+        {banners.map((b) => (
+          <Pressable key={b.id} onPress={() => openBanner(b)} style={{ width: slideW, height }}>
+            <View style={{ flex: 1, borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.borderSoft }}>
+              <Image source={b.image_url} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+              {!!b.title && (
+                // Dark scrim behind the title keeps it legible over any photo
+                // (no gradient dependency on SDK 54).
+                <View
+                  style={{
+                    position: "absolute",
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    paddingHorizontal: spacing.lg,
+                    paddingTop: spacing.xl,
+                    paddingBottom: spacing.md,
+                    backgroundColor: "rgba(15,26,20,0.45)",
+                  }}
+                >
+                  <Text style={{ color: "#fff", fontWeight: "800", fontSize: font.lg }} numberOfLines={2}>
+                    {b.title}
+                  </Text>
+                </View>
+              )}
+            </View>
+          </Pressable>
+        ))}
+      </ScrollView>
+      {count > 1 && (
+        <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: spacing.sm }}>
+          {banners.map((_, i) => (
+            <View
+              key={i}
+              style={{
+                width: i === index ? 18 : 6,
+                height: 6,
+                borderRadius: 3,
+                backgroundColor: i === index ? colors.primary : colors.border,
+              }}
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}

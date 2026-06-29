@@ -137,6 +137,87 @@ export function ListingGallery({
   );
 }
 
+/** Small gold pill marking a paid-promoted (premium) listing. */
+export function PremiumBadge({ style }: { style?: import("react-native").ViewStyle }) {
+  const t = useT();
+  return (
+    <View
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 3,
+          backgroundColor: colors.accent,
+          borderRadius: radius.pill,
+          paddingVertical: 3,
+          paddingHorizontal: 8,
+          ...shadowOnGold,
+        },
+        style,
+      ]}
+    >
+      <Ionicons name="star" size={11} color="#fff" />
+      <Text style={{ color: "#fff", fontWeight: "800", fontSize: font.xs }}>{t("premium.badge")}</Text>
+    </View>
+  );
+}
+
+const shadowOnGold = {
+  shadowColor: "#000",
+  shadowOpacity: 0.18,
+  shadowRadius: 4,
+  shadowOffset: { width: 0, height: 1 },
+  elevation: 2,
+} as const;
+
+/**
+ * E-commerce style grid card: photo on top, then title, price and rating.
+ * Built for a 2-up (mobile) / multi-column grid; give it a flex:1 column so two
+ * sit side by side. Discovery only returns available listings, so there's no
+ * status badge here (it would say "Available" on every card).
+ */
+export function ListingGridCard({ listing, onPress }: { listing: Listing; onPress: () => void }) {
+  const l = listing;
+  const t = useT();
+  return (
+    <Bouncy onPress={onPress} style={{ flex: 1 }}>
+      <Card style={{ padding: 0, overflow: "hidden", flex: 1 }}>
+        <View>
+          <ListingPhoto listing={l} iconSize={34} style={{ width: "100%", aspectRatio: 1 }} />
+          {l.is_premium && <PremiumBadge style={{ position: "absolute", top: 8, left: 8 }} />}
+        </View>
+        <View style={{ padding: spacing.md, gap: 5 }}>
+          <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground, minHeight: 34 }} numberOfLines={2}>
+            {l.title}
+          </Text>
+          <Text style={{ fontSize: font.xs, color: colors.muted }} numberOfLines={1}>
+            {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
+          </Text>
+          <Text style={{ fontSize: font.md, fontWeight: "800", color: colors.primary }} numberOfLines={1}>
+            {priceLabel(l, t)}
+          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 16 }}>
+            {l.rating_count > 0 ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
+                <Ionicons name="star" size={12} color={colors.star} />
+                <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.foreground }}>{l.rating_avg.toFixed(1)}</Text>
+                <Text style={{ fontSize: font.xs, color: colors.muted }}>({l.rating_count})</Text>
+              </View>
+            ) : (
+              <View />
+            )}
+            {l.distance_km != null && (
+              <Text style={{ fontSize: font.xs, color: colors.muted }}>
+                <Ionicons name="location-outline" size={11} color={colors.muted} /> {l.distance_km.toFixed(0)} {t("listing.kmAway")}
+              </Text>
+            )}
+          </View>
+        </View>
+      </Card>
+    </Bouncy>
+  );
+}
+
 export function ListingCard({
   listing,
   onPress,
@@ -164,6 +245,7 @@ export function ListingCard({
             column) so the image never leaves white space below it. */}
         <View style={{ flexDirection: "row", alignItems: "stretch", minHeight: 96 }}>
           <ListingPhoto listing={l} iconSize={28} style={{ width: 96, alignSelf: "stretch" }} />
+          {l.is_premium && <PremiumBadge style={{ position: "absolute", top: 6, left: 6, zIndex: 1 }} />}
           {selected && (
             <View
               style={{
