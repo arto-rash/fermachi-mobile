@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Platform,
   Pressable,
@@ -12,6 +13,8 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import Markdown from "react-native-markdown-display";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +24,7 @@ import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { getRealtime } from "@/lib/realtime";
-import { AiApi } from "@/lib/services";
+import { AiApi, UploadApi } from "@/lib/services";
 import type { AiMessage } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -32,7 +35,7 @@ const REPLY_FALLBACK_MS = 40_000;
 /** A locally-rendered message: either a persisted AiMessage or a transient bubble. */
 type RowItem =
   | { kind: "message"; message: AiMessage }
-  | { kind: "pending"; id: string; content: string } // user message in-flight
+  | { kind: "pending"; id: string; content: string; attachment?: string | null } // user message in-flight
   | { kind: "streaming"; id: string; content: string } // assistant reply arriving
   | { kind: "thinking"; id: string }; // awaiting the first chunk
 
@@ -58,9 +61,12 @@ export default function AiChatScreen() {
   const { user } = useAuth();
 
   const [draft, setDraft] = useState("");
+  // An image the farmer attached to ask about (hosted URL once uploaded).
+  const [attachment, setAttachment] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   // The user message just sent, shown optimistically until the server refetch
   // (on ai.reply.done) includes it.
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ content: string; attachment: string | null } | null>(null);
   // Accumulating assistant reply (null when idle). `streamingActive` covers the
   // window from send() until done/error, including before the first chunk.
   const [streaming, setStreaming] = useState<string | null>(null);
@@ -98,33 +104,55 @@ export default function AiChatScreen() {
   const messages = convo.data?.messages ?? [];
 
   const send = useMutation({
-    mutationFn: (content: string) => AiApi.send(conversationId, content),
+    mutationFn: (vars: { content: string; attachment_url?: string | null }) =>
+      AiApi.send(conversationId, vars.content, vars.attachment_url ?? undefined),
     onSuccess: () => {
       // 202 accepted; the reply streams in over WebSocket. Keep the optimistic
       // bubbles until ai.reply.done (handled in the realtime effect below).
       setFailed(null);
     },
-    onError: (_e, content) => {
+    onError: (_e, vars) => {
       // The send itself failed: drop the pending state, keep the text to retry.
       clearFallback();
       setStreamingActive(false);
       setStreaming(null);
       setPending(null);
-      setFailed(content);
+      setFailed(vars.content);
     },
   });
 
   function submit(text?: string) {
     const content = (text ?? draft).trim();
-    if (!content || send.isPending || streamingActive) return;
+    if (!content || send.isPending || streamingActive || uploading) return;
+    const image = attachment;
     setDraft("");
+    setAttachment(null);
     setFailed(null);
-    setPending(content);
+    setPending({ content, attachment: image });
     setStreaming("");
     setStreamingActive(true);
     inflightRef.current = content;
     armFallback();
-    send.mutate(content);
+    send.mutate({ content, attachment_url: image ?? undefined });
+  }
+
+  async function pickImage() {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert(t("imagePicker.permissionNeeded"), t("imagePicker.libraryPermission"));
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: "images", quality: 0.7 });
+    if (result.canceled || !result.assets[0]) return;
+    setUploading(true);
+    try {
+      const { url } = await UploadApi.image(result.assets[0].uri);
+      setAttachment(url);
+    } catch (e) {
+      Alert.alert(t("imagePicker.uploadFailed"), e instanceof Error ? e.message : t("common.failed"));
+    } finally {
+      setUploading(false);
+    }
   }
 
   // Receive the streamed reply on the user's private channel (the same channel
@@ -180,7 +208,7 @@ export default function AiChatScreen() {
   const rows = useMemo<RowItem[]>(() => {
     const out: RowItem[] = messages.map((m) => ({ kind: "message" as const, message: m }));
     if (pending != null) {
-      out.push({ kind: "pending", id: "pending-user", content: pending });
+      out.push({ kind: "pending", id: "pending-user", content: pending.content, attachment: pending.attachment });
     }
     if (streamingActive) {
       if (streaming && streaming.length > 0) {
@@ -229,11 +257,11 @@ export default function AiChatScreen() {
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item }) => {
             if (item.kind === "thinking") return <ThinkingBubble />;
-            if (item.kind === "pending") return <UserBubble content={item.content} />;
+            if (item.kind === "pending") return <UserBubble content={item.content} attachment={item.attachment} />;
             if (item.kind === "streaming") return <AssistantBubble content={item.content} />;
             const m = item.message;
             return m.role === "user" ? (
-              <UserBubble content={m.content} createdAt={m.created_at} />
+              <UserBubble content={m.content} attachment={m.attachment_url} createdAt={m.created_at} />
             ) : (
               <AssistantBubble content={m.content} createdAt={m.created_at} />
             );
@@ -269,13 +297,17 @@ export default function AiChatScreen() {
         onSend={() => submit()}
         disabled={send.isPending || streamingActive}
         bottomInset={insets.bottom}
+        attachment={attachment}
+        uploading={uploading}
+        onPickImage={pickImage}
+        onRemoveImage={() => setAttachment(null)}
       />
     </Animated.View>
   );
 }
 
 // ---------------------------------------------------------------- Bubbles
-function UserBubble({ content, createdAt }: { content: string; createdAt?: string }) {
+function UserBubble({ content, attachment, createdAt }: { content: string; attachment?: string | null; createdAt?: string }) {
   return (
     <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
       <View
@@ -288,7 +320,14 @@ function UserBubble({ content, createdAt }: { content: string; createdAt?: strin
           paddingHorizontal: 13,
         }}
       >
-        <Text style={{ fontSize: font.base, color: "#fff", lineHeight: 21 }}>{content}</Text>
+        {attachment ? (
+          <Image
+            source={attachment}
+            style={{ width: 200, height: 150, borderRadius: radius.md, marginBottom: content ? 8 : 0 }}
+            contentFit="cover"
+          />
+        ) : null}
+        {content ? <Text style={{ fontSize: font.base, color: "#fff", lineHeight: 21 }}>{content}</Text> : null}
         {createdAt && (
           <Text style={{ fontSize: 10, color: "rgba(255,255,255,0.7)", marginTop: 3, alignSelf: "flex-end" }}>
             {fmtTime(createdAt)}
@@ -428,65 +467,110 @@ function Composer({
   onSend,
   disabled,
   bottomInset,
+  attachment,
+  uploading,
+  onPickImage,
+  onRemoveImage,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSend: () => void;
   disabled: boolean;
   bottomInset: number;
+  attachment: string | null;
+  uploading: boolean;
+  onPickImage: () => void;
+  onRemoveImage: () => void;
 }) {
   const t = useT();
-  const canSend = value.trim().length > 0 && !disabled;
+  const canSend = value.trim().length > 0 && !disabled && !uploading;
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "flex-end",
-        gap: spacing.sm,
         padding: spacing.md,
         paddingBottom: bottomInset + spacing.sm,
         borderTopWidth: 1,
         borderTopColor: colors.border,
         backgroundColor: colors.card,
+        gap: spacing.sm,
       }}
     >
-      <TextInput
-        value={value}
-        onChangeText={onChange}
-        placeholder={t("ai.placeholder")}
-        placeholderTextColor={colors.mutedSoft}
-        multiline
-        editable={!disabled}
-        style={{
-          flex: 1,
-          maxHeight: 120,
-          backgroundColor: colors.background,
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderRadius: radius.lg,
-          paddingHorizontal: 14,
-          paddingTop: 10,
-          paddingBottom: 10,
-          fontSize: font.base,
-          color: colors.foreground,
-        }}
-      />
-      <Pressable
-        onPress={onSend}
-        disabled={!canSend}
-        accessibilityRole="button"
-        accessibilityLabel={t("ai.send")}
-        style={{
-          width: 44,
-          height: 44,
-          borderRadius: 22,
-          backgroundColor: canSend ? colors.primary : colors.border,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {disabled ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="send" size={20} color="#fff" />}
-      </Pressable>
+      {(attachment || uploading) && (
+        <View style={{ width: 64, height: 64, borderRadius: radius.md, overflow: "hidden", backgroundColor: colors.borderSoft, borderWidth: 1, borderColor: colors.border }}>
+          {attachment ? <Image source={attachment} style={{ width: "100%", height: "100%" }} contentFit="cover" /> : null}
+          {uploading && (
+            <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)" }}>
+              <ActivityIndicator size="small" color="#fff" />
+            </View>
+          )}
+          {attachment && !uploading && (
+            <Pressable
+              onPress={onRemoveImage}
+              hitSlop={8}
+              style={{ position: "absolute", top: 2, right: 2, width: 20, height: 20, borderRadius: 10, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" }}
+            >
+              <Ionicons name="close" size={13} color="#fff" />
+            </Pressable>
+          )}
+        </View>
+      )}
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm }}>
+        <Pressable
+          onPress={onPickImage}
+          disabled={disabled || uploading}
+          accessibilityRole="button"
+          accessibilityLabel={t("ai.attachImage")}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.background,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons name="image-outline" size={21} color={colors.muted} />
+        </Pressable>
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          placeholder={t("ai.placeholder")}
+          placeholderTextColor={colors.mutedSoft}
+          multiline
+          editable={!disabled}
+          style={{
+            flex: 1,
+            maxHeight: 120,
+            backgroundColor: colors.background,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: radius.lg,
+            paddingHorizontal: 14,
+            paddingTop: 10,
+            paddingBottom: 10,
+            fontSize: font.base,
+            color: colors.foreground,
+          }}
+        />
+        <Pressable
+          onPress={onSend}
+          disabled={!canSend}
+          accessibilityRole="button"
+          accessibilityLabel={t("ai.send")}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: canSend ? colors.primary : colors.border,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {disabled ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="send" size={20} color="#fff" />}
+        </Pressable>
+      </View>
     </View>
   );
 }

@@ -621,10 +621,10 @@ export const AiApi = {
    * queue; the answer streams back over the user's private channel as
    * `ai.reply.delta` chunks then `ai.reply.done` (see the AI chat screen).
    */
-  async send(id: number, content: string) {
+  async send(id: number, content: string, attachment_url?: string | null) {
     const r = await http.post<{ conversation: AiConversation }>(
       `/ai/conversations/${id}/messages`,
-      { content },
+      { content, attachment_url: attachment_url ?? undefined },
     );
     return r.data;
   },
