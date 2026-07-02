@@ -7,14 +7,12 @@ import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { MessagingApi } from "@/lib/services";
 import { useInfiniteList } from "@/lib/useInfiniteList";
-import { useTourTarget } from "@/lib/tour";
 import { spacing } from "@/theme";
 
 export default function MessagesScreen() {
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
-  const listRef = useTourTarget("messages.list");
   const { query, items, loadMore } = useInfiniteList(
     [...qk.conversations, "feed"],
     (page) => MessagingApi.conversationsPage(page),
@@ -25,7 +23,7 @@ export default function MessagesScreen() {
   if (query.isError) return <ErrorView message={(query.error as Error).message} onRetry={() => query.refetch()} />;
 
   return (
-    <View ref={listRef} style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
     <FlatList
       data={items}
       keyExtractor={(c) => String(c.id)}

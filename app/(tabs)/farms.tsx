@@ -7,13 +7,11 @@ import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { FarmApi } from "@/lib/services";
 import { useInfiniteList } from "@/lib/useInfiniteList";
-import { useTourTarget } from "@/lib/tour";
 import { colors, spacing } from "@/theme";
 
 export default function FarmsScreen() {
   const router = useRouter();
   const t = useT();
-  const addRef = useTourTarget("farms.add");
   const { query, items, loadMore } = useInfiniteList([...qk.farms, "feed"], (page) => FarmApi.page(page));
 
   if (query.isLoading) return <LoadingView />;
@@ -48,7 +46,6 @@ export default function FarmsScreen() {
         }
       />
       <Pressable
-        ref={addRef}
         onPress={() => router.push("/farm/new")}
         style={{
           position: "absolute",
