@@ -6,22 +6,13 @@ import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Cherries, Corn, Dragonf
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
-import { Avatar, Body, Button, Card, InfoRow, Muted, SectionHeader, Stars } from "@/components/ui";
+import { Avatar, Body, Button, Card, Muted, SectionHeader, Stars } from "@/components/ui";
 import { API_BASE, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale";
-import { fmtDate, titleCase } from "@/lib/format";
 import { useTour, useTourTarget } from "@/lib/tour";
-import type { Role } from "@/lib/types";
-import { colors, font, radius, spacing } from "@/theme";
-
-// Localized role chips. Without this, raw slugs ("member") render in English
-// even when the app is in Azerbaijani/Russian.
-const ROLE_KEY: Record<Role, string> = {
-  member: "auth.roleMember",
-  admin: "auth.roleAdmin",
-};
+import { colors, font, radius, shadow, spacing } from "@/theme";
 
 export default function ProfileScreen() {
   const { user, signOut, hasRole } = useAuth();
@@ -59,12 +50,12 @@ export default function ProfileScreen() {
   const { locale, setLocale, t } = useLocale();
   const { start: startTour } = useTour();
   const router = useRouter();
+  const isAdmin = hasRole("admin");
   // Tour targets in this scroll view register the scroller so off-screen sections
   // (e.g. Language) scroll into view before they're spotlit.
   const scrollRef = useRef<ScrollView>(null);
   const scrollY = useRef(0);
   const scroll = { ref: scrollRef, offsetRef: scrollY };
-  const headerRef = useTourTarget("profile.header", scroll);
   const languageRef = useTourTarget("profile.language", scroll);
 
   if (!user) return null;
@@ -88,30 +79,17 @@ export default function ProfileScreen() {
   return (
     <>
     <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
-      <View ref={headerRef}>
-        <Card style={{ alignItems: "center", gap: spacing.sm }}>
-          <Avatar name={user.name} size={76} />
-          <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
-          <View style={{ flexDirection: "row", gap: spacing.sm, flexWrap: "wrap", justifyContent: "center" }}>
-            {user.roles.map((r) => (
-              <View key={r} style={{ backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingVertical: 4, paddingHorizontal: 12 }}>
-                <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.xs }}>{t(ROLE_KEY[r] ?? "auth.roleMember")}</Text>
-              </View>
-            ))}
-          </View>
-          {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}
-        </Card>
+      {/* Who am I — one glance: photo, name, rating. */}
+      <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.md }}>
+        <View style={{ borderWidth: 3, borderColor: colors.primary, borderRadius: 52, padding: 3, backgroundColor: colors.card }}>
+          <Avatar name={user.name} size={92} />
+        </View>
+        <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
+        <Muted>{user.email}</Muted>
+        {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}
       </View>
 
-      <Card style={{ gap: 2 }}>
-        <SectionHeader>{t("profile.account")}</SectionHeader>
-        <InfoRow icon="mail-outline" label={t("profile.email")} value={user.email} />
-        {user.phone && <InfoRow icon="call-outline" label={t("profile.phone")} value={user.phone} />}
-        {user.region && <InfoRow icon="location-outline" label={t("profile.region")} value={titleCase(user.region)} />}
-        {user.country && <InfoRow icon="flag-outline" label={t("profile.country")} value={user.country} />}
-        <InfoRow icon="calendar-outline" label={t("profile.joined")} value={fmtDate(user.created_at)} />
-      </Card>
-
+      {/* Language — big, obvious, always one tap away. */}
       <View ref={languageRef}>
         <Card style={{ gap: spacing.sm }}>
           <SectionHeader>{t("profile.language")}</SectionHeader>
@@ -141,39 +119,48 @@ export default function ProfileScreen() {
         </Card>
       </View>
 
-      {hasRole("admin") && (
+      {isAdmin && (
         <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
-          <LinkRow icon="shield-checkmark-outline" label={t("admin.panel")} onPress={() => router.push("/admin")} />
+          <LinkRow icon="shield-checkmark" label={t("admin.panel")} onPress={() => router.push("/admin")} />
         </Card>
       )}
 
+      {/* My things */}
       <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
-        <LinkRow icon="notifications-outline" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />
-        <LinkRow icon="chatbubble-ellipses-outline" label={t("support.title")} onPress={() => router.push("/support")} />
-        <LinkRow icon="receipt-outline" label={t("profile.ordersAndBookings")} onPress={() => router.push("/(tabs)/bookings")} />
-        <LinkRow icon="pricetags-outline" label={t("profile.myListings")} onPress={() => router.push("/(tabs)/listings")} />
-        <LinkRow icon="map-outline" label={t("profile.myFarms")} onPress={() => router.push("/(tabs)/farms")} />
-        <LinkRow icon="construct-outline" label={t("equipment.myEquipment")} onPress={() => router.push("/equipment")} />
+        <LinkRow icon="pricetags" label={t("profile.myListings")} onPress={() => router.push("/(tabs)/listings")} />
+        <LinkRow icon="map" label={t("profile.myFarms")} onPress={() => router.push("/(tabs)/farms")} />
+        <LinkRow icon="construct" label={t("equipment.myEquipment")} onPress={() => router.push("/equipment")} />
+        <LinkRow icon="notifications" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />
+      </Card>
+
+      {/* Help & about */}
+      <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
+        <LinkRow icon="chatbubble-ellipses" label={t("support.title")} onPress={() => router.push("/support")} />
+        <LinkRow icon="compass" label={t("tour.replay")} onPress={replayTour} />
         <LinkRow
-          icon="globe-outline"
-          label={t("profile.openWebDashboard")}
-          onPress={() => Linking.openURL(WEB_BASE).catch(() => undefined)}
-        />
-        <LinkRow
-          icon="document-text-outline"
+          icon="document-text"
           label={t("legal.terms")}
           onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}
         />
         <LinkRow
-          icon="shield-checkmark-outline"
+          icon="shield-checkmark"
           label={t("legal.privacy")}
           onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
         />
-        <LinkRow icon="compass-outline" label={t("tour.replay")} onPress={replayTour} />
-        <LinkRow icon="play-circle-outline" label={t("tour.demoReplay")} onPress={() => router.push("/demo-walkthrough")} />
       </Card>
 
-      {hasRole("admin") && (
+      {isAdmin && (
+        <Card style={{ gap: 0, paddingVertical: spacing.xs }}>
+          <LinkRow
+            icon="globe"
+            label={t("profile.openWebDashboard")}
+            onPress={() => Linking.openURL(WEB_BASE).catch(() => undefined)}
+          />
+          <LinkRow icon="play-circle" label={t("tour.demoReplay")} onPress={() => router.push("/demo-walkthrough")} />
+        </Card>
+      )}
+
+      {isAdmin && (
         <Card style={{ gap: spacing.sm }}>
           <SectionHeader>Demo animations</SectionHeader>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
@@ -209,13 +196,34 @@ export default function ProfileScreen() {
         </Card>
       )}
 
-      <Card style={{ gap: spacing.sm }}>
-        <SectionHeader>{t("profile.connection")}</SectionHeader>
-        <Body style={{ color: colors.muted, fontSize: font.sm }}>{t("profile.apiEndpoint")}</Body>
-        <Text style={{ fontFamily: "monospace", fontSize: font.xs, color: colors.foreground }}>{API_BASE}</Text>
-      </Card>
+      {isAdmin && (
+        <Card style={{ gap: spacing.sm }}>
+          <SectionHeader>{t("profile.connection")}</SectionHeader>
+          <Body style={{ color: colors.muted, fontSize: font.sm }}>{t("profile.apiEndpoint")}</Body>
+          <Text style={{ fontFamily: "monospace", fontSize: font.xs, color: colors.foreground }}>{API_BASE}</Text>
+        </Card>
+      )}
 
-      <Button title={t("profile.signOut")} icon="log-out-outline" variant="outline" full onPress={confirmSignOut} />
+      {/* Sign out — unmissable, SmartCustoms-style red row. */}
+      <Pressable
+        onPress={confirmSignOut}
+        accessibilityRole="button"
+        style={({ pressed }) => ({
+          flexDirection: "row",
+          alignItems: "center",
+          gap: spacing.md,
+          backgroundColor: colors.dangerSoft,
+          borderRadius: radius.xl,
+          padding: spacing.lg,
+          opacity: pressed ? 0.7 : 1,
+          ...shadow.card,
+        })}
+      >
+        <Ionicons name="log-out-outline" size={22} color={colors.danger} />
+        <Text style={{ flex: 1, fontSize: font.md, fontWeight: "700", color: colors.danger }}>
+          {t("profile.signOut")}
+        </Text>
+      </Pressable>
       <Muted style={{ textAlign: "center" }}>{t("profile.version")}</Muted>
     </ScrollView>
       {demo === "tractor" && <TractorDriveBy onDone={() => setDemo(null)} />}
@@ -252,9 +260,30 @@ export default function ProfileScreen() {
 
 function LinkRow({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.md }}>
-      <Ionicons name={icon} size={20} color={colors.primary} />
-      <Text style={{ flex: 1, fontSize: font.base, color: colors.foreground, fontWeight: "500" }}>{label}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => ({
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.md,
+        paddingVertical: 11,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <View
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: radius.lg,
+          backgroundColor: colors.primarySoft,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Ionicons name={icon} size={19} color={colors.primary} />
+      </View>
+      <Text style={{ flex: 1, fontSize: font.md, color: colors.foreground, fontWeight: "600" }}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={colors.mutedSoft} />
     </Pressable>
   );

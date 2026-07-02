@@ -229,6 +229,7 @@ export interface BookingFilters {
   /** Perspective filter: "customer" (placed by me) or "provider" (served by me). */
   role?: "customer" | "provider";
   page?: number;
+  per_page?: number;
 }
 
 export const BookingApi = {

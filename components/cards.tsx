@@ -312,7 +312,14 @@ export function BookingCard({
     <Bouncy onPress={onPress}>
       <Card style={{ gap: spacing.sm }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <Text style={{ fontSize: font.sm, color: colors.muted, fontWeight: "600" }}>#{b.reference}</Text>
+          {/* The orders list has no buy/sell filter, so each card states its side. */}
+          <Text style={{ fontSize: font.sm, color: colors.muted, fontWeight: "600" }}>
+            #{b.reference}
+            {"  ·  "}
+            <Text style={{ color: perspective === "provider" ? colors.green : colors.blue }}>
+              {perspective === "provider" ? t("bookings.selling") : t("bookings.buying")}
+            </Text>
+          </Text>
           <StatusBadge status={b.status} />
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>

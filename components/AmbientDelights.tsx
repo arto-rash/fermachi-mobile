@@ -23,10 +23,10 @@ const TRAVELERS: { Comp: Delight; drop: number }[] = [
 // Fruits that get gently knife-sliced in a bottom corner.
 const CORNER: Delight[] = [Orange, Lemon, Kiwi, Feijoa, Watermelon];
 
-// First appearance ~30s in (so it's noticeable), then one every 2.5–5 minutes.
-const FIRST_MS = 30_000;
-const GAP_MS = 150_000;
-const GAP_JITTER = 150_000;
+// First appearance ~12s in (so a fresh session sees one), then one every 1.5–3 minutes.
+const FIRST_MS = 12_000;
+const GAP_MS = 90_000;
+const GAP_JITTER = 90_000;
 
 type Spawn = { id: number; kind: "fly"; idx: number } | { id: number; kind: "corner"; idx: number; right: boolean };
 
@@ -52,7 +52,7 @@ export function AmbientDelights() {
   };
 
   useEffect(() => {
-    timer.current = setTimeout(fire, FIRST_MS + Math.random() * 20_000);
+    timer.current = setTimeout(fire, FIRST_MS + Math.random() * 10_000);
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };

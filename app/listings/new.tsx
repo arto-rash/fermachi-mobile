@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImagesField } from "@/components/ImagesField";
-import { Button, Card, Field, Muted, SectionHeader } from "@/components/ui";
+import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
+import { Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
-import { categoryName, priceUnitLabel } from "@/lib/format";
+import { categoryName, fmtMoney, priceUnitLabel } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, ProviderApi } from "@/lib/services";
@@ -33,6 +34,8 @@ const REGIONS: { name: string; lat: number; lng: number }[] = [
   { name: "Mingəçevir", lat: 40.764, lng: 47.0595 },
 ];
 
+// A 4-step wizard: 1) what are you offering, 2) photos & name, 3) price,
+// 4) location & confirm. When editing, the dots are tappable to jump around.
 export default function NewListingScreen() {
   const router = useRouter();
   const t = useT();
@@ -44,6 +47,7 @@ export default function NewListingScreen() {
   const editingId = id ? Number(id) : null;
   const isEditing = editingId != null;
 
+  const [step, setStep] = useState(1);
   const [type, setType] = useState<ListingType>("rental");
   const categories = useQuery({
     queryKey: qk.categories(type),
@@ -79,6 +83,12 @@ export default function NewListingScreen() {
     setType(next);
     setCategoryId(null);
     setPriceUnit(next === "goods" ? "per_item" : "per_day");
+  }
+
+  function pickCategory(id: number) {
+    setCategoryId(id);
+    setErrors({});
+    setStep(2);
   }
 
   // When editing, load the listing once and prefill every field.
@@ -158,202 +168,281 @@ export default function NewListingScreen() {
     },
   });
 
-  function submit() {
+  function next() {
     setErrors({});
-    const next: Record<string, string> = {};
-    if (!title.trim()) next.title = t("common.required");
-    if (!categoryId) next.category_id = t("newListing.pickCategory");
-    if (Object.keys(next).length) return setErrors(next);
+    if (step === 1) {
+      if (!categoryId) return setErrors({ category_id: t("newListing.pickCategory") });
+      return setStep(2);
+    }
+    if (step === 2) {
+      if (!title.trim()) return setErrors({ title: t("common.required") });
+      return setStep(3);
+    }
+    if (step === 3) return setStep(4);
+    // Final submit — re-check the earlier steps in case of jumps.
+    if (!categoryId) {
+      setStep(1);
+      return setErrors({ category_id: t("newListing.pickCategory") });
+    }
+    if (!title.trim()) {
+      setStep(2);
+      return setErrors({ title: t("common.required") });
+    }
     mutation.mutate();
   }
+
+  function back() {
+    setErrors({});
+    setStep((s) => Math.max(1, s - 1));
+  }
+
+  const effectivePriceUnit = selectedCategory?.default_price_unit ?? priceUnit;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       {isEditing && <Stack.Screen options={{ title: t("newListing.editNavTitle") }} />}
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
-        <View style={{ gap: spacing.sm }}>
-          <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.whatAreYouListing")}</Text>
-          <View style={{ flexDirection: "row", gap: spacing.sm }}>
-            {TYPES.map((ty) => {
-              const active = type === ty.value;
-              return (
-                <Pressable
-                  key={ty.value}
-                  onPress={() => pickType(ty.value)}
-                  style={{
-                    flex: 1,
-                    backgroundColor: active ? colors.primarySoft : colors.card,
-                    borderWidth: 1.5,
-                    borderColor: active ? colors.primary : colors.border,
-                    borderRadius: radius.md,
-                    padding: spacing.md,
-                    alignItems: "center",
-                    gap: 2,
-                  }}
-                >
-                  <Text style={{ fontWeight: "700", fontSize: font.sm, color: active ? colors.primary : colors.foreground }}>{t(ty.labelKey)}</Text>
-                  <Text style={{ fontSize: 10, color: colors.muted, textAlign: "center" }}>{t(ty.hintKey)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
-        <View>
-          <SectionHeader>{t("newListing.category")}</SectionHeader>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-            {categories.data?.map((c: Category) => {
-              const active = categoryId === c.id;
-              return (
-                <Pressable
-                  key={c.id}
-                  onPress={() => setCategoryId(c.id)}
-                  style={{
-                    backgroundColor: active ? colors.primary : colors.card,
-                    borderWidth: 1,
-                    borderColor: active ? colors.primary : colors.border,
-                    borderRadius: radius.pill,
-                    paddingVertical: 8,
-                    paddingHorizontal: 14,
-                  }}
-                >
-                  <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {errors.category_id && <Text style={{ color: colors.danger, fontSize: font.xs, marginTop: 6 }}>{errors.category_id}</Text>}
-        </View>
-
-        <Card style={{ gap: spacing.md }}>
-          <SectionHeader>{t("newListing.details")}</SectionHeader>
-          <View style={{ gap: 6 }}>
-            <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.photos")}</Text>
-            <ImagesField value={photoUrls} onChange={setPhotoUrls} />
-          </View>
-          <Field label={t("newListing.title")} placeholder={isGoods ? t("newListing.titlePlaceholderGoods") : t("newListing.titlePlaceholderEquip")} value={title} onChangeText={setTitle} error={errors.title} required />
-          <Field label={t("newListing.description")} placeholder={t("newListing.descriptionPlaceholder")} value={description} onChangeText={setDescription} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />
-        </Card>
-
-        <Card style={{ gap: spacing.md }}>
-          <SectionHeader>{t("newListing.priceAzn")}</SectionHeader>
-          <Field label={t("newListing.price")} placeholder={t("newListing.pricePlaceholder")} keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
-          <View style={{ gap: spacing.sm }}>
-            <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-              {PRICE_UNITS.map((u) => {
-                const active = priceUnit === u;
+      <StepDots step={step} total={4} onJump={isEditing ? setStep : undefined} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+        {step === 1 && (
+          <StepPane key="step1">
+            <StepTitle>{t("newListing.whatAreYouListing")}</StepTitle>
+            <View style={{ gap: spacing.sm }}>
+              {TYPES.map((ty) => {
+                const active = type === ty.value;
                 return (
                   <Pressable
-                    key={u}
-                    onPress={() => setPriceUnit(u)}
+                    key={ty.value}
+                    onPress={() => pickType(ty.value)}
                     style={{
-                      backgroundColor: active ? colors.primary : colors.card,
-                      borderWidth: 1,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: spacing.md,
+                      backgroundColor: active ? colors.primarySoft : colors.card,
+                      borderWidth: 1.5,
                       borderColor: active ? colors.primary : colors.border,
-                      borderRadius: radius.pill,
-                      paddingVertical: 7,
-                      paddingHorizontal: 12,
+                      borderRadius: radius.lg,
+                      padding: spacing.md,
                     }}
                   >
-                    <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.xs }}>{priceUnitLabel(u).replace("/", "")}</Text>
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={{ fontWeight: "700", fontSize: font.base, color: active ? colors.primary : colors.foreground }}>{t(ty.labelKey)}</Text>
+                      <Text style={{ fontSize: font.xs, color: colors.muted }}>{t(ty.hintKey)}</Text>
+                    </View>
+                    <View
+                      style={{
+                        width: 22,
+                        height: 22,
+                        borderRadius: 11,
+                        borderWidth: 2,
+                        borderColor: active ? colors.primary : colors.border,
+                        backgroundColor: active ? colors.primary : "transparent",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {active && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: "#fff" }} />}
+                    </View>
                   </Pressable>
                 );
               })}
             </View>
-          </View>
-        </Card>
 
-        {isGoods ? (
-          <Card style={{ gap: spacing.md }}>
-            <SectionHeader>{t("newListing.stock")}</SectionHeader>
-            <Field label={t("newListing.quantityAvailable")} placeholder="100" keyboardType="decimal-pad" value={quantity} onChangeText={setQuantity} />
-            <View style={{ gap: spacing.sm }}>
-              <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
+            <View>
+              <SectionHeader>{t("newListing.category")}</SectionHeader>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-                {PRESET_UNITS.map((u) => {
-                  const active = unitMode === "preset" && unit === u;
+                {categories.data?.map((c: Category) => {
+                  const active = categoryId === c.id;
                   return (
                     <Pressable
-                      key={u}
-                      onPress={() => { setUnitMode("preset"); setUnit(u); }}
+                      key={c.id}
+                      onPress={() => pickCategory(c.id)}
                       style={{
                         backgroundColor: active ? colors.primary : colors.card,
                         borderWidth: 1,
                         borderColor: active ? colors.primary : colors.border,
+                        borderRadius: radius.pill,
+                        paddingVertical: 10,
+                        paddingHorizontal: 16,
+                      }}
+                    >
+                      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {errors.category_id && <Text style={{ color: colors.danger, fontSize: font.xs, marginTop: 6 }}>{errors.category_id}</Text>}
+            </View>
+          </StepPane>
+        )}
+
+        {step === 2 && (
+          <StepPane key="step2">
+            <StepTitle>{t("newListing.details")}</StepTitle>
+            <Card style={{ gap: spacing.md }}>
+              <View style={{ gap: 6 }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.photos")}</Text>
+                <ImagesField value={photoUrls} onChange={setPhotoUrls} />
+              </View>
+              <Field label={t("newListing.title")} placeholder={isGoods ? t("newListing.titlePlaceholderGoods") : t("newListing.titlePlaceholderEquip")} value={title} onChangeText={setTitle} error={errors.title} required />
+              <Field label={t("newListing.description")} placeholder={t("newListing.descriptionPlaceholder")} value={description} onChangeText={setDescription} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />
+            </Card>
+          </StepPane>
+        )}
+
+        {step === 3 && (
+          <StepPane key="step3">
+            <StepTitle>{t("newListing.priceAzn")}</StepTitle>
+            <Card style={{ gap: spacing.md }}>
+              <Field label={t("newListing.price")} placeholder={t("newListing.pricePlaceholder")} keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
+              <View style={{ gap: spacing.sm }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                  {PRICE_UNITS.map((u) => {
+                    const active = priceUnit === u;
+                    return (
+                      <Pressable
+                        key={u}
+                        onPress={() => setPriceUnit(u)}
+                        style={{
+                          backgroundColor: active ? colors.primary : colors.card,
+                          borderWidth: 1,
+                          borderColor: active ? colors.primary : colors.border,
+                          borderRadius: radius.pill,
+                          paddingVertical: 7,
+                          paddingHorizontal: 12,
+                        }}
+                      >
+                        <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.xs }}>{priceUnitLabel(u).replace("/", "")}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+            </Card>
+
+            {isGoods && (
+              <Card style={{ gap: spacing.md }}>
+                <SectionHeader>{t("newListing.stock")}</SectionHeader>
+                <Field label={t("newListing.quantityAvailable")} placeholder="100" keyboardType="decimal-pad" value={quantity} onChangeText={setQuantity} />
+                <View style={{ gap: spacing.sm }}>
+                  <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                    {PRESET_UNITS.map((u) => {
+                      const active = unitMode === "preset" && unit === u;
+                      return (
+                        <Pressable
+                          key={u}
+                          onPress={() => { setUnitMode("preset"); setUnit(u); }}
+                          style={{
+                            backgroundColor: active ? colors.primary : colors.card,
+                            borderWidth: 1,
+                            borderColor: active ? colors.primary : colors.border,
+                            borderRadius: radius.pill,
+                            paddingVertical: 8,
+                            paddingHorizontal: 16,
+                          }}
+                        >
+                          <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{u}</Text>
+                        </Pressable>
+                      );
+                    })}
+                    <Pressable
+                      onPress={() => { setUnitMode("other"); setUnit(""); }}
+                      style={{
+                        backgroundColor: unitMode === "other" ? colors.primary : colors.card,
+                        borderWidth: 1,
+                        borderColor: unitMode === "other" ? colors.primary : colors.border,
                         borderRadius: radius.pill,
                         paddingVertical: 8,
                         paddingHorizontal: 16,
                       }}
                     >
-                      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{u}</Text>
+                      <Text style={{ color: unitMode === "other" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("newListing.unitOther")}</Text>
                     </Pressable>
-                  );
-                })}
-                <Pressable
-                  onPress={() => { setUnitMode("other"); setUnit(""); }}
-                  style={{
-                    backgroundColor: unitMode === "other" ? colors.primary : colors.card,
-                    borderWidth: 1,
-                    borderColor: unitMode === "other" ? colors.primary : colors.border,
-                    borderRadius: radius.pill,
-                    paddingVertical: 8,
-                    paddingHorizontal: 16,
-                  }}
-                >
-                  <Text style={{ color: unitMode === "other" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("newListing.unitOther")}</Text>
-                </Pressable>
-              </View>
-              {unitMode === "other" && (
-                <Field placeholder={t("newListing.unitPlaceholder")} value={unit} onChangeText={setUnit} autoFocus />
-              )}
-            </View>
-          </Card>
-        ) : (
-          <>
-            <Card style={{ gap: spacing.md }}>
-              <SectionHeader>{t("newListing.specs")}</SectionHeader>
-              <View style={{ flexDirection: "row", gap: spacing.md }}>
-                <View style={{ flex: 1 }}>
-                  <Field label={t("newListing.make")} placeholder="John Deere" value={make} onChangeText={setMake} />
+                  </View>
+                  {unitMode === "other" && (
+                    <Field placeholder={t("newListing.unitPlaceholder")} value={unit} onChangeText={setUnit} autoFocus />
+                  )}
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Field label={t("newListing.model")} placeholder="6155M" value={model} onChangeText={setModel} />
-                </View>
-              </View>
-              <Field label={t("newListing.horsepower")} placeholder="155" keyboardType="number-pad" value={hp} onChangeText={setHp} />
-            </Card>
+              </Card>
+            )}
 
-            <View style={{ gap: spacing.sm }}>
-              <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.baseLocation")}</Text>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-                {REGIONS.map((r) => {
-                  const active = r.name === region.name;
-                  return (
-                    <Pressable
-                      key={r.name}
-                      onPress={() => setRegion(r)}
-                      style={{
-                        backgroundColor: active ? colors.primary : colors.card,
-                        borderWidth: 1,
-                        borderColor: active ? colors.primary : colors.border,
-                        borderRadius: radius.pill,
-                        paddingVertical: 8,
-                        paddingHorizontal: 15,
-                      }}
-                    >
-                      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{r.name}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-              <Muted>{t("newListing.coordinates")}: {region.lat.toFixed(3)}, {region.lng.toFixed(3)}</Muted>
-            </View>
-          </>
+            {!isGoods && (
+              <Card style={{ gap: spacing.md }}>
+                <SectionHeader>{t("newListing.specs")}</SectionHeader>
+                <View style={{ flexDirection: "row", gap: spacing.md }}>
+                  <View style={{ flex: 1 }}>
+                    <Field label={t("newListing.make")} placeholder="John Deere" value={make} onChangeText={setMake} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Field label={t("newListing.model")} placeholder="6155M" value={model} onChangeText={setModel} />
+                  </View>
+                </View>
+                <Field label={t("newListing.horsepower")} placeholder="155" keyboardType="number-pad" value={hp} onChangeText={setHp} />
+              </Card>
+            )}
+          </StepPane>
         )}
 
-        <Button title={t(isEditing ? "newListing.saveChanges" : "newListing.createListing")} icon="checkmark" full loading={mutation.isPending} onPress={submit} />
+        {step === 4 && (
+          <StepPane key="step4">
+            <StepTitle>{t("book.stepConfirm")}</StepTitle>
+
+            {!isGoods && (
+              <View style={{ gap: spacing.sm }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.baseLocation")}</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                  {REGIONS.map((r) => {
+                    const active = r.name === region.name;
+                    return (
+                      <Pressable
+                        key={r.name}
+                        onPress={() => setRegion(r)}
+                        style={{
+                          backgroundColor: active ? colors.primary : colors.card,
+                          borderWidth: 1,
+                          borderColor: active ? colors.primary : colors.border,
+                          borderRadius: radius.pill,
+                          paddingVertical: 8,
+                          paddingHorizontal: 15,
+                        }}
+                      >
+                        <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{r.name}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <Muted>{t("newListing.coordinates")}: {region.lat.toFixed(3)}, {region.lng.toFixed(3)}</Muted>
+              </View>
+            )}
+
+            <Card style={{ gap: 2 }}>
+              <SummaryRow icon="pricetags" label={t("newListing.title")} value={title || "–"} />
+              {selectedCategory && (
+                <SummaryRow icon="albums" label={t("newListing.category")} value={categoryName(selectedCategory.name, selectedCategory.slug)} />
+              )}
+              <SummaryRow
+                icon="cash"
+                label={t("newListing.price")}
+                value={price ? `${fmtMoney(parseFloat(price))} ${priceUnitLabel(effectivePriceUnit)}` : "–"}
+              />
+              {isGoods && quantity ? (
+                <SummaryRow icon="cube" label={t("newListing.quantityAvailable")} value={`${quantity}${unit ? ` ${unit}` : ""}`} />
+              ) : null}
+              {!isGoods && <SummaryRow icon="location" label={t("newListing.baseLocation")} value={region.name} />}
+            </Card>
+          </StepPane>
+        )}
       </ScrollView>
+
+      <WizardBar
+        onBack={step > 1 ? back : undefined}
+        nextLabel={step < 4 ? t("common.continue") : t(isEditing ? "newListing.saveChanges" : "newListing.createListing")}
+        nextIcon={step < 4 ? "arrow-forward" : "checkmark"}
+        nextDisabled={step === 1 && !categoryId}
+        nextLoading={mutation.isPending}
+        onNext={next}
+      />
     </KeyboardAvoidingView>
   );
 }

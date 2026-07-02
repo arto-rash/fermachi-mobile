@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { ListingGridCard } from "@/components/cards";
 import { EmptyState, ErrorView, Field, InfiniteFooter, LoadingView } from "@/components/ui";
@@ -26,10 +26,21 @@ export default function DiscoverScreen() {
   const t = useT();
   const { user } = useAuth();
   const searchRef = useTourTarget("discover.search");
-  const filtersRef = useTourTarget("discover.filters");
   const [type, setType] = useState<ListingType | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
+
+  // Home's service cards deep-link here with a preset type (e.g. "Rent
+  // machinery" → ?type=rental), so the farmer lands on an already-filtered
+  // marketplace instead of a wall of filters.
+  const params0 = useLocalSearchParams<{ type?: string }>();
+  useEffect(() => {
+    const preset = params0.type;
+    if (preset === "rental" || preset === "service" || preset === "goods") {
+      setType(preset);
+      setCategoryId(null);
+    }
+  }, [params0.type]);
 
   const categories = useQuery({
     queryKey: qk.categories(type ?? undefined),
@@ -72,44 +83,46 @@ export default function DiscoverScreen() {
             autoCapitalize="none"
           />
         </View>
-        <View ref={filtersRef}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ flexGrow: 0, flexShrink: 0 }}
-            contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
-          >
-            {TYPES.map((ty) => (
-              <Chip
-                key={ty.labelKey}
-                label={t(ty.labelKey)}
-                active={type === ty.value}
-                onPress={() => {
-                  setType(ty.value);
-                  setCategoryId(null);
-                }}
-              />
-            ))}
-            {hasHome && (
-              <Chip
-                label={`📍 ${t("requests.nearMe")}`}
-                active={nearMe}
-                onPress={() => setNearMe((v) => !v)}
-              />
-            )}
-          </ScrollView>
-        </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={{ flexGrow: 0, flexShrink: 0 }}
           contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
         >
-          <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
-          {categories.data?.map((c: Category) => (
-            <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+          {TYPES.map((ty) => (
+            <Chip
+              key={ty.labelKey}
+              label={t(ty.labelKey)}
+              active={type === ty.value}
+              onPress={() => {
+                setType(ty.value);
+                setCategoryId(null);
+              }}
+            />
           ))}
+          {hasHome && (
+            <Chip
+              label={`📍 ${t("requests.nearMe")}`}
+              active={nearMe}
+              onPress={() => setNearMe((v) => !v)}
+            />
+          )}
         </ScrollView>
+        {/* Category chips only appear once a type is picked — the default view
+            stays clean (search + four big type chips) for first-time users. */}
+        {type !== null && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0, flexShrink: 0 }}
+            contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
+          >
+            <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
+            {categories.data?.map((c: Category) => (
+              <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+            ))}
+          </ScrollView>
+        )}
       </View>
 
       {listings.isLoading ? (

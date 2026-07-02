@@ -1,15 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { Tabs, useRouter } from "expo-router";
+import { useState } from "react";
 import { Platform, Pressable, View, Text } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import { ServicesSheet } from "@/components/ServicesSheet";
 import { useT } from "@/lib/locale";
-import { qk } from "@/lib/query";
-import { MessagingApi, NotificationApi } from "@/lib/services";
-import { colors } from "@/theme";
-
-// Realtime (Reverb/Echo) pushes updates instantly; this poll is just a fallback
-// for when the WebSocket is down, so it can be slow.
-const BADGE_POLL_MS = 25_000;
+import { useTourTarget } from "@/lib/tour";
+import { useUnreadMessages, useUnreadNotifications } from "@/lib/unread";
+import { colors, shadow } from "@/theme";
 
 function CountBadge({ count }: { count: number }) {
   if (count <= 0) return null;
@@ -33,38 +31,17 @@ function CountBadge({ count }: { count: number }) {
   );
 }
 
-function AiButton() {
-  const router = useRouter();
-  const t = useT();
-  return (
-    <Pressable
-      onPress={() => router.push("/ai")}
-      hitSlop={10}
-      accessibilityRole="button"
-      accessibilityLabel={t("ai.title")}
-      style={{ marginRight: 18 }}
-    >
-      <Ionicons name="sparkles-outline" size={23} color={colors.primary} />
-    </Pressable>
-  );
-}
-
 function MessagesButton() {
   const router = useRouter();
   const t = useT();
-  const { data } = useQuery({
-    queryKey: qk.conversations,
-    queryFn: MessagingApi.conversations,
-    refetchInterval: BADGE_POLL_MS,
-  });
-  const unread = (data ?? []).reduce((sum, c) => sum + (c.unread_count ?? 0), 0);
+  const unread = useUnreadMessages();
   return (
     <Pressable
       onPress={() => router.push("/(tabs)/messages")}
       hitSlop={10}
       accessibilityRole="button"
       accessibilityLabel={t("tabs.messages")}
-      style={{ marginRight: 16 }}
+      style={{ marginRight: 18 }}
     >
       <Ionicons name="chatbubbles-outline" size={23} color={colors.foreground} />
       <CountBadge count={unread} />
@@ -74,12 +51,7 @@ function MessagesButton() {
 
 function NotificationBell() {
   const router = useRouter();
-  const { data } = useQuery({
-    queryKey: qk.notifications,
-    queryFn: () => NotificationApi.list(),
-    refetchInterval: BADGE_POLL_MS,
-  });
-  const unread = data?.unread_count ?? 0;
+  const unread = useUnreadNotifications();
   return (
     <Pressable
       onPress={() => router.push("/notifications")}
@@ -92,8 +64,52 @@ function NotificationBell() {
   );
 }
 
+/** The big raised "+" in the middle of the tab bar. Opens the services sheet. */
+function CreateButton({ open, onPress }: { open: boolean; onPress: () => void }) {
+  const targetRef = useTourTarget("create");
+  const pressed = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    transform: [
+      { scale: 1 - pressed.value * 0.08 },
+      { rotate: withSpring(open ? "45deg" : "0deg", { damping: 22, stiffness: 260 }) },
+    ],
+  }));
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={() => (pressed.value = withSpring(1, { damping: 20, stiffness: 300 }))}
+      onPressOut={() => (pressed.value = withSpring(0, { damping: 20, stiffness: 300 }))}
+      accessibilityRole="button"
+      accessibilityLabel="+"
+      style={{ flex: 1, alignItems: "center" }}
+    >
+      <View ref={targetRef} collapsable={false} style={{ marginTop: -20 }}>
+        <Animated.View
+          style={[
+            {
+              width: 58,
+              height: 58,
+              borderRadius: 29,
+              backgroundColor: colors.primary,
+              alignItems: "center",
+              justifyContent: "center",
+              borderWidth: 4,
+              borderColor: colors.card,
+            },
+            shadow.primary,
+            style,
+          ]}
+        >
+          <Ionicons name="add" size={32} color="#fff" />
+        </Animated.View>
+      </View>
+    </Pressable>
+  );
+}
+
 export default function TabsLayout() {
   const t = useT();
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const screen = {
     headerStyle: { backgroundColor: colors.background },
@@ -101,7 +117,6 @@ export default function TabsLayout() {
     headerTitleStyle: { fontWeight: "700" as const },
     headerRight: () => (
       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <AiButton />
         <MessagesButton />
         <NotificationBell />
       </View>
@@ -109,66 +124,69 @@ export default function TabsLayout() {
   };
 
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: {
-          backgroundColor: colors.card,
-          borderTopColor: colors.border,
-          // On web the bar reserves a bottom safe-area inset (e.g. the iPhone
-          // home-indicator gap in device emulation), which shows as an empty
-          // white strip. Browsers don't need it – pin a compact flush height.
-          ...(Platform.OS === "web" ? { height: 58, paddingBottom: 6 } : null),
-        },
-        // 6 tabs share a narrow mobile-web viewport; the web tab bar keeps labels
-        // on one line and ellipsizes overflow ("Ana səhifə" → "Ana sa…"). A smaller
-        // label + tighter item padding lets the longest Azerbaijani labels fit.
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
-        tabBarItemStyle: { paddingHorizontal: 2 },
-        ...screen,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: t("tabs.home"),
-          tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
+    <View style={{ flex: 1 }}>
+      <Tabs
+        screenOptions={{
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.muted,
+          tabBarStyle: {
+            backgroundColor: colors.card,
+            borderTopColor: colors.border,
+            // On web the bar reserves a bottom safe-area inset (e.g. the iPhone
+            // home-indicator gap in device emulation), which shows as an empty
+            // white strip. Browsers don't need it – pin a compact flush height.
+            ...(Platform.OS === "web" ? { height: 58, paddingBottom: 6 } : null),
+          },
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+          tabBarItemStyle: { paddingHorizontal: 2 },
+          ...screen,
         }}
-      />
-      <Tabs.Screen
-        name="discover"
-        options={{
-          title: t("tabs.discover"),
-          tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="bookings"
-        options={{
-          title: t("tabs.orders"),
-          tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="listings"
-        options={{
-          title: t("tabs.listings"),
-          tabBarIcon: ({ color, size }) => <Ionicons name="pricetags-outline" size={size} color={color} />,
-        }}
-      />
-      {/* Messages lives in the header (top-right) instead of the bottom bar to
-          keep the tab bar uncrowded on narrow screens; still routable here. */}
-      <Tabs.Screen name="messages" options={{ href: null, title: t("tabs.messages") }} />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: t("tabs.profile"),
-          tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} />,
-        }}
-      />
-      {/* Farms remain reachable from the booking flow & profile, not a top-level tab. */}
-      <Tabs.Screen name="farms" options={{ href: null, title: t("tabs.farms") }} />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: t("tabs.home"),
+            // Home draws its own hero header (greeting + bell), so the stock
+            // navigation header would double up.
+            headerShown: false,
+            tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="discover"
+          options={{
+            title: t("tabs.discover"),
+            tabBarIcon: ({ color, size }) => <Ionicons name="storefront-outline" size={size} color={color} />,
+          }}
+        />
+        {/* The center "+" is not a screen: it opens the services sheet. */}
+        <Tabs.Screen
+          name="create"
+          options={{
+            title: "",
+            tabBarButton: () => <CreateButton open={sheetOpen} onPress={() => setSheetOpen((v) => !v)} />,
+          }}
+        />
+        <Tabs.Screen
+          name="bookings"
+          options={{
+            title: t("tabs.orders"),
+            tabBarIcon: ({ color, size }) => <Ionicons name="receipt-outline" size={size} color={color} />,
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: t("tabs.profile"),
+            tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} />,
+          }}
+        />
+        {/* Reachable from the services sheet / profile / home, not the bar. */}
+        <Tabs.Screen name="listings" options={{ href: null, title: t("tabs.listings") }} />
+        <Tabs.Screen name="messages" options={{ href: null, title: t("tabs.messages") }} />
+        <Tabs.Screen name="farms" options={{ href: null, title: t("tabs.farms") }} />
+      </Tabs>
+      <ServicesSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+    </View>
   );
 }

@@ -35,23 +35,16 @@ export type TourStep = {
 };
 
 // Ordered steps. The tour drives navigation itself (via `route`) and spotlights a
-// real section on each screen, so it walks through Home, Discover, Orders, Offers,
-// Profile, Farms and Equipment end to end.
+// real section on each screen. Deliberately short — home cards, the "+" button,
+// the market, orders and language. Everything else is discoverable from those.
 export const TOUR_STEPS: TourStep[] = [
   { id: "welcome", route: "/(tabs)", target: null, titleKey: "tour.welcomeTitle", bodyKey: "tour.welcomeBody" },
-  { id: "toggle", route: "/(tabs)", target: "toggle", titleKey: "tour.toggleTitle", bodyKey: "tour.toggleBody" },
-  { id: "order", route: "/(tabs)", target: "order", titleKey: "tour.orderTitle", bodyKey: "tour.orderBody" },
+  { id: "services", route: "/(tabs)", target: "services", titleKey: "tour.servicesTitle", bodyKey: "tour.servicesBody" },
   { id: "ai", route: "/(tabs)", target: "ai", titleKey: "tour.aiTitle", bodyKey: "tour.aiBody" },
+  { id: "create", route: "/(tabs)", target: "create", titleKey: "tour.createTitle", bodyKey: "tour.createBody" },
   { id: "discoverSearch", route: "/(tabs)/discover", target: "discover.search", titleKey: "tour.discoverTitle", bodyKey: "tour.discoverBody" },
-  { id: "discoverFilters", route: "/(tabs)/discover", target: "discover.filters", titleKey: "tour.discoverFiltersTitle", bodyKey: "tour.discoverFiltersBody" },
-  { id: "requests", route: "/(tabs)/bookings", target: "bookings.requests", titleKey: "tour.requestsTitle", bodyKey: "tour.requestsBody" },
   { id: "orders", route: "/(tabs)/bookings", target: "bookings.filters", titleKey: "tour.ordersTitle", bodyKey: "tour.ordersBody" },
-  { id: "messages", route: "/(tabs)/messages", target: null, titleKey: "tour.messagesTitle", bodyKey: "tour.messagesBody" },
-  { id: "offers", route: "/(tabs)/listings", target: "listings.add", titleKey: "tour.offersTitle", bodyKey: "tour.offersBody" },
-  { id: "profile", route: "/(tabs)/profile", target: "profile.header", titleKey: "tour.profileTitle", bodyKey: "tour.profileBody" },
   { id: "language", route: "/(tabs)/profile", target: "profile.language", titleKey: "tour.languageTitle", bodyKey: "tour.languageBody" },
-  { id: "farms", route: "/(tabs)/farms", target: "farms.add", titleKey: "tour.farmsTitle", bodyKey: "tour.farmsBody" },
-  { id: "equipment", route: "/equipment", target: "equipment.add", titleKey: "tour.equipmentTitle", bodyKey: "tour.equipmentBody" },
   { id: "done", route: "/(tabs)", target: null, titleKey: "tour.doneTitle", bodyKey: "tour.doneBody" },
 ];
 

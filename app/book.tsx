@@ -6,11 +6,12 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListingCard } from "@/components/cards";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
+import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Body, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { categoryName, fmtMoney } from "@/lib/format";
+import { categoryName, fmtMoney, fmtWhenSummary } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { BookingApi, CatalogApi, DiscoveryApi, FarmApi } from "@/lib/services";
@@ -31,10 +32,11 @@ type Mode = "listing" | "request";
 export default function BookScreen() {
   const t = useT();
   const { user } = useAuth();
-  const params = useLocalSearchParams<{ listing_id?: string }>();
+  const params = useLocalSearchParams<{ listing_id?: string; mode?: string }>();
   const presetListingId = params.listing_id ? Number(params.listing_id) : null;
-  // A preselected listing forces the listing flow.
-  const [mode, setMode] = useState<Mode>("listing");
+  // A preselected listing forces the listing flow; the services sheet's "post a
+  // request" row deep-links straight into the request form via ?mode=request.
+  const [mode, setMode] = useState<Mode>(params.mode === "request" ? "request" : "listing");
 
   // Admins can browse but not order (also enforced server-side).
   if (user?.roles?.includes("admin")) {
@@ -85,14 +87,16 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
   );
 }
 
-// ---------------------------------------------------------------- Book a listing (existing flow)
+// ---------------------------------------------------------------- Book a listing
+// A 3-step wizard: 1) pick what you need, 2) the details for it, 3) confirm.
+// One decision per screen; picking a listing advances automatically.
 function BookListing({ presetListingId }: { presetListingId: number | null }) {
   const router = useRouter();
   const t = useT();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
 
-  // When no listing was preselected, let the user browse and pick one.
+  // When no listing was preselected, let the user browse and pick one (step 1).
   const browse = useQuery({
     queryKey: qk.listings({ per_page: 50 }),
     queryFn: () => DiscoveryApi.search({ per_page: 50 }),
@@ -110,6 +114,10 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     queryFn: () => CatalogApi.categories(),
     enabled: presetListingId == null,
   });
+
+  // A preselected listing (from a listing page) skips the picker step.
+  const firstStep = presetListingId != null ? 2 : 1;
+  const [step, setStep] = useState(firstStep);
 
   const [pickedListingId, setPickedListingId] = useState<number | null>(presetListingId);
   // Picker filters: free-text search + category chips over the browse results.
@@ -141,6 +149,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   const isGoods = listing?.type === "goods";
   const effectiveFarmId = farmId ?? farms.data?.[0]?.id ?? null;
   const selectedFarm = farms.data?.find((f: Farm) => f.id === effectiveFarmId);
+  const needsFarm = listing != null && (!isGoods || delivery === "seller_delivery");
 
   // The farm already knows its area – prefill so the estimate (and the quote
   // the provider sees) is based on real hectares, not a guess.
@@ -191,121 +200,175 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     },
   });
 
-  function submit() {
+  function pickListing(id: number) {
+    setPickedListingId(id);
     setError(null);
-    if (!listing) return setError(t("book.pickListingFirst"));
+    setStep(2);
+  }
+
+  function validateDetails(): string | null {
+    if (!listing) return t("book.pickListingFirst");
     if (isGoods) {
-      if (!(parseFloat(quantity) > 0)) return setError(t("book.enterQuantity"));
-      if (delivery === "seller_delivery" && !effectiveFarmId) return setError(t("book.addFarmFirst"));
+      if (!(parseFloat(quantity) > 0)) return t("book.enterQuantity");
+      if (delivery === "seller_delivery" && !effectiveFarmId) return t("book.addFarmFirst");
     } else if (!effectiveFarmId) {
-      return setError(t("book.addFarmFirst"));
+      return t("book.addFarmFirst");
     }
+    return null;
+  }
+
+  function next() {
+    setError(null);
+    if (step === 1) {
+      if (!listing) return setError(t("book.pickListingFirst"));
+      return setStep(2);
+    }
+    if (step === 2) {
+      const problem = validateDetails();
+      if (problem) return setError(problem);
+      return setStep(3);
+    }
+    const problem = validateDetails();
+    if (problem) return setError(problem);
     mutation.mutate();
+  }
+
+  function back() {
+    setError(null);
+    setStep((s) => Math.max(firstStep, s - 1));
   }
 
   if ((presetListingId != null && preListing.isLoading) || farms.isLoading) return <LoadingView />;
 
+  const deliveryLabel =
+    delivery === "pickup" ? t("booking.deliveryPickup") : t("booking.deliverySeller");
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + 120, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
-        {/* Listing picker / preselected */}
-        {presetListingId != null ? (
-          listing && <SelectedListing listing={listing} />
-        ) : (
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader>{t("book.whatDoYouNeed")}</SectionHeader>
+      <StepDots step={step} total={3} />
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+        {step === 1 && (
+          <StepPane key="step1">
+            <StepTitle>{t("book.whatDoYouNeed")}</StepTitle>
 
             {/* Search + category chips over the marketplace, like Discover */}
-            <Field
-              placeholder={t("discover.searchPlaceholder")}
-              value={search}
-              onChangeText={setSearch}
-              autoCapitalize="none"
-            />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={{ flexGrow: 0, flexShrink: 0 }}
-              contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
-            >
-              <CategoryChip
-                label={t("common.all")}
-                active={pickCategoryId === null}
-                onPress={() => setPickCategoryId(null)}
+            <View style={{ gap: spacing.sm }}>
+              <Field
+                placeholder={t("discover.searchPlaceholder")}
+                value={search}
+                onChangeText={setSearch}
+                autoCapitalize="none"
               />
-              {categories.data?.map((c) => (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={{ flexGrow: 0, flexShrink: 0 }}
+                contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
+              >
                 <CategoryChip
-                  key={c.id}
-                  label={categoryName(c.name, c.slug)}
-                  active={pickCategoryId === c.id}
-                  onPress={() => setPickCategoryId(c.id)}
+                  label={t("common.all")}
+                  active={pickCategoryId === null}
+                  onPress={() => setPickCategoryId(null)}
                 />
-              ))}
-            </ScrollView>
-
-            {browse.isLoading ? (
-              <View style={{ height: 120 }}><LoadingView /></View>
-            ) : !browseResults.length ? (
-              <Card><Body style={{ color: colors.muted }}>{t("book.noListingsAvailable")}</Body></Card>
-            ) : (
-              <View style={{ gap: spacing.sm }}>
-                {browseResults.map((l) => (
-                  <ListingCard
-                    key={l.id}
-                    listing={l}
-                    selected={pickedListingId === l.id}
-                    onPress={() => setPickedListingId(l.id)}
+                {categories.data?.map((c) => (
+                  <CategoryChip
+                    key={c.id}
+                    label={categoryName(c.name, c.slug)}
+                    active={pickCategoryId === c.id}
+                    onPress={() => setPickCategoryId(c.id)}
                   />
                 ))}
-              </View>
-            )}
-          </View>
+              </ScrollView>
+
+              {browse.isLoading ? (
+                <View style={{ height: 120 }}><LoadingView /></View>
+              ) : !browseResults.length ? (
+                <Card><Body style={{ color: colors.muted }}>{t("book.noListingsAvailable")}</Body></Card>
+              ) : (
+                <View style={{ gap: spacing.sm }}>
+                  {browseResults.map((l) => (
+                    <ListingCard
+                      key={l.id}
+                      listing={l}
+                      selected={pickedListingId === l.id}
+                      onPress={() => pickListing(l.id)}
+                    />
+                  ))}
+                </View>
+              )}
+            </View>
+          </StepPane>
         )}
 
-        {listing && isGoods && (
-          <>
-            <Field
-              label={`${t("book.quantity")}${listing.unit ? ` (${listing.unit})` : ""}`}
-              placeholder={t("book.quantityPlaceholder")}
-              keyboardType="decimal-pad"
-              value={quantity}
-              onChangeText={setQuantity}
-              hint={listing.quantity_available != null ? `${listing.quantity_available} ${t("book.available")}` : undefined}
-            />
+        {step === 2 && listing && (
+          <StepPane key="step2">
+            <StepTitle>{t("book.stepDetails")}</StepTitle>
+            <SelectedListing listing={listing} />
 
-            {/* Delivery: pickup is free; seller delivery has a fee proposed by
-                the seller; platform transport is on the roadmap. */}
-            <View>
-              <SectionHeader>{t("booking.delivery")}</SectionHeader>
-              <View style={{ gap: spacing.sm }}>
-                <SelectRow
-                  active={delivery === "pickup"}
-                  title={t("booking.deliveryPickup")}
-                  subtitle={t("booking.deliveryFreePickup")}
-                  icon="walk-outline"
-                  onPress={() => setDelivery("pickup")}
+            {isGoods ? (
+              <>
+                <Field
+                  label={`${t("book.quantity")}${listing.unit ? ` (${listing.unit})` : ""}`}
+                  placeholder={t("book.quantityPlaceholder")}
+                  keyboardType="decimal-pad"
+                  value={quantity}
+                  onChangeText={setQuantity}
+                  hint={listing.quantity_available != null ? `${listing.quantity_available} ${t("book.available")}` : undefined}
                 />
-                <SelectRow
-                  active={delivery === "seller_delivery"}
-                  title={t("booking.deliverySeller")}
-                  subtitle={t("booking.deliveryFee")}
-                  icon="car-outline"
-                  onPress={() => setDelivery("seller_delivery")}
-                />
-                <View style={{ opacity: 0.45 }}>
-                  <SelectRow
-                    active={false}
-                    title={`${t("booking.deliveryPlatform")} · ${t("booking.comingSoon")}`}
-                    subtitle="Fermachi"
-                    icon="cube-outline"
-                    onPress={() => undefined}
-                  />
+
+                {/* Delivery: pickup is free; seller delivery has a fee proposed by
+                    the seller; platform transport is on the roadmap. */}
+                <View>
+                  <SectionHeader>{t("booking.delivery")}</SectionHeader>
+                  <View style={{ gap: spacing.sm }}>
+                    <SelectRow
+                      active={delivery === "pickup"}
+                      title={t("booking.deliveryPickup")}
+                      subtitle={t("booking.deliveryFreePickup")}
+                      icon="walk-outline"
+                      onPress={() => setDelivery("pickup")}
+                    />
+                    <SelectRow
+                      active={delivery === "seller_delivery"}
+                      title={t("booking.deliverySeller")}
+                      subtitle={t("booking.deliveryFee")}
+                      icon="car-outline"
+                      onPress={() => setDelivery("seller_delivery")}
+                    />
+                    <View style={{ opacity: 0.45 }}>
+                      <SelectRow
+                        active={false}
+                        title={`${t("booking.deliveryPlatform")} · ${t("booking.comingSoon")}`}
+                        subtitle="Fermachi"
+                        icon="cube-outline"
+                        onPress={() => undefined}
+                      />
+                    </View>
+                  </View>
                 </View>
-              </View>
-            </View>
+              </>
+            ) : (
+              <>
+                <View>
+                  <SectionHeader>{t("book.when")}</SectionHeader>
+                  <WhenPicker value={when} onChange={setWhen} />
+                </View>
 
-            {/* Seller delivery needs a destination – pick the farm. */}
-            {delivery === "seller_delivery" && (
+                {listing.price_unit === "per_hectare" && (
+                  <Field
+                    label={t("book.estimatedSize")}
+                    placeholder={t("book.estimatedSizePlaceholder")}
+                    keyboardType="decimal-pad"
+                    value={hectares}
+                    onChangeText={setHectares}
+                    hint={hectaresPrefilled ? t("book.farmSizePrefilled") : t("book.estimatedSizeHint")}
+                  />
+                )}
+              </>
+            )}
+
+            {/* The farm: the work site, or the delivery destination for goods. */}
+            {needsFarm && (
               <View>
                 <SectionHeader>{t("book.whichFarm")}</SectionHeader>
                 {farms.data?.length ? (
@@ -329,84 +392,65 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
                 )}
               </View>
             )}
-          </>
+          </StepPane>
         )}
 
-        {listing && !isGoods && (
-          <>
-            <View>
-              <SectionHeader>{t("book.whichFarm")}</SectionHeader>
-              {farms.data?.length ? (
-                <View style={{ gap: spacing.sm }}>
-                  {farms.data.map((f: Farm) => (
-                    <SelectRow
-                      key={f.id}
-                      active={effectiveFarmId === f.id}
-                      title={f.name}
-                      subtitle={[f.size_hectares != null ? `${f.size_hectares} ${t("common.ha")}` : null, f.region ?? f.address ?? t("book.locationSet")].filter(Boolean).join(" · ")}
-                      icon="map-outline"
-                      onPress={() => setFarmId(f.id)}
-                    />
-                  ))}
-                </View>
+        {step === 3 && listing && (
+          <StepPane key="step3">
+            <StepTitle>{t("book.stepConfirm")}</StepTitle>
+
+            <Card style={{ gap: 2 }}>
+              <SummaryRow icon="pricetag" label={isGoods ? t("book.ordering") : t("book.requesting")} value={listing.title} />
+              {isGoods ? (
+                <>
+                  <SummaryRow icon="cube" label={t("book.quantity")} value={`${quantity}${listing.unit ? ` ${listing.unit}` : ""}`} />
+                  <SummaryRow icon="car" label={t("booking.delivery")} value={deliveryLabel} />
+                  {delivery === "seller_delivery" && selectedFarm && (
+                    <SummaryRow icon="map" label={t("book.farm")} value={selectedFarm.name} />
+                  )}
+                </>
               ) : (
-                <Card style={{ gap: spacing.md }}>
-                  <Body style={{ color: colors.muted }}>{t("book.noFarmsYet")}</Body>
-                  <Button title={t("book.addAFarm")} icon="add" variant="outline" onPress={() => router.push("/farm/new")} />
-                </Card>
+                <>
+                  {selectedFarm && <SummaryRow icon="map" label={t("book.farm")} value={selectedFarm.name} />}
+                  <SummaryRow icon="calendar" label={t("book.when")} value={fmtWhenSummary(when)} />
+                  {listing.price_unit === "per_hectare" && hectares ? (
+                    <SummaryRow icon="resize" label={t("book.estimatedSize")} value={`${hectares} ${t("common.ha")}`} />
+                  ) : null}
+                </>
               )}
-            </View>
+            </Card>
 
-            <View>
-              <SectionHeader>{t("book.when")}</SectionHeader>
-              <WhenPicker value={when} onChange={setWhen} />
-            </View>
-
-            {listing.price_unit === "per_hectare" && (
-              <Field
-                label={t("book.estimatedSize")}
-                placeholder={t("book.estimatedSizePlaceholder")}
-                keyboardType="decimal-pad"
-                value={hectares}
-                onChangeText={setHectares}
-                hint={hectaresPrefilled ? t("book.farmSizePrefilled") : t("book.estimatedSizeHint")}
-              />
+            {estimate != null && (
+              <Card style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
+                <View>
+                  <Muted>{t("book.estimatedTotal")}</Muted>
+                  <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.primary }}>{fmtMoney(estimate, listing?.currency)}</Text>
+                </View>
+                <Ionicons name="cash-outline" size={28} color={colors.primary} />
+              </Card>
             )}
-          </>
-        )}
 
-        {listing && (
-          <Field label={t("book.notesForProvider")} placeholder={t("book.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
-        )}
-
-        {estimate != null && (
-          <Card style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
-            <View>
-              <Muted>{t("book.estimatedTotal")}</Muted>
-              <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.primary }}>{fmtMoney(estimate, listing?.currency)}</Text>
-            </View>
-            <Ionicons name="cash-outline" size={28} color={colors.primary} />
-          </Card>
+            <Field label={t("book.notesForProvider")} placeholder={t("book.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
+          </StepPane>
         )}
 
         {error && <Text style={{ color: colors.danger, fontSize: font.sm }}>{error}</Text>}
       </ScrollView>
 
-      <BottomBar>
-        <Button
-          title={isGoods ? t("book.placeOrder") : t("book.sendRequest")}
-          icon={isGoods ? "cart" : "paper-plane"}
-          full
-          disabled={!listing}
-          loading={mutation.isPending}
-          onPress={submit}
-        />
-      </BottomBar>
+      <WizardBar
+        onBack={step > firstStep ? back : undefined}
+        nextLabel={step < 3 ? t("common.continue") : isGoods ? t("book.placeOrder") : t("book.sendRequest")}
+        nextIcon={step < 3 ? "arrow-forward" : isGoods ? "cart" : "paper-plane"}
+        nextDisabled={step === 1 && !listing}
+        nextLoading={mutation.isPending}
+        onNext={next}
+      />
     </KeyboardAvoidingView>
   );
 }
 
 // ---------------------------------------------------------------- Post an open request
+// Same 3-step shape: 1) what do you need, 2) where & when, 3) confirm.
 function PostRequest() {
   const router = useRouter();
   const t = useT();
@@ -416,6 +460,7 @@ function PostRequest() {
   const categories = useQuery({ queryKey: qk.categories(), queryFn: () => CatalogApi.categories() });
   const farms = useQuery({ queryKey: qk.farms, queryFn: FarmApi.list });
 
+  const [step, setStep] = useState(1);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [locKind, setLocKind] = useState<"farm" | "point">("farm");
   const [farmId, setFarmId] = useState<number | null>(null);
@@ -431,6 +476,7 @@ function PostRequest() {
   const type: ListingType | undefined = category?.type;
   const isGoods = type === "goods";
   const effectiveFarmId = farmId ?? farms.data?.[0]?.id ?? null;
+  const selectedFarm = farms.data?.find((f: Farm) => f.id === effectiveFarmId);
 
   // Default the map center on the first farm, else Azerbaijan.
   const center = useMemo<[number, number]>(() => {
@@ -464,122 +510,179 @@ function PostRequest() {
     },
   });
 
-  function submit() {
+  function pickCategory(id: number) {
+    setCategoryId(id);
     setError(null);
+    setStep(2);
+  }
+
+  function validatePlace(): string | null {
+    if (locKind === "farm" && !effectiveFarmId) return t("book.pickLocationFirst");
+    if (locKind === "point" && !point) return t("book.pickLocationFirst");
+    if (isGoods && !(parseFloat(quantity) > 0)) return t("book.enterQuantity");
+    return null;
+  }
+
+  function next() {
+    setError(null);
+    if (step === 1) {
+      if (!categoryId) return setError(t("book.pickCategoryFirst"));
+      return setStep(2);
+    }
+    if (step === 2) {
+      const problem = validatePlace();
+      if (problem) return setError(problem);
+      return setStep(3);
+    }
     if (!categoryId) return setError(t("book.pickCategoryFirst"));
-    if (locKind === "farm" && !effectiveFarmId) return setError(t("book.pickLocationFirst"));
-    if (locKind === "point" && !point) return setError(t("book.pickLocationFirst"));
-    if (isGoods && !(parseFloat(quantity) > 0)) return setError(t("book.enterQuantity"));
+    const problem = validatePlace();
+    if (problem) return setError(problem);
     mutation.mutate();
+  }
+
+  function back() {
+    setError(null);
+    setStep((s) => Math.max(1, s - 1));
   }
 
   if (categories.isLoading || farms.isLoading) return <LoadingView />;
 
+  const locationLabel =
+    locKind === "farm"
+      ? selectedFarm?.name ?? "–"
+      : point
+        ? `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`
+        : "–";
+
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + 120, gap: spacing.lg }} keyboardShouldPersistTaps="handled" scrollEnabled={!mapActive}>
-        <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
-          <Ionicons name="megaphone-outline" size={22} color={colors.primary} />
-          <Body style={{ flex: 1, color: colors.primary }}>{t("book.postRequestHint")}</Body>
-        </Card>
-
-        {/* Category */}
-        <View>
-          <SectionHeader>{t("book.chooseCategory")}</SectionHeader>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-            {categories.data?.map((c) => {
-              const active = categoryId === c.id;
-              return (
-                <Pressable
-                  key={c.id}
-                  onPress={() => setCategoryId(c.id)}
-                  style={{ backgroundColor: active ? colors.primary : colors.card, borderWidth: 1, borderColor: active ? colors.primary : colors.border, borderRadius: radius.pill, paddingVertical: 8, paddingHorizontal: 16 }}
-                >
-                  <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Location */}
-        <View>
-          <SectionHeader>{t("book.locationLabel")}</SectionHeader>
-          <View style={{ flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm }}>
-            <Pressable onPress={() => setLocKind("farm")} style={chipStyle(locKind === "farm")}>
-              <Ionicons name="map-outline" size={15} color={locKind === "farm" ? "#fff" : colors.muted} />
-              <Text style={{ color: locKind === "farm" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("book.useMyFarm")}</Text>
-            </Pressable>
-            <Pressable onPress={() => setLocKind("point")} style={chipStyle(locKind === "point")}>
-              <Ionicons name="location-outline" size={15} color={locKind === "point" ? "#fff" : colors.muted} />
-              <Text style={{ color: locKind === "point" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("book.dropPin")}</Text>
-            </Pressable>
-          </View>
-
-          {locKind === "farm" ? (
-            farms.data?.length ? (
-              <View style={{ gap: spacing.sm }}>
-                {farms.data.map((f: Farm) => (
-                  <SelectRow
-                    key={f.id}
-                    active={effectiveFarmId === f.id}
-                    title={f.name}
-                    subtitle={[f.size_hectares != null ? `${f.size_hectares} ${t("common.ha")}` : null, f.region ?? f.address ?? t("book.locationSet")].filter(Boolean).join(" · ")}
-                    icon="map-outline"
-                    onPress={() => setFarmId(f.id)}
-                  />
-                ))}
-              </View>
-            ) : (
-              <Card style={{ gap: spacing.md }}>
-                <Body style={{ color: colors.muted }}>{t("book.noFarmsYet")}</Body>
-                <Button title={t("book.addAFarm")} icon="add" variant="outline" onPress={() => router.push("/farm/new")} />
-              </Card>
-            )
-          ) : (
-            <View style={{ gap: spacing.sm }}>
-              <Muted>{t("map.pickLocationHint")}</Muted>
-              <MapPicker mode="point" center={center} onChange={setPoint} initialPoint={point} onInteractingChange={setMapActive} style={{ height: 300 }} />
-              {point && (
-                <Muted>{t("map.locationSelected")}: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}</Muted>
-              )}
+      <StepDots step={step} total={3} />
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
+        keyboardShouldPersistTaps="handled"
+        scrollEnabled={!mapActive}
+      >
+        {step === 1 && (
+          <StepPane key="step1">
+            <StepTitle>{t("book.chooseCategory")}</StepTitle>
+            <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, backgroundColor: colors.primarySoft, borderColor: colors.primarySoft }}>
+              <Ionicons name="megaphone-outline" size={22} color={colors.primary} />
+              <Body style={{ flex: 1, color: colors.primary }}>{t("book.postRequestHint")}</Body>
+            </Card>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+              {categories.data?.map((c) => {
+                const active = categoryId === c.id;
+                return (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => pickCategory(c.id)}
+                    style={{ backgroundColor: active ? colors.primary : colors.card, borderWidth: 1, borderColor: active ? colors.primary : colors.border, borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 16 }}
+                  >
+                    <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
-          )}
-        </View>
-
-        {/* Schedule (rental/service) or quantity (goods) */}
-        {category && (
-          isGoods ? (
-            <Field
-              label={t("book.quantity")}
-              placeholder={t("book.quantityPlaceholder")}
-              keyboardType="decimal-pad"
-              value={quantity}
-              onChangeText={setQuantity}
-            />
-          ) : (
-            <View>
-              <SectionHeader>{t("book.when")}</SectionHeader>
-              <WhenPicker value={when} onChange={setWhen} />
-            </View>
-          )
+          </StepPane>
         )}
 
-        <Field label={t("book.notesForProvider")} placeholder={t("book.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
+        {step === 2 && (
+          <StepPane key="step2">
+            <StepTitle>{t("book.whereAndWhen")}</StepTitle>
+
+            <View>
+              <SectionHeader>{t("book.locationLabel")}</SectionHeader>
+              <View style={{ flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm }}>
+                <Pressable onPress={() => setLocKind("farm")} style={chipStyle(locKind === "farm")}>
+                  <Ionicons name="map-outline" size={15} color={locKind === "farm" ? "#fff" : colors.muted} />
+                  <Text style={{ color: locKind === "farm" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("book.useMyFarm")}</Text>
+                </Pressable>
+                <Pressable onPress={() => setLocKind("point")} style={chipStyle(locKind === "point")}>
+                  <Ionicons name="location-outline" size={15} color={locKind === "point" ? "#fff" : colors.muted} />
+                  <Text style={{ color: locKind === "point" ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{t("book.dropPin")}</Text>
+                </Pressable>
+              </View>
+
+              {locKind === "farm" ? (
+                farms.data?.length ? (
+                  <View style={{ gap: spacing.sm }}>
+                    {farms.data.map((f: Farm) => (
+                      <SelectRow
+                        key={f.id}
+                        active={effectiveFarmId === f.id}
+                        title={f.name}
+                        subtitle={[f.size_hectares != null ? `${f.size_hectares} ${t("common.ha")}` : null, f.region ?? f.address ?? t("book.locationSet")].filter(Boolean).join(" · ")}
+                        icon="map-outline"
+                        onPress={() => setFarmId(f.id)}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <Card style={{ gap: spacing.md }}>
+                    <Body style={{ color: colors.muted }}>{t("book.noFarmsYet")}</Body>
+                    <Button title={t("book.addAFarm")} icon="add" variant="outline" onPress={() => router.push("/farm/new")} />
+                  </Card>
+                )
+              ) : (
+                <View style={{ gap: spacing.sm }}>
+                  <Muted>{t("map.pickLocationHint")}</Muted>
+                  <MapPicker mode="point" center={center} onChange={setPoint} initialPoint={point} onInteractingChange={setMapActive} style={{ height: 300 }} />
+                  {point && (
+                    <Muted>{t("map.locationSelected")}: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}</Muted>
+                  )}
+                </View>
+              )}
+            </View>
+
+            {category &&
+              (isGoods ? (
+                <Field
+                  label={t("book.quantity")}
+                  placeholder={t("book.quantityPlaceholder")}
+                  keyboardType="decimal-pad"
+                  value={quantity}
+                  onChangeText={setQuantity}
+                />
+              ) : (
+                <View>
+                  <SectionHeader>{t("book.when")}</SectionHeader>
+                  <WhenPicker value={when} onChange={setWhen} />
+                </View>
+              ))}
+          </StepPane>
+        )}
+
+        {step === 3 && (
+          <StepPane key="step3">
+            <StepTitle>{t("book.stepConfirm")}</StepTitle>
+
+            <Card style={{ gap: 2 }}>
+              {category && (
+                <SummaryRow icon="albums" label={t("newListing.category")} value={categoryName(category.name, category.slug)} />
+              )}
+              <SummaryRow icon="map" label={t("book.locationLabel")} value={locationLabel} />
+              {isGoods ? (
+                <SummaryRow icon="cube" label={t("book.quantity")} value={quantity} />
+              ) : (
+                <SummaryRow icon="calendar" label={t("book.when")} value={fmtWhenSummary(when)} />
+              )}
+            </Card>
+
+            <Field label={t("book.notesForProvider")} placeholder={t("book.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline style={{ minHeight: 80, textAlignVertical: "top" }} />
+          </StepPane>
+        )}
 
         {error && <Text style={{ color: colors.danger, fontSize: font.sm }}>{error}</Text>}
       </ScrollView>
 
-      <BottomBar>
-        <Button
-          title={t("book.postRequest")}
-          icon="megaphone"
-          full
-          disabled={!categoryId}
-          loading={mutation.isPending}
-          onPress={submit}
-        />
-      </BottomBar>
+      <WizardBar
+        onBack={step > 1 ? back : undefined}
+        nextLabel={step < 3 ? t("common.continue") : t("book.postRequest")}
+        nextIcon={step < 3 ? "arrow-forward" : "megaphone"}
+        nextDisabled={step === 1 && !categoryId}
+        nextLoading={mutation.isPending}
+        onNext={next}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -618,27 +721,6 @@ function chipStyle(active: boolean) {
     paddingVertical: 10,
     paddingHorizontal: 10,
   };
-}
-
-function BottomBar({ children }: { children: React.ReactNode }) {
-  const insets = useSafeAreaInsets();
-  return (
-    <View
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        padding: spacing.lg,
-        paddingBottom: insets.bottom + spacing.md,
-        backgroundColor: colors.card,
-        borderTopWidth: 1,
-        borderTopColor: colors.border,
-      }}
-    >
-      {children}
-    </View>
-  );
 }
 
 function SelectedListing({ listing }: { listing: Listing }) {

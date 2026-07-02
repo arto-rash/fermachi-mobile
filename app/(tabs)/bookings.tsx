@@ -20,34 +20,24 @@ const STATUS_FILTERS: { key: string; labelKey: string; statuses: BookingStatus[]
   { key: "all", labelKey: "common.all", statuses: null },
 ];
 
-const SIDE_FILTERS: { key: string; labelKey: string }[] = [
-  { key: "all", labelKey: "common.all" },
-  { key: "buying", labelKey: "bookings.buying" },
-  { key: "selling", labelKey: "bookings.selling" },
-];
-
 export default function BookingsScreen() {
   const router = useRouter();
   const t = useT();
   const { user } = useAuth();
-  const requestsRef = useTourTarget("bookings.requests");
   const filtersRef = useTourTarget("bookings.filters");
   const [statusKey, setStatusKey] = useState("active");
-  const [sideKey, setSideKey] = useState("all");
 
   const { query, items: all, loadMore } = useInfiniteList(
     [...qk.bookings({}), "feed"],
     (page) => BookingApi.list({ page }),
   );
 
+  // One filter row only. Each card already says whether you're buying or
+  // selling, so the old buy/sell chip row was dropped to keep this screen simple.
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)!;
-  const items = all
-    .filter((b) => statusFilter.statuses === null || statusFilter.statuses.includes(b.status))
-    .filter((b) => {
-      if (sideKey === "all") return true;
-      const iAmProvider = b.provider?.id === user?.id;
-      return sideKey === "selling" ? iAmProvider : !iAmProvider;
-    });
+  const items = all.filter(
+    (b) => statusFilter.statuses === null || statusFilter.statuses.includes(b.status),
+  );
 
   // Status/side filtering is client-side, so a selective filter can leave the
   // visible list too short to scroll (and thus never trigger onEndReached).
@@ -62,7 +52,6 @@ export default function BookingsScreen() {
     <View style={{ flex: 1 }}>
       {/* Open requests near you – keep the work feed one tap away, not buried on Home. */}
       <Pressable
-        ref={requestsRef}
         onPress={() => router.push("/requests")}
         style={{
           flexDirection: "row",
@@ -80,18 +69,8 @@ export default function BookingsScreen() {
         <Text style={{ flex: 1, fontWeight: "700", fontSize: font.sm, color: colors.primary }}>{t("requests.title")}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.primary} />
       </Pressable>
-      {/* flexShrink: 0 – a long results list must not compress the filter rows
+      {/* flexShrink: 0 – a long results list must not compress the filter row
           (the FlatList below otherwise overlaps the half-clipped chips). */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md }}
-        style={{ flexGrow: 0, flexShrink: 0 }}
-      >
-        {SIDE_FILTERS.map((f) => (
-          <Chip key={f.key} label={t(f.labelKey)} active={f.key === sideKey} onPress={() => setSideKey(f.key)} small />
-        ))}
-      </ScrollView>
       <View ref={filtersRef}>
         <ScrollView
           horizontal
