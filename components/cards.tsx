@@ -180,7 +180,9 @@ export function ListingGridCard({ listing, onPress }: { listing: Listing; onPres
   const l = listing;
   const t = useT();
   return (
-    <Bouncy onPress={onPress} style={{ flex: 1 }}>
+    // maxWidth caps a lone last row item at half width — otherwise whichever
+    // listing happened to be last stretched full-width, upstaging premium ones.
+    <Bouncy onPress={onPress} style={{ flex: 1, maxWidth: "50%" }}>
       <Card style={{ padding: 0, overflow: "hidden", flex: 1 }}>
         <View>
           <ListingPhoto listing={l} iconSize={34} style={{ width: "100%", aspectRatio: 1 }} />

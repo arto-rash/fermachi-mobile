@@ -7,7 +7,6 @@ import Animated, {
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -28,7 +27,7 @@ const ROWS: SheetRow[] = [
   { key: "order", labelKey: "home.placeAnOrder", icon: "cart", path: "/book" },
   { key: "request", labelKey: "home.postRequest", icon: "megaphone", path: "/book?mode=request" },
   { key: "listing", labelKey: "home.postListing", icon: "pricetag", path: "/listings/new" },
-  { key: "ai", labelKey: "ai.title", icon: "sparkles", path: "/ai" },
+  { key: "ai", labelKey: "ai.title", icon: "sparkles", path: "/ai?new=1" },
   { key: "farms", labelKey: "tabs.farms", icon: "map", path: "/(tabs)/farms" },
   { key: "equipment", labelKey: "equipment.myEquipment", icon: "construct", path: "/equipment" },
   { key: "support", labelKey: "support.title", icon: "chatbubbles", path: "/support" },
@@ -47,8 +46,8 @@ export function ServicesSheet({ open, onClose }: { open: boolean; onClose: () =>
   useEffect(() => {
     if (open) {
       setVisible(true);
-      // Near-critically damped: settles fast with barely any overshoot.
-      progress.value = withSpring(1, { damping: 26, stiffness: 260 });
+      // Pure ease-out, zero bounce: the sheet glides up and stops.
+      progress.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) });
     } else {
       progress.value = withTiming(0, { duration: 190, easing: Easing.in(Easing.quad) }, (done) => {
         if (done) runOnJS(setVisible)(false);

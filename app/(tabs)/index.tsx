@@ -14,6 +14,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BannerCarousel } from "@/components/BannerCarousel";
+import { Bouncy } from "@/components/Bouncy";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
 import { Avatar, SectionHeader } from "@/components/ui";
@@ -82,7 +83,7 @@ export default function HomeScreen() {
         <HeroHeader />
 
         <View style={{ paddingHorizontal: spacing.lg, marginTop: -46, gap: spacing.lg }}>
-          <Animated.View entering={FadeInDown.springify().damping(18)}>
+          <Animated.View entering={FadeInDown.duration(320)}>
             <ActiveOrdersCard
               count={activeCount}
               loaded={!bookings.isLoading}
@@ -90,19 +91,19 @@ export default function HomeScreen() {
             />
           </Animated.View>
 
-          <Animated.View ref={aiRef} entering={FadeInDown.delay(60).springify().damping(18)}>
-            <AiBanner onPress={() => router.push("/ai")} />
+          <Animated.View ref={aiRef} entering={FadeInDown.delay(50).duration(320)}>
+            <AiBanner onPress={() => router.push({ pathname: "/ai", params: { new: "1" } })} />
           </Animated.View>
 
-          <Animated.View ref={servicesRef} entering={FadeInDown.delay(120).springify().damping(18)}>
+          <Animated.View ref={servicesRef} entering={FadeInDown.delay(100).duration(320)}>
             <SectionHeader>{t("home.services")}</SectionHeader>
             <ServicesGrid />
           </Animated.View>
 
-          <Animated.View entering={FadeInDown.delay(180).springify().damping(18)}>
-            <Pressable
+          <Animated.View entering={FadeInDown.delay(150).duration(320)}>
+            <Bouncy
               onPress={() => router.push("/requests")}
-              style={({ pressed }) => ({
+              style={{
                 flexDirection: "row",
                 alignItems: "center",
                 gap: spacing.md,
@@ -111,9 +112,8 @@ export default function HomeScreen() {
                 borderColor: colors.border,
                 borderRadius: radius.xl,
                 padding: spacing.md,
-                opacity: pressed ? 0.7 : 1,
                 ...shadow.card,
-              })}
+              }}
             >
               <View
                 style={{
@@ -134,7 +134,7 @@ export default function HomeScreen() {
                 <Text style={{ fontSize: font.xs, color: colors.muted }}>{t("home.nearbyRequestsHint")}</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.mutedSoft} />
-            </Pressable>
+            </Bouncy>
           </Animated.View>
 
           <BannerCarousel />
@@ -262,19 +262,18 @@ function HeaderIcon({
 function ActiveOrdersCard({ count, loaded, onPress }: { count: number; loaded: boolean; onPress: () => void }) {
   const t = useT();
   return (
-    <Pressable
+    <Bouncy
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => ({
+      style={{
         flexDirection: "row",
         alignItems: "center",
         gap: spacing.md,
         backgroundColor: colors.card,
         borderRadius: radius.xl,
         padding: spacing.lg,
-        opacity: pressed ? 0.8 : 1,
         ...shadow.raised,
-      })}
+      }}
     >
       <View
         style={{
@@ -312,7 +311,7 @@ function ActiveOrdersCard({ count, loaded, onPress }: { count: number; loaded: b
       >
         <Ionicons name="chevron-forward" size={18} color={colors.primary} />
       </View>
-    </Pressable>
+    </Bouncy>
   );
 }
 
@@ -320,10 +319,10 @@ function ActiveOrdersCard({ count, loaded, onPress }: { count: number; loaded: b
 function AiBanner({ onPress }: { onPress: () => void }) {
   const t = useT();
   return (
-    <Pressable
+    <Bouncy
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => ({
+      style={{
         backgroundColor: colors.accent,
         borderRadius: radius.xl,
         padding: spacing.lg,
@@ -331,9 +330,8 @@ function AiBanner({ onPress }: { onPress: () => void }) {
         alignItems: "center",
         gap: spacing.md,
         overflow: "hidden",
-        opacity: pressed ? 0.85 : 1,
         ...shadow.card,
-      })}
+      }}
     >
       <View style={{ position: "absolute", top: -34, right: 46, width: 110, height: 110, borderRadius: 55, backgroundColor: "rgba(255,255,255,0.16)" }} />
       <View style={{ position: "absolute", bottom: -40, left: -20, width: 100, height: 100, borderRadius: 50, backgroundColor: "rgba(255,255,255,0.10)" }} />
@@ -343,7 +341,7 @@ function AiBanner({ onPress }: { onPress: () => void }) {
       </View>
       <MiniBot />
       <Ionicons name="chevron-forward" size={20} color="#52400f" />
-    </Pressable>
+    </Bouncy>
   );
 }
 

@@ -280,7 +280,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.lg,
+    // Chunky corners to match the redesigned home/wizard surfaces.
+    borderRadius: radius.xl,
     padding: spacing.lg,
     ...shadow.card,
   },
@@ -289,7 +290,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderWidth: 1,

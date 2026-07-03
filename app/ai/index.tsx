@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef } from "react";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
 import { Divider, EmptyState, ErrorView, InfiniteFooter, LoadingView } from "@/components/ui";
 import { relative } from "@/lib/format";
@@ -38,6 +39,24 @@ export default function AiListScreen() {
     },
     onError: (e) => Alert.alert(t("common.error"), (e as Error).message),
   });
+
+  // FermachiAI entry points deep-link here with ?new=1: skip the list and drop
+  // the user straight into a fresh chat. `replace` keeps back = the previous
+  // screen, not this transient list.
+  const params = useLocalSearchParams<{ new?: string }>();
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (params.new === "1" && !autoStarted.current) {
+      autoStarted.current = true;
+      AiApi.create()
+        .then((conv) => {
+          qc.invalidateQueries({ queryKey: qk.aiConversations });
+          router.replace(`/ai/${conv.id}`);
+        })
+        .catch(() => undefined); // fall back to the visible list on failure
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.new]);
 
   const remove = useMutation({
     mutationFn: (id: number) => AiApi.remove(id),

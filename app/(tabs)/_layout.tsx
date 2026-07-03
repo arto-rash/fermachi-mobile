@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs, useRouter } from "expo-router";
 import { useState } from "react";
 import { Platform, Pressable, View, Text } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { ServicesSheet } from "@/components/ServicesSheet";
 import { useT } from "@/lib/locale";
 import { useTourTarget } from "@/lib/tour";
@@ -71,7 +71,7 @@ function CreateButton({ open, onPress }: { open: boolean; onPress: () => void })
   const style = useAnimatedStyle(() => ({
     transform: [
       { scale: 1 - pressed.value * 0.08 },
-      { rotate: withSpring(open ? "45deg" : "0deg", { damping: 22, stiffness: 260 }) },
+      { rotate: withTiming(open ? "45deg" : "0deg", { duration: 200, easing: Easing.out(Easing.cubic) }) },
     ],
   }));
   return (

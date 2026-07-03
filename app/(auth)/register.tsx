@@ -13,13 +13,13 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BrandMark } from "@/components/Brand";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { Button, Card, Field, Muted } from "@/components/ui";
 import { ApiError, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useLocale, useT } from "@/lib/locale";
 import { localizedCountries, DEFAULT_COUNTRY, countryName } from "@/lib/countries";
-import { colors, font, radius, spacing } from "@/theme";
+import { colors, font, radius, shadow, spacing } from "@/theme";
 
 export default function RegisterScreen() {
   const { signUp } = useAuth();
@@ -82,28 +82,36 @@ export default function RegisterScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={{
-          padding: spacing.xl,
-          paddingTop: insets.top + spacing.lg,
-          paddingBottom: insets.bottom + spacing.xxl,
-          gap: spacing.lg,
-        }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
         keyboardShouldPersistTaps="handled"
       >
-        <Pressable onPress={() => router.back()} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-          <Ionicons name="chevron-back" size={20} color={colors.muted} />
-          <Muted>{t("common.back")}</Muted>
-        </Pressable>
+        {/* Green hero band, same voice as Home and Login. */}
+        <View
+          style={{
+            backgroundColor: colors.primary,
+            paddingTop: insets.top + spacing.md,
+            paddingHorizontal: spacing.xl,
+            paddingBottom: 40 + spacing.lg,
+            borderBottomLeftRadius: 30,
+            borderBottomRightRadius: 30,
+            overflow: "hidden",
+          }}
+        >
+          <View style={{ position: "absolute", top: -50, right: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: "rgba(255,255,255,0.07)" }} />
+          <Pressable onPress={() => router.back()} hitSlop={8} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Ionicons name="chevron-back" size={20} color="rgba(255,255,255,0.85)" />
+            <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: font.sm }}>{t("common.back")}</Text>
+          </Pressable>
+          <Text style={{ marginTop: spacing.lg, fontSize: font.xxl, fontWeight: "800", color: "#fff", letterSpacing: -0.4 }}>
+            {t("auth.createYourAccount")}
+          </Text>
+          <Text style={{ marginTop: 4, fontSize: font.sm, color: "rgba(255,255,255,0.8)" }}>
+            {t("auth.registerIntro")}
+          </Text>
+        </View>
 
-        <BrandMark size={44} />
-        <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>
-          {t("auth.createYourAccount")}
-        </Text>
-        <Muted>
-          {t("auth.registerIntro")}
-        </Muted>
-
-        <Card style={{ gap: spacing.md }}>
+        <Animated.View entering={FadeInDown.duration(320)} style={{ paddingHorizontal: spacing.xl, marginTop: -40, gap: spacing.lg }}>
+        <Card style={{ gap: spacing.md, ...shadow.raised }}>
           <Field label={t("auth.fullName")} placeholder="Aysel Məmmədova" value={name} onChangeText={setName} error={errors.name} required />
           <Field
             label={t("auth.email")}
@@ -189,6 +197,7 @@ export default function RegisterScreen() {
             </Pressable>
           </Link>
         </View>
+        </Animated.View>
       </ScrollView>
 
       <Modal

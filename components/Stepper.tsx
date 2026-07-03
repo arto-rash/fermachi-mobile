@@ -74,7 +74,7 @@ export function StepTitle({ children }: { children: ReactNode }) {
 /** Animated wrapper so each step slides in gently when it appears. */
 export function StepPane({ children }: { children: ReactNode }) {
   return (
-    <Animated.View entering={FadeInDown.springify().damping(19)} style={{ gap: spacing.lg }}>
+    <Animated.View entering={FadeInDown.duration(280)} style={{ gap: spacing.lg }}>
       {children}
     </Animated.View>
   );
