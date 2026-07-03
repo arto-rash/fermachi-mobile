@@ -1,10 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { Text } from "react-native";
+import { LogoMark } from "@/components/LogoMark";
 import { useT } from "@/lib/locale";
 import { colors, font } from "@/theme";
 
-/** Fermachi wordmark with the green leaf badge used across the web app. */
+/** Fermachi lockup: the tile mark + wordmark, used on onboarding/auth surfaces. */
 export function BrandMark({ size = 44, stacked = false }: { size?: number; stacked?: boolean }) {
   const t = useT();
   return (
@@ -15,18 +15,7 @@ export function BrandMark({ size = 44, stacked = false }: { size?: number; stack
         gap: stacked ? 10 : 12,
       }}
     >
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size * 0.28,
-          backgroundColor: colors.primary,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Ionicons name="leaf" size={size * 0.55} color={colors.accent} />
-      </View>
+      <LogoMark size={size} />
       <View style={{ alignItems: stacked ? "center" : "flex-start" }}>
         <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground, letterSpacing: -0.3 }}>
           Fermachi

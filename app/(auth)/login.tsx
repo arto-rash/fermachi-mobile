@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { Link } from "expo-router";
 import { useState } from "react";
 import {
@@ -11,6 +10,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { LogoMark } from "@/components/LogoMark";
 import { Body, Button, Card, Field, Muted } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -44,18 +44,8 @@ export function AuthHero({ subtitle }: { subtitle: string }) {
     >
       <View style={{ position: "absolute", top: -50, right: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: "rgba(255,255,255,0.07)" }} />
       <View style={{ position: "absolute", bottom: -30, left: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.05)" }} />
-      <View
-        style={{
-          width: 64,
-          height: 64,
-          borderRadius: 20,
-          backgroundColor: "rgba(255,255,255,0.16)",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Ionicons name="leaf" size={34} color={colors.accent} />
-      </View>
+      {/* Reversed (cream) mark so all tiles read on the green hero. */}
+      <LogoMark size={52} reversed />
       <Text style={{ marginTop: spacing.md, fontSize: font.xxl, fontWeight: "800", color: "#fff", letterSpacing: -0.4 }}>
         Fermachi
       </Text>
