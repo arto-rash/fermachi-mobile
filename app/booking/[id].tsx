@@ -242,10 +242,10 @@ export default function BookingDetailScreen() {
                 ) : (
                   <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.muted }}>{t("booking.noPriceYet")}</Text>
                 )}
-                {/* Buyer's breakdown: the agreed price plus the 5% service fee = total. */}
+                {/* Buyer service fee (0 today, so this row is normally hidden). */}
                 {isCustomer && (b.buyer_fee ?? 0) > 0 && b.status !== "cancelled" && (
                   <Muted>
-                    {t("booking.serviceFee", { rate: Math.round((b.buyer_commission_rate ?? 0.05) * 100) })}: {fmtMoney(b.buyer_fee, b.currency)}
+                    {t("booking.serviceFee", { rate: Math.round((b.buyer_commission_rate ?? 0) * 100) })}: {fmtMoney(b.buyer_fee, b.currency)}
                   </Muted>
                 )}
                 {/* Buyer fee and/or delivery make the total differ from the price. */}
@@ -279,7 +279,7 @@ export default function BookingDetailScreen() {
                   </Text>
                 </View>
                 <Muted style={{ fontSize: font.xs }}>
-                  {t("booking.commissionNote", { rate: Math.round((b.commission_rate ?? 0.05) * 100) })}
+                  {t("booking.commissionNote", { rate: Math.round((b.commission_rate ?? 0.2) * 100) })}
                 </Muted>
               </View>
             )}
