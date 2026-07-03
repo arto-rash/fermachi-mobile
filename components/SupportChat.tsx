@@ -48,8 +48,10 @@ export function SupportChat({
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={90}
+      // Android is edge-to-edge (the window doesn't resize for the keyboard),
+      // so shrink this view by the keyboard height to keep the input visible.
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
     >
       <FlatList
         ref={listRef}

@@ -244,7 +244,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     delivery === "pickup" ? t("booking.deliveryPickup") : t("booking.deliverySeller");
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <StepDots step={step} total={3} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
         {step === 1 && (
@@ -555,7 +555,7 @@ function PostRequest() {
         : "–";
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <StepDots step={step} total={3} />
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}

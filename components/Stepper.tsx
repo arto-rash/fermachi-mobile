@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui";
 import { useT } from "@/lib/locale";
+import { useKeyboardHeight } from "@/lib/useKeyboardHeight";
 import { colors, font, spacing } from "@/theme";
 
 // Wizard chrome shared by the order and create-listing flows: one decision per
@@ -98,17 +99,22 @@ export function WizardBar({
 }) {
   const t = useT();
   const insets = useSafeAreaInsets();
+  // The wrapping KeyboardAvoidingView pads/shrinks its content, but absolutely
+  // positioned children ignore that — lift the bar above the keyboard ourselves
+  // on iOS (Android's behavior="height" already shrinks the container).
+  const keyboard = useKeyboardHeight();
+  const lift = Platform.OS === "ios" ? keyboard : 0;
   return (
     <View
       style={{
         position: "absolute",
         left: 0,
         right: 0,
-        bottom: 0,
+        bottom: lift,
         flexDirection: "row",
         gap: spacing.sm,
         padding: spacing.lg,
-        paddingBottom: insets.bottom + spacing.md,
+        paddingBottom: keyboard > 0 ? spacing.md : insets.bottom + spacing.md,
         backgroundColor: colors.card,
         borderTopWidth: 1,
         borderTopColor: colors.border,

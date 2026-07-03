@@ -199,7 +199,7 @@ export default function NewListingScreen() {
   const effectivePriceUnit = selectedCategory?.default_price_unit ?? priceUnit;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       {isEditing && <Stack.Screen options={{ title: t("newListing.editNavTitle") }} />}
       <StepDots step={step} total={4} onJump={isEditing ? setStep : undefined} />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
