@@ -242,7 +242,7 @@ export default function BookingDetailScreen() {
                 ) : (
                   <Text style={{ fontSize: font.md, fontWeight: "700", color: colors.muted }}>{t("booking.noPriceYet")}</Text>
                 )}
-                {/* Buyer service fee (0 today, so this row is normally hidden). */}
+                {/* Buyer service fee (2% of the base; hidden on cancellation fees). */}
                 {isCustomer && (b.buyer_fee ?? 0) > 0 && b.status !== "cancelled" && (
                   <Muted>
                     {t("booking.serviceFee", { rate: Math.round((b.buyer_commission_rate ?? 0) * 100) })}: {fmtMoney(b.buyer_fee, b.currency)}
