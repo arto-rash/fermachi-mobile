@@ -71,6 +71,8 @@ export const AuthApi = {
     home_lng: number | null;
     /** App language – drives the language of server-sent notifications/push. */
     locale: string;
+    /** Hosted profile photo URL (from UploadApi.image), or null to remove. */
+    avatar_url: string | null;
   }>) {
     const r = await http.patch<Envelope<User>>("/auth/profile", body);
     return r.data.data;

@@ -4,6 +4,7 @@ import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AvatarPicker } from "@/components/AvatarPicker";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted } from "@/components/ui";
@@ -13,13 +14,13 @@ import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { sectorName } from "@/lib/format";
 import { DEFAULT_CENTER, getCurrentLocation, type LngLat, reverseGeocodeRegion } from "@/lib/geo";
 import { useLocale, useT } from "@/lib/locale";
-import { FarmApi, SectorApi } from "@/lib/services";
+import { FarmApi, SectorApi, UploadApi } from "@/lib/services";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
 const TOTAL_STEPS = 3;
 
 export default function RegisterScreen() {
-  const { signUp } = useAuth();
+  const { signUp, updateProfile } = useAuth();
   const t = useT();
   const { locale } = useLocale();
   const router = useRouter();
@@ -35,6 +36,8 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [accepted, setAccepted] = useState(false);
+  // Optional profile photo (local uri until the account exists, then uploaded).
+  const [avatarUri, setAvatarUri] = useState<string | null>(null);
 
   // Step 2 — sectors
   const sectorsQuery = useQuery({ queryKey: ["sectors"], queryFn: SectorApi.list });
@@ -142,8 +145,16 @@ export default function RegisterScreen() {
       }
       return;
     }
-    // Account created — the root navigator now takes the user to the tabs. Fire
-    // the farm creation in the background; it's non-fatal if it fails.
+    // Account created — the root navigator now takes the user to the tabs. The
+    // photo + farm below run in the background; both are non-fatal.
+    if (avatarUri) {
+      try {
+        const { url } = await UploadApi.image(avatarUri);
+        await updateProfile({ avatar_url: url });
+      } catch {
+        /* member can add a photo later in profile */
+      }
+    }
     if (withFarm && point) {
       try {
         await FarmApi.create({
@@ -206,6 +217,11 @@ export default function RegisterScreen() {
       >
         {step === 1 && (
           <StepPane key="s1">
+            {/* Optional profile photo. */}
+            <View style={{ alignItems: "center", gap: spacing.xs, marginBottom: spacing.md }}>
+              <AvatarPicker uri={avatarUri} name={name} onPick={setAvatarUri} size={92} />
+              <Muted>{t("imagePicker.addPhoto")}</Muted>
+            </View>
             <Card style={{ gap: spacing.md, ...shadow.raised }}>
               <Field label={t("auth.fullName")} placeholder="Aysel Məmmədova" value={name} onChangeText={setName} error={errors.name} required />
               <Field

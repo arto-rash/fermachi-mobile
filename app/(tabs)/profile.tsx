@@ -6,16 +6,19 @@ import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Cherries, Corn, Dragonf
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
-import { Avatar, Body, Button, Card, Muted, SectionHeader, Stars } from "@/components/ui";
+import { AvatarPicker } from "@/components/AvatarPicker";
+import { Body, Button, Card, Muted, SectionHeader, Stars } from "@/components/ui";
 import { API_BASE, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { UploadApi } from "@/lib/services";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale";
 import { useTour, useTourTarget } from "@/lib/tour";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
 export default function ProfileScreen() {
-  const { user, signOut, hasRole } = useAuth();
+  const { user, signOut, hasRole, updateProfile } = useAuth();
+  const [avatarBusy, setAvatarBusy] = useState(false);
   const [demo, setDemo] = useState<
     | null
     | "tractor"
@@ -76,14 +79,24 @@ export default function ProfileScreen() {
     ]);
   }
 
+  async function onPickAvatar(uri: string) {
+    setAvatarBusy(true);
+    try {
+      const { url } = await UploadApi.image(uri);
+      await updateProfile({ avatar_url: url });
+    } catch (e) {
+      Alert.alert(t("imagePicker.uploadFailed"), e instanceof Error ? e.message : t("common.failed"));
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
   return (
     <>
     <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
       {/* Who am I — one glance: photo, name, rating. */}
       <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.md }}>
-        <View style={{ borderWidth: 3, borderColor: colors.primary, borderRadius: 52, padding: 3, backgroundColor: colors.card }}>
-          <Avatar name={user.name} size={92} />
-        </View>
+        <AvatarPicker uri={user.avatar_url} name={user.name} size={98} uploading={avatarBusy} onPick={onPickAvatar} />
         <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
         <Muted>{user.email}</Muted>
         {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}

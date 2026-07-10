@@ -177,7 +177,7 @@ function HeroHeader() {
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
         <Pressable onPress={() => router.push("/(tabs)/profile")} accessibilityRole="button">
           <View style={{ borderWidth: 2, borderColor: "rgba(255,255,255,0.55)", borderRadius: 27, padding: 2 }}>
-            <Avatar name={user?.name} size={46} />
+            <Avatar name={user?.name} uri={user?.avatar_url} size={46} />
           </View>
         </Pressable>
         <View style={{ flex: 1 }}>

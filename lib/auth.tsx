@@ -26,6 +26,7 @@ interface AuthState {
   signUp: (body: RegisterBody) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
+  updateProfile: (body: Parameters<typeof AuthApi.updateProfile>[0]) => Promise<User>;
   hasRole: (role: Role) => boolean;
   primaryRole: Role | null;
 }
@@ -125,6 +126,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const updateProfile = useCallback<AuthState["updateProfile"]>(async (body) => {
+    const updated = await AuthApi.updateProfile(body);
+    setUser(updated);
+    return updated;
+  }, []);
+
   const value = useMemo<AuthState>(
     () => ({
       user,
@@ -134,10 +141,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signUp,
       signOut,
       refresh,
+      updateProfile,
       hasRole: (role: Role) => user?.roles?.includes(role) ?? false,
       primaryRole: pickPrimaryRole(user?.roles),
     }),
-    [user, token, loading, signIn, signUp, signOut, refresh],
+    [user, token, loading, signIn, signUp, signOut, refresh, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

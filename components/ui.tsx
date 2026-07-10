@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import React from "react";
 import {
   ActivityIndicator,
@@ -149,7 +150,25 @@ export function Field({ label, error, hint, required, style, ...rest }: FieldPro
 }
 
 // ---------------------------------------------------------------- Avatar
-export function Avatar({ name, size = 40 }: { name?: string | null; size?: number }) {
+export function Avatar({
+  name,
+  size = 40,
+  uri,
+}: {
+  name?: string | null;
+  size?: number;
+  /** Profile photo URL (local or hosted); falls back to initials when absent. */
+  uri?: string | null;
+}) {
+  if (uri) {
+    return (
+      <Image
+        source={uri}
+        style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primarySoft }}
+        contentFit="cover"
+      />
+    );
+  }
   return (
     <View
       style={[
