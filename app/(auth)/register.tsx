@@ -6,6 +6,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "r
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
+import { PhoneField } from "@/components/PhoneField";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted } from "@/components/ui";
 import { ApiError, WEB_BASE } from "@/lib/api";
@@ -17,7 +18,7 @@ import { useLocale, useT } from "@/lib/locale";
 import { FarmApi, SectorApi, UploadApi } from "@/lib/services";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
-const TOTAL_STEPS = 3;
+const TOTAL_STEPS = 4;
 
 export default function RegisterScreen() {
   const { signUp, updateProfile } = useAuth();
@@ -32,7 +33,7 @@ export default function RegisterScreen() {
   // Step 1 — credentials
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("+994 ");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -59,7 +60,7 @@ export default function RegisterScreen() {
 
   // Auto-locate the first time the user reaches the location step.
   useEffect(() => {
-    if (step !== 3 || locatedOnce) return;
+    if (step !== 4 || locatedOnce) return;
     setLocatedOnce(true);
     setLocating(true);
     let cancelled = false;
@@ -103,8 +104,8 @@ export default function RegisterScreen() {
     setTopError(null);
     if (step === 1) {
       if (validateStep1()) setStep(2);
-    } else if (step === 2) {
-      setStep(3);
+    } else if (step < TOTAL_STEPS) {
+      setStep((s) => s + 1);
     } else {
       finish(true);
     }
@@ -172,9 +173,21 @@ export default function RegisterScreen() {
   }
 
   const title =
-    step === 1 ? t("auth.createYourAccount") : step === 2 ? t("auth.sectorsTitle") : t("auth.locationTitle");
+    step === 1
+      ? t("auth.createYourAccount")
+      : step === 2
+        ? t("auth.photoTitle")
+        : step === 3
+          ? t("auth.sectorsTitle")
+          : t("auth.locationTitle");
   const subtitle =
-    step === 1 ? t("auth.registerIntro") : step === 2 ? t("auth.sectorsHint") : t("auth.locationHint");
+    step === 1
+      ? t("auth.registerIntro")
+      : step === 2
+        ? t("auth.photoHint")
+        : step === 3
+          ? t("auth.sectorsHint")
+          : t("auth.locationHint");
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -217,11 +230,6 @@ export default function RegisterScreen() {
       >
         {step === 1 && (
           <StepPane key="s1">
-            {/* Optional profile photo. */}
-            <View style={{ alignItems: "center", gap: spacing.xs, marginBottom: spacing.md }}>
-              <AvatarPicker uri={avatarUri} name={name} onPick={setAvatarUri} size={92} />
-              <Muted>{t("imagePicker.addPhoto")}</Muted>
-            </View>
             <Card style={{ gap: spacing.md, ...shadow.raised }}>
               <Field label={t("auth.fullName")} placeholder="Aysel Məmmədova" value={name} onChangeText={setName} error={errors.name} required />
               <Field
@@ -234,7 +242,7 @@ export default function RegisterScreen() {
                 error={errors.email}
                 required
               />
-              <Field label={t("auth.phone")} placeholder="+994 50 123 45 67" keyboardType="phone-pad" value={phone} onChangeText={setPhone} error={errors.phone} />
+              <PhoneField label={t("auth.phone")} value={phone} onChangeE164={setPhone} error={errors.phone} />
               <Field label={t("auth.password")} placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} error={errors.password} required />
               <Field label={t("auth.confirmPassword")} placeholder="••••••••" secureTextEntry value={confirm} onChangeText={setConfirm} error={errors.password_confirmation} required />
 
@@ -269,7 +277,16 @@ export default function RegisterScreen() {
         )}
 
         {step === 2 && (
-          <StepPane key="s2">
+          <StepPane key="s2photo">
+            <View style={{ alignItems: "center", gap: spacing.md, marginTop: spacing.xxl }}>
+              <AvatarPicker uri={avatarUri} name={name} onPick={setAvatarUri} size={132} />
+              <Muted>{t("imagePicker.addPhoto")}</Muted>
+            </View>
+          </StepPane>
+        )}
+
+        {step === 3 && (
+          <StepPane key="s3">
             {sectorsQuery.isLoading ? (
               <View style={{ paddingVertical: spacing.xxl, alignItems: "center" }}>
                 <ActivityIndicator color={colors.primary} />
@@ -319,8 +336,8 @@ export default function RegisterScreen() {
           </StepPane>
         )}
 
-        {step === 3 && (
-          <StepPane key="s3">
+        {step === 4 && (
+          <StepPane key="s4">
             <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
               {locating && (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
