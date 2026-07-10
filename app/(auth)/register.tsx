@@ -16,7 +16,7 @@ import { sectorName } from "@/lib/format";
 import { DEFAULT_CENTER, getCurrentLocation, type LngLat, reverseGeocodeRegion } from "@/lib/geo";
 import { useLocale, useT } from "@/lib/locale";
 import { wasIntroSeenThisSession } from "@/lib/onboarding";
-import { FarmApi, SectorApi, UploadApi } from "@/lib/services";
+import { AuthApi, FarmApi, SectorApi, UploadApi } from "@/lib/services";
 import { useTour } from "@/lib/tour";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
@@ -58,6 +58,7 @@ export default function RegisterScreen() {
   const [mapActive, setMapActive] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [topError, setTopError] = useState<string | null>(null);
 
@@ -110,10 +111,28 @@ export default function RegisterScreen() {
     return Object.keys(next).length === 0;
   }
 
-  function goNext() {
+  async function goNext() {
     setTopError(null);
     if (step === 1) {
-      if (validateStep1()) setStep(2);
+      if (!validateStep1()) return;
+      // Block a taken email/phone right here on step 1 instead of only at the
+      // final submit (#4). The server owns uniqueness; errors come back localized.
+      setChecking(true);
+      try {
+        await AuthApi.checkAvailability(email.trim(), phone.trim() || undefined);
+      } catch (e) {
+        if (e instanceof ApiError && e.errors) {
+          const mapped: Record<string, string> = {};
+          for (const [k, v] of Object.entries(e.errors)) mapped[k] = v[0];
+          setErrors((prev) => ({ ...prev, ...mapped }));
+        } else {
+          setTopError(e instanceof Error ? e.message : t("auth.couldNotRegister"));
+        }
+        return;
+      } finally {
+        setChecking(false);
+      }
+      setStep(2);
     } else if (step < TOTAL_STEPS) {
       setStep((s) => s + 1);
     } else {
@@ -386,7 +405,7 @@ export default function RegisterScreen() {
       <WizardBar
         nextLabel={step < TOTAL_STEPS ? t("common.continue") : t("auth.createAccount")}
         nextIcon={step < TOTAL_STEPS ? "arrow-forward" : "checkmark"}
-        nextLoading={submitting}
+        nextLoading={submitting || checking}
         onNext={goNext}
       />
     </View>

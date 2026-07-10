@@ -54,6 +54,11 @@ export const AuthApi = {
     const r = await http.post<AuthResponse>("/auth/register", body);
     return r.data;
   },
+  /** Pre-check email + phone uniqueness so the wizard can block on step 1 (#4).
+   *  Throws ApiError(422) with field errors when either is already taken. */
+  async checkAvailability(email: string, phone?: string | null) {
+    await http.post("/auth/check", { email, phone: phone || undefined });
+  },
   async me() {
     const r = await http.get<Envelope<User>>("/auth/me");
     return r.data.data;
