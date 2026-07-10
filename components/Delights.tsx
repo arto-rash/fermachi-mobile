@@ -1378,18 +1378,20 @@ const MUSH_SET = [
 ];
 export function Mushrooms({ onDone }: { onDone?: () => void }) {
   const pop = useSharedValue(0);
-  const exit = useSharedValue(0);
   useEffect(() => {
     pop.value = withTiming(1, { duration: 1200, easing: Easing.out(Easing.back(2)) });
     const id = setTimeout(() => {
-      exit.value = withTiming(1, { duration: 460 }, (f) => {
+      // Retract back down into the soil the way they popped up (#14) — a little
+      // anticipation, then sink — instead of just fading away.
+      pop.value = withTiming(0, { duration: 720, easing: Easing.in(Easing.back(1.5)) }, (f) => {
         if (f && onDone) runOnJS(onDone)();
       });
     }, 2700);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value * 3) * (1 - exit.value) }));
+  // Opacity tracks pop so the scene fades in on the way up and out as they sink.
+  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, pop.value * 3) }));
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
       <Animated.View style={[{ width: 200, height: 150 }, scene]}>
@@ -1699,12 +1701,151 @@ function Stalk({ x, i, sway }: { x: number; i: number; sway: SharedValue<number>
 // Crop / field / beneficial-insect delights. Farm-animal and ambient ones
 // (Hen, Chick, Sheep, Rainbow, Fireflies) are parked below; re-add them here to
 // re-enable. The components are kept in this file for later.
+// ---- SeedSprout: a seed drops into the soil, then a two-leaf sprout unfurls ----
+const SEED_BROWN = "#8a5a2b";
+export function SeedSprout({ onDone }: { onDone?: () => void }) {
+  const drop = useSharedValue(0);
+  const grow = useSharedValue(0);
+  const exit = useSharedValue(0);
+  useEffect(() => {
+    drop.value = withTiming(1, { duration: 520, easing: Easing.in(Easing.cubic) });
+    grow.value = withDelay(540, withTiming(1, { duration: 1000, easing: Easing.out(Easing.back(1.6)) }));
+    const id = setTimeout(() => {
+      exit.value = withTiming(1, { duration: 460 }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 2600);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const scene = useAnimatedStyle(() => ({ opacity: 1 - exit.value }));
+  const seedS = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, grow.value * 2.5), transform: [{ translateY: interpolate(drop.value, [0, 1], [-70, 0]) }] }));
+  const stemS = useAnimatedStyle(() => ({ transform: [{ scaleY: grow.value }] }));
+  const leafL = useAnimatedStyle(() => ({
+    opacity: interpolate(grow.value, [0.45, 0.85], [0, 1], "clamp"),
+    transform: [{ scale: interpolate(grow.value, [0.45, 1], [0, 1], "clamp") }, { rotate: "-38deg" }],
+  }));
+  const leafR = useAnimatedStyle(() => ({
+    opacity: interpolate(grow.value, [0.45, 0.85], [0, 1], "clamp"),
+    transform: [{ scale: interpolate(grow.value, [0.45, 1], [0, 1], "clamp") }, { rotate: "38deg" }],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: 140, height: 150, alignItems: "center", justifyContent: "flex-end" }, scene]}>
+        <View style={{ position: "absolute", bottom: 0, width: 130, height: 24, backgroundColor: SOIL, borderWidth: 2.5, borderColor: INK, borderTopLeftRadius: 12, borderTopRightRadius: 12 }} />
+        {/* the falling seed */}
+        <Animated.View style={[{ position: "absolute", bottom: 14, width: 16, height: 22, backgroundColor: SEED_BROWN, borderWidth: 2.5, borderColor: INK, borderRadius: 8 }, seedS]} />
+        {/* the sprout, growing from the soil line */}
+        <Animated.View style={[{ position: "absolute", bottom: 20, width: 8, height: 74, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderRadius: 4, transformOrigin: "center bottom", alignItems: "center" }, stemS]}>
+          <Animated.View style={[{ position: "absolute", top: -4, left: -22, width: 30, height: 18, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderTopLeftRadius: 18, borderBottomRightRadius: 18, borderTopRightRadius: 4, borderBottomLeftRadius: 4, transformOrigin: "right bottom" }, leafL]} />
+          <Animated.View style={[{ position: "absolute", top: -4, right: -22, width: 30, height: 18, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderTopRightRadius: 18, borderBottomLeftRadius: 18, borderTopLeftRadius: 4, borderBottomRightRadius: 4, transformOrigin: "left bottom" }, leafR]} />
+        </Animated.View>
+      </Animated.View>
+    </View>
+  );
+}
+
+// ---- HoneyDrip: a golden honey drop swells on a dipper and falls into a jar ----
+const HONEY = "#f0a92b";
+const HONEY_DK = "#d68a13";
+export function HoneyDrip({ onDone }: { onDone?: () => void }) {
+  const enter = useSharedValue(0);
+  const swell = useSharedValue(0);
+  const fall = useSharedValue(0);
+  const exit = useSharedValue(0);
+  useEffect(() => {
+    enter.value = withTiming(1, { duration: 420, easing: Easing.out(Easing.back(1.5)) });
+    swell.value = withDelay(480, withTiming(1, { duration: 700, easing: Easing.out(Easing.cubic) }));
+    fall.value = withDelay(1220, withTiming(1, { duration: 620, easing: Easing.in(Easing.quad) }));
+    const id = setTimeout(() => {
+      exit.value = withTiming(1, { duration: 440 }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 2500);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const scene = useAnimatedStyle(() => ({ opacity: Math.min(1, enter.value * 1.6) * (1 - exit.value), transform: [{ scale: 0.7 + 0.3 * enter.value }] }));
+  const dropS = useAnimatedStyle(() => ({
+    opacity: interpolate(fall.value, [0.9, 1], [1, 0], "clamp"),
+    transform: [{ translateY: interpolate(fall.value, [0, 1], [0, 78]) }, { scaleY: 0.4 + 0.6 * swell.value }],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: 150, height: 150, alignItems: "center" }, scene]}>
+        {/* dipper handle */}
+        <View style={{ position: "absolute", top: 4, width: 8, height: 40, backgroundColor: SEED_BROWN, borderWidth: 2, borderColor: INK, borderRadius: 4 }} />
+        {/* dipper head */}
+        <View style={{ position: "absolute", top: 40, width: 34, height: 26, backgroundColor: HONEY, borderWidth: 2.5, borderColor: INK, borderRadius: 8 }} />
+        {/* the falling honey drop */}
+        <Animated.View style={[{ position: "absolute", top: 64, width: 16, height: 22, backgroundColor: HONEY, borderWidth: 2.5, borderColor: INK, borderBottomLeftRadius: 9, borderBottomRightRadius: 9, borderTopLeftRadius: 9, borderTopRightRadius: 9 }, dropS]} />
+        {/* the jar */}
+        <View style={{ position: "absolute", bottom: 6, width: 62, height: 52, backgroundColor: HONEY_DK, borderWidth: 3, borderColor: INK, borderRadius: 12, alignItems: "center" }}>
+          <View style={{ position: "absolute", top: -8, width: 40, height: 12, backgroundColor: PAPER, borderWidth: 2.5, borderColor: INK, borderRadius: 5 }} />
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
+// ---- SunflowerGrow: a sunflower shoots up, petals fan out, the face smiles ----
+const SUN_PETAL = "#f4c430";
+const SUN_CENTER = "#7a4a28";
+export function SunflowerGrow({ onDone }: { onDone?: () => void }) {
+  const grow = useSharedValue(0);
+  const bloom = useSharedValue(0);
+  const sway = useSharedValue(0);
+  const exit = useSharedValue(0);
+  useEffect(() => {
+    grow.value = withTiming(1, { duration: 780, easing: Easing.out(Easing.back(1.4)) });
+    bloom.value = withDelay(700, withTiming(1, { duration: 620, easing: Easing.out(Easing.back(2)) }));
+    sway.value = withDelay(1300, withRepeat(withSequence(withTiming(1, { duration: 900 }), withTiming(-1, { duration: 900 })), -1, true));
+    const id = setTimeout(() => {
+      exit.value = withTiming(1, { duration: 460 }, (f) => {
+        if (f && onDone) runOnJS(onDone)();
+      });
+    }, 2800);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const scene = useAnimatedStyle(() => ({ opacity: 1 - exit.value }));
+  const stemS = useAnimatedStyle(() => ({ transform: [{ scaleY: grow.value }] }));
+  const headS = useAnimatedStyle(() => ({
+    opacity: interpolate(grow.value, [0.7, 1], [0, 1], "clamp"),
+    transform: [{ scale: bloom.value }, { rotate: `${sway.value * 6}deg` }],
+  }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center", zIndex: 80 }]}>
+      <Animated.View style={[{ width: 160, height: 180, alignItems: "center", justifyContent: "flex-end" }, scene]}>
+        <View style={{ position: "absolute", bottom: 0, width: 130, height: 22, backgroundColor: SOIL, borderWidth: 2.5, borderColor: INK, borderTopLeftRadius: 12, borderTopRightRadius: 12 }} />
+        <Animated.View style={[{ position: "absolute", bottom: 18, width: 9, height: 108, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderRadius: 4, transformOrigin: "center bottom", alignItems: "center" }, stemS]}>
+          <View style={{ position: "absolute", bottom: 34, left: -26, width: 30, height: 16, backgroundColor: LEAF, borderWidth: 2, borderColor: INK, borderTopLeftRadius: 16, borderBottomRightRadius: 16, transform: [{ rotate: "-28deg" }] }} />
+          {/* flower head, anchored to the top of the stem */}
+          <Animated.View style={[{ position: "absolute", top: -58, width: 96, height: 96, alignItems: "center", justifyContent: "center" }, headS]}>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <View key={i} style={{ position: "absolute", width: 96, height: 96, alignItems: "center", transform: [{ rotate: `${i * 30}deg` }] }}>
+                <View style={{ width: 16, height: 30, backgroundColor: SUN_PETAL, borderWidth: 2, borderColor: INK, borderTopLeftRadius: 9, borderTopRightRadius: 9, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 }} />
+              </View>
+            ))}
+            <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: SUN_CENTER, borderWidth: 3, borderColor: INK, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 }}>
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: PAPER }} />
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: PAPER }} />
+            </View>
+          </Animated.View>
+        </Animated.View>
+      </Animated.View>
+    </View>
+  );
+}
+
 export const DELIGHT_POOL = [
   TractorDriveBy, LeafBurst, GrowingPlant, Bee, Butterfly, Sun, WateringCan, Wheat,
   Drone, Windmill, RainCloud, Ladybug, Snail, Dragonfly,
   CarrotPull, Beehive, AppleWorm,
   Corn, Grapes, Pumpkin, Mushrooms,
-  Orange, Lemon, Kiwi, Feijoa, Watermelon, Cherries,
+  // New delights (#15):
+  SeedSprout, HoneyDrip, SunflowerGrow,
+  // Removed by request (#13): Orange, Lemon, Kiwi, Feijoa, Watermelon, Cherries.
   // Parked for later: Hen, Chick, Sheep, Rainbow, Fireflies,
 ];
 

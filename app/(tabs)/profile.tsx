@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
-import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Cherries, Corn, Dragonfly, Drone, Feijoa, Grapes, Kiwi, Ladybug, Lemon, Mushrooms, Orange, Pumpkin, RainCloud, RandomCelebration, Snail, Sun, WateringCan, Watermelon, Wheat, Windmill } from "@/components/Delights";
+import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Corn, Dragonfly, Drone, Grapes, HoneyDrip, Ladybug, Mushrooms, Pumpkin, RainCloud, RandomCelebration, SeedSprout, Snail, Sun, SunflowerGrow, WateringCan, Wheat, Windmill } from "@/components/Delights";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
@@ -42,12 +42,9 @@ export default function ProfileScreen() {
     | "grapes"
     | "pumpkin"
     | "mushrooms"
-    | "orange"
-    | "lemon"
-    | "kiwi"
-    | "feijoa"
-    | "watermelon"
-    | "cherries"
+    | "seedsprout"
+    | "honeydrip"
+    | "sunflower"
     | "random"
   >(null);
   const { locale, setLocale, t } = useLocale();
@@ -198,12 +195,9 @@ export default function ProfileScreen() {
             <View style={{ width: "48%" }}><Button title="🍇 Grapes" variant="outline" size="sm" full onPress={() => setDemo("grapes")} /></View>
             <View style={{ width: "48%" }}><Button title="🎃 Pumpkin" variant="outline" size="sm" full onPress={() => setDemo("pumpkin")} /></View>
             <View style={{ width: "48%" }}><Button title="🍄 Mushrooms" variant="outline" size="sm" full onPress={() => setDemo("mushrooms")} /></View>
-            <View style={{ width: "48%" }}><Button title="🍊 Orange" variant="outline" size="sm" full onPress={() => setDemo("orange")} /></View>
-            <View style={{ width: "48%" }}><Button title="🍋 Lemon" variant="outline" size="sm" full onPress={() => setDemo("lemon")} /></View>
-            <View style={{ width: "48%" }}><Button title="🥝 Kiwi" variant="outline" size="sm" full onPress={() => setDemo("kiwi")} /></View>
-            <View style={{ width: "48%" }}><Button title="🟢 Feijoa" variant="outline" size="sm" full onPress={() => setDemo("feijoa")} /></View>
-            <View style={{ width: "48%" }}><Button title="🍉 Watermelon" variant="outline" size="sm" full onPress={() => setDemo("watermelon")} /></View>
-            <View style={{ width: "48%" }}><Button title="🍒 Cherries" variant="outline" size="sm" full onPress={() => setDemo("cherries")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌱 Seedling" variant="outline" size="sm" full onPress={() => setDemo("seedsprout")} /></View>
+            <View style={{ width: "48%" }}><Button title="🍯 Honey" variant="outline" size="sm" full onPress={() => setDemo("honeydrip")} /></View>
+            <View style={{ width: "48%" }}><Button title="🌻 Sunflower" variant="outline" size="sm" full onPress={() => setDemo("sunflower")} /></View>
             <View style={{ width: "100%" }}><Button title="🎲 Random" variant="outline" size="sm" full onPress={() => setDemo("random")} /></View>
           </View>
         </Card>
@@ -252,12 +246,9 @@ export default function ProfileScreen() {
       {demo === "grapes" && <Grapes onDone={() => setDemo(null)} />}
       {demo === "pumpkin" && <Pumpkin onDone={() => setDemo(null)} />}
       {demo === "mushrooms" && <Mushrooms onDone={() => setDemo(null)} />}
-      {demo === "orange" && <Orange onDone={() => setDemo(null)} />}
-      {demo === "lemon" && <Lemon onDone={() => setDemo(null)} />}
-      {demo === "kiwi" && <Kiwi onDone={() => setDemo(null)} />}
-      {demo === "feijoa" && <Feijoa onDone={() => setDemo(null)} />}
-      {demo === "watermelon" && <Watermelon onDone={() => setDemo(null)} />}
-      {demo === "cherries" && <Cherries onDone={() => setDemo(null)} />}
+      {demo === "seedsprout" && <SeedSprout onDone={() => setDemo(null)} />}
+      {demo === "honeydrip" && <HoneyDrip onDone={() => setDemo(null)} />}
+      {demo === "sunflower" && <SunflowerGrow onDone={() => setDemo(null)} />}
       {demo === "random" && <RandomCelebration onDone={() => setDemo(null)} />}
     </>
   );

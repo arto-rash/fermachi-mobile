@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Dimensions, View } from "react-native";
-import { Bee, Butterfly, Dragonfly, Drone, Feijoa, Kiwi, Ladybug, Lemon, Orange, Watermelon } from "./Delights";
+import { Bee, Butterfly, Dragonfly, Drone, Ladybug } from "./Delights";
 import { TractorDriveBy } from "./TractorDriveBy";
 
 const W = Dimensions.get("window").width;
@@ -20,8 +20,9 @@ const TRAVELERS: { Comp: Delight; drop: number }[] = [
   { Comp: Drone, drop: H * 0.36 },
 ];
 
-// Fruits that get gently knife-sliced in a bottom corner.
-const CORNER: Delight[] = [Orange, Lemon, Kiwi, Feijoa, Watermelon];
+// Fruits that get gently knife-sliced in a bottom corner. Emptied by request
+// (#13 removed the fruit delights); when empty, only travelers spawn.
+const CORNER: Delight[] = [];
 
 // First appearance ~12s in (so a fresh session sees one), then one every 1.5–3 minutes.
 const FIRST_MS = 12_000;
@@ -44,7 +45,8 @@ export function AmbientDelights() {
   const fire = () => {
     count.current += 1;
     const id = count.current;
-    if (Math.random() < 0.55) {
+    // Force a traveler when there are no corner delights left (#13).
+    if (CORNER.length === 0 || Math.random() < 0.55) {
       setSpawn({ id, kind: "fly", idx: Math.floor(Math.random() * TRAVELERS.length) });
     } else {
       setSpawn({ id, kind: "corner", idx: Math.floor(Math.random() * CORNER.length), right: Math.random() < 0.5 });
