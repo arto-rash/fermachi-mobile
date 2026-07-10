@@ -2,14 +2,14 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { PhoneField } from "@/components/PhoneField";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted } from "@/components/ui";
-import { ApiError, WEB_BASE } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { sectorName } from "@/lib/format";
@@ -258,11 +258,11 @@ export default function RegisterScreen() {
                 <Ionicons name={accepted ? "checkbox" : "square-outline"} size={22} color={accepted ? colors.primary : errors.accept ? colors.danger : colors.muted} style={{ marginTop: 1 }} />
                 <Text style={{ flex: 1, fontSize: font.xs, color: colors.muted, lineHeight: 18 }}>
                   {t("legal.acceptPrefix") ? t("legal.acceptPrefix") + " " : ""}
-                  <Text style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }} onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}>
+                  <Text style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }} onPress={() => router.push("/legal/terms")}>
                     {t("legal.terms")}
                   </Text>{" "}
                   {t("legal.agreeAnd")}{" "}
-                  <Text style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }} onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}>
+                  <Text style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }} onPress={() => router.push("/legal/privacy")}>
                     {t("legal.privacy")}
                   </Text>
                   {t("legal.acceptSuffix")}

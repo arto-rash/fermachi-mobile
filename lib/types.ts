@@ -269,7 +269,10 @@ export interface Payment {
   provider: string | null;
   provider_reference: string | null;
   status: PaymentStatus;
+  /** What the charge was for (booking_payment | listing_premium | ai_subscription …). */
+  purpose?: string | null;
   processed_at: string | null;
+  created_at?: string | null;
   refunded_at: string | null;
   refunded_amount: number | null;
 }

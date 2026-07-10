@@ -10,7 +10,7 @@ import { AvatarPicker } from "@/components/AvatarPicker";
 import { Body, Button, Card, Muted, SectionHeader, Stars } from "@/components/ui";
 import { WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { UploadApi } from "@/lib/services";
+import { AuthApi, UploadApi } from "@/lib/services";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale";
 import { useTour, useTourTarget } from "@/lib/tour";
@@ -73,6 +73,24 @@ export default function ProfileScreen() {
     Alert.alert(t("profile.signOut"), t("profile.signOutConfirm"), [
       { text: t("common.cancel"), style: "cancel" },
       { text: t("profile.signOut"), style: "destructive", onPress: () => signOut() },
+    ]);
+  }
+
+  function confirmDeleteAccount() {
+    Alert.alert(t("profile.deleteAccount"), t("profile.deleteAccountConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("profile.deleteAccount"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await AuthApi.deleteAccount();
+            await signOut();
+          } catch (e) {
+            Alert.alert(t("profile.deleteAccountFailed"), e instanceof Error ? e.message : t("common.error"));
+          }
+        },
+      },
     ]);
   }
 
@@ -140,6 +158,7 @@ export default function ProfileScreen() {
         <LinkRow icon="pricetags" label={t("profile.myListings")} onPress={() => router.push("/(tabs)/listings")} />
         <LinkRow icon="map" label={t("profile.myFarms")} onPress={() => router.push("/(tabs)/farms")} />
         <LinkRow icon="construct" label={t("equipment.myEquipment")} onPress={() => router.push("/equipment")} />
+        <LinkRow icon="card" label={t("profile.billing")} onPress={() => router.push("/billing")} />
         <LinkRow icon="notifications" label={t("profile.notifications")} onPress={() => router.push("/notifications")} />
       </Card>
 
@@ -150,12 +169,12 @@ export default function ProfileScreen() {
         <LinkRow
           icon="document-text"
           label={t("legal.terms")}
-          onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}
+          onPress={() => router.push("/legal/terms")}
         />
         <LinkRow
           icon="shield-checkmark"
           label={t("legal.privacy")}
-          onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
+          onPress={() => router.push("/legal/privacy")}
         />
       </Card>
 
@@ -223,6 +242,12 @@ export default function ProfileScreen() {
           {t("profile.signOut")}
         </Text>
       </Pressable>
+
+      {/* Danger zone: soft-close the account (#5). */}
+      <Pressable onPress={confirmDeleteAccount} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: spacing.sm }}>
+        <Text style={{ fontSize: font.sm, color: colors.muted, textDecorationLine: "underline" }}>{t("profile.deleteAccount")}</Text>
+      </Pressable>
+
       <Muted style={{ textAlign: "center" }}>{t("profile.version")}</Muted>
     </ScrollView>
       {demo === "tractor" && <TractorDriveBy onDone={() => setDemo(null)} />}

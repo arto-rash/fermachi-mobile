@@ -80,6 +80,19 @@ export const AuthApi = {
   async logout() {
     await http.post("/auth/logout");
   },
+  /** Soft-close the account (anonymize + revoke tokens). Backend guards escrow. */
+  async deleteAccount() {
+    await http.delete("/auth/account");
+  },
+};
+
+// ---------------------------------------------------------------- Billing
+export const BillingApi = {
+  /** The member's own charge history (read-only). */
+  async page(page = 1) {
+    const r = await http.get<Paginated<Payment>>("/billing", { params: { page } });
+    return r.data;
+  },
 };
 
 // ---------------------------------------------------------------- Catalog (public)
@@ -125,6 +138,25 @@ export const BannersApi = {
   /** Active promo banners for the dashboard carousel (empty = render nothing). */
   async list() {
     const r = await http.get<{ data: Banner[] }>("/banners");
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Legal
+/** One localized legal document (Terms/Privacy). `body` is rendered HTML. */
+export interface LegalDoc {
+  slug: string;
+  locale: string;
+  title: string;
+  intro: string | null;
+  body: string;
+  updated_at: string | null;
+}
+
+export const LegalApi = {
+  /** All localized versions of a legal doc ("terms" | "privacy"). */
+  async get(slug: string) {
+    const r = await http.get<{ data: LegalDoc[] }>(`/legal/${slug}`);
     return r.data.data;
   },
 };
