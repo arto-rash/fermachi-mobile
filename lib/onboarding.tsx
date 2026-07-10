@@ -7,6 +7,18 @@ import { getToken, setToken } from "./tokenStore";
 // so completing it doesn't bounce back to /onboarding.
 const ONBOARDED_KEY = "fermachi_onboarded";
 
+// Whether the intro slides were shown this launch (via the pre-login onboarding
+// screen). Registration re-shows the intro only when they weren't — so a fresh
+// install that just saw them doesn't get them twice, while a returning device
+// (already onboarded) still gets the presentation after signing up (#12).
+let introSeenThisSession = false;
+export function markIntroSeen() {
+  introSeenThisSession = true;
+}
+export function wasIntroSeenThisSession() {
+  return introSeenThisSession;
+}
+
 type OnboardingCtx = {
   /** null while the flag is loading; then true once the walkthrough is done. */
   onboarded: boolean | null;

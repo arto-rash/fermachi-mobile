@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IntroSlides } from "@/components/IntroSlides";
-import { useOnboarding } from "@/lib/onboarding";
+import { markIntroSeen, useOnboarding } from "@/lib/onboarding";
 import { colors } from "@/theme";
 
 export default function Onboarding() {
@@ -9,6 +9,7 @@ export default function Onboarding() {
   const { complete } = useOnboarding();
 
   async function finish() {
+    markIntroSeen();
     await complete();
     // New users go to sign-up; the register screen links to sign-in for returners.
     router.replace("/(auth)/register");

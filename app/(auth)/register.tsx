@@ -15,13 +15,16 @@ import { DEFAULT_COUNTRY } from "@/lib/countries";
 import { sectorName } from "@/lib/format";
 import { DEFAULT_CENTER, getCurrentLocation, type LngLat, reverseGeocodeRegion } from "@/lib/geo";
 import { useLocale, useT } from "@/lib/locale";
+import { wasIntroSeenThisSession } from "@/lib/onboarding";
 import { FarmApi, SectorApi, UploadApi } from "@/lib/services";
+import { useTour } from "@/lib/tour";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
 const TOTAL_STEPS = 4;
 
 export default function RegisterScreen() {
   const { signUp, updateProfile } = useAuth();
+  const { beginWelcome } = useTour();
   const t = useT();
   const { locale } = useLocale();
   const router = useRouter();
@@ -153,8 +156,12 @@ export default function RegisterScreen() {
       }
       return;
     }
-    // Account created — the root navigator now takes the user to the tabs. The
-    // photo + farm below run in the background; both are non-fatal.
+    // Account created — the root navigator now takes the user to the tabs. Arm
+    // the first-run experience: re-run the coach-mark tour, and (unless they
+    // just saw the intro on the pre-login onboarding screen) replay the intro
+    // slides first via the root <WelcomeIntro> (#12).
+    beginWelcome(!wasIntroSeenThisSession());
+    // The photo + farm below run in the background; both are non-fatal.
     if (avatarUri) {
       try {
         const { url } = await UploadApi.image(avatarUri);

@@ -62,6 +62,7 @@ export default function HomeScreen() {
 
   const servicesRef = useTourTarget("services");
   const aiRef = useTourTarget("ai");
+  const nearbyRef = useTourTarget("nearby");
 
   if (isAdmin) return <Redirect href="/admin" />;
 
@@ -100,7 +101,7 @@ export default function HomeScreen() {
             <ServicesGrid />
           </Animated.View>
 
-          <Animated.View entering={FadeInDown.delay(150).duration(320)}>
+          <Animated.View ref={nearbyRef} entering={FadeInDown.delay(150).duration(320)}>
             <Bouncy
               onPress={() => router.push("/requests")}
               style={{
@@ -158,6 +159,7 @@ function HeroHeader() {
   const insets = useSafeAreaInsets();
   const unreadMsg = useUnreadMessages();
   const unreadNotif = useUnreadNotifications();
+  const messagesRef = useTourTarget("messages");
   const hour = new Date().getHours();
   const part = hour < 12 ? t("home.goodMorning") : hour < 18 ? t("home.goodAfternoon") : t("home.goodEvening");
   const first = user?.name?.split(" ")[0] ?? t("home.there");
@@ -186,12 +188,14 @@ function HeroHeader() {
             {first}!
           </Text>
         </View>
-        <HeaderIcon
-          icon="chatbubbles-outline"
-          count={unreadMsg}
-          label={t("tabs.messages")}
-          onPress={() => router.push("/(tabs)/messages")}
-        />
+        <View ref={messagesRef} collapsable={false}>
+          <HeaderIcon
+            icon="chatbubbles-outline"
+            count={unreadMsg}
+            label={t("tabs.messages")}
+            onPress={() => router.push("/(tabs)/messages")}
+          />
+        </View>
         <HeaderIcon
           icon="notifications-outline"
           count={unreadNotif}

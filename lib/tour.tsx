@@ -41,6 +41,8 @@ export const TOUR_STEPS: TourStep[] = [
   { id: "welcome", route: "/(tabs)", target: null, titleKey: "tour.welcomeTitle", bodyKey: "tour.welcomeBody" },
   { id: "services", route: "/(tabs)", target: "services", titleKey: "tour.servicesTitle", bodyKey: "tour.servicesBody" },
   { id: "ai", route: "/(tabs)", target: "ai", titleKey: "tour.aiTitle", bodyKey: "tour.aiBody" },
+  { id: "nearby", route: "/(tabs)", target: "nearby", titleKey: "tour.nearbyTitle", bodyKey: "tour.nearbyBody" },
+  { id: "messages", route: "/(tabs)", target: "messages", titleKey: "tour.messagesTitle", bodyKey: "tour.messagesBody" },
   { id: "create", route: "/(tabs)", target: "create", titleKey: "tour.createTitle", bodyKey: "tour.createBody" },
   { id: "discoverSearch", route: "/(tabs)/discover", target: "discover.search", titleKey: "tour.discoverTitle", bodyKey: "tour.discoverBody" },
   { id: "orders", route: "/(tabs)/bookings", target: "bookings.filters", titleKey: "tour.ordersTitle", bodyKey: "tour.ordersBody" },
@@ -61,6 +63,13 @@ type TourCtx = {
   skip: () => void;
   /** Start only if the user has never completed the tour. */
   maybeStart: () => void;
+  /** True while the post-registration intro slides are showing (tour waits). */
+  welcomePending: boolean;
+  /** Arm a fresh account: re-run the tour, and (if showIntro) show the intro
+   *  slides first via the root <WelcomeIntro>. Called once after sign-up (#12). */
+  beginWelcome: (showIntro: boolean) => void;
+  /** The post-registration intro finished; let the tour start on home. */
+  endWelcome: () => void;
 };
 
 const Context = createContext<TourCtx | undefined>(undefined);
@@ -69,6 +78,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [stepIndex, setStepIndex] = useState(-1);
   const [tourDone, setTourDone] = useState<boolean | null>(null);
+  const [welcomePending, setWelcomePending] = useState(false);
   const targets = useRef(new Map<string, MeasureFn>());
   const startedRef = useRef(false);
 
@@ -85,6 +95,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setStepIndex(-1);
       startedRef.current = false;
+      setWelcomePending(false);
     }
   }, [user]);
 
@@ -120,9 +131,22 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const maybeStart = useCallback(() => {
     // Require a signed-in user: expo-router transiently mounts the home tab
     // (initialRouteName) before the auth gate redirects a signed-out visitor to
-    // login, and we must not kick off the tour during that flash.
-    if (user && tourDone === false && !startedRef.current) start();
-  }, [user, tourDone, start]);
+    // login, and we must not kick off the tour during that flash. A freshly
+    // registered user first sees the intro slides (welcomePending) — hold off
+    // until those finish so the coach marks don't run under the modal.
+    if (user && tourDone === false && !welcomePending && !startedRef.current) start();
+  }, [user, tourDone, welcomePending, start]);
+
+  const beginWelcome = useCallback((showIntro: boolean) => {
+    // Re-arm the tour for the new account (a device that already finished the
+    // tour once would otherwise skip it), and optionally queue the intro slides.
+    startedRef.current = false;
+    setTourDone(false);
+    void setToken(TOUR_KEY, "0").catch(() => undefined);
+    setWelcomePending(showIntro);
+  }, []);
+
+  const endWelcome = useCallback(() => setWelcomePending(false), []);
 
   const step = stepIndex >= 0 ? TOUR_STEPS[stepIndex] : null;
 
@@ -139,6 +163,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
         next,
         skip,
         maybeStart,
+        welcomePending,
+        beginWelcome,
+        endWelcome,
       }}
     >
       {children}
