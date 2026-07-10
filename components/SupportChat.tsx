@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -31,6 +32,19 @@ export function SupportChat({
   const [draft, setDraft] = useState("");
   const listRef = useRef<FlatList<SupportMessage>>(null);
 
+  // Same keyboard handling as the user↔user chat (app/conversation/[id].tsx):
+  // Reanimated's native keyboard tracker reports the true height on every device
+  // and animates the padding in sync, so the input bar sits flush on top of the
+  // keyboard. The old KeyboardAvoidingView mis-measured under the header on
+  // edge-to-edge Android and left the input (and the send button) covered.
+  const keyboard = useAnimatedKeyboard();
+  const bottomInset = insets.bottom;
+  const keyboardPad = useAnimatedStyle(() => ({
+    // The input bar already carries `insets.bottom` padding; subtract it so the
+    // bar sits flush on the keyboard instead of floating above it.
+    paddingBottom: Math.max(keyboard.height.value - bottomInset, 0),
+  }));
+
   useEffect(() => {
     if (messages.length) {
       const id = setTimeout(() => listRef.current?.scrollToEnd({ animated: true }), 60);
@@ -46,13 +60,7 @@ export function SupportChat({
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      // Android is edge-to-edge (the window doesn't resize for the keyboard),
-      // so shrink this view by the keyboard height to keep the input visible.
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-    >
+    <Animated.View style={[{ flex: 1 }, keyboardPad]}>
       <FlatList
         ref={listRef}
         data={messages}
@@ -129,6 +137,6 @@ export function SupportChat({
           </Pressable>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </Animated.View>
   );
 }
