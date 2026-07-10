@@ -296,6 +296,55 @@ export function ListingCard({
  * A booking/order card. `perspective` controls the counterparty shown:
  * a customer sees the provider; a provider/operator sees the customer.
  */
+type HintTone = "act" | "wait";
+interface BookingHint {
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  tone: HintTone;
+}
+
+/**
+ * A plain-language "what to do next" for a booking, from the current user's
+ * side, so the orders list shows at a glance whose move it is. Mirrors the
+ * next-step logic in app/booking/[id].tsx (the server-enforced state machine).
+ * `tone` is "act" (amber – your move) or "wait" (blue – waiting on the other).
+ */
+export function bookingHint(b: Booking, perspective: "customer" | "provider", t: Translator): BookingHint | null {
+  const isCustomer = perspective === "customer";
+  const isOrder = b.kind === "order";
+  const terminal = b.status === "completed" || b.status === "cancelled" || b.status === "declined";
+  const agreed = b.agreed_price != null;
+  const funded = !!b.is_funded;
+  const providerDone = b.provider_done_at != null;
+  const customerDone = b.customer_done_at != null;
+  const inEscrow = funded && !b.is_paid && !terminal;
+  const canFund = isCustomer && agreed && !funded && !terminal && ["accepted", "scheduled", "in_progress"].includes(b.status);
+  const canConfirmDone =
+    isCustomer && funded && providerDone && !customerDone && !terminal &&
+    (isOrder ? b.status === "accepted" || b.status === "scheduled" : b.status === "in_progress");
+
+  // Completed: nudge a review while the job is fresh.
+  if (b.status === "completed") {
+    return b.has_my_review ? null : { label: t("booking.leaveReview"), icon: "star-outline", tone: "act" };
+  }
+  if (terminal) return null;
+
+  if (isCustomer) {
+    if (b.status === "pending") return { label: t("booking.nextWaitingAccept"), icon: "hourglass-outline", tone: "wait" };
+    if (!agreed) return { label: t("booking.nextAgreePrice"), icon: "pricetag-outline", tone: "act" };
+    if (canFund) return { label: t("booking.nextFund"), icon: "card-outline", tone: "act" };
+    if (canConfirmDone) return { label: t("booking.nextConfirm"), icon: "checkmark-done-outline", tone: "act" };
+    if (inEscrow) return { label: t("booking.nextWaitingWork"), icon: "sync-outline", tone: "wait" };
+    return null;
+  }
+  // provider
+  if (b.status === "pending") return { label: t("booking.nextReviewRequest"), icon: "reader-outline", tone: "act" };
+  if (!agreed) return { label: t("booking.nextAgreePrice"), icon: "pricetag-outline", tone: "act" };
+  if (!funded) return { label: t("booking.nextWaitingPayment"), icon: "hourglass-outline", tone: "wait" };
+  if (providerDone && !customerDone) return { label: t("booking.nextWaitingCustomerConfirm"), icon: "hourglass-outline", tone: "wait" };
+  return { label: t("booking.nextDoWork"), icon: "construct-outline", tone: "act" };
+}
+
 export function BookingCard({
   booking,
   perspective = "customer",
@@ -309,6 +358,7 @@ export function BookingCard({
   const t = useT();
   const counterparty: User | null | undefined = perspective === "customer" ? b.provider : b.customer;
   const price = b.final_price ?? b.quoted_price;
+  const hint = bookingHint(b, perspective, t);
   const title = b.listing?.title ?? (categoryName(b.category?.name, b.category?.slug) || (b.kind === "order" ? t("booking.order") : t("booking.booking")));
   return (
     <Bouncy onPress={onPress}>
@@ -357,6 +407,26 @@ export function BookingCard({
             <Ionicons name="calendar-outline" size={11} color={colors.muted} /> {fmtDateTime(b.scheduled_for)}
           </Text>
         </View>
+
+        {/* Next-action hint: amber = your move, blue = waiting on the other side. */}
+        {hint && (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              backgroundColor: hint.tone === "act" ? colors.amberSoft : colors.blueSoft,
+              borderRadius: radius.md,
+              paddingVertical: 7,
+              paddingHorizontal: 10,
+            }}
+          >
+            <Ionicons name={hint.icon} size={14} color={hint.tone === "act" ? colors.amber : colors.blue} />
+            <Text style={{ flex: 1, fontSize: font.xs, fontWeight: "700", color: hint.tone === "act" ? colors.amber : colors.blue }}>
+              {hint.label}
+            </Text>
+          </View>
+        )}
       </Card>
     </Bouncy>
   );

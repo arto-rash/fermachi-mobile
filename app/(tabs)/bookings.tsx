@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { BookingCard } from "@/components/cards";
+import { BookingCard, bookingHint } from "@/components/cards";
 import { EmptyState, ErrorView, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
@@ -10,7 +10,7 @@ import { qk } from "@/lib/query";
 import { BookingApi } from "@/lib/services";
 import { useInfiniteList } from "@/lib/useInfiniteList";
 import { useTourTarget } from "@/lib/tour";
-import type { BookingStatus } from "@/lib/types";
+import type { Booking, BookingStatus } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
 const STATUS_FILTERS: { key: string; labelKey: string; statuses: BookingStatus[] | null }[] = [
@@ -35,9 +35,16 @@ export default function BookingsScreen() {
   // One filter row only. Each card already says whether you're buying or
   // selling, so the old buy/sell chip row was dropped to keep this screen simple.
   const statusFilter = STATUS_FILTERS.find((f) => f.key === statusKey)!;
-  const items = all.filter(
-    (b) => statusFilter.statuses === null || statusFilter.statuses.includes(b.status),
-  );
+  // Filter by status, then float the orders that need YOUR action to the top
+  // (the amber "act" hint) so the list groups by "what needs me" first.
+  const items = useMemo(() => {
+    const sideOf = (b: Booking): "provider" | "customer" => (b.provider?.id === user?.id ? "provider" : "customer");
+    return all
+      .filter((b) => statusFilter.statuses === null || statusFilter.statuses.includes(b.status))
+      .map((b, i) => ({ b, i, act: bookingHint(b, sideOf(b), t)?.tone === "act" }))
+      .sort((x, y) => (x.act === y.act ? x.i - y.i : x.act ? -1 : 1))
+      .map((x) => x.b);
+  }, [all, statusFilter, user?.id, t]);
 
   // Status/side filtering is client-side, so a selective filter can leave the
   // visible list too short to scroll (and thus never trigger onEndReached).
