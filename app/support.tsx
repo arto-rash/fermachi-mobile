@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { SupportChat } from "@/components/SupportChat";
+import { SupportRateModal } from "@/components/SupportRateModal";
 import { ErrorView, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
@@ -20,14 +21,28 @@ type Tab = "faq" | "chat";
 export default function SupportScreen() {
   const t = useT();
   const qc = useQueryClient();
+  const router = useRouter();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>("faq");
+  const [rateDismissed, setRateDismissed] = useState(false);
 
   const q = useQuery({ queryKey: ["support", "thread"], queryFn: SupportApi.thread, refetchInterval: 20_000 });
   const send = useMutation({
     mutationFn: (vars: { body: string; attachment: string | null }) => SupportApi.send(vars.body, vars.attachment),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["support", "thread"] }),
   });
+  const rate = useMutation({
+    mutationFn: (vars: { rating: number; feedback: string }) => SupportApi.rate(vars.rating, vars.feedback || null),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["support", "thread"] });
+      // Session's over — send the member back home, as requested (#29).
+      router.replace("/");
+    },
+  });
+
+  const resolved = q.data?.status === "resolved";
+  // Pop the rating once the admin closes the session (until rated or dismissed).
+  const showRate = resolved && !q.data?.rating && !rateDismissed;
 
   return (
     <View style={{ flex: 1 }}>
@@ -79,9 +94,18 @@ export default function SupportScreen() {
           currentUserId={user?.id ?? 0}
           onSend={(b, a) => send.mutate({ body: b, attachment: a ?? null })}
           sending={send.isPending}
-          emptyHint={t("support.emptyHint")}
+          disabled={resolved}
+          emptyHint={resolved ? t("support.resolvedBanner") : t("support.emptyHint")}
         />
       )}
+
+      {/* Resolved session → prompt a rating, then route home (#29). */}
+      <SupportRateModal
+        visible={!!showRate}
+        submitting={rate.isPending}
+        onSubmit={(rating, feedback) => rate.mutate({ rating, feedback })}
+        onDismiss={() => setRateDismissed(true)}
+      />
     </View>
   );
 }

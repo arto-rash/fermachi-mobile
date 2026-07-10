@@ -500,6 +500,11 @@ export const SupportApi = {
     const r = await http.post<Envelope<SupportMessage>>("/support/messages", { body, attachment_url });
     return r.data.data;
   },
+  /** Rate a resolved support session (1–5) with optional feedback. */
+  async rate(rating: number, feedback?: string | null) {
+    const r = await http.post<Envelope<SupportThread>>("/support/rate", { rating, feedback });
+    return r.data.data;
+  },
 };
 
 // ---------------------------------------------------------------- Messaging
