@@ -174,11 +174,6 @@ function HeroHeader() {
         overflow: "hidden",
       }}
     >
-      {/* Soft decorative field-circles, same trick the LP hero uses. */}
-      <View style={{ position: "absolute", top: -50, right: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: "rgba(255,255,255,0.07)" }} />
-      <View style={{ position: "absolute", top: 40, right: 60, width: 90, height: 90, borderRadius: 45, backgroundColor: "rgba(255,255,255,0.06)" }} />
-      <View style={{ position: "absolute", bottom: -30, left: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.05)" }} />
-
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
         <Pressable onPress={() => router.push("/(tabs)/profile")} accessibilityRole="button">
           <View style={{ borderWidth: 2, borderColor: "rgba(255,255,255,0.55)", borderRadius: 27, padding: 2 }}>
@@ -333,8 +328,6 @@ function AiBanner({ onPress }: { onPress: () => void }) {
         ...shadow.card,
       }}
     >
-      <View style={{ position: "absolute", top: -34, right: 46, width: 110, height: 110, borderRadius: 55, backgroundColor: "rgba(255,255,255,0.16)" }} />
-      <View style={{ position: "absolute", bottom: -40, left: -20, width: 100, height: 100, borderRadius: 50, backgroundColor: "rgba(255,255,255,0.10)" }} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: font.lg, fontWeight: "800", color: "#33240a" }}>{t("ai.title")}</Text>
         <Text style={{ fontSize: font.sm, color: "#52400f" }}>{t("ai.subtitle")}</Text>

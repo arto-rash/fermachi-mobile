@@ -20,6 +20,7 @@ import type {
   PaymentMethod,
   PriceUnit,
   Review,
+  Sector,
   SupportMessage,
   SupportThread,
   User,
@@ -141,6 +142,8 @@ export interface FarmBody {
   notes?: string | null;
   /** GeoJSON polygon traced on the map; centroid -> latitude/longitude. */
   boundary?: GeoJsonPolygon | null;
+  /** Production sectors picked in the registration wizard. */
+  sector_ids?: number[];
 }
 
 export const FarmApi = {
@@ -167,6 +170,15 @@ export const FarmApi = {
   },
   async remove(id: number) {
     await http.delete(`/farms/${id}`);
+  },
+};
+
+// ---------------------------------------------------------------- Sectors (public)
+export const SectorApi = {
+  /** The production sectors shown as picker cards in the registration wizard. */
+  async list() {
+    const r = await http.get<{ data: Sector[] }>("/sectors");
+    return r.data.data;
   },
 };
 

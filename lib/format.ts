@@ -96,6 +96,48 @@ export function categoryName(name: string | null | undefined, slug: string | nul
   return CATEGORY_NAMES[activeLocale]?.[slug] ?? name;
 }
 
+// Production sectors (registration wizard) — same pattern: az uses the API name,
+// en/ru are mapped by slug.
+const SECTOR_NAMES: Partial<Record<Locale, Record<string, string>>> = {
+  en: {
+    "crop-production": "Field crops",
+    horticulture: "Vegetables",
+    orchard: "Fruit & orchard",
+    viticulture: "Vineyards",
+    greenhouse: "Greenhouse",
+    floriculture: "Flowers & nursery",
+    livestock: "Livestock",
+    dairy: "Dairy",
+    poultry: "Poultry",
+    swine: "Swine",
+    aquaculture: "Aquaculture",
+    apiculture: "Beekeeping",
+    forestry: "Forestry",
+  },
+  ru: {
+    "crop-production": "Полевые культуры",
+    horticulture: "Овощеводство",
+    orchard: "Садоводство",
+    viticulture: "Виноградарство",
+    greenhouse: "Теплицы",
+    floriculture: "Цветоводство",
+    livestock: "Животноводство",
+    dairy: "Молочное",
+    poultry: "Птицеводство",
+    swine: "Свиноводство",
+    aquaculture: "Аквакультура",
+    apiculture: "Пчеловодство",
+    forestry: "Лесное хозяйство",
+  },
+};
+
+/** Localize a sector name (stored in Azerbaijani) by its stable slug. */
+export function sectorName(name: string | null | undefined, slug: string | null | undefined): string {
+  if (!name) return "";
+  if (!slug) return name;
+  return SECTOR_NAMES[activeLocale]?.[slug] ?? name;
+}
+
 export function fmtMoney(
   amount: number | null | undefined,
   currency: string | null | undefined = DEFAULT_CURRENCY,

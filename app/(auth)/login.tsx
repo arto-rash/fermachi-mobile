@@ -42,8 +42,6 @@ export function AuthHero({ subtitle }: { subtitle: string }) {
         overflow: "hidden",
       }}
     >
-      <View style={{ position: "absolute", top: -50, right: -40, width: 170, height: 170, borderRadius: 85, backgroundColor: "rgba(255,255,255,0.07)" }} />
-      <View style={{ position: "absolute", bottom: -30, left: -30, width: 120, height: 120, borderRadius: 60, backgroundColor: "rgba(255,255,255,0.05)" }} />
       {/* Reversed (cream) mark so all tiles read on the green hero. */}
       <LogoMark size={52} reversed />
       <Text style={{ marginTop: spacing.md, fontSize: font.xxl, fontWeight: "800", color: "#fff", letterSpacing: -0.4 }}>
