@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AiPaywallModal } from "@/components/AiPaywallModal";
 import { LoadingView } from "@/components/ui";
 import { ApiError } from "@/lib/api";
+import { resolveAiLink } from "@/lib/aiLinks";
 import { useAuth } from "@/lib/auth";
 import { dayKey, fmtDate, fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -411,6 +412,15 @@ function UserBubble({ content, attachment, createdAt }: { content: string; attac
 }
 
 function AssistantBubble({ content, createdAt }: { content: string; createdAt?: string }) {
+  const router = useRouter();
+  // In-app links the AI emits (fermachi: tokens) route inside the app; anything
+  // else falls through to the default handler (opens in the browser). #F1/#F2.
+  const onLinkPress = (url: string) => {
+    const target = resolveAiLink(url);
+    if (!target) return true;
+    router.push(target as never);
+    return false;
+  };
   return (
     <View style={{ flexDirection: "row", justifyContent: "flex-start", gap: spacing.sm, alignItems: "flex-start" }}>
       <View style={styles_botAvatar}>
@@ -428,7 +438,7 @@ function AssistantBubble({ content, createdAt }: { content: string; createdAt?: 
           paddingHorizontal: 13,
         }}
       >
-        <Markdown style={markdownStyles}>{content}</Markdown>
+        <Markdown style={markdownStyles} onLinkPress={onLinkPress}>{content}</Markdown>
         {createdAt && (
           <Text style={{ fontSize: 10, color: colors.mutedSoft, marginTop: 1, marginBottom: 4, alignSelf: "flex-end" }}>
             {fmtTime(createdAt)}
@@ -668,7 +678,7 @@ const markdownStyles = {
   bullet_list: { marginTop: 2, marginBottom: 2 },
   ordered_list: { marginTop: 2, marginBottom: 2 },
   list_item: { marginVertical: 1 },
-  link: { color: colors.primary },
+  link: { color: colors.primary, fontWeight: "600" as const, textDecorationLine: "underline" as const },
   code_inline: {
     backgroundColor: colors.borderSoft,
     color: colors.foreground,
