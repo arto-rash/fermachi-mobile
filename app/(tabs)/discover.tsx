@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
 import { ListingGridCard } from "@/components/cards";
 import { EmptyState, ErrorView, Field, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -83,12 +83,7 @@ export default function DiscoverScreen() {
             autoCapitalize="none"
           />
         </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0, flexShrink: 0 }}
-          contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
-        >
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
           {TYPES.map((ty) => (
             <Chip
               key={ty.labelKey}
@@ -107,21 +102,16 @@ export default function DiscoverScreen() {
               onPress={() => setNearMe((v) => !v)}
             />
           )}
-        </ScrollView>
+        </View>
         {/* Category chips only appear once a type is picked — the default view
             stays clean (search + four big type chips) for first-time users. */}
         {type !== null && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ flexGrow: 0, flexShrink: 0 }}
-            contentContainerStyle={{ gap: spacing.sm, alignItems: "center" }}
-          >
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
             <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
             {categories.data?.map((c: Category) => (
               <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
             ))}
-          </ScrollView>
+          </View>
         )}
       </View>
 

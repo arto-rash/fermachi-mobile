@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, View } from "react-native";
+import { Alert, ScrollView, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MapPicker, type PointResult, type PolygonResult } from "@/components/MapPicker";
+import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Button, Field, Muted } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { DEFAULT_CENTER, getCurrentLocation, type LngLat, reverseGeocodeRegion } from "@/lib/geo";
@@ -24,6 +25,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
   const insets = useSafeAreaInsets();
   const editing = farm != null;
 
+  const [step, setStep] = useState(1);
   const [name, setName] = useState(farm?.name ?? "");
   const [crop, setCrop] = useState(farm?.primary_crop ?? "");
   const [soil, setSoil] = useState(farm?.soil_type ?? "");
@@ -168,131 +170,185 @@ export function FarmForm({ farm }: { farm?: Farm }) {
     ]);
   }
 
-  function submit() {
-    setErrors({});
-    const next: Record<string, string> = {};
-    if (!name.trim()) next.name = t("common.required");
+  function validateLocation(): Record<string, string> {
+    const e: Record<string, string> = {};
+    if (!name.trim()) e.name = t("common.required");
     if (drawing) {
-      if (!poly && !keepExistingBoundary) next.boundary = t("farms.drawBoundaryFirst");
+      if (!poly && !keepExistingBoundary) e.boundary = t("farms.drawBoundaryFirst");
     } else if (!point) {
-      next.location = t("farms.pickLocationFirst");
+      e.location = t("farms.pickLocationFirst");
     }
-    if (Object.keys(next).length) return setErrors(next);
+    return e;
+  }
+
+  function goNext() {
+    setErrors({});
+    if (step === 1) {
+      const e = validateLocation();
+      if (Object.keys(e).length) return setErrors(e);
+      return setStep(2);
+    }
+    if (step === 2) return setStep(3);
+    // Final submit — re-check the location step in case of an edit-mode jump.
+    const e = validateLocation();
+    if (Object.keys(e).length) {
+      setStep(1);
+      return setErrors(e);
+    }
     mutation.mutate();
   }
 
+  function goBack() {
+    setErrors({});
+    setStep((s) => Math.max(1, s - 1));
+  }
+
+  // Human-readable location summary for the confirm step.
+  const locationSummary = drawing
+    ? poly
+      ? `${poly.areaHectares.toFixed(2)} ${t("common.ha")}`
+      : keepExistingBoundary
+        ? t("farms.boundary")
+        : "–"
+    : point
+      ? `${point.lat.toFixed(4)}, ${point.lng.toFixed(4)}`
+      : "–";
+
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={{ flex: 1 }}>
+      <StepDots step={step} total={3} onJump={editing ? setStep : undefined} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}
+        contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!mapActive}
+        automaticallyAdjustKeyboardInsets
       >
-        <Field label={t("farms.farmName")} placeholder={t("farms.farmNamePlaceholder")} value={name} onChangeText={setName} error={errors.name} required />
+        {step === 1 && (
+          <StepPane key="s1">
+            <StepTitle>{t("farms.stepLocationTitle")}</StepTitle>
+            <Field label={t("farms.farmName")} placeholder={t("farms.farmNamePlaceholder")} value={name} onChangeText={setName} error={errors.name} required />
 
-        {/* Location: point by default, polygon when "draw boundary" is on. */}
-        <View style={{ gap: spacing.sm }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
-              {drawing ? t("farms.boundary") : t("common.location")}
-            </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <Text style={{ fontSize: font.sm, color: colors.muted }}>{t("farms.drawFieldBoundary")}</Text>
-              <Switch
-                value={drawing}
-                onValueChange={setDrawing}
-                trackColor={{ true: colors.primary, false: colors.border }}
-              />
+            {/* Location: point by default, polygon when "draw boundary" is on. */}
+            <View style={{ gap: spacing.sm }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
+                  {drawing ? t("farms.boundary") : t("common.location")}
+                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                  <Text style={{ fontSize: font.sm, color: colors.muted }}>{t("farms.drawFieldBoundary")}</Text>
+                  <Switch
+                    value={drawing}
+                    onValueChange={setDrawing}
+                    trackColor={{ true: colors.primary, false: colors.border }}
+                  />
+                </View>
+              </View>
+
+              <Muted>{drawing ? t("farms.boundaryHint") : t("farms.pointHint")}</Muted>
+
+              {!locating && !editing && !point && <Muted>{t("farms.locationUnavailable")}</Muted>}
+
+              {drawing ? (
+                <MapPicker
+                  mode="polygon"
+                  center={center}
+                  initialBoundary={farm?.boundary ?? null}
+                  onChange={setPoly}
+                  onInteractingChange={setMapActive}
+                  style={{ height: 340 }}
+                />
+              ) : (
+                <MapPicker
+                  mode="point"
+                  center={center}
+                  initialPoint={point}
+                  onChange={setPoint}
+                  onInteractingChange={setMapActive}
+                  style={{ height: 340 }}
+                />
+              )}
+
+              {drawing && poly ? (
+                <Muted>
+                  {t("farms.drawnArea")}: {poly.areaHectares.toFixed(2)} {t("common.ha")} · {t("farms.coordinates")}: {poly.centroid[1].toFixed(4)}, {poly.centroid[0].toFixed(4)}
+                </Muted>
+              ) : !drawing && point ? (
+                <Muted>
+                  {t("map.locationSelected")}: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}
+                </Muted>
+              ) : null}
+
+              {region && (
+                <Muted>
+                  {t("farms.region")}: {region}
+                </Muted>
+              )}
+              {(errors.boundary || errors.location) && (
+                <Text style={{ fontSize: font.xs, color: colors.danger }}>{errors.boundary || errors.location}</Text>
+              )}
             </View>
-          </View>
-
-          <Muted>{drawing ? t("farms.boundaryHint") : t("farms.pointHint")}</Muted>
-
-          {!locating && !editing && !point && <Muted>{t("farms.locationUnavailable")}</Muted>}
-
-          {drawing ? (
-            <MapPicker
-              mode="polygon"
-              center={center}
-              initialBoundary={farm?.boundary ?? null}
-              onChange={setPoly}
-              onInteractingChange={setMapActive}
-              style={{ height: 340 }}
-            />
-          ) : (
-            <MapPicker
-              mode="point"
-              center={center}
-              initialPoint={point}
-              onChange={setPoint}
-              onInteractingChange={setMapActive}
-              style={{ height: 340 }}
-            />
-          )}
-
-          {drawing && poly ? (
-            <Muted>
-              {t("farms.drawnArea")}: {poly.areaHectares.toFixed(2)} {t("common.ha")} · {t("farms.coordinates")}: {poly.centroid[1].toFixed(4)}, {poly.centroid[0].toFixed(4)}
-            </Muted>
-          ) : !drawing && point ? (
-            <Muted>
-              {t("map.locationSelected")}: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}
-            </Muted>
-          ) : null}
-
-          {region && (
-            <Muted>
-              {t("farms.region")}: {region}
-            </Muted>
-          )}
-          {(errors.boundary || errors.location) && (
-            <Text style={{ fontSize: font.xs, color: colors.danger }}>{errors.boundary || errors.location}</Text>
-          )}
-        </View>
-
-        {/* Manual size only when no boundary is drawn – and it's optional. */}
-        {!drawing && (
-          <Field
-            label={`${t("farms.sizeHectares")} ${t("common.optional")}`}
-            placeholder={t("farms.sizePlaceholder")}
-            keyboardType="decimal-pad"
-            value={size}
-            onChangeText={setSize}
-            error={errors.size_hectares}
-          />
+          </StepPane>
         )}
 
-        <Field label={t("farms.primaryCrop")} placeholder={t("farms.cropPlaceholder")} value={crop} onChangeText={setCrop} error={errors.primary_crop} />
-        <Field label={t("farms.soilType")} placeholder={t("farms.soilTypePlaceholder")} value={soil} onChangeText={setSoil} error={errors.soil_type} />
-        <Field
-          label={t("farms.notes")}
-          placeholder={t("farms.notesPlaceholder")}
-          value={notes}
-          onChangeText={setNotes}
-          error={errors.notes}
-          multiline
-          style={{ minHeight: 80, textAlignVertical: "top" }}
-        />
+        {step === 2 && (
+          <StepPane key="s2">
+            <StepTitle>{t("farms.stepDetailsTitle")}</StepTitle>
+            {/* Manual size only when no boundary is drawn – and it's optional. */}
+            {!drawing && (
+              <Field
+                label={`${t("farms.sizeHectares")} ${t("common.optional")}`}
+                placeholder={t("farms.sizePlaceholder")}
+                keyboardType="decimal-pad"
+                value={size}
+                onChangeText={setSize}
+                error={errors.size_hectares}
+              />
+            )}
+            <Field label={t("farms.primaryCrop")} placeholder={t("farms.cropPlaceholder")} value={crop} onChangeText={setCrop} error={errors.primary_crop} />
+            <Field label={t("farms.soilType")} placeholder={t("farms.soilTypePlaceholder")} value={soil} onChangeText={setSoil} error={errors.soil_type} />
+            <Field
+              label={t("farms.notes")}
+              placeholder={t("farms.notesPlaceholder")}
+              value={notes}
+              onChangeText={setNotes}
+              error={errors.notes}
+              multiline
+              style={{ minHeight: 80, textAlignVertical: "top" }}
+            />
+          </StepPane>
+        )}
 
-        <Button
-          title={editing ? t("farms.saveChanges") : t("farms.saveFarm")}
-          icon="checkmark"
-          full
-          loading={mutation.isPending}
-          onPress={submit}
-        />
+        {step === 3 && (
+          <StepPane key="s3">
+            <StepTitle>{t("book.stepConfirm")}</StepTitle>
+            <View style={{ backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: spacing.md, gap: 2 }}>
+              <SummaryRow icon="leaf" label={t("farms.farmName")} value={name || "–"} />
+              <SummaryRow icon="location" label={t("common.location")} value={locationSummary} />
+              {region ? <SummaryRow icon="map" label={t("farms.region")} value={region} /> : null}
+              {crop.trim() ? <SummaryRow icon="nutrition" label={t("farms.primaryCrop")} value={crop.trim()} /> : null}
+            </View>
 
-        {editing && (
-          <Button
-            title={t("farms.deleteFarm")}
-            icon="trash-outline"
-            variant="danger"
-            full
-            loading={deleteMutation.isPending}
-            onPress={confirmDelete}
-          />
+            {editing && (
+              <Button
+                title={t("farms.deleteFarm")}
+                icon="trash-outline"
+                variant="danger"
+                full
+                loading={deleteMutation.isPending}
+                onPress={confirmDelete}
+              />
+            )}
+          </StepPane>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+
+      <WizardBar
+        onBack={step > 1 ? goBack : undefined}
+        nextLabel={step < 3 ? t("common.continue") : editing ? t("farms.saveChanges") : t("farms.saveFarm")}
+        nextIcon={step < 3 ? "arrow-forward" : "checkmark"}
+        nextLoading={mutation.isPending}
+        onNext={goNext}
+      />
+    </View>
   );
 }

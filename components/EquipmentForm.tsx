@@ -1,9 +1,10 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Badge, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { categoryName } from "@/lib/format";
@@ -11,7 +12,7 @@ import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, EquipmentApi } from "@/lib/services";
 import type { Category } from "@/lib/types";
-import { colors, font, radius, spacing } from "@/theme";
+import { colors, font, radius, shadow, spacing } from "@/theme";
 
 type TypeChoice = number | "other" | null;
 
@@ -29,13 +30,27 @@ const EQUIPMENT_FUNCTION_SLUGS: Record<string, string[]> = {
   irrigation: [],
 };
 
+/** A friendly icon per equipment type (categories aren't seeded with icons). */
+const TYPE_ICONS: Record<string, keyof typeof MaterialCommunityIcons.glyphMap> = {
+  tractor: "tractor",
+  harvester: "tractor-variant",
+  drone: "quadcopter",
+  "sprayer-rig": "spray",
+  irrigation: "water",
+};
+const OTHER_ICON: keyof typeof MaterialCommunityIcons.glyphMap = "dots-horizontal";
+
+function iconFor(c: Category): keyof typeof MaterialCommunityIcons.glyphMap {
+  return (c.icon as keyof typeof MaterialCommunityIcons.glyphMap) ?? TYPE_ICONS[c.slug] ?? "cog";
+}
+
 /** Allowed function slugs for a type, or null when any service is allowed. */
 function allowedFunctionsFor(typeSlug: string | null): string[] | null {
   if (!typeSlug || typeSlug === "other") return null;
   return EQUIPMENT_FUNCTION_SLUGS[typeSlug] ?? null;
 }
 
-/** Create/edit a piece of machinery. Pass `id` to edit an existing one. */
+/** Create/edit a piece of machinery — a step-by-step wizard. Pass `id` to edit. */
 export function EquipmentForm({ id }: { id?: number }) {
   const router = useRouter();
   const t = useT();
@@ -53,6 +68,7 @@ export function EquipmentForm({ id }: { id?: number }) {
     enabled: isEdit,
   });
 
+  const [step, setStep] = useState(1);
   const [typeChoice, setTypeChoice] = useState<TypeChoice>(null);
   const [typeOther, setTypeOther] = useState("");
   const [name, setName] = useState("");
@@ -95,7 +111,10 @@ export function EquipmentForm({ id }: { id?: number }) {
         const mapped: Record<string, string> = {};
         for (const [k, v] of Object.entries(e.errors)) mapped[k] = v[0];
         setErrors(mapped);
+        // Bounce back to the field's step so the error is visible.
+        if (mapped.name) setStep(2);
       } else {
+        setStep(2);
         setErrors({ name: e instanceof Error ? e.message : t("equipment.saveFailed") });
       }
     },
@@ -116,30 +135,20 @@ export function EquipmentForm({ id }: { id?: number }) {
     ]);
   }
 
-  function submit() {
-    setErrors({});
-    if (!name.trim()) return setErrors({ name: t("equipment.nameRequired") });
-    save.mutate();
-  }
-
   function toggleFn(cid: number) {
     setFnIds((prev) => (prev.includes(cid) ? prev.filter((x) => x !== cid) : [...prev, cid]));
   }
 
   // Functions the currently-selected type can perform.
+  const selectedType = typeof typeChoice === "number" ? types.data?.find((c) => c.id === typeChoice) : undefined;
   const selectedTypeSlug =
-    typeof typeChoice === "number"
-      ? (types.data?.find((c) => c.id === typeChoice)?.slug ?? null)
-      : typeChoice === "other"
-        ? "other"
-        : null;
+    typeof typeChoice === "number" ? (selectedType?.slug ?? null) : typeChoice === "other" ? "other" : null;
   const allowedSlugs = allowedFunctionsFor(selectedTypeSlug);
-  const visibleFunctions = (functions.data ?? []).filter(
-    (c) => !allowedSlugs || allowedSlugs.includes(c.slug),
-  );
+  const visibleFunctions = (functions.data ?? []).filter((c) => !allowedSlugs || allowedSlugs.includes(c.slug));
 
   function pickType(choice: TypeChoice) {
     setTypeChoice(choice);
+    setErrors({});
     // Drop any selected functions the new type can't perform.
     const slug =
       typeof choice === "number"
@@ -150,125 +159,234 @@ export function EquipmentForm({ id }: { id?: number }) {
     const allowed = allowedFunctionsFor(slug);
     if (allowed) {
       setFnIds((prev) =>
-        prev.filter((id) => {
-          const s = functions.data?.find((c) => c.id === id)?.slug;
+        prev.filter((fid) => {
+          const s = functions.data?.find((c) => c.id === fid)?.slug;
           return s != null && allowed.includes(s);
         }),
       );
     }
+    // Tapping a card moves straight to the details step (but "Other" waits so the
+    // free-text name can be filled in place first).
+    if (choice !== "other") setStep(2);
   }
+
+  function next() {
+    setErrors({});
+    if (step === 1) {
+      if (typeChoice == null) return setErrors({ type: t("equipment.pickType") });
+      if (typeChoice === "other" && !typeOther.trim()) return setErrors({ type_other: t("common.required") });
+      return setStep(2);
+    }
+    if (step === 2) {
+      if (!name.trim()) return setErrors({ name: t("equipment.nameRequired") });
+      return setStep(3);
+    }
+    // Final submit — re-check the earlier steps in case of jumps.
+    if (typeChoice == null) {
+      setStep(1);
+      return setErrors({ type: t("equipment.pickType") });
+    }
+    if (!name.trim()) {
+      setStep(2);
+      return setErrors({ name: t("equipment.nameRequired") });
+    }
+    save.mutate();
+  }
+
+  function back() {
+    setErrors({});
+    setStep((s) => Math.max(1, s - 1));
+  }
+
+  const typeSummary =
+    typeChoice === "other" ? typeOther.trim() || t("equipment.typeOther") : selectedType ? categoryName(selectedType.name, selectedType.slug) : "–";
 
   if (isEdit && existing.isLoading) return <LoadingView />;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <View style={{ flex: 1 }}>
+      <StepDots step={step} total={3} onJump={isEdit ? setStep : undefined} />
       <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, paddingBottom: insets.bottom + spacing.xl, gap: spacing.lg }}
+        contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
-        {/* Type */}
-        <View style={{ gap: spacing.sm }}>
-          <SectionHeader>{t("equipment.typeLabel")}</SectionHeader>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-            {(types.data ?? []).map((c: Category) => (
-              <Chip
-                key={c.id}
-                label={categoryName(c.name, c.slug)}
-                active={typeChoice === c.id}
-                onPress={() => pickType(c.id)}
-              />
-            ))}
-            <Chip label={t("equipment.typeOther")} active={typeChoice === "other"} onPress={() => pickType("other")} />
-          </View>
-          {typeChoice === "other" && (
-            <Field
-              label={t("equipment.otherTypeLabel")}
-              placeholder={t("equipment.otherTypePlaceholder")}
-              value={typeOther}
-              onChangeText={setTypeOther}
-            />
-          )}
-        </View>
-
-        {/* Identity */}
-        <Card style={{ gap: spacing.md }}>
-          <SectionHeader>{t("equipment.title")}</SectionHeader>
-          <Field
-            label={t("equipment.nameLabel")}
-            placeholder={t("equipment.namePlaceholder")}
-            value={name}
-            onChangeText={setName}
-            error={errors.name}
-            required
-          />
-          <Field
-            label={t("equipment.serialLabel")}
-            placeholder={t("equipment.serialPlaceholder")}
-            value={serial}
-            onChangeText={setSerial}
-            autoCapitalize="characters"
-          />
-          <Field
-            label={t("equipment.notesLabel")}
-            placeholder={t("equipment.notesPlaceholder")}
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            style={{ minHeight: 60, textAlignVertical: "top" }}
-          />
-        </Card>
-
-        {/* Functions – only those the selected type can perform. */}
-        {visibleFunctions.length > 0 && (
-          <View style={{ gap: spacing.sm }}>
-            <SectionHeader>{t("equipment.functionsLabel")}</SectionHeader>
-            <Muted>{t("equipment.functionsHint")}</Muted>
+        {step === 1 && (
+          <StepPane key="s1">
+            <StepTitle>{t("equipment.typeStepTitle")}</StepTitle>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-              {visibleFunctions.map((c: Category) => (
-                <Chip
+              {(types.data ?? []).map((c: Category) => (
+                <TypeCard
                   key={c.id}
                   label={categoryName(c.name, c.slug)}
-                  active={fnIds.includes(c.id)}
-                  onPress={() => toggleFn(c.id)}
+                  icon={iconFor(c)}
+                  active={typeChoice === c.id}
+                  onPress={() => pickType(c.id)}
                 />
               ))}
+              <TypeCard
+                label={t("equipment.typeOther")}
+                icon={OTHER_ICON}
+                active={typeChoice === "other"}
+                onPress={() => pickType("other")}
+              />
             </View>
-          </View>
+            {typeChoice === "other" && (
+              <Field
+                label={t("equipment.otherTypeLabel")}
+                placeholder={t("equipment.otherTypePlaceholder")}
+                value={typeOther}
+                onChangeText={setTypeOther}
+                error={errors.type_other}
+                autoFocus
+              />
+            )}
+            {errors.type && <Text style={{ color: colors.danger, fontSize: font.xs }}>{errors.type}</Text>}
+          </StepPane>
         )}
 
-        {/* GPS – coming soon */}
-        <Card style={{ gap: spacing.sm }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
-              <Ionicons name="navigate-circle-outline" size={18} color={colors.primary} />
-              <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>
-                {t("equipment.trackingLabel")}
-              </Text>
-            </View>
-            <Badge label={t("equipment.trackingComingSoon")} tone="amber" />
-          </View>
-          <Muted>{t("equipment.trackingNote")}</Muted>
-        </Card>
+        {step === 2 && (
+          <StepPane key="s2">
+            <StepTitle>{t("equipment.detailsStepTitle")}</StepTitle>
+            <Card style={{ gap: spacing.md }}>
+              <Field
+                label={t("equipment.nameLabel")}
+                placeholder={t("equipment.namePlaceholder")}
+                value={name}
+                onChangeText={setName}
+                error={errors.name}
+                required
+              />
+              <Field
+                label={t("equipment.serialLabel")}
+                placeholder={t("equipment.serialPlaceholder")}
+                value={serial}
+                onChangeText={setSerial}
+                autoCapitalize="characters"
+              />
+              <Field
+                label={t("equipment.notesLabel")}
+                placeholder={t("equipment.notesPlaceholder")}
+                value={notes}
+                onChangeText={setNotes}
+                multiline
+                style={{ minHeight: 60, textAlignVertical: "top" }}
+              />
+            </Card>
 
-        <Button
-          title={t("equipment.save")}
-          icon="checkmark"
-          full
-          loading={save.isPending}
-          onPress={submit}
-        />
-        {isEdit && (
-          <Button
-            title={t("equipment.remove")}
-            icon="trash-outline"
-            variant="danger"
-            full
-            loading={remove.isPending}
-            onPress={confirmDelete}
-          />
+            {/* Functions – only those the selected type can perform. */}
+            {visibleFunctions.length > 0 && (
+              <View style={{ gap: spacing.sm }}>
+                <SectionHeader>{t("equipment.functionsLabel")}</SectionHeader>
+                <Muted>{t("equipment.functionsHint")}</Muted>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                  {visibleFunctions.map((c: Category) => (
+                    <Chip
+                      key={c.id}
+                      label={categoryName(c.name, c.slug)}
+                      active={fnIds.includes(c.id)}
+                      onPress={() => toggleFn(c.id)}
+                    />
+                  ))}
+                </View>
+              </View>
+            )}
+          </StepPane>
+        )}
+
+        {step === 3 && (
+          <StepPane key="s3">
+            <StepTitle>{t("book.stepConfirm")}</StepTitle>
+            <Card style={{ gap: 2 }}>
+              <SummaryRow icon="construct" label={t("equipment.typeLabel")} value={typeSummary} />
+              <SummaryRow icon="pricetag" label={t("equipment.nameLabel")} value={name || "–"} />
+              {fnIds.length > 0 && (
+                <SummaryRow icon="build" label={t("equipment.functionsLabel")} value={t("equipment.functionsCount", { count: fnIds.length })} />
+              )}
+              {serial.trim() ? <SummaryRow icon="barcode" label={t("equipment.serialLabel")} value={serial.trim()} /> : null}
+            </Card>
+
+            {/* GPS – coming soon */}
+            <Card style={{ gap: spacing.sm }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+                  <Ionicons name="navigate-circle-outline" size={18} color={colors.primary} />
+                  <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>
+                    {t("equipment.trackingLabel")}
+                  </Text>
+                </View>
+                <Badge label={t("equipment.trackingComingSoon")} tone="amber" />
+              </View>
+              <Muted>{t("equipment.trackingNote")}</Muted>
+            </Card>
+
+            {isEdit && (
+              <Button
+                title={t("equipment.remove")}
+                icon="trash-outline"
+                variant="danger"
+                full
+                loading={remove.isPending}
+                onPress={confirmDelete}
+              />
+            )}
+          </StepPane>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+
+      <WizardBar
+        onBack={step > 1 ? back : undefined}
+        nextLabel={step < 3 ? t("common.continue") : t("equipment.save")}
+        nextIcon={step < 3 ? "arrow-forward" : "checkmark"}
+        nextDisabled={step === 1 && typeChoice == null}
+        nextLoading={save.isPending}
+        onNext={next}
+      />
+    </View>
+  );
+}
+
+/** Illustrated type card (same visual language as the register sector picker). */
+function TypeCard({
+  label,
+  icon,
+  active,
+  onPress,
+}: {
+  label: string;
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={{
+        flexGrow: 1,
+        flexBasis: "46%",
+        backgroundColor: colors.card,
+        borderWidth: 2,
+        borderColor: active ? colors.primary : colors.border,
+        borderRadius: radius.xl,
+        paddingVertical: spacing.lg,
+        paddingHorizontal: spacing.md,
+        alignItems: "center",
+        gap: spacing.sm,
+        ...(active ? shadow.card : null),
+      }}
+    >
+      {active && (
+        <View style={{ position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name="checkmark" size={14} color="#fff" />
+        </View>
+      )}
+      <View style={{ width: 54, height: 54, borderRadius: 27, backgroundColor: active ? colors.primary : colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
+        <MaterialCommunityIcons name={icon} size={28} color={active ? "#fff" : colors.primary} />
+      </View>
+      <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground, textAlign: "center" }} numberOfLines={2}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
