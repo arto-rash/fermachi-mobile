@@ -168,10 +168,6 @@ export default function LoginScreen() {
               ))}
             </View>
           </Animated.View>
-
-          <Body style={{ textAlign: "center", color: colors.mutedSoft, fontSize: font.xs }}>
-            {t("auth.apiHint")}
-          </Body>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

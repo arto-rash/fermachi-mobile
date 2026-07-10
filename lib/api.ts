@@ -110,10 +110,16 @@ export class ApiError extends Error {
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 let onEmailUnverified: (() => void) | null = null;
+let apiLocale = "az";
 
 /** Called by the auth layer once a token is loaded/issued/cleared. */
 export function setAuthToken(token: string | null) {
   authToken = token;
+}
+
+/** App language sent as X-Locale so the API localizes login/validation errors. */
+export function setApiLocale(locale: string) {
+  apiLocale = locale;
 }
 
 /** Current bearer token (for non-axios requests like the fetch-based uploader). */
@@ -150,6 +156,7 @@ http.interceptors.request.use((config) => {
   if (authToken) {
     config.headers.Authorization = `Bearer ${authToken}`;
   }
+  config.headers["X-Locale"] = apiLocale;
   return config;
 });
 

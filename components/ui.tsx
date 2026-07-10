@@ -129,7 +129,9 @@ interface FieldProps extends TextInputProps {
   hint?: string;
   required?: boolean;
 }
-export function Field({ label, error, hint, required, style, ...rest }: FieldProps) {
+export function Field({ label, error, hint, required, style, secureTextEntry, ...rest }: FieldProps) {
+  const [reveal, setReveal] = React.useState(false);
+  const isPassword = !!secureTextEntry;
   return (
     <View style={{ gap: 6 }}>
       {label && (
@@ -138,11 +140,28 @@ export function Field({ label, error, hint, required, style, ...rest }: FieldPro
           {required && <Text style={{ color: colors.danger }}> *</Text>}
         </Text>
       )}
-      <TextInput
-        placeholderTextColor={colors.mutedSoft}
-        style={[styles.input, error ? { borderColor: colors.danger } : null, style]}
-        {...rest}
-      />
+      <View style={{ justifyContent: "center" }}>
+        <TextInput
+          placeholderTextColor={colors.mutedSoft}
+          secureTextEntry={isPassword && !reveal}
+          style={[
+            styles.input,
+            error ? { borderColor: colors.danger } : null,
+            isPassword ? { paddingRight: 46 } : null,
+            style,
+          ]}
+          {...rest}
+        />
+        {isPassword && (
+          <Pressable
+            onPress={() => setReveal((v) => !v)}
+            hitSlop={8}
+            style={{ position: "absolute", right: 12, top: 0, bottom: 0, justifyContent: "center" }}
+          >
+            <Ionicons name={reveal ? "eye-off-outline" : "eye-outline"} size={20} color={colors.muted} />
+          </Pressable>
+        )}
+      </View>
       {hint && !error && <Text style={styles.hint}>{hint}</Text>}
       {error && <Text style={styles.errorText}>{error}</Text>}
     </View>

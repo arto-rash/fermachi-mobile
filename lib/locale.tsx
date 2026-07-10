@@ -7,6 +7,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { setApiLocale } from "./api";
 import { setFormatLocale } from "./format";
 import { DEFAULT_LOCALE, dict, type Dict, type Locale, LOCALES } from "./i18n";
 
@@ -61,9 +62,10 @@ export function makeTranslator(locale: Locale): Translator {
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
 
-  // Keep the non-hook formatters in sync with the active locale.
+  // Keep the non-hook formatters + API header in sync with the active locale.
   useEffect(() => {
     setFormatLocale(locale);
+    setApiLocale(locale);
   }, [locale]);
 
   // Bootstrap: load a stored locale, defaulting to az.

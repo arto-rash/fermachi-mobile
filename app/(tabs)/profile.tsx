@@ -8,7 +8,7 @@ import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { Body, Button, Card, Muted, SectionHeader, Stars } from "@/components/ui";
-import { API_BASE, WEB_BASE } from "@/lib/api";
+import { WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { UploadApi } from "@/lib/services";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
@@ -206,14 +206,6 @@ export default function ProfileScreen() {
             <View style={{ width: "48%" }}><Button title="🍒 Cherries" variant="outline" size="sm" full onPress={() => setDemo("cherries")} /></View>
             <View style={{ width: "100%" }}><Button title="🎲 Random" variant="outline" size="sm" full onPress={() => setDemo("random")} /></View>
           </View>
-        </Card>
-      )}
-
-      {isAdmin && (
-        <Card style={{ gap: spacing.sm }}>
-          <SectionHeader>{t("profile.connection")}</SectionHeader>
-          <Body style={{ color: colors.muted, fontSize: font.sm }}>{t("profile.apiEndpoint")}</Body>
-          <Text style={{ fontFamily: "monospace", fontSize: font.xs, color: colors.foreground }}>{API_BASE}</Text>
         </Card>
       )}
 

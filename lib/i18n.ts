@@ -18,7 +18,7 @@ export const LOCALE_LABEL: Record<Locale, string> = {
 // ---------------------------------------------------------------- az (source)
 const az = {
   onboarding: {
-    skip: "Keç",
+    skip: "Ötür",
     next: "Növbəti",
     getStarted: "Başlayaq",
     s1Title: "Bir hesab, bütün bazar",
@@ -32,7 +32,7 @@ const az = {
   },
   tour: {
     welcomeTitle: "Gəlin tanış olaq",
-    welcomeBody: "Tətbiqin əsas bölmələrini birlikdə gəzək. İstənilən vaxt 'Keç' ilə dayandıra bilərsən.",
+    welcomeBody: "Tətbiqin əsas bölmələrini birlikdə gəzək. İstənilən vaxt 'Ötür' ilə dayandıra bilərsən.",
     servicesTitle: "Xidmətlər",
     servicesBody: "Ən çox lazım olanlar bir yerdə: texnika, xidmət, məhsul və satış.",
     aiTitle: "FermachiAI köməkçi",
@@ -48,7 +48,7 @@ const az = {
     doneTitle: "Hazırdır",
     doneBody: "Hamısı budur. Turu istənilən vaxt Profildən yenidən başlada bilərsən.",
     next: "Növbəti",
-    skip: "Keç",
+    skip: "Ötür",
     done: "Bitir",
     replay: "Tətbiq turunu yenidən göstər",
     demoReplay: "İlk açılış təqdimatına bax",

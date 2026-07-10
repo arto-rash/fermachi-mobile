@@ -274,20 +274,22 @@ export function relative(iso: string | null | undefined): string {
   return fmt(days, u.d);
 }
 
+/**
+ * Azerbaijani-aware uppercase: "sil" -> "SİL" (dotted İ), "ışıq" -> "IŞIQ".
+ * Plain toUpperCase() would wrongly give "SIL". Use for human-facing text.
+ */
+export function azUpper(s: string): string {
+  return s.toLocaleUpperCase("az");
+}
+
 export function initials(name?: string | null): string {
   if (!name) return "?";
-  return name
-    .trim()
-    .split(/\s+/)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+  return azUpper(name.trim().split(/\s+/).map((p) => p[0]).slice(0, 2).join(""));
 }
 
 export function titleCase(s?: string | null): string {
   if (!s) return "";
-  return s.replace(/(^|[-_\s])(\w)/g, (_, sep, ch) => (sep ? " " : "") + ch.toUpperCase());
+  return s.replace(/(^|[-_\s])(\w)/g, (_, sep, ch) => (sep ? " " : "") + azUpper(ch));
 }
 
 // Localized status labels for the badges on listing/booking cards. Kept here

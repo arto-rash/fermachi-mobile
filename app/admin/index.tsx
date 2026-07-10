@@ -5,7 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { Bouncy } from "@/components/Bouncy";
 import { CountUp } from "@/components/CountUp";
 import { ErrorView, LoadingView } from "@/components/ui";
-import { fmtMoney } from "@/lib/format";
+import { azUpper, fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { AdminApi } from "@/lib/services";
 import { font, radius, spacing } from "@/theme";
@@ -47,8 +47,8 @@ export default function AdminDashboard() {
       {/* console banner */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: 2 }}>
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: A.lime }} />
-        <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 1, textTransform: "uppercase", fontWeight: "700" }}>
-          {t("admin.title")}
+        <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 1, fontWeight: "700" }}>
+          {azUpper(t("admin.title"))}
         </Text>
       </View>
 
@@ -73,8 +73,8 @@ export default function AdminDashboard() {
       </Bouncy>
 
       {/* overview */}
-      <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 0.5, textTransform: "uppercase", fontWeight: "700", marginTop: spacing.sm }}>
-        {t("admin.overview")}
+      <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 0.5, fontWeight: "700", marginTop: spacing.sm }}>
+        {azUpper(t("admin.overview"))}
       </Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.md }}>
         <Stat icon="people-outline" label={t("admin.users")} value={s.users.total} tone={A.lime} />
