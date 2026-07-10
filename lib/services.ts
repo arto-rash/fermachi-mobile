@@ -487,6 +487,19 @@ export const AdminApi = {
     const r = await http.patch<Envelope<SupportThread>>(`/admin/support/${id}/resolve`, {});
     return r.data.data;
   },
+  /** Read-only oversight of user↔user conversations (safety). */
+  async conversationsPage(page = 1) {
+    const r = await http.get<Paginated<Conversation>>("/admin/conversations", { params: { page } });
+    return r.data;
+  },
+  async conversation(id: number) {
+    const r = await http.get<Envelope<Conversation>>(`/admin/conversations/${id}`);
+    return r.data.data;
+  },
+  async conversationMessages(id: number) {
+    const r = await http.get<Paginated<Message>>(`/admin/conversations/${id}/messages`);
+    return r.data.data;
+  },
 };
 
 // ------------------------------------------------------------------ Support

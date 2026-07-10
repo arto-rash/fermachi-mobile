@@ -71,6 +71,15 @@ export default function AdminDashboard() {
           tone={openSupport > 0 ? A.lime : A.muted}
         />
       </Bouncy>
+      <Bouncy onPress={() => router.push("/admin/conversations")}>
+        <ActionRow
+          icon="eye-outline"
+          title={t("admin.conversations")}
+          subtitle={t("admin.conversationsSub")}
+          count={0}
+          tone={A.muted}
+        />
+      </Bouncy>
 
       {/* overview */}
       <Text style={{ color: A.muted, fontSize: font.xs, letterSpacing: 0.5, fontWeight: "700", marginTop: spacing.sm }}>
