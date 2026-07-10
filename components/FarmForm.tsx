@@ -80,6 +80,10 @@ export function FarmForm({ farm }: { farm?: Farm }) {
     if (!coords) return;
     const key = `${coords.lat.toFixed(4)},${coords.lng.toFixed(4)}`;
     if (key === lastGeocoded.current) return;
+    // The point moved: drop the now-stale region so a wrong one is never shown or
+    // saved while the fresh lookup is in flight (#21). Keep an edited farm's saved
+    // region on the very first pass (before any user move).
+    if (lastGeocoded.current !== "") setRegion(null);
     lastGeocoded.current = key;
     let cancelled = false;
     (async () => {

@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AvatarPicker } from "@/components/AvatarPicker";
@@ -77,8 +77,15 @@ export default function RegisterScreen() {
   }, [step, locatedOnce]);
 
   // Reverse-geocode the chosen point to a friendly region name (best-effort).
+  const lastGeocoded = useRef<string>("");
   useEffect(() => {
     if (!point) return;
+    const key = `${point.lat.toFixed(4)},${point.lng.toFixed(4)}`;
+    if (key === lastGeocoded.current) return;
+    // The point moved: drop the now-stale region so a wrong one is never saved on
+    // the created farm while the fresh lookup is in flight (#21).
+    if (lastGeocoded.current !== "") setRegion(null);
+    lastGeocoded.current = key;
     let cancelled = false;
     (async () => {
       const r = await reverseGeocodeRegion(point.lat, point.lng, locale);

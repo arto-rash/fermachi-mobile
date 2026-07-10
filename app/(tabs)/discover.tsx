@@ -50,10 +50,10 @@ export default function DiscoverScreen() {
   const homeLat = user?.home_lat != null ? Number(user.home_lat) : undefined;
   const homeLng = user?.home_lng != null ? Number(user.home_lng) : undefined;
   const hasHome = homeLat != null && homeLng != null;
-  // Geo filtering is OPT-IN: a radius query also drops listings without
-  // coordinates (all goods), which silently hid most of the marketplace.
-  // Default shows everything, newest first – same result set as the web app.
-  const [nearMe, setNearMe] = useState(false);
+  // "Yaxınlıqda" is ON by default (50 km around home). The API keeps listings
+  // without coordinates (goods) in a radius query, so nearby no longer hides the
+  // goods catalogue — it just floats the located items closest to you first.
+  const [nearMe, setNearMe] = useState(true);
   const params = useMemo(
     () => ({
       type: type ?? undefined,
@@ -61,7 +61,7 @@ export default function DiscoverScreen() {
       q: query.trim() || undefined,
       lat: nearMe && hasHome ? homeLat : undefined,
       lng: nearMe && hasHome ? homeLng : undefined,
-      radius_km: nearMe && hasHome ? 150 : undefined,
+      radius_km: nearMe && hasHome ? 50 : undefined,
       per_page: 50,
     }),
     [type, categoryId, query, nearMe, hasHome, homeLat, homeLng],

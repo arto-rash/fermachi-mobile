@@ -81,7 +81,13 @@ export function useMapLabels(): MapLabels {
 /** A stable key so the HTML memo refreshes when the initial geometry changes. */
 export function initialKey(props: MapProps): string {
   if (props.mode === "polygon") return JSON.stringify(props.initialBoundary ?? null);
-  return JSON.stringify(props.initialPoint ?? null);
+  // Point mode is intentionally NOT keyed on initialPoint. Rebuilding the whole
+  // map every time the point changes re-centers it on the (stale) `center` prop,
+  // which dropped a searched/tapped pin off-screen (#19). The embedded page owns
+  // its marker + camera (tap to drop, or a search flyTo), so we keep it mounted
+  // across point changes; a genuine recenter still happens when `center` changes
+  // (e.g. GPS resolves).
+  return "point";
 }
 
 type ParsedMsg =
