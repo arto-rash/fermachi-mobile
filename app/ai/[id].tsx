@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -20,7 +20,7 @@ import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { fmtTime } from "@/lib/format";
+import { dayKey, fmtDate, fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { getRealtime } from "@/lib/realtime";
@@ -35,6 +35,7 @@ const REPLY_FALLBACK_MS = 40_000;
 /** A locally-rendered message: either a persisted AiMessage or a transient bubble. */
 type RowItem =
   | { kind: "message"; message: AiMessage }
+  | { kind: "day"; id: string; label: string } // WhatsApp-style day separator
   | { kind: "pending"; id: string; content: string; attachment?: string | null } // user message in-flight
   | { kind: "streaming"; id: string; content: string } // assistant reply arriving
   | { kind: "thinking"; id: string }; // awaiting the first chunk
@@ -43,6 +44,7 @@ export default function AiChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const conversationId = Number(id);
   const t = useT();
+  const router = useRouter();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
   const listRef = useRef<FlatList<RowItem>>(null);
@@ -206,7 +208,27 @@ export default function AiChatScreen() {
   // Build the render list (oldest -> newest). FlatList is NOT inverted so
   // markdown lists/headings read top-to-bottom; we auto-scroll to the end.
   const rows = useMemo<RowItem[]>(() => {
-    const out: RowItem[] = messages.map((m) => ({ kind: "message" as const, message: m }));
+    const todayKey = dayKey(new Date().toISOString());
+    const yesterdayKey = dayKey(new Date(Date.now() - 86_400_000).toISOString());
+    const dayLabel = (iso: string) => {
+      const k = dayKey(iso);
+      if (k === todayKey) return t("messages.today");
+      if (k === yesterdayKey) return t("messages.yesterday");
+      return fmtDate(iso);
+    };
+    // Interleave WhatsApp-style day separators before the first message of each day.
+    const out: RowItem[] = [];
+    let lastDay: string | null = null;
+    for (const m of messages) {
+      if (m.created_at) {
+        const k = dayKey(m.created_at);
+        if (k !== lastDay) {
+          out.push({ kind: "day", id: `day-${k}`, label: dayLabel(m.created_at) });
+          lastDay = k;
+        }
+      }
+      out.push({ kind: "message", message: m });
+    }
     if (pending != null) {
       out.push({ kind: "pending", id: "pending-user", content: pending.content, attachment: pending.attachment });
     }
@@ -218,7 +240,7 @@ export default function AiChatScreen() {
       }
     }
     return out;
-  }, [messages, pending, streaming, streamingActive]);
+  }, [messages, pending, streaming, streamingActive, t]);
 
   // Auto-scroll to the latest content whenever the list grows, a chunk arrives,
   // or a reply lands.
@@ -243,7 +265,17 @@ export default function AiChatScreen() {
 
   return (
     <Animated.View style={[{ flex: 1 }, keyboardPad]}>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen
+        options={{
+          title,
+          // Reach the list of all AI chats (#33).
+          headerRight: () => (
+            <Pressable onPress={() => router.push("/ai")} hitSlop={8} style={{ paddingHorizontal: spacing.sm }}>
+              <Ionicons name="chatbubbles-outline" size={22} color={colors.primary} />
+            </Pressable>
+          ),
+        }}
+      />
 
       {showEmpty ? (
         <EmptyIntro onPick={(p) => submit(p)} />
@@ -256,6 +288,7 @@ export default function AiChatScreen() {
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: false })}
           renderItem={({ item }) => {
+            if (item.kind === "day") return <DaySeparator label={item.label} />;
             if (item.kind === "thinking") return <ThinkingBubble />;
             if (item.kind === "pending") return <UserBubble content={item.content} attachment={item.attachment} />;
             if (item.kind === "streaming") return <AssistantBubble content={item.content} />;
@@ -291,6 +324,11 @@ export default function AiChatScreen() {
         </View>
       )}
 
+      {/* AI answers can be wrong — a quiet reminder above the composer (#8). */}
+      <Text style={{ fontSize: font.xs, color: colors.mutedSoft, textAlign: "center", paddingHorizontal: spacing.lg, marginBottom: 4 }}>
+        {t("ai.disclaimer")}
+      </Text>
+
       <Composer
         value={draft}
         onChange={setDraft}
@@ -303,6 +341,28 @@ export default function AiChatScreen() {
         onRemoveImage={() => setAttachment(null)}
       />
     </Animated.View>
+  );
+}
+
+/** WhatsApp-style day separator (matches the messaging chat). */
+function DaySeparator({ label }: { label: string }) {
+  return (
+    <View style={{ alignItems: "center", paddingVertical: 2 }}>
+      <Text
+        style={{
+          fontSize: font.xs,
+          fontWeight: "600",
+          color: colors.muted,
+          backgroundColor: colors.graySoft,
+          paddingHorizontal: 10,
+          paddingVertical: 3,
+          borderRadius: radius.pill,
+          overflow: "hidden",
+        }}
+      >
+        {label}
+      </Text>
+    </View>
   );
 }
 
