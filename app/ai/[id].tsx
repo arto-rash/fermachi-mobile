@@ -18,7 +18,9 @@ import * as ImagePicker from "expo-image-picker";
 import Markdown from "react-native-markdown-display";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AiPaywallModal } from "@/components/AiPaywallModal";
 import { LoadingView } from "@/components/ui";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { dayKey, fmtDate, fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -74,6 +76,7 @@ export default function AiChatScreen() {
   const [streaming, setStreaming] = useState<string | null>(null);
   const [streamingActive, setStreamingActive] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [paywall, setPaywall] = useState(false);
 
   const inflightRef = useRef<string | null>(null);
   const fallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -113,13 +116,16 @@ export default function AiChatScreen() {
       // bubbles until ai.reply.done (handled in the realtime effect below).
       setFailed(null);
     },
-    onError: (_e, vars) => {
+    onError: (e, vars) => {
       // The send itself failed: drop the pending state, keep the text to retry.
       clearFallback();
       setStreamingActive(false);
       setStreaming(null);
       setPending(null);
       setFailed(vars.content);
+      // 402 = free monthly quota spent → show the subscribe screen over the error
+      // banner (#32). Keeping `failed` lets us resend the text after subscribing.
+      if (e instanceof ApiError && e.status === 402) setPaywall(true);
     },
   });
 
@@ -302,7 +308,7 @@ export default function AiChatScreen() {
         />
       )}
 
-      {failed != null && (
+      {failed != null && !paywall && (
         <View
           style={{
             flexDirection: "row",
@@ -323,6 +329,12 @@ export default function AiChatScreen() {
           </Pressable>
         </View>
       )}
+
+      <AiPaywallModal
+        visible={paywall}
+        onClose={() => setPaywall(false)}
+        onSubscribed={() => retry()}
+      />
 
       {/* AI answers can be wrong — a quiet reminder above the composer (#8). */}
       <Text style={{ fontSize: font.xs, color: colors.mutedSoft, textAlign: "center", paddingHorizontal: spacing.lg, marginBottom: 4 }}>

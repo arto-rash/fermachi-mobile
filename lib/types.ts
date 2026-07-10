@@ -59,6 +59,10 @@ export interface User {
   is_active: boolean | null;
   /** Whether the member has confirmed their email via the link we mail them. */
   email_verified?: boolean;
+  /** FermachiAI subscription state (only present for the current user, on /me). */
+  ai_premium_active?: boolean;
+  /** Free FermachiAI messages left this month (self only). */
+  ai_free_remaining?: number;
   created_at: string;
 }
 

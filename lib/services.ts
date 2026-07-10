@@ -669,6 +669,11 @@ export const AiApi = {
     );
     return r.data;
   },
+  /** Stub-activate the FermachiAI subscription (payments not wired yet). */
+  async subscribe() {
+    const r = await http.post<Envelope<User>>("/ai/subscribe", {});
+    return r.data.data;
+  },
 };
 
 // ---------------------------------------------------------------- Notifications
