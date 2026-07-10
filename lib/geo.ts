@@ -24,16 +24,30 @@ export interface CurrentLocation {
  * failure returns the fallback center so the map still renders and the user can
  * tap to place the marker manually.
  */
-export async function getCurrentLocation(fallback: LngLat = DEFAULT_CENTER): Promise<CurrentLocation> {
+export async function getCurrentLocation(
+  fallback: LngLat = DEFAULT_CENTER,
+  timeoutMs = 7000,
+): Promise<CurrentLocation> {
+  const fallbackResult: CurrentLocation = {
+    center: fallback,
+    lng: fallback[0],
+    lat: fallback[1],
+    fromDevice: false,
+  };
   try {
     const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== "granted") {
-      return { center: fallback, lng: fallback[0], lat: fallback[1], fromDevice: false };
+    if (status !== "granted") return fallbackResult;
+
+    // A cached fix returns instantly. A fresh read can hang indefinitely on a
+    // weak/no GPS signal, so race it against a timeout — the caller then falls
+    // back to a usable map center + the search bar instead of spinning forever.
+    let pos = await Location.getLastKnownPositionAsync();
+    if (!pos) {
+      pos = await Promise.race([
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+      ]);
     }
-    // A cached fix returns instantly; fall back to a fresh, balanced-accuracy read.
-    const pos =
-      (await Location.getLastKnownPositionAsync()) ??
-      (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
     if (pos) {
       const { latitude, longitude } = pos.coords;
       return { center: [longitude, latitude], lat: latitude, lng: longitude, fromDevice: true };
@@ -41,7 +55,7 @@ export async function getCurrentLocation(fallback: LngLat = DEFAULT_CENTER): Pro
   } catch {
     /* fall through to fallback */
   }
-  return { center: fallback, lng: fallback[0], lat: fallback[1], fromDevice: false };
+  return fallbackResult;
 }
 
 /**

@@ -58,6 +58,7 @@ export interface MapLabels {
   tapToDraw: string;
   tapToDrop: string;
   area: string;
+  search: string;
 }
 
 /** Localized labels for the embedded map UI. */
@@ -71,6 +72,7 @@ export function useMapLabels(): MapLabels {
       tapToDraw: t("map.tapToDraw"),
       tapToDrop: t("map.tapToDrop"),
       area: t("common.ha"),
+      search: t("map.search"),
     }),
     [t],
   );
@@ -144,6 +146,8 @@ export interface BuildArgs {
   maptilerKey: string | null;
   initial: GeoJsonPolygon | PointResult | null;
   labels: MapLabels;
+  /** UI language for place-search results (Nominatim accept-language). */
+  lang: string;
 }
 
 /**
@@ -164,6 +168,7 @@ export function buildMapHtml(args: BuildArgs): string {
     maptilerKey: args.maptilerKey,
     initial: args.initial,
     labels: args.labels,
+    lang: args.lang,
     primary: colors.primary,
   });
 
@@ -190,20 +195,37 @@ export function buildMapHtml(args: BuildArgs): string {
   .btn.primary { background: __PRIMARY__; color: #fff; border-color: __PRIMARY__; }
   .btn:active { opacity: 0.8; }
   .hint {
-    position: absolute; left: 12px; right: 12px; top: 12px; z-index: 5;
+    position: absolute; left: 12px; right: 12px; top: 58px; z-index: 5;
     background: rgba(15,26,20,0.78); color: #fff; padding: 8px 12px;
     border-radius: 10px; font-size: 13px; text-align: center;
   }
   .area {
-    position: absolute; left: 12px; top: 12px; z-index: 6;
+    position: absolute; right: 12px; bottom: 60px; z-index: 6;
     background: __PRIMARY__; color: #fff; padding: 6px 12px;
     border-radius: 999px; font-size: 13px; font-weight: 700; display: none;
   }
+  /* Place search: a bar pinned to the top; results drop below it. */
+  .search { position: absolute; top: 12px; left: 12px; right: 54px; z-index: 7; }
+  .search input {
+    width: 100%; box-sizing: border-box; outline: none;
+    background: #fff; color: #0f1a14; border: 1px solid #e3e6dd;
+    border-radius: 10px; padding: 11px 12px; font-size: 15px;
+    box-shadow: 0 2px 8px rgba(31,42,32,0.12);
+  }
+  .results {
+    margin-top: 6px; background: #fff; border: 1px solid #e3e6dd; border-radius: 10px;
+    display: none; max-height: 188px; overflow-y: auto;
+    box-shadow: 0 4px 14px rgba(31,42,32,0.18);
+  }
+  .result { padding: 10px 12px; font-size: 13px; color: #0f1a14; border-bottom: 1px solid #eef1ea; }
+  .result:last-child { border-bottom: none; }
+  .result:active { background: #eef4ea; }
   .maplibregl-ctrl-attrib { font-size: 10px; }
 </style>
 </head>
 <body>
 <div id="map"></div>
+<div class="search" id="search"><input id="q" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" /><div class="results" id="results"></div></div>
 <div class="hint" id="hint"></div>
 <div class="area" id="area"></div>
 <div class="controls" id="controls"></div>
@@ -275,6 +297,51 @@ export function buildMapHtml(args: BuildArgs): string {
   var areaEl = document.getElementById("area");
   var controls = document.getElementById("controls");
 
+  // ---- Place search: type a place, tap a result, fly there (and drop the pin
+  // in point mode). OSM Nominatim, debounced, best-effort. Hidden when readOnly.
+  function setupSearch(onPick) {
+    var searchEl = document.getElementById("search");
+    var q = document.getElementById("q");
+    var results = document.getElementById("results");
+    if (!q || !searchEl) return;
+    if (CFG.readOnly) { searchEl.style.display = "none"; return; }
+    q.placeholder = L.search;
+    var timer = null;
+    function hide() { results.style.display = "none"; results.innerHTML = ""; }
+    function run(query) {
+      var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language="
+        + encodeURIComponent(CFG.lang || "az") + "&q=" + encodeURIComponent(query);
+      fetch(url, { headers: { "Accept": "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (list) {
+          results.innerHTML = "";
+          if (!list || !list.length) { hide(); return; }
+          list.slice(0, 6).forEach(function (item) {
+            var d = document.createElement("div");
+            d.className = "result";
+            d.textContent = item.display_name;
+            d.addEventListener("click", function () {
+              var lat = parseFloat(item.lat), lon = parseFloat(item.lon);
+              if (isNaN(lat) || isNaN(lon)) return;
+              map.flyTo({ center: [lon, lat], zoom: 14 });
+              q.value = String(item.display_name).split(",")[0];
+              hide();
+              if (onPick) onPick(lon, lat);
+            });
+            results.appendChild(d);
+          });
+          results.style.display = "block";
+        })
+        .catch(function () { hide(); });
+    }
+    q.addEventListener("input", function () {
+      clearTimeout(timer);
+      var query = q.value.trim();
+      if (query.length < 3) { hide(); return; }
+      timer = setTimeout(function () { run(query); }, 450);
+    });
+  }
+
   // ---------------------------------------------------------------- POINT MODE
   if (CFG.mode === "point") {
     hint.textContent = L.tapToDrop;
@@ -292,12 +359,16 @@ export function buildMapHtml(args: BuildArgs): string {
     } else {
       hint.style.display = "none";
     }
+    setupSearch(function (lng, lat) { drop(lng, lat); });
     return;
   }
 
   // -------------------------------------------------------------- POLYGON MODE
   var pts = []; // array of [lng, lat]
   var SRC = "draw";
+
+  // Search flies the map to a place; the user then taps to draw the boundary.
+  setupSearch(null);
 
   function ensureLayers() {
     if (map.getSource(SRC)) return;

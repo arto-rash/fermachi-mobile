@@ -2,16 +2,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
@@ -175,10 +166,7 @@ export default function RegisterScreen() {
     step === 1 ? t("auth.registerIntro") : step === 2 ? t("auth.sectorsHint") : t("auth.locationHint");
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       {/* Green header: back + skip + step title. */}
       <View
         style={{
@@ -214,6 +202,7 @@ export default function RegisterScreen() {
         contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: insets.bottom + 130 }}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!mapActive}
+        automaticallyAdjustKeyboardInsets
       >
         {step === 1 && (
           <StepPane key="s1">
@@ -353,6 +342,6 @@ export default function RegisterScreen() {
         nextLoading={submitting}
         onNext={goNext}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListingCard } from "@/components/cards";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
@@ -244,9 +244,9 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     delivery === "pickup" ? t("booking.deliveryPickup") : t("booking.deliverySeller");
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
         {step === 1 && (
           <StepPane key="step1">
             <StepTitle>{t("book.whatDoYouNeed")}</StepTitle>
@@ -445,7 +445,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
         nextLoading={mutation.isPending}
         onNext={next}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -555,12 +555,13 @@ function PostRequest() {
         : "–";
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+    <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} />
       <ScrollView
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
         keyboardShouldPersistTaps="handled"
         scrollEnabled={!mapActive}
+        automaticallyAdjustKeyboardInsets
       >
         {step === 1 && (
           <StepPane key="step1">
@@ -683,7 +684,7 @@ function PostRequest() {
         nextLoading={mutation.isPending}
         onNext={next}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

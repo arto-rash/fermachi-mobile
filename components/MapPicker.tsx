@@ -8,6 +8,7 @@ import {
   useMapLabels,
   type MapProps,
 } from "./mapShared";
+import { useLocale } from "@/lib/locale";
 import { colors, radius } from "@/theme";
 
 export type { PolygonResult, PointResult } from "./mapShared";
@@ -20,6 +21,7 @@ export type { PolygonResult, PointResult } from "./mapShared";
 export function MapPicker(props: MapProps) {
   const webRef = useRef<WebView>(null);
   const labels = useMapLabels();
+  const { locale } = useLocale();
 
   const html = useMemo(
     () =>
@@ -31,9 +33,10 @@ export function MapPicker(props: MapProps) {
         maptilerKey: process.env.EXPO_PUBLIC_MAPTILER_KEY ?? null,
         initial: props.mode === "polygon" ? props.initialBoundary ?? null : props.initialPoint ?? null,
         labels,
+        lang: locale,
       }),
     // Rebuild only on structural changes (not on every onChange identity churn).
-    [props.mode, props.center, props.zoom, props.readOnly, labels, initialKey(props)],
+    [props.mode, props.center, props.zoom, props.readOnly, labels, locale, initialKey(props)],
   );
 
   return (

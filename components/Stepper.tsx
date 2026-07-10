@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui";
@@ -99,18 +99,18 @@ export function WizardBar({
 }) {
   const t = useT();
   const insets = useSafeAreaInsets();
-  // The wrapping KeyboardAvoidingView pads/shrinks its content, but absolutely
-  // positioned children ignore that — lift the bar above the keyboard ourselves
-  // on iOS (Android's behavior="height" already shrinks the container).
+  // This bar owns keyboard avoidance for the whole wizard: it lifts itself to sit
+  // exactly above the keyboard on both platforms (SDK 54 Android is edge-to-edge
+  // and doesn't resize the window). Screens must NOT also wrap it in a
+  // keyboard-adjusting view, or the two fight and the button ends up half-covered.
   const keyboard = useKeyboardHeight();
-  const lift = Platform.OS === "ios" ? keyboard : 0;
   return (
     <View
       style={{
         position: "absolute",
         left: 0,
         right: 0,
-        bottom: lift,
+        bottom: keyboard,
         flexDirection: "row",
         gap: spacing.sm,
         padding: spacing.lg,
