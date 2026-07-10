@@ -57,6 +57,8 @@ export interface User {
   rating_avg: number;
   rating_count: number | null;
   is_active: boolean | null;
+  /** Whether the member has confirmed their email via the link we mail them. */
+  email_verified?: boolean;
   created_at: string;
 }
 

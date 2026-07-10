@@ -36,6 +36,7 @@ export default function RegisterScreen() {
   const [countryOpen, setCountryOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [accepted, setAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [topError, setTopError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export default function RegisterScreen() {
     if (!email.trim()) next.email = t("common.required");
     if (password.length < 8) next.password = t("auth.minPassword");
     if (password !== confirm) next.password_confirmation = t("auth.passwordsDontMatch");
+    if (!accepted) next.accept = t("legal.mustAccept");
     if (Object.keys(next).length) {
       setErrors(next);
       return;
@@ -61,6 +63,8 @@ export default function RegisterScreen() {
         password_confirmation: confirm,
         phone: phone.trim() || undefined,
         country,
+        locale,
+        accept_terms: true,
       });
     } catch (e) {
       if (e instanceof ApiError && e.errors) {
@@ -166,27 +170,39 @@ export default function RegisterScreen() {
             error={errors.password_confirmation}
             required
           />
+          {/* Explicit, required consent. Tapping the row toggles; tapping a link
+              opens it. Gates the submit and the API enforces it too. */}
+          <Pressable
+            onPress={() => setAccepted((v) => !v)}
+            style={{ flexDirection: "row", alignItems: "flex-start", gap: spacing.sm }}
+          >
+            <Ionicons
+              name={accepted ? "checkbox" : "square-outline"}
+              size={22}
+              color={accepted ? colors.primary : errors.accept ? colors.danger : colors.muted}
+              style={{ marginTop: 1 }}
+            />
+            <Text style={{ flex: 1, fontSize: font.xs, color: colors.muted, lineHeight: 18 }}>
+              {t("legal.acceptPrefix") ? t("legal.acceptPrefix") + " " : ""}
+              <Text
+                style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }}
+                onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}
+              >
+                {t("legal.terms")}
+              </Text>{" "}
+              {t("legal.agreeAnd")}{" "}
+              <Text
+                style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }}
+                onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
+              >
+                {t("legal.privacy")}
+              </Text>
+              {t("legal.acceptSuffix")}
+            </Text>
+          </Pressable>
+          {errors.accept && <Text style={{ color: colors.danger, fontSize: font.xs }}>{errors.accept}</Text>}
           {topError && <Text style={{ color: colors.danger, fontSize: font.sm }}>{topError}</Text>}
           <Button title={t("auth.createAccount")} onPress={onSubmit} loading={submitting} full />
-
-          {/* Consent: creating an account implies accepting the legal terms. */}
-          <Text style={{ fontSize: font.xs, color: colors.muted, textAlign: "center", lineHeight: 17 }}>
-            {t("legal.agreePrefix")}{" "}
-            <Text
-              style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }}
-              onPress={() => Linking.openURL(`${WEB_BASE}/terms`).catch(() => undefined)}
-            >
-              {t("legal.terms")}
-            </Text>{" "}
-            {t("legal.agreeAnd")}{" "}
-            <Text
-              style={{ color: colors.primary, fontWeight: "600", textDecorationLine: "underline" }}
-              onPress={() => Linking.openURL(`${WEB_BASE}/privacy`).catch(() => undefined)}
-            >
-              {t("legal.privacy")}
-            </Text>
-            {t("legal.agreeSuffix")}
-          </Text>
         </Card>
 
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>

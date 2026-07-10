@@ -38,6 +38,10 @@ export interface RegisterBody {
   region?: string;
   home_lat?: number;
   home_lng?: number;
+  /** App language so the confirmation email + notifications match the UI. */
+  locale?: string;
+  /** Member accepted the Terms of Service + Privacy Policy (required). */
+  accept_terms?: boolean;
 }
 
 export const AuthApi = {
@@ -52,6 +56,10 @@ export const AuthApi = {
   async me() {
     const r = await http.get<Envelope<User>>("/auth/me");
     return r.data.data;
+  },
+  /** Re-send the email confirmation link to the signed-in, unverified member. */
+  async resendVerification() {
+    await http.post("/auth/email/resend");
   },
   async updateProfile(body: Partial<{
     name: string;

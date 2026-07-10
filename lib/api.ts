@@ -109,6 +109,7 @@ export class ApiError extends Error {
 
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
+let onEmailUnverified: (() => void) | null = null;
 
 /** Called by the auth layer once a token is loaded/issued/cleared. */
 export function setAuthToken(token: string | null) {
@@ -123,6 +124,15 @@ export function getAuthToken(): string | null {
 /** Register a callback fired when the API returns 401 (token expired/revoked). */
 export function setUnauthorizedHandler(fn: (() => void) | null) {
   onUnauthorized = fn;
+}
+
+/**
+ * Register a callback fired when a transactional endpoint is refused because the
+ * member hasn't confirmed their email (403 + `code: email_unverified`). Used to
+ * pop the "confirm your email" gate with a resend action.
+ */
+export function setEmailUnverifiedHandler(fn: (() => void) | null) {
+  onEmailUnverified = fn;
 }
 
 export const http: AxiosInstance = axios.create({
@@ -149,6 +159,15 @@ http.interceptors.response.use(
     if (error.response) {
       const { status, data } = error.response;
       if (status === 401 && onUnauthorized) onUnauthorized();
+      if (
+        status === 403 &&
+        data &&
+        typeof data === "object" &&
+        (data as { code?: unknown }).code === "email_unverified" &&
+        onEmailUnverified
+      ) {
+        onEmailUnverified();
+      }
       const message =
         (data && typeof data === "object" && "message" in data
           ? String((data as { message?: unknown }).message ?? "")
