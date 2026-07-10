@@ -1,9 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { enterToSend } from "@/lib/enterToSend";
+import { useImageAttachment } from "@/lib/useImageAttachment";
 import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import type { SupportMessage } from "@/lib/types";
@@ -23,7 +25,7 @@ export function SupportChat({
 }: {
   messages: SupportMessage[];
   currentUserId: number;
-  onSend: (body: string) => void;
+  onSend: (body: string, attachmentUrl?: string | null) => void;
   sending: boolean;
   emptyHint?: string;
   disabled?: boolean;
@@ -31,6 +33,7 @@ export function SupportChat({
   const t = useT();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState("");
+  const photo = useImageAttachment();
   const listRef = useRef<FlatList<SupportMessage>>(null);
 
   // Same keyboard handling as the user↔user chat (app/conversation/[id].tsx):
@@ -55,8 +58,9 @@ export function SupportChat({
 
   const submit = () => {
     const body = draft.trim();
-    if (!body || sending || disabled) return;
-    onSend(body);
+    if ((!body && !photo.attachment) || sending || disabled || photo.uploading) return;
+    onSend(body, photo.attachment);
+    photo.clear();
     setDraft("");
   };
 
@@ -86,7 +90,16 @@ export function SupportChat({
                   paddingVertical: spacing.sm,
                 }}
               >
-                <Text style={{ color: mine ? "#fff" : colors.foreground, fontSize: font.sm }}>{item.body}</Text>
+                {item.attachment_url ? (
+                  <Image
+                    source={item.attachment_url}
+                    style={{ width: 200, height: 200, borderRadius: radius.md, marginBottom: item.body ? 6 : 0 }}
+                    contentFit="cover"
+                  />
+                ) : null}
+                {item.body ? (
+                  <Text style={{ color: mine ? "#fff" : colors.foreground, fontSize: font.sm }}>{item.body}</Text>
+                ) : null}
               </View>
               <Text style={{ color: colors.muted, fontSize: 11, marginTop: 2, alignSelf: mine ? "flex-end" : "flex-start" }}>
                 {fmtTime(item.created_at)}
@@ -98,45 +111,74 @@ export function SupportChat({
       {!disabled && (
         <View
           style={{
-            flexDirection: "row",
-            gap: spacing.sm,
             padding: spacing.md,
             paddingBottom: insets.bottom + spacing.sm,
             borderTopWidth: 1,
             borderColor: colors.border,
-            alignItems: "flex-end",
+            gap: spacing.sm,
           }}
         >
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            onKeyPress={enterToSend(submit)}
-            placeholder={t("support.inputPlaceholder")}
-            placeholderTextColor={colors.muted}
-            multiline
-            style={{
-              flex: 1,
-              maxHeight: 120,
-              backgroundColor: colors.card,
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: radius.lg,
-              paddingHorizontal: spacing.md,
-              paddingVertical: spacing.sm,
-              color: colors.foreground,
-            }}
-          />
-          <Pressable
-            onPress={submit}
-            disabled={!draft.trim() || sending}
-            style={{
-              backgroundColor: draft.trim() && !sending ? colors.primary : colors.border,
-              borderRadius: radius.lg,
-              padding: 12,
-            }}
-          >
-            <Ionicons name="send" size={18} color="#fff" />
-          </Pressable>
+          {(photo.attachment || photo.uploading) && (
+            <View style={{ flexDirection: "row" }}>
+              <View>
+                {photo.attachment ? (
+                  <Image source={photo.attachment} style={{ width: 72, height: 72, borderRadius: radius.md }} contentFit="cover" />
+                ) : (
+                  <View style={{ width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" }}>
+                    <ActivityIndicator color={colors.primary} />
+                  </View>
+                )}
+                {photo.attachment && (
+                  <Pressable
+                    onPress={photo.clear}
+                    hitSlop={8}
+                    style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.foreground, alignItems: "center", justifyContent: "center" }}
+                  >
+                    <Ionicons name="close" size={14} color="#fff" />
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          )}
+          <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "flex-end" }}>
+            <Pressable
+              onPress={photo.pick}
+              disabled={photo.uploading}
+              style={{ backgroundColor: colors.card, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: 12 }}
+            >
+              <Ionicons name="image-outline" size={18} color={colors.muted} />
+            </Pressable>
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              onKeyPress={enterToSend(submit)}
+              placeholder={t("support.inputPlaceholder")}
+              placeholderTextColor={colors.muted}
+              multiline
+              style={{
+                flex: 1,
+                maxHeight: 120,
+                backgroundColor: colors.card,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: radius.lg,
+                paddingHorizontal: spacing.md,
+                paddingVertical: spacing.sm,
+                color: colors.foreground,
+              }}
+            />
+            <Pressable
+              onPress={submit}
+              disabled={(!draft.trim() && !photo.attachment) || sending}
+              style={{
+                backgroundColor: (draft.trim() || photo.attachment) && !sending ? colors.primary : colors.border,
+                borderRadius: radius.lg,
+                padding: 12,
+              }}
+            >
+              <Ionicons name="send" size={18} color="#fff" />
+            </Pressable>
+          </View>
         </View>
       )}
     </Animated.View>

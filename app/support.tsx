@@ -25,7 +25,7 @@ export default function SupportScreen() {
 
   const q = useQuery({ queryKey: ["support", "thread"], queryFn: SupportApi.thread, refetchInterval: 20_000 });
   const send = useMutation({
-    mutationFn: (body: string) => SupportApi.send(body),
+    mutationFn: (vars: { body: string; attachment: string | null }) => SupportApi.send(vars.body, vars.attachment),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["support", "thread"] }),
   });
 
@@ -77,7 +77,7 @@ export default function SupportScreen() {
         <SupportChat
           messages={q.data.messages ?? []}
           currentUserId={user?.id ?? 0}
-          onSend={(b) => send.mutate(b)}
+          onSend={(b, a) => send.mutate({ body: b, attachment: a ?? null })}
           sending={send.isPending}
           emptyHint={t("support.emptyHint")}
         />

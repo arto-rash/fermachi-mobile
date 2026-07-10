@@ -23,7 +23,10 @@ export default function AdminSupportThread() {
   });
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ["admin", "support"] });
-  const reply = useMutation({ mutationFn: (body: string) => AdminApi.supportReply(threadId, body), onSuccess: invalidate });
+  const reply = useMutation({
+    mutationFn: (vars: { body: string; attachment: string | null }) => AdminApi.supportReply(threadId, vars.body, vars.attachment),
+    onSuccess: invalidate,
+  });
   const resolve = useMutation({ mutationFn: () => AdminApi.supportResolve(threadId), onSuccess: invalidate });
 
   const resolved = q.data?.status === "resolved";
@@ -49,7 +52,7 @@ export default function AdminSupportThread() {
         <SupportChat
           messages={q.data.messages ?? []}
           currentUserId={user?.id ?? 0}
-          onSend={(b) => reply.mutate(b)}
+          onSend={(b, a) => reply.mutate({ body: b, attachment: a ?? null })}
           sending={reply.isPending}
           disabled={resolved}
           emptyHint={resolved ? t("admin.supportResolvedNote") : undefined}

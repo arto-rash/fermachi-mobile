@@ -479,8 +479,8 @@ export const AdminApi = {
     const r = await http.get<Envelope<SupportThread>>(`/admin/support/${id}`);
     return r.data.data;
   },
-  async supportReply(id: number, body: string) {
-    const r = await http.post<Envelope<SupportMessage>>(`/admin/support/${id}/messages`, { body });
+  async supportReply(id: number, body: string, attachment_url?: string | null) {
+    const r = await http.post<Envelope<SupportMessage>>(`/admin/support/${id}/messages`, { body, attachment_url });
     return r.data.data;
   },
   async supportResolve(id: number) {
@@ -496,8 +496,8 @@ export const SupportApi = {
     const r = await http.get<Envelope<SupportThread>>("/support");
     return r.data.data;
   },
-  async send(body: string) {
-    const r = await http.post<Envelope<SupportMessage>>("/support/messages", { body });
+  async send(body: string, attachment_url?: string | null) {
+    const r = await http.post<Envelope<SupportMessage>>("/support/messages", { body, attachment_url });
     return r.data.data;
   },
 };

@@ -2,12 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Image } from "expo-image";
 import { Avatar, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { enterToSend } from "@/lib/enterToSend";
+import { useImageAttachment } from "@/lib/useImageAttachment";
 import { dayKey, fmtDate, fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -24,6 +26,7 @@ export default function ConversationScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const [draft, setDraft] = useState("");
+  const photo = useImageAttachment();
 
   // Keyboard handling via Reanimated's native keyboard tracker – the one
   // mechanism that reports the true keyboard height on every device (RN's
@@ -82,9 +85,11 @@ export default function ConversationScreen() {
   }, [conversationId, messages.dataUpdatedAt, qc]);
 
   const send = useMutation({
-    mutationFn: (body: string) => MessagingApi.send(conversationId, body),
+    mutationFn: (vars: { body: string; attachment: string | null }) =>
+      MessagingApi.send(conversationId, vars.body, vars.attachment),
     onSuccess: () => {
       setDraft("");
+      photo.clear();
       qc.invalidateQueries({ queryKey: qk.messages(conversationId) });
       qc.invalidateQueries({ queryKey: qk.conversations });
     },
@@ -92,8 +97,8 @@ export default function ConversationScreen() {
 
   function submit() {
     const body = draft.trim();
-    if (!body || send.isPending) return;
-    send.mutate(body);
+    if ((!body && !photo.attachment) || send.isPending || photo.uploading) return;
+    send.mutate({ body, attachment: photo.attachment });
   }
 
   const title =
@@ -140,51 +145,81 @@ export default function ConversationScreen() {
       />
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "flex-end",
-          gap: spacing.sm,
           padding: spacing.md,
           paddingBottom: insets.bottom + spacing.sm,
           borderTopWidth: 1,
           borderTopColor: colors.border,
           backgroundColor: colors.card,
+          gap: spacing.sm,
         }}
       >
-        <TextInput
-          value={draft}
-          onChangeText={setDraft}
-          onKeyPress={enterToSend(submit)}
-          placeholder={t("messages.messagePlaceholder")}
-          placeholderTextColor={colors.mutedSoft}
-          multiline
-          style={{
-            flex: 1,
-            maxHeight: 120,
-            backgroundColor: colors.background,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: radius.lg,
-            paddingHorizontal: 14,
-            paddingTop: 10,
-            paddingBottom: 10,
-            fontSize: font.base,
-            color: colors.foreground,
-          }}
-        />
-        <Pressable
-          onPress={submit}
-          disabled={!draft.trim() || send.isPending}
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            backgroundColor: draft.trim() ? colors.primary : colors.border,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Ionicons name="send" size={20} color="#fff" />
-        </Pressable>
+        {/* Attached photo preview (tap the x to drop it). */}
+        {(photo.attachment || photo.uploading) && (
+          <View style={{ flexDirection: "row" }}>
+            <View>
+              {photo.attachment ? (
+                <Image source={photo.attachment} style={{ width: 72, height: 72, borderRadius: radius.md }} contentFit="cover" />
+              ) : (
+                <View style={{ width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" }}>
+                  <ActivityIndicator color={colors.primary} />
+                </View>
+              )}
+              {photo.attachment && (
+                <Pressable
+                  onPress={photo.clear}
+                  hitSlop={8}
+                  style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.foreground, alignItems: "center", justifyContent: "center" }}
+                >
+                  <Ionicons name="close" size={14} color="#fff" />
+                </Pressable>
+              )}
+            </View>
+          </View>
+        )}
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: spacing.sm }}>
+          <Pressable
+            onPress={photo.pick}
+            disabled={photo.uploading}
+            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.background, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: colors.border }}
+          >
+            <Ionicons name="image-outline" size={20} color={colors.muted} />
+          </Pressable>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            onKeyPress={enterToSend(submit)}
+            placeholder={t("messages.messagePlaceholder")}
+            placeholderTextColor={colors.mutedSoft}
+            multiline
+            style={{
+              flex: 1,
+              maxHeight: 120,
+              backgroundColor: colors.background,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: radius.lg,
+              paddingHorizontal: 14,
+              paddingTop: 10,
+              paddingBottom: 10,
+              fontSize: font.base,
+              color: colors.foreground,
+            }}
+          />
+          <Pressable
+            onPress={submit}
+            disabled={(!draft.trim() && !photo.attachment) || send.isPending}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 22,
+              backgroundColor: draft.trim() || photo.attachment ? colors.primary : colors.border,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="send" size={20} color="#fff" />
+          </Pressable>
+        </View>
       </View>
     </Animated.View>
   );
@@ -231,7 +266,16 @@ function Bubble({ message, mine }: { message: Message; mine: boolean }) {
         {!mine && message.sender && (
           <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.primary, marginBottom: 2 }}>{message.sender.name}</Text>
         )}
-        <Text style={{ fontSize: font.base, color: mine ? "#fff" : colors.foreground }}>{message.body}</Text>
+        {message.attachment_url ? (
+          <Image
+            source={message.attachment_url}
+            style={{ width: 210, height: 210, borderRadius: radius.md, marginBottom: message.body ? 6 : 0 }}
+            contentFit="cover"
+          />
+        ) : null}
+        {message.body ? (
+          <Text style={{ fontSize: font.base, color: mine ? "#fff" : colors.foreground }}>{message.body}</Text>
+        ) : null}
         <Text style={{ fontSize: 10, color: mine ? "rgba(255,255,255,0.7)" : colors.mutedSoft, marginTop: 3, alignSelf: "flex-end" }}>
           {fmtTime(message.created_at)}
         </Text>
