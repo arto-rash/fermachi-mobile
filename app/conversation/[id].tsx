@@ -7,6 +7,7 @@ import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-re
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { enterToSend } from "@/lib/enterToSend";
 import { dayKey, fmtDate, fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -152,6 +153,7 @@ export default function ConversationScreen() {
         <TextInput
           value={draft}
           onChangeText={setDraft}
+          onKeyPress={enterToSend(submit)}
           placeholder={t("messages.messagePlaceholder")}
           placeholderTextColor={colors.mutedSoft}
           multiline

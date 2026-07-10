@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { FlatList, Pressable, Text, TextInput, View } from "react-native";
 import Animated, { useAnimatedKeyboard, useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { enterToSend } from "@/lib/enterToSend";
 import { fmtTime } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import type { SupportMessage } from "@/lib/types";
@@ -109,6 +110,7 @@ export function SupportChat({
           <TextInput
             value={draft}
             onChangeText={setDraft}
+            onKeyPress={enterToSend(submit)}
             placeholder={t("support.inputPlaceholder")}
             placeholderTextColor={colors.muted}
             multiline

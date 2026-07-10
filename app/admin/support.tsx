@@ -31,7 +31,7 @@ export default function AdminSupportInbox() {
       renderItem={({ item }) => (
         <Pressable onPress={() => router.push(`/admin/support/${item.id}`)}>
           <Card style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
-            <Avatar name={item.user?.name ?? "?"} />
+            <Avatar name={item.user?.name ?? "?"} uri={item.user?.avatar_url} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontWeight: "700", color: colors.foreground, fontSize: font.sm }}>{item.user?.name ?? ""}</Text>
               <Muted numberOfLines={1}>{item.latest_message?.body ?? ""}</Muted>

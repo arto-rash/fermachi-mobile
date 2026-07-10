@@ -56,9 +56,14 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     const echo = connectRealtime(token);
     const channel = echo.private(`App.Models.User.${user.id}`);
 
-    // A new notification arrived → refresh the bell badge + list.
+    // A new notification arrived → refresh the bell badge + list. Support replies
+    // ride on notifications, so refresh the support caches too — that turns the
+    // support chat from a ~15s poll into an instant update (#28). Cheap: only the
+    // mounted support query actually refetches.
     channel.listen(".notification.created", () => {
       qc.invalidateQueries({ queryKey: qk.notifications });
+      qc.invalidateQueries({ queryKey: ["support"] });
+      qc.invalidateQueries({ queryKey: ["admin", "support"] });
     });
 
     // A message landed in one of my threads → refresh the unread badge and,
