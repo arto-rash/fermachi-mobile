@@ -1,11 +1,11 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Bouncy } from "@/components/Bouncy";
 import { MapPicker } from "@/components/MapPicker";
 import { Avatar, Badge, Card, Stars } from "@/components/ui";
-import { categoryName, fmtDateTime, fmtMoney, priceUnitLabel, relative, statusLabel, titleCase } from "@/lib/format";
+import { categoryName, fmtDateTime, fmtMoney, priceUnitLabel, relative, sectorName, statusLabel, titleCase } from "@/lib/format";
 import { useT, type Translator } from "@/lib/locale";
 import type { ApprovalStatus, Booking, Conversation, Farm, Listing, User } from "@/lib/types";
 import { colors, font, radius, spacing, statusTone } from "@/theme";
@@ -467,6 +467,19 @@ export function FarmCard({ farm, onPress, onEdit }: { farm: Farm; onPress?: () =
           <Text style={{ fontSize: font.sm, color: colors.muted }}>
             <Ionicons name="leaf-outline" size={12} color={colors.primary} /> {titleCase(farm.primary_crop)}
           </Text>
+        )}
+        {farm.sectors && farm.sectors.length > 0 && (
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 2 }}>
+            {farm.sectors.map((s) => (
+              <View
+                key={s.id}
+                style={{ flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.primarySoft, borderRadius: radius.sm, paddingVertical: 3, paddingHorizontal: 8 }}
+              >
+                <MaterialCommunityIcons name={(s.icon ?? "leaf") as keyof typeof MaterialCommunityIcons.glyphMap} size={12} color={colors.primary} />
+                <Text style={{ fontSize: font.xs, fontWeight: "600", color: colors.primary }}>{sectorName(s.name, s.slug)}</Text>
+              </View>
+            ))}
+          </View>
         )}
         {farm.boundary && (
           <MapPicker
