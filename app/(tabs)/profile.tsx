@@ -7,8 +7,8 @@ import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
 import { TractorDriveBy } from "@/components/TractorDriveBy";
 import { AvatarPicker } from "@/components/AvatarPicker";
-import { Body, Button, Card, Muted, SectionHeader, Stars } from "@/components/ui";
-import { WEB_BASE } from "@/lib/api";
+import { Body, Button, Card, Field, Muted, SectionHeader, Stars } from "@/components/ui";
+import { ApiError, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { AuthApi, UploadApi } from "@/lib/services";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
@@ -19,6 +19,11 @@ import { colors, font, radius, shadow, spacing } from "@/theme";
 export default function ProfileScreen() {
   const { user, signOut, hasRole, updateProfile } = useAuth();
   const [avatarBusy, setAvatarBusy] = useState(false);
+  // Optional email, added whenever the member feels like it (usually never).
+  const [emailDraft, setEmailDraft] = useState(user?.email ?? "");
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailSaved, setEmailSaved] = useState(false);
   const [demo, setDemo] = useState<
     | null
     | "tractor"
@@ -106,6 +111,22 @@ export default function ProfileScreen() {
     }
   }
 
+  async function saveEmail() {
+    setEmailBusy(true);
+    setEmailError(null);
+    try {
+      // Empty clears it: the field is optional, so removing it must be possible.
+      await updateProfile({ email: emailDraft.trim() || null });
+      setEmailSaved(true);
+    } catch (e) {
+      setEmailError(
+        e instanceof ApiError ? e.errors?.email?.[0] ?? e.message : t("common.failed"),
+      );
+    } finally {
+      setEmailBusy(false);
+    }
+  }
+
   return (
     <>
     <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
@@ -113,9 +134,36 @@ export default function ProfileScreen() {
       <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.md }}>
         <AvatarPicker uri={user.avatar_url} name={user.name} size={98} uploading={avatarBusy} onPick={onPickAvatar} />
         <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{user.name}</Text>
-        <Muted>{user.email}</Muted>
+        {/* The number, not the email: it is what the account actually is, and
+            most members have no email at all. */}
+        <Muted>{user.phone ?? "–"}</Muted>
         {(user.rating_count ?? 0) > 0 && <Stars value={user.rating_avg} count={user.rating_count} />}
       </View>
+
+      {/* Contact — the one place the optional email gets filled in, long after
+          signing up. Never required; the account works fine without it. */}
+      <Card style={{ gap: spacing.sm }}>
+        <SectionHeader>{t("profile.contact")}</SectionHeader>
+        <Field
+          label={t("auth.emailOptional")}
+          hint={t("auth.emailOptionalHint")}
+          placeholder="you@example.com"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoComplete="email"
+          value={emailDraft}
+          onChangeText={(v) => {
+            setEmailDraft(v);
+            setEmailError(null);
+            setEmailSaved(false);
+          }}
+          error={emailError ?? undefined}
+        />
+        {emailDraft.trim() !== (user.email ?? "") && (
+          <Button title={t("common.save")} onPress={saveEmail} loading={emailBusy} full />
+        )}
+        {emailSaved && <Muted style={{ color: colors.primary }}>{t("profile.contactSaved")}</Muted>}
+      </Card>
 
       {/* Language — big, obvious, always one tap away. */}
       <View ref={languageRef}>

@@ -29,47 +29,76 @@ import type {
 const data = <T>(r: { data: T }) => r.data;
 
 // ---------------------------------------------------------------- Auth
+/** What a one-time code is for. Tokens are bound to their purpose server-side. */
+export type OtpPurpose = "register" | "password_reset";
+
 export interface RegisterBody {
   name: string;
-  email: string;
+  /** E.164 Azerbaijani mobile. The account's identity. */
+  phone: string;
+  /** Proof from AuthApi.verifyOtp that this phone was confirmed. */
+  otp_token: string;
   password: string;
   password_confirmation: string;
-  phone?: string;
+  /** Optional contact detail, not identity. Can be added later from Profile. */
+  email?: string;
   country?: string;
   region?: string;
   home_lat?: number;
   home_lng?: number;
-  /** App language so the confirmation email + notifications match the UI. */
+  /** App language so notifications match the UI. */
   locale?: string;
   /** Member accepted the Terms of Service + Privacy Policy (required). */
   accept_terms?: boolean;
 }
 
 export const AuthApi = {
-  async login(email: string, password: string, device_name = "mobile") {
-    const r = await http.post<AuthResponse>("/auth/login", { email, password, device_name });
+  async login(phone: string, password: string, device_name = "mobile") {
+    const r = await http.post<AuthResponse>("/auth/login", { phone, password, device_name });
     return r.data;
   },
   async register(body: RegisterBody) {
     const r = await http.post<AuthResponse>("/auth/register", body);
     return r.data;
   },
-  /** Pre-check email + phone uniqueness so the wizard can block on step 1 (#4).
-   *  Throws ApiError(422) with field errors when either is already taken. */
-  async checkAvailability(email: string, phone?: string | null) {
-    await http.post("/auth/check", { email, phone: phone || undefined });
+  /**
+   * Send a code by SMS. Also the wizard's step-1 gate: registering a number that
+   * is already taken throws ApiError(422) with a `phone` error and costs no SMS.
+   * Rate limited server-side, so a 422 here can also be the resend cooldown.
+   */
+  async requestOtp(phone: string, purpose: OtpPurpose) {
+    const r = await http.post<{ sent: boolean; expires_in: number; resend_in: number }>(
+      "/auth/otp/request",
+      { phone, purpose },
+    );
+    return r.data;
+  },
+  /** Answer the code. Returns the token to hand to register / resetPassword. */
+  async verifyOtp(phone: string, code: string, purpose: OtpPurpose) {
+    const r = await http.post<{ token: string; expires_in: number }>("/auth/otp/verify", {
+      phone,
+      code,
+      purpose,
+    });
+    return r.data.token;
+  },
+  /** Finish a forgotten-password flow with a token from verifyOtp. */
+  async resetPassword(body: {
+    phone: string;
+    otp_token: string;
+    password: string;
+    password_confirmation: string;
+  }) {
+    await http.post("/auth/password/reset", body);
   },
   async me() {
     const r = await http.get<Envelope<User>>("/auth/me");
     return r.data.data;
   },
-  /** Re-send the email confirmation link to the signed-in, unverified member. */
-  async resendVerification() {
-    await http.post("/auth/email/resend");
-  },
   async updateProfile(body: Partial<{
     name: string;
-    phone: string | null;
+    /** Optional contact detail. Null clears it. */
+    email: string | null;
     country: string | null;
     region: string | null;
     home_lat: number | null;
@@ -79,6 +108,8 @@ export const AuthApi = {
     /** Hosted profile photo URL (from UploadApi.image), or null to remove. */
     avatar_url: string | null;
   }>) {
+    // No `phone` here: it is the sign-in identity and is confirmed by SMS, so
+    // changing it needs a fresh code. The API rejects it too.
     const r = await http.patch<Envelope<User>>("/auth/profile", body);
     return r.data.data;
   },

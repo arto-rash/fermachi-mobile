@@ -6,7 +6,7 @@ import {
   Metadata,
   parsePhoneNumberFromString,
 } from "libphonenumber-js";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { flagEmoji, localizedCountries } from "@/lib/countries";
@@ -85,18 +85,34 @@ export function PhoneField({
   const { locale } = useLocale();
   const insets = useSafeAreaInsets();
 
-  // Country + national number as typed. Seeded once from the incoming value.
+  // Country + national number as typed. Seeded from the incoming value.
   const init = useMemo(() => parseInitial(value, defaultCountry), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [country, setCountry] = useState<CountryCode>(init.country);
   const [national, setNational] = useState(init.national);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
+  // The last E.164 we handed up. Anything else arriving in `value` came from the
+  // parent (a demo-login chip, a reset), so the display has to catch up.
+  const lastEmitted = useRef(value);
+
+  useEffect(() => {
+    // Our own emission echoing back: re-parsing it would reformat mid-keystroke
+    // and fight the caret.
+    if (value === lastEmitted.current) return;
+    const next = parseInitial(value, defaultCountry);
+    setCountry(next.country);
+    setNational(next.national);
+    lastEmitted.current = value;
+  }, [value, defaultCountry]);
+
   function emit(nextNational: string, nextCountry: CountryCode) {
     const digits = nextNational.replace(/\D/g, "");
-    if (!digits) return onChangeE164("");
-    const parsed = parsePhoneNumberFromString(digits, nextCountry);
-    onChangeE164(parsed?.number ?? `+${callingCode(nextCountry)}${digits}`);
+    const next = digits
+      ? parsePhoneNumberFromString(digits, nextCountry)?.number ?? `+${callingCode(nextCountry)}${digits}`
+      : "";
+    lastEmitted.current = next;
+    onChangeE164(next);
   }
 
   function onType(raw: string) {

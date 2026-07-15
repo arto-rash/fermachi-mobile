@@ -22,7 +22,8 @@ interface AuthState {
   user: User | null;
   token: string | null;
   loading: boolean; // initial token bootstrap
-  signIn: (email: string, password: string) => Promise<void>;
+  /** @param phone E.164 Azerbaijani mobile – the account identity. */
+  signIn: (phone: string, password: string) => Promise<void>;
   signUp: (body: RegisterBody) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -100,8 +101,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [persist]);
 
   const signIn = useCallback(
-    async (email: string, password: string) => {
-      const res = await AuthApi.login(email, password);
+    async (phone: string, password: string) => {
+      const res = await AuthApi.login(phone, password);
       await persist(res.token);
       setUser(res.user);
     },

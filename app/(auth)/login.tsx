@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { LogoMark } from "@/components/LogoMark";
+import { PhoneField } from "@/components/PhoneField";
 import { Body, Button, Card, Field, Muted } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -19,11 +20,12 @@ import { colors, font, shadow, spacing } from "@/theme";
 
 const DEMO = [
   // Three interchangeable members (anyone can buy and sell) + an admin, matching
-  // the web demo logins. All passwords are `password`.
-  { label: "Üzv 1", email: "uzv1@fermachi.test" },
-  { label: "Üzv 2", email: "uzv2@fermachi.test" },
-  { label: "Üzv 3", email: "uzv3@fermachi.test" },
-  { label: "Admin", email: "admin@fermachi.test" },
+  // the web demo logins and the numbers in DemoDataSeeder. All passwords are
+  // `password`.
+  { label: "Üzv 1", phone: "+994501000001" },
+  { label: "Üzv 2", phone: "+994501000002" },
+  { label: "Üzv 3", phone: "+994501000003" },
+  { label: "Admin", phone: "+994501000000" },
 ];
 
 /** The green hero canvas shared by the auth screens — same voice as Home. */
@@ -57,25 +59,25 @@ export function AuthHero({ subtitle }: { subtitle: string }) {
 export default function LoginScreen() {
   const { signIn } = useAuth();
   const t = useT();
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function onSubmit() {
     setError(null);
-    if (!email || !password) {
+    if (!phone || !password) {
       setError(t("auth.enterCredentials"));
       return;
     }
     setSubmitting(true);
     try {
-      await signIn(email.trim(), password);
+      await signIn(phone, password);
       // RootNavigator handles the redirect on auth state change.
     } catch (e) {
       const msg =
         e instanceof ApiError
-          ? e.errors?.email?.[0] ?? e.message
+          ? e.errors?.phone?.[0] ?? e.message
           : t("auth.couldNotSignIn");
       setError(msg);
     } finally {
@@ -83,8 +85,8 @@ export default function LoginScreen() {
     }
   }
 
-  function fillDemo(demoEmail: string) {
-    setEmail(demoEmail);
+  function fillDemo(demoPhone: string) {
+    setPhone(demoPhone);
     setPassword("password");
     setError(null);
   }
@@ -107,16 +109,7 @@ export default function LoginScreen() {
                 {t("auth.signIn")}
               </Text>
 
-              <Field
-                label={t("auth.email")}
-                placeholder="you@example.com"
-                autoCapitalize="none"
-                keyboardType="email-address"
-                autoComplete="email"
-                value={email}
-                onChangeText={setEmail}
-                returnKeyType="next"
-              />
+              <PhoneField label={t("auth.phone")} value={phone} onChangeE164={setPhone} />
               <Field
                 label={t("auth.password")}
                 placeholder="••••••••"
@@ -130,6 +123,14 @@ export default function LoginScreen() {
               {error && <Text style={{ color: colors.danger, fontSize: font.sm }}>{error}</Text>}
 
               <Button title={t("auth.signIn")} onPress={onSubmit} loading={submitting} full />
+
+              <Link href="/(auth)/forgot-password" asChild>
+                <Pressable hitSlop={8}>
+                  <Text style={{ color: colors.primary, fontWeight: "600", fontSize: font.sm, textAlign: "center" }}>
+                    {t("auth.forgotPassword")}
+                  </Text>
+                </Pressable>
+              </Link>
 
               <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
                 <Muted>{t("auth.newHere")}</Muted>
@@ -149,8 +150,8 @@ export default function LoginScreen() {
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "center" }}>
               {DEMO.map((d) => (
                 <Pressable
-                  key={d.email}
-                  onPress={() => fillDemo(d.email)}
+                  key={d.phone}
+                  onPress={() => fillDemo(d.phone)}
                   style={{
                     backgroundColor: colors.card,
                     borderWidth: 1,

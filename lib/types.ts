@@ -44,7 +44,9 @@ export type PaymentStatus =
 export interface User {
   id: number;
   name: string;
-  email: string;
+  /** Optional contact detail since the phone-first switch; often null. */
+  email: string | null;
+  /** E.164. The sign-in identity. Null only on a closed/anonymized account. */
   phone: string | null;
   avatar_url: string | null;
   roles: Role[];
@@ -57,8 +59,8 @@ export interface User {
   rating_avg: number;
   rating_count: number | null;
   is_active: boolean | null;
-  /** Whether the member has confirmed their email via the link we mail them. */
-  email_verified?: boolean;
+  /** Whether the member has proven their phone by SMS. Gates ordering/selling. */
+  phone_verified?: boolean;
   /** FermachiAI subscription state (only present for the current user, on /me). */
   ai_premium_active?: boolean;
   /** Free FermachiAI messages left this month (self only). */

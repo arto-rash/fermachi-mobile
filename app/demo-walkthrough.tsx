@@ -43,7 +43,6 @@ export default function DemoWalkthrough() {
           {/* Static preview of the real sign-up form (non-editable). */}
           <Card style={{ gap: spacing.md }}>
             <Field label={t("auth.fullName")} placeholder="Aysel Məmmədova" value="" editable={false} />
-            <Field label={t("auth.email")} placeholder="you@example.com" value="" editable={false} />
             <Field label={t("auth.phone")} placeholder="+994 50 123 45 67" value="" editable={false} />
             <Field label={t("auth.password")} placeholder="••••••••" value="" editable={false} secureTextEntry />
             <Button title={t("auth.createAccount")} full onPress={() => undefined} />

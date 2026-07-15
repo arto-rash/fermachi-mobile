@@ -8,7 +8,6 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AmbientDelights } from "@/components/AmbientDelights";
 import { LoadingView } from "@/components/ui";
 import { TourOverlay } from "@/components/TourOverlay";
-import { VerifyGateModal } from "@/components/VerifyGateModal";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { LocaleProvider, useT } from "@/lib/locale";
@@ -96,8 +95,6 @@ function RootNavigator() {
       <TourOverlay />
       {/* First-run intro slides, replayed once right after sign-up (above all). */}
       <WelcomeIntro />
-      {/* Pops when a transactional call is refused for an unconfirmed email. */}
-      {user && <VerifyGateModal />}
       {/* Occasional background life, low on the screen — never blocks touches. */}
       {user && <AmbientDelights />}
     </View>

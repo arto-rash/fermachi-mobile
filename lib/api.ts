@@ -109,7 +109,6 @@ export class ApiError extends Error {
 
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
-let onEmailUnverified: (() => void) | null = null;
 let apiLocale = "az";
 
 /** Called by the auth layer once a token is loaded/issued/cleared. */
@@ -130,15 +129,6 @@ export function getAuthToken(): string | null {
 /** Register a callback fired when the API returns 401 (token expired/revoked). */
 export function setUnauthorizedHandler(fn: (() => void) | null) {
   onUnauthorized = fn;
-}
-
-/**
- * Register a callback fired when a transactional endpoint is refused because the
- * member hasn't confirmed their email (403 + `code: email_unverified`). Used to
- * pop the "confirm your email" gate with a resend action.
- */
-export function setEmailUnverifiedHandler(fn: (() => void) | null) {
-  onEmailUnverified = fn;
 }
 
 export const http: AxiosInstance = axios.create({
@@ -166,15 +156,9 @@ http.interceptors.response.use(
     if (error.response) {
       const { status, data } = error.response;
       if (status === 401 && onUnauthorized) onUnauthorized();
-      if (
-        status === 403 &&
-        data &&
-        typeof data === "object" &&
-        (data as { code?: unknown }).code === "email_unverified" &&
-        onEmailUnverified
-      ) {
-        onEmailUnverified();
-      }
+      // There is no "confirm your account" gate to pop any more: the phone is
+      // proven before the account exists, so anyone who can sign in has already
+      // passed it. The API still enforces `phone_unverified` for legacy rows.
       const message =
         (data && typeof data === "object" && "message" in data
           ? String((data as { message?: unknown }).message ?? "")

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
+import { OtpField, ResendTimer } from "@/components/OtpField";
 import { PhoneField } from "@/components/PhoneField";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted } from "@/components/ui";
@@ -20,7 +21,8 @@ import { AuthApi, FarmApi, SectorApi, UploadApi } from "@/lib/services";
 import { useTour } from "@/lib/tour";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
-const TOTAL_STEPS = 4;
+/** 1 credentials · 2 SMS code · 3 photo · 4 sectors · 5 location. */
+const TOTAL_STEPS = 5;
 
 export default function RegisterScreen() {
   const { signUp, updateProfile } = useAuth();
@@ -33,9 +35,9 @@ export default function RegisterScreen() {
 
   const [step, setStep] = useState(1);
 
-  // Step 1 — credentials
+  // Step 1 — credentials. The phone is the account identity; email is optional
+  // and can just as well be added later from Profile.
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -43,13 +45,20 @@ export default function RegisterScreen() {
   // Optional profile photo (local uri until the account exists, then uploaded).
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
 
-  // Step 2 — sectors
+  // Step 2 — the SMS code. `otpToken` is the proof that the number is theirs;
+  // without it the account cannot be created at all.
+  const [code, setCode] = useState("");
+  const [otpToken, setOtpToken] = useState<string | null>(null);
+  const [resendIn, setResendIn] = useState(60);
+  const [verifying, setVerifying] = useState(false);
+
+  // Step 4 — sectors
   const sectorsQuery = useQuery({ queryKey: ["sectors"], queryFn: SectorApi.list });
   const [picked, setPicked] = useState<number[]>([]);
   const toggle = (id: number) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
-  // Step 3 — location
+  // Step 5 — location
   const [center, setCenter] = useState<LngLat>(DEFAULT_CENTER);
   const [point, setPoint] = useState<PointResult | null>(null);
   const [region, setRegion] = useState<string | null>(null);
@@ -64,7 +73,7 @@ export default function RegisterScreen() {
 
   // Auto-locate the first time the user reaches the location step.
   useEffect(() => {
-    if (step !== 4 || locatedOnce) return;
+    if (step !== 5 || locatedOnce) return;
     setLocatedOnce(true);
     setLocating(true);
     let cancelled = false;
@@ -103,7 +112,7 @@ export default function RegisterScreen() {
   function validateStep1(): boolean {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = t("common.required");
-    if (!email.trim()) next.email = t("common.required");
+    if (!phone.trim()) next.phone = t("common.required");
     if (password.length < 8) next.password = t("auth.minPassword");
     if (password !== confirm) next.password_confirmation = t("auth.passwordsDontMatch");
     if (!accepted) next.accept = t("legal.mustAccept");
@@ -111,28 +120,56 @@ export default function RegisterScreen() {
     return Object.keys(next).length === 0;
   }
 
+  /**
+   * Ask for a code. Doubles as the step-1 gate: the API refuses a number that is
+   * already registered (and sends no SMS), so a taken number surfaces here
+   * rather than after four more steps. A 422 is also how the resend cooldown and
+   * the per-number daily cap come back.
+   */
+  async function sendCode(): Promise<boolean> {
+    setChecking(true);
+    try {
+      const { resend_in } = await AuthApi.requestOtp(phone, "register");
+      setResendIn(resend_in);
+      return true;
+    } catch (e) {
+      if (e instanceof ApiError && e.errors) {
+        const mapped: Record<string, string> = {};
+        for (const [k, v] of Object.entries(e.errors)) mapped[k] = v[0];
+        setErrors((prev) => ({ ...prev, ...mapped }));
+        setTopError(e.errors.phone?.[0] ?? null);
+      } else {
+        setTopError(e instanceof Error ? e.message : t("auth.couldNotRegister"));
+      }
+      return false;
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function verifyCode(entered: string) {
+    setVerifying(true);
+    setErrors((p) => ({ ...p, code: "" }));
+    try {
+      setOtpToken(await AuthApi.verifyOtp(phone, entered, "register"));
+      setStep(3);
+    } catch (e) {
+      setCode("");
+      const msg =
+        e instanceof ApiError ? e.errors?.code?.[0] ?? e.message : t("auth.otpInvalid");
+      setErrors((p) => ({ ...p, code: msg }));
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   async function goNext() {
     setTopError(null);
     if (step === 1) {
       if (!validateStep1()) return;
-      // Block a taken email/phone right here on step 1 instead of only at the
-      // final submit (#4). The server owns uniqueness; errors come back localized.
-      setChecking(true);
-      try {
-        await AuthApi.checkAvailability(email.trim(), phone.trim() || undefined);
-      } catch (e) {
-        if (e instanceof ApiError && e.errors) {
-          const mapped: Record<string, string> = {};
-          for (const [k, v] of Object.entries(e.errors)) mapped[k] = v[0];
-          setErrors((prev) => ({ ...prev, ...mapped }));
-        } else {
-          setTopError(e instanceof Error ? e.message : t("auth.couldNotRegister"));
-        }
-        return;
-      } finally {
-        setChecking(false);
-      }
-      setStep(2);
+      if (await sendCode()) setStep(2);
+    } else if (step === 2) {
+      if (code.length === 6) await verifyCode(code);
     } else if (step < TOTAL_STEPS) {
       setStep((s) => s + 1);
     } else {
@@ -143,34 +180,54 @@ export default function RegisterScreen() {
   function headerBack() {
     setTopError(null);
     if (step === 1) router.back();
-    else setStep((s) => s - 1);
+    else if (step === 2) {
+      // Going back to edit the number invalidates the code that was sent to the
+      // old one, so drop it rather than leave a stale digit in the boxes.
+      setCode("");
+      setErrors((p) => ({ ...p, code: "" }));
+      setStep(1);
+    } else setStep((s) => s - 1);
   }
 
   // Creates the account (and the təsərrüfat, unless skipped). The account is
   // only created here at the end, so a failure bounces back to step 1 cleanly.
   async function finish(withFarm: boolean) {
+    // Unreachable via the UI (Skip only shows from step 3, which is past the
+    // code), but the account must never be attempted without proof of the
+    // number, so fail loudly rather than send a request that cannot succeed.
+    if (!otpToken) {
+      setStep(2);
+      return;
+    }
     setSubmitting(true);
     setTopError(null);
     try {
       await signUp({
         name: name.trim(),
-        email: email.trim(),
+        phone,
+        otp_token: otpToken,
         password,
         password_confirmation: confirm,
-        phone: phone.trim() || undefined,
         country: DEFAULT_COUNTRY,
         locale,
         accept_terms: true,
       });
     } catch (e) {
-      setStep(1);
       setSubmitting(false);
       if (e instanceof ApiError && e.errors) {
         const mapped: Record<string, string> = {};
         for (const [k, v] of Object.entries(e.errors)) mapped[k] = v[0];
         setErrors(mapped);
         setTopError(e.message);
+        // An expired or spent token means the number has to be proven again;
+        // bouncing to step 1 would only make them retype everything.
+        setStep(mapped.otp_token ? 2 : 1);
+        if (mapped.otp_token) {
+          setOtpToken(null);
+          setCode("");
+        }
       } else {
+        setStep(1);
         setTopError(e instanceof Error ? e.message : t("auth.couldNotRegister"));
       }
       return;
@@ -205,22 +262,14 @@ export default function RegisterScreen() {
     }
   }
 
-  const title =
-    step === 1
-      ? t("auth.createYourAccount")
-      : step === 2
-        ? t("auth.photoTitle")
-        : step === 3
-          ? t("auth.sectorsTitle")
-          : t("auth.locationTitle");
-  const subtitle =
-    step === 1
-      ? t("auth.registerIntro")
-      : step === 2
-        ? t("auth.photoHint")
-        : step === 3
-          ? t("auth.sectorsHint")
-          : t("auth.locationHint");
+  const TITLES: Record<number, { title: string; subtitle: string }> = {
+    1: { title: t("auth.createYourAccount"), subtitle: t("auth.registerIntro") },
+    2: { title: t("auth.otpTitle"), subtitle: t("auth.otpSentTo", { phone }) },
+    3: { title: t("auth.photoTitle"), subtitle: t("auth.photoHint") },
+    4: { title: t("auth.sectorsTitle"), subtitle: t("auth.sectorsHint") },
+    5: { title: t("auth.locationTitle"), subtitle: t("auth.locationHint") },
+  };
+  const { title, subtitle } = TITLES[step];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -241,7 +290,9 @@ export default function RegisterScreen() {
             <Ionicons name="chevron-back" size={20} color="rgba(255,255,255,0.9)" />
             <Text style={{ color: "rgba(255,255,255,0.9)", fontSize: font.sm }}>{t("common.back")}</Text>
           </Pressable>
-          {step > 1 && (
+          {/* Only past the code: everything from step 3 on is optional polish,
+              but the number is not skippable. */}
+          {step > 2 && (
             <Pressable onPress={() => finish(false)} hitSlop={8} disabled={submitting}>
               <Text style={{ color: "#fff", fontSize: font.sm, fontWeight: "700" }}>{t("onboarding.skip")}</Text>
             </Pressable>
@@ -265,17 +316,8 @@ export default function RegisterScreen() {
           <StepPane key="s1">
             <Card style={{ gap: spacing.md, ...shadow.raised }}>
               <Field label={t("auth.fullName")} placeholder="Aysel Məmmədova" value={name} onChangeText={setName} error={errors.name} required />
-              <Field
-                label={t("auth.email")}
-                placeholder="you@example.com"
-                autoCapitalize="none"
-                keyboardType="email-address"
-                value={email}
-                onChangeText={setEmail}
-                error={errors.email}
-                required
-              />
               <PhoneField label={t("auth.phone")} value={phone} onChangeE164={setPhone} error={errors.phone} />
+              <Muted style={{ fontSize: font.xs }}>{t("auth.phoneHint")}</Muted>
               <Field label={t("auth.password")} placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} error={errors.password} required />
               <Field label={t("auth.confirmPassword")} placeholder="••••••••" secureTextEntry value={confirm} onChangeText={setConfirm} error={errors.password_confirmation} required />
 
@@ -310,7 +352,36 @@ export default function RegisterScreen() {
         )}
 
         {step === 2 && (
-          <StepPane key="s2photo">
+          <StepPane key="s2otp">
+            <Card style={{ gap: spacing.lg, marginTop: spacing.lg, ...shadow.raised }}>
+              <OtpField
+                value={code}
+                onChange={setCode}
+                error={errors.code || undefined}
+                // Six digits in means there is nothing left to decide, so submit
+                // rather than make them reach for Continue.
+                onComplete={verifyCode}
+              />
+              <ResendTimer
+                seconds={resendIn}
+                onResend={async () => {
+                  setCode("");
+                  setErrors((p) => ({ ...p, code: "" }));
+                  await sendCode();
+                }}
+              />
+              {topError && <Text style={{ color: colors.danger, fontSize: font.sm, textAlign: "center" }}>{topError}</Text>}
+            </Card>
+            <Pressable onPress={headerBack} hitSlop={8} style={{ marginTop: spacing.lg }}>
+              <Text style={{ color: colors.primary, fontWeight: "600", fontSize: font.sm, textAlign: "center" }}>
+                {t("auth.otpWrongNumber")}
+              </Text>
+            </Pressable>
+          </StepPane>
+        )}
+
+        {step === 3 && (
+          <StepPane key="s3photo">
             <View style={{ alignItems: "center", gap: spacing.md, marginTop: spacing.xxl }}>
               <AvatarPicker uri={avatarUri} name={name} onPick={setAvatarUri} size={132} />
               <Muted>{t("imagePicker.addPhoto")}</Muted>
@@ -318,8 +389,8 @@ export default function RegisterScreen() {
           </StepPane>
         )}
 
-        {step === 3 && (
-          <StepPane key="s3">
+        {step === 4 && (
+          <StepPane key="s4">
             {sectorsQuery.isLoading ? (
               <View style={{ paddingVertical: spacing.xxl, alignItems: "center" }}>
                 <ActivityIndicator color={colors.primary} />
@@ -369,8 +440,8 @@ export default function RegisterScreen() {
           </StepPane>
         )}
 
-        {step === 4 && (
-          <StepPane key="s4">
+        {step === 5 && (
+          <StepPane key="s5">
             <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
               {locating && (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
@@ -403,9 +474,9 @@ export default function RegisterScreen() {
       </ScrollView>
 
       <WizardBar
-        nextLabel={step < TOTAL_STEPS ? t("common.continue") : t("auth.createAccount")}
+        nextLabel={step === 2 ? t("auth.otpConfirm") : step < TOTAL_STEPS ? t("common.continue") : t("auth.createAccount")}
         nextIcon={step < TOTAL_STEPS ? "arrow-forward" : "checkmark"}
-        nextLoading={submitting || checking}
+        nextLoading={submitting || checking || verifying}
         onNext={goNext}
       />
     </View>
