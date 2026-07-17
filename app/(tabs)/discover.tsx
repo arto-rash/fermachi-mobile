@@ -47,6 +47,30 @@ export default function DiscoverScreen() {
     queryFn: () => CatalogApi.categories(type ?? undefined),
   });
 
+  // The selected node's root-to-leaf path within the tree, driving which chip
+  // rows show and which chips light up.
+  const selectedPath = useMemo(() => {
+    if (categoryId == null) return [] as Category[];
+    const walk = (nodes: Category[], path: Category[]): Category[] | null => {
+      for (const n of nodes) {
+        if (n.id === categoryId) return [...path, n];
+        const hit = n.children?.length ? walk(n.children, [...path, n]) : null;
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return walk(categories.data ?? [], []) ?? [];
+  }, [categories.data, categoryId]);
+
+  // A refinement row for every selected node that has children.
+  const drillRows = useMemo(
+    () =>
+      selectedPath
+        .filter((n) => n.children?.length)
+        .map((n) => ({ parent: n, children: n.children! })),
+    [selectedPath],
+  );
+
   const homeLat = user?.home_lat != null ? Number(user.home_lat) : undefined;
   const homeLng = user?.home_lng != null ? Number(user.home_lng) : undefined;
   const hasHome = homeLat != null && homeLng != null;
@@ -109,10 +133,35 @@ export default function DiscoverScreen() {
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
             <Chip label={t("discover.allCategories")} active={categoryId === null} onPress={() => setCategoryId(null)} />
             {categories.data?.map((c: Category) => (
-              <Chip key={c.id} label={categoryName(c.name, c.slug)} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+              <Chip
+                key={c.id}
+                label={categoryName(c.name, c.slug)}
+                active={selectedPath[0]?.id === c.id}
+                onPress={() => setCategoryId(c.id)}
+              />
             ))}
           </View>
         )}
+        {/* One more chip row per drilled level. The server already includes
+            descendants, so a parent chip is a complete shelf, and each row is
+            a refinement, marketplace-app style, without ever opening a modal. */}
+        {drillRows.map((row) => (
+          <View key={row.parent.id} style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+            <Chip
+              label={t("discover.wholeCategory", { name: categoryName(row.parent.name, row.parent.slug) })}
+              active={categoryId === row.parent.id}
+              onPress={() => setCategoryId(row.parent.id)}
+            />
+            {row.children.map((c) => (
+              <Chip
+                key={c.id}
+                label={categoryName(c.name, c.slug)}
+                active={selectedPath.some((p) => p.id === c.id)}
+                onPress={() => setCategoryId(c.id)}
+              />
+            ))}
+          </View>
+        ))}
       </View>
 
       {listings.isLoading ? (

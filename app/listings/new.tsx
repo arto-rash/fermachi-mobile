@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { ImagesField } from "@/components/ImagesField";
 import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted, SectionHeader } from "@/components/ui";
@@ -75,10 +76,20 @@ export default function NewListingScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isGoods = type === "goods";
-  const selectedCategory = useMemo(
-    () => categories.data?.find((c) => c.id === categoryId),
-    [categories.data, categoryId],
-  );
+  // The categories index is a tree now; the picked node may sit two levels
+  // down, so resolve it (and its breadcrumb) by walking, not a flat find.
+  const selected = useMemo(() => {
+    const walk = (nodes: Category[], path: Category[]): { node: Category; path: Category[] } | null => {
+      for (const n of nodes) {
+        if (n.id === categoryId) return { node: n, path: [...path, n] };
+        const hit = n.children?.length ? walk(n.children, [...path, n]) : null;
+        if (hit) return hit;
+      }
+      return null;
+    };
+    return categoryId != null ? walk(categories.data ?? [], []) : null;
+  }, [categories.data, categoryId]);
+  const selectedCategory = selected?.node;
 
   function pickType(next: ListingType) {
     setType(next);
@@ -250,27 +261,11 @@ export default function NewListingScreen() {
 
             <View>
               <SectionHeader>{t("newListing.category")}</SectionHeader>
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-                {categories.data?.map((c: Category) => {
-                  const active = categoryId === c.id;
-                  return (
-                    <Pressable
-                      key={c.id}
-                      onPress={() => pickCategory(c.id)}
-                      style={{
-                        backgroundColor: active ? colors.primary : colors.card,
-                        borderWidth: 1,
-                        borderColor: active ? colors.primary : colors.border,
-                        borderRadius: radius.pill,
-                        paddingVertical: 10,
-                        paddingHorizontal: 16,
-                      }}
-                    >
-                      <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{categoryName(c.name, c.slug)}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              <CategoryPicker
+                categories={categories.data ?? []}
+                selectedId={categoryId}
+                onPick={(c) => pickCategory(c.id)}
+              />
               {errors.category_id && <Text style={{ color: colors.danger, fontSize: font.xs, marginTop: 6 }}>{errors.category_id}</Text>}
             </View>
           </StepPane>
@@ -419,8 +414,12 @@ export default function NewListingScreen() {
 
             <Card style={{ gap: 2 }}>
               <SummaryRow icon="pricetags" label={t("newListing.title")} value={title || "–"} />
-              {selectedCategory && (
-                <SummaryRow icon="albums" label={t("newListing.category")} value={categoryName(selectedCategory.name, selectedCategory.slug)} />
+              {selected && (
+                <SummaryRow
+                  icon="albums"
+                  label={t("newListing.category")}
+                  value={selected.path.map((c) => categoryName(c.name, c.slug)).join(" › ")}
+                />
               )}
               <SummaryRow
                 icon="cash"

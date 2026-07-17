@@ -127,15 +127,38 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   const listing: Listing | undefined =
     preListing.data ?? browse.data?.data.find((l) => l.id === pickedListingId);
 
+  // Listings attach to leaf categories now, so a root chip must match its
+  // whole subtree, not just an exact id.
+  const pickSubtree = useMemo(() => {
+    if (pickCategoryId === null) return null;
+    const find = (nodes: Category[]): Category | null => {
+      for (const n of nodes) {
+        if (n.id === pickCategoryId) return n;
+        const hit = n.children?.length ? find(n.children) : null;
+        if (hit) return hit;
+      }
+      return null;
+    };
+    const ids = new Set<number>();
+    const collect = (n: Category) => {
+      ids.add(n.id);
+      n.children?.forEach(collect);
+    };
+    const node = find(categories.data ?? []);
+    if (node) collect(node);
+    else ids.add(pickCategoryId);
+    return ids;
+  }, [categories.data, pickCategoryId]);
+
   const browseResults = useMemo(() => {
     const all = browse.data?.data ?? [];
     const q = search.trim().toLowerCase();
     return all.filter(
       (l) =>
-        (pickCategoryId === null || l.category?.id === pickCategoryId) &&
+        (pickSubtree === null || (l.category != null && pickSubtree.has(l.category.id))) &&
         (!q || l.title.toLowerCase().includes(q)),
     );
-  }, [browse.data, search, pickCategoryId]);
+  }, [browse.data, search, pickSubtree]);
 
   const [farmId, setFarmId] = useState<number | null>(null);
   const [when, setWhen] = useState<Date>(defaultWhen);

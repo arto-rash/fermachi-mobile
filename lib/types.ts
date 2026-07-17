@@ -78,6 +78,15 @@ export interface Category {
   icon: string | null;
   description: string | null;
   is_active: boolean;
+  /** Nested subtree (three levels max); present on the categories index. */
+  children?: Category[];
+}
+
+/** One segment of a listing's category breadcrumb (root -> leaf). */
+export interface CategoryPathNode {
+  id: number;
+  name: string;
+  slug: string;
 }
 
 export type EquipmentTrackingStatus = "coming_soon" | "manual" | "live";
@@ -142,6 +151,8 @@ export interface Listing {
   type: ListingType;
   category_id: number;
   category: Category | null;
+  /** Breadcrumb root -> leaf, e.g. Gübrə › Kaliumlu gübrələr › Kalium sulfat. */
+  category_path?: CategoryPathNode[];
   title: string;
   description: string | null;
   status: ListingStatus;

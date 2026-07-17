@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListingGallery, StatusBadge, priceLabel } from "@/components/cards";
 import { Avatar, Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
-import { categoryName, titleCase } from "@/lib/format";
+import { categoryName, categoryPathLabel, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { DiscoveryApi } from "@/lib/services";
@@ -52,8 +52,12 @@ export default function ListingDetailScreen() {
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{l.title}</Text>
+              {/* Full breadcrumb (Gübrə › Kaliumlu › Kalium sulfat) so the
+                  buyer knows exactly what shelf this product sits on. */}
               <Text style={{ fontSize: font.sm, color: colors.muted }}>
-                {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
+                {categoryPathLabel(l.category_path) ||
+                  categoryName(l.category?.name, l.category?.slug) ||
+                  t(TYPE_LABEL_KEY[l.type])}
               </Text>
               <Stars value={l.rating_avg} count={l.rating_count} />
             </View>
@@ -71,7 +75,7 @@ export default function ListingDetailScreen() {
           <Card style={{ gap: 2 }}>
             <SectionHeader>{t("listing.details")}</SectionHeader>
             <InfoRow icon="pricetags-outline" label={t("listing.type")} value={t(TYPE_LABEL_KEY[l.type])} />
-            {l.category && <InfoRow icon="apps-outline" label={t("listing.category")} value={categoryName(l.category.name, l.category.slug)} />}
+            {l.category && <InfoRow icon="apps-outline" label={t("listing.category")} value={categoryPathLabel(l.category_path) || categoryName(l.category.name, l.category.slug)} />}
             {l.quantity_available != null && (
               <InfoRow icon="cube-outline" label={t("listing.available")} value={`${l.quantity_available}${l.unit ? ` ${l.unit}` : ""}`} />
             )}
