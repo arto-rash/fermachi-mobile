@@ -174,9 +174,19 @@ const shadowOnGold = {
  * E-commerce style grid card: photo on top, then title, price and rating.
  * Built for a 2-up (mobile) / multi-column grid; give it a flex:1 column so two
  * sit side by side. Discovery only returns available listings, so there's no
- * status badge here (it would say "Available" on every card).
+ * status badge by default (it would say "Available" on every card) — the
+ * my-listings screen opts in with `ownerBadges`, where paused/rejected states
+ * are exactly what the seller came to check.
  */
-export function ListingGridCard({ listing, onPress }: { listing: Listing; onPress: () => void }) {
+export function ListingGridCard({
+  listing,
+  onPress,
+  ownerBadges = false,
+}: {
+  listing: Listing;
+  onPress: () => void;
+  ownerBadges?: boolean;
+}) {
   const l = listing;
   const t = useT();
   return (
@@ -187,6 +197,12 @@ export function ListingGridCard({ listing, onPress }: { listing: Listing; onPres
         <View>
           <ListingPhoto listing={l} iconSize={34} style={{ width: "100%", aspectRatio: 1 }} />
           {l.is_premium && <PremiumBadge style={{ position: "absolute", top: 8, left: 8 }} />}
+          {ownerBadges && (
+            <View style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end", gap: 4 }}>
+              <StatusBadge status={l.status} />
+              <ModerationBadge status={l.approval_status} />
+            </View>
+          )}
         </View>
         <View style={{ padding: spacing.md, gap: 5 }}>
           <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground, minHeight: 34 }} numberOfLines={2}>

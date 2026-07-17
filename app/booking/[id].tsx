@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
 import { ApiError } from "@/lib/api";
+import { useKeyboardHeight } from "@/lib/useKeyboardHeight";
 import { useAuth } from "@/lib/auth";
 import { categoryName, fmtDateTime, fmtMoney } from "@/lib/format";
 import { useT, type Translator } from "@/lib/locale";
@@ -485,10 +486,14 @@ export default function BookingDetailScreen() {
 
 // ---------------------------------------------------------------- Action panels (slide-up modals)
 function ActionPanels({ panel, booking, onClose, onDone }: { panel: Panel; booking: Booking; onClose: () => void; onDone: () => void }) {
+  // The sheet is bottom-anchored, so most of its inputs sit exactly where the
+  // keyboard appears. Growing the bottom padding by the keyboard height pushes
+  // the whole panel above it (edge-to-edge Android does not resize the window).
+  const keyboard = useKeyboardHeight();
   return (
     <Modal visible={panel !== null} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.35)" }} onPress={onClose} />
-      <View style={{ backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md }}>
+      <View style={{ backgroundColor: colors.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: spacing.lg, paddingBottom: keyboard > 0 ? keyboard + spacing.md : spacing.xxl, gap: spacing.md }}>
         <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border, marginBottom: spacing.sm }} />
         {panel === "accept" && <AcceptPanel booking={booking} onClose={onClose} onDone={onDone} />}
         {panel === "propose" && <ProposePanel booking={booking} onClose={onClose} onDone={onDone} />}

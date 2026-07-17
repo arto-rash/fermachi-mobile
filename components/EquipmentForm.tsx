@@ -2,7 +2,8 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Badge, Button, Card, Field, LoadingView, Muted, SectionHeader } from "@/components/ui";
@@ -206,10 +207,9 @@ export function EquipmentForm({ id }: { id?: number }) {
   return (
     <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} onJump={isEdit ? setStep : undefined} />
-      <ScrollView
+      <KeyboardAwareScroll
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
+        bottomClearance={110}
       >
         {step === 1 && (
           <StepPane key="s1">
@@ -332,7 +332,7 @@ export function EquipmentForm({ id }: { id?: number }) {
             )}
           </StepPane>
         )}
-      </ScrollView>
+      </KeyboardAwareScroll>
 
       <WizardBar
         onBack={step > 1 ? back : undefined}

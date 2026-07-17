@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListingCard } from "@/components/cards";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
@@ -246,7 +247,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   return (
     <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <KeyboardAwareScroll contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} bottomClearance={110}>
         {step === 1 && (
           <StepPane key="step1">
             <StepTitle>{t("book.whatDoYouNeed")}</StepTitle>
@@ -435,7 +436,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
         )}
 
         {error && <Text style={{ color: colors.danger, fontSize: font.sm }}>{error}</Text>}
-      </ScrollView>
+      </KeyboardAwareScroll>
 
       <WizardBar
         onBack={step > firstStep ? back : undefined}
@@ -557,11 +558,10 @@ function PostRequest() {
   return (
     <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} />
-      <ScrollView
+      <KeyboardAwareScroll
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
-        keyboardShouldPersistTaps="handled"
         scrollEnabled={!mapActive}
-        automaticallyAdjustKeyboardInsets
+        bottomClearance={110}
       >
         {step === 1 && (
           <StepPane key="step1">
@@ -674,7 +674,7 @@ function PostRequest() {
         )}
 
         {error && <Text style={{ color: colors.danger, fontSize: font.sm }}>{error}</Text>}
-      </ScrollView>
+      </KeyboardAwareScroll>
 
       <WizardBar
         onBack={step > 1 ? back : undefined}

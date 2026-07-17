@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Corn, Dragonfly, Drone, Grapes, HoneyDrip, Ladybug, Mushrooms, Pumpkin, RainCloud, RandomCelebration, SeedSprout, Snail, Sun, SunflowerGrow, WateringCan, Wheat, Windmill } from "@/components/Delights";
 import { GrowingPlant } from "@/components/GrowingPlant";
 import { LeafBurst } from "@/components/LeafBurst";
@@ -99,10 +100,10 @@ export default function ProfileScreen() {
     ]);
   }
 
-  async function onPickAvatar(uri: string) {
+  async function onPickAvatar(uri: string, crop?: { x: number; y: number; w: number; h: number }) {
     setAvatarBusy(true);
     try {
-      const { url } = await UploadApi.image(uri);
+      const { url } = await UploadApi.image(uri, crop);
       await updateProfile({ avatar_url: url });
     } catch (e) {
       Alert.alert(t("imagePicker.uploadFailed"), e instanceof Error ? e.message : t("common.failed"));
@@ -129,7 +130,7 @@ export default function ProfileScreen() {
 
   return (
     <>
-    <ScrollView ref={scrollRef} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
+    <KeyboardAwareScroll ref={scrollRef} onScroll={onScroll} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
       {/* Who am I — one glance: photo, name, rating. */}
       <View style={{ alignItems: "center", gap: spacing.sm, paddingVertical: spacing.md }}>
         <AvatarPicker uri={user.avatar_url} name={user.name} size={98} uploading={avatarBusy} onPick={onPickAvatar} />
@@ -297,7 +298,7 @@ export default function ProfileScreen() {
       </Pressable>
 
       <Muted style={{ textAlign: "center" }}>{t("profile.version")}</Muted>
-    </ScrollView>
+    </KeyboardAwareScroll>
       {demo === "tractor" && <TractorDriveBy onDone={() => setDemo(null)} />}
       {demo === "plant" && <GrowingPlant onDone={() => setDemo(null)} />}
       {demo === "leaf" && <LeafBurst onDone={() => setDemo(null)} />}

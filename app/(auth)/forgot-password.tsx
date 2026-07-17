@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Platform, KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { OtpField, ResendTimer } from "@/components/OtpField";
 import { PhoneField } from "@/components/PhoneField";
@@ -90,14 +91,8 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}
-        keyboardShouldPersistTaps="handled"
-      >
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <KeyboardAwareScroll contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}>
         <AuthHero subtitle={t("auth.resetIntro")} />
 
         <View style={{ paddingHorizontal: spacing.xl, marginTop: -44 }}>
@@ -165,7 +160,7 @@ export default function ForgotPasswordScreen() {
             </Card>
           </Animated.View>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScroll>
+    </View>
   );
 }

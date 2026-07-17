@@ -4,6 +4,7 @@ import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { Button } from "@/components/ui";
 import { useT } from "@/lib/locale";
 import { colors, font, radius, spacing } from "@/theme";
+import { useKeyboardHeight } from "@/lib/useKeyboardHeight";
 
 /**
  * Shown after an admin resolves the member's support thread (#29): star rating +
@@ -23,10 +24,13 @@ export function SupportRateModal({
   const t = useT();
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState("");
+  const keyboard = useKeyboardHeight();
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
-      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", padding: spacing.lg }}>
+      {/* Keyboard padding keeps the card centered in the space that is left,
+          instead of half-hidden behind the keyboard on edge-to-edge Android. */}
+      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", padding: spacing.lg, paddingBottom: spacing.lg + keyboard }}>
         <View style={{ backgroundColor: colors.background, borderRadius: 22, padding: spacing.xl, gap: spacing.md }}>
           <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.foreground, textAlign: "center" }}>{t("support.rateTitle")}</Text>
           <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>{t("support.rateSubtitle")}</Text>

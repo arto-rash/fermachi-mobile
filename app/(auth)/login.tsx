@@ -1,13 +1,7 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { LogoMark } from "@/components/LogoMark";
@@ -92,14 +86,8 @@ export default function LoginScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}
-        keyboardShouldPersistTaps="handled"
-      >
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <KeyboardAwareScroll contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}>
         <AuthHero subtitle={t("auth.intro")} />
 
         <View style={{ paddingHorizontal: spacing.xl, marginTop: -44, gap: spacing.lg }}>
@@ -170,7 +158,7 @@ export default function LoginScreen() {
             </View>
           </Animated.View>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScroll>
+    </View>
   );
 }

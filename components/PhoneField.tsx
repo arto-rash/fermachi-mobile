@@ -7,6 +7,7 @@ import {
   parsePhoneNumberFromString,
 } from "libphonenumber-js";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useKeyboardHeight } from "@/lib/useKeyboardHeight";
 import { FlatList, Modal, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { flagEmoji, localizedCountries } from "@/lib/countries";
@@ -91,6 +92,7 @@ export function PhoneField({
   const [national, setNational] = useState(init.national);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const keyboardPad = useKeyboardHeight();
 
   // The last E.164 we handed up. Anything else arriving in `value` came from the
   // parent (a demo-login chip, a reset), so the display has to catch up.
@@ -232,6 +234,9 @@ export function PhoneField({
               data={filtered}
               keyExtractor={(c) => c.code}
               keyboardShouldPersistTaps="handled"
+              // The search keyboard covers the bottom of the sheet; pad so the
+              // last countries can still scroll into view.
+              contentContainerStyle={{ paddingBottom: keyboardPad }}
               renderItem={({ item }) => {
                 const on = item.code === country;
                 return (

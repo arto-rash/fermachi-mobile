@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, ScrollView, Switch, Text, View } from "react-native";
+import { Alert, Switch, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MapPicker, type PointResult, type PolygonResult } from "@/components/MapPicker";
 import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
@@ -217,11 +218,10 @@ export function FarmForm({ farm }: { farm?: Farm }) {
   return (
     <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} onJump={editing ? setStep : undefined} />
-      <ScrollView
+      <KeyboardAwareScroll
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
-        keyboardShouldPersistTaps="handled"
         scrollEnabled={!mapActive}
-        automaticallyAdjustKeyboardInsets
+        bottomClearance={110}
       >
         {step === 1 && (
           <StepPane key="s1">
@@ -340,7 +340,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
             )}
           </StepPane>
         )}
-      </ScrollView>
+      </KeyboardAwareScroll>
 
       <WizardBar
         onBack={step > 1 ? goBack : undefined}

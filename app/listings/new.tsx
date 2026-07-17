@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ImagesField } from "@/components/ImagesField";
 import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
@@ -202,7 +203,7 @@ export default function NewListingScreen() {
     <View style={{ flex: 1 }}>
       {isEditing && <Stack.Screen options={{ title: t("newListing.editNavTitle") }} />}
       <StepDots step={step} total={4} onJump={isEditing ? setStep : undefined} />
-      <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+      <KeyboardAwareScroll contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} bottomClearance={110}>
         {step === 1 && (
           <StepPane key="step1">
             <StepTitle>{t("newListing.whatAreYouListing")}</StepTitle>
@@ -433,7 +434,7 @@ export default function NewListingScreen() {
             </Card>
           </StepPane>
         )}
-      </ScrollView>
+      </KeyboardAwareScroll>
 
       <WizardBar
         onBack={step > 1 ? back : undefined}

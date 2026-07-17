@@ -635,7 +635,11 @@ export const UploadApi = {
    * fragile on-device (a common source of "Network Error"). We attach the bearer
    * token manually since this bypasses the axios interceptor.
    */
-  async image(localUri: string): Promise<UploadResult> {
+  async image(
+    localUri: string,
+    /** Crop rectangle in source-image pixels; the server does the pixel work. */
+    crop?: { x: number; y: number; w: number; h: number },
+  ): Promise<UploadResult> {
     const name = localUri.split("/").pop() || `upload-${Date.now()}.jpg`;
     const ext = (name.split(".").pop() || "jpg").toLowerCase();
     const type =
@@ -644,6 +648,12 @@ export const UploadApi = {
     const form = new FormData();
     // RN's FormData accepts this file descriptor; cast for the DOM typings.
     form.append("file", { uri: localUri, name, type } as unknown as Blob);
+    if (crop) {
+      form.append("crop_x", String(crop.x));
+      form.append("crop_y", String(crop.y));
+      form.append("crop_w", String(crop.w));
+      form.append("crop_h", String(crop.h));
+    }
 
     const token = getAuthToken();
     const controller = new AbortController();

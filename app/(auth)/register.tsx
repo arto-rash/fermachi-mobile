@@ -2,8 +2,10 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { type AvatarCrop } from "@/components/AvatarCropModal";
 import { AvatarPicker } from "@/components/AvatarPicker";
 import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { OtpField, ResendTimer } from "@/components/OtpField";
@@ -44,6 +46,8 @@ export default function RegisterScreen() {
   const [accepted, setAccepted] = useState(false);
   // Optional profile photo (local uri until the account exists, then uploaded).
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  // Its circular crop, applied server-side when the photo finally uploads.
+  const [avatarCrop, setAvatarCrop] = useState<AvatarCrop | null>(null);
 
   // Step 2 — the SMS code. `otpToken` is the proof that the number is theirs;
   // without it the account cannot be created at all.
@@ -240,7 +244,7 @@ export default function RegisterScreen() {
     // The photo + farm below run in the background; both are non-fatal.
     if (avatarUri) {
       try {
-        const { url } = await UploadApi.image(avatarUri);
+        const { url } = await UploadApi.image(avatarUri, avatarCrop ?? undefined);
         await updateProfile({ avatar_url: url });
       } catch {
         /* member can add a photo later in profile */
@@ -306,11 +310,10 @@ export default function RegisterScreen() {
 
       <StepDots step={step} total={TOTAL_STEPS} />
 
-      <ScrollView
+      <KeyboardAwareScroll
         contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: insets.bottom + 130 }}
-        keyboardShouldPersistTaps="handled"
         scrollEnabled={!mapActive}
-        automaticallyAdjustKeyboardInsets
+        bottomClearance={110}
       >
         {step === 1 && (
           <StepPane key="s1">
@@ -383,7 +386,16 @@ export default function RegisterScreen() {
         {step === 3 && (
           <StepPane key="s3photo">
             <View style={{ alignItems: "center", gap: spacing.md, marginTop: spacing.xxl }}>
-              <AvatarPicker uri={avatarUri} name={name} onPick={setAvatarUri} size={132} />
+              <AvatarPicker
+                uri={avatarUri}
+                crop={avatarCrop}
+                name={name}
+                onPick={(u, c) => {
+                  setAvatarUri(u);
+                  setAvatarCrop(c ?? null);
+                }}
+                size={132}
+              />
               <Muted>{t("imagePicker.addPhoto")}</Muted>
             </View>
           </StepPane>
@@ -471,7 +483,7 @@ export default function RegisterScreen() {
             </View>
           </StepPane>
         )}
-      </ScrollView>
+      </KeyboardAwareScroll>
 
       <WizardBar
         nextLabel={step === 2 ? t("auth.otpConfirm") : step < TOTAL_STEPS ? t("common.continue") : t("auth.createAccount")}

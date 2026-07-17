@@ -1,30 +1,47 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, View } from "react-native";
+import { type AvatarCrop, AvatarCropModal, CroppedCirclePreview } from "@/components/AvatarCropModal";
 import { Avatar } from "@/components/ui";
 import { useT } from "@/lib/locale";
 import { colors } from "@/theme";
 
 /**
  * Tappable circular avatar with a camera badge. Opens the photo library or
- * camera (square crop) and hands the picked LOCAL uri back via onPick — the
- * caller decides when to upload (immediately on the profile screen; after the
- * account exists during registration). Falls back to initials with no photo.
+ * camera, then a circular crop step (AvatarCropModal), and hands the picked
+ * LOCAL uri + crop back via onPick — the caller decides when to upload
+ * (immediately on the profile screen; after the account exists during
+ * registration). Falls back to initials with no photo.
  */
 export function AvatarPicker({
   uri,
+  crop,
   name,
   size = 96,
   uploading = false,
   onPick,
 }: {
   uri?: string | null;
+  /** The pending crop for a not-yet-uploaded local uri, for a true preview. */
+  crop?: AvatarCrop | null;
   name?: string | null;
   size?: number;
   uploading?: boolean;
-  onPick: (localUri: string) => void;
+  onPick: (localUri: string, crop?: AvatarCrop) => void;
 }) {
   const t = useT();
+  const [cropping, setCropping] = useState<{ uri: string; width: number; height: number } | null>(null);
+
+  function toCrop(asset: ImagePicker.ImagePickerAsset) {
+    // Zero/absent dimensions (some Android pickers) would break the crop math;
+    // fall back to handing the image over uncropped.
+    if (asset.width > 0 && asset.height > 0) {
+      setCropping({ uri: asset.uri, width: asset.width, height: asset.height });
+    } else {
+      onPick(asset.uri);
+    }
+  }
 
   async function pickFromLibrary() {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -32,13 +49,13 @@ export function AvatarPicker({
       Alert.alert(t("imagePicker.permissionNeeded"), t("imagePicker.libraryPermission"));
       return;
     }
+    // No allowsEditing: the OS editor only offers a square. The circular crop
+    // happens in AvatarCropModal instead.
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: "images",
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
+      quality: 0.8,
     });
-    if (!result.canceled && result.assets[0]) onPick(result.assets[0].uri);
+    if (!result.canceled && result.assets[0]) toCrop(result.assets[0]);
   }
 
   async function takePhoto() {
@@ -47,12 +64,8 @@ export function AvatarPicker({
       Alert.alert(t("imagePicker.permissionNeeded"), t("imagePicker.cameraPermission"));
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets[0]) onPick(result.assets[0].uri);
+    const result = await ImagePicker.launchCameraAsync({ quality: 0.8 });
+    if (!result.canceled && result.assets[0]) toCrop(result.assets[0]);
   }
 
   function choose() {
@@ -65,6 +78,7 @@ export function AvatarPicker({
   }
 
   const badge = Math.max(24, Math.round(size * 0.28));
+  const inner = size - 12;
   return (
     <Pressable onPress={choose} style={{ width: size, height: size }}>
       <View
@@ -78,7 +92,11 @@ export function AvatarPicker({
           backgroundColor: colors.card,
         }}
       >
-        <Avatar uri={uri ?? undefined} name={name} size={size - 12} />
+        {uri && crop ? (
+          <CroppedCirclePreview uri={uri} crop={crop} size={inner} />
+        ) : (
+          <Avatar uri={uri ?? undefined} name={name} size={inner} />
+        )}
       </View>
       {uploading && (
         <View
@@ -114,6 +132,16 @@ export function AvatarPicker({
       >
         <Ionicons name="camera" size={badge * 0.5} color="#fff" />
       </View>
+
+      <AvatarCropModal
+        asset={cropping}
+        onCancel={() => setCropping(null)}
+        onConfirm={(c) => {
+          const picked = cropping;
+          setCropping(null);
+          if (picked) onPick(picked.uri, c);
+        }}
+      />
     </Pressable>
   );
 }
