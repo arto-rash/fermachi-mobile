@@ -701,20 +701,7 @@ export const UploadApi = {
  * message is a NON-streaming request: the assistant reply comes back in one
  * response (RN/Expo Go streaming/SSE is unreliable, so we await the full reply).
  */
-export interface AiUsage {
-  usage: number | null;
-  limit: number | null;
-  remaining: number | null;
-  /** Integer 0–100 of total account credit usage, or null when no limit / unavailable. */
-  percent: number | null;
-}
-
 export const AiApi = {
-  /** Total account credit usage (for the usage bar). Returns nulls when no limit / unavailable. */
-  async usage() {
-    const r = await http.get<AiUsage>("/ai/usage");
-    return r.data;
-  },
   async list() {
     const r = await http.get<Paginated<AiConversation>>("/ai/conversations");
     return r.data.data;

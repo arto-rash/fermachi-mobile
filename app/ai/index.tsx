@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Alert, FlatList, Pressable, Text, View } from "react-native";
@@ -21,15 +21,6 @@ export default function AiListScreen() {
     [...qk.aiConversations, "feed"],
     (page) => AiApi.page(page),
   );
-
-  // Total account usage for the unobtrusive progress bar. Failures stay silent
-  // (the bar simply hides when there's no numeric percent).
-  const usage = useQuery({
-    queryKey: qk.aiUsage,
-    queryFn: AiApi.usage,
-    retry: false,
-  });
-  const percent = typeof usage.data?.percent === "number" ? usage.data.percent : null;
 
   const create = useMutation({
     mutationFn: () => AiApi.create(),
@@ -103,7 +94,6 @@ export default function AiListScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t("ai.title"), headerRight: () => newChatButton }} />
-      {percent != null ? <UsageBar percent={percent} /> : null}
       <FlatList
         data={items}
         keyExtractor={(c) => String(c.id)}
@@ -130,43 +120,6 @@ export default function AiListScreen() {
         }
       />
     </>
-  );
-}
-
-/** Thin total-account-usage progress bar shown under the header. */
-function UsageBar({ percent }: { percent: number }) {
-  const t = useT();
-  const clamped = Math.max(0, Math.min(100, percent));
-  return (
-    <View
-      style={{
-        paddingHorizontal: spacing.lg,
-        paddingTop: spacing.md,
-        paddingBottom: spacing.sm,
-        gap: spacing.xs,
-      }}
-    >
-      <Text style={{ fontSize: font.xs, color: colors.muted }}>
-        {t("ai.usage")} {clamped}%
-      </Text>
-      <View
-        style={{
-          height: 6,
-          borderRadius: radius.pill,
-          backgroundColor: colors.border,
-          overflow: "hidden",
-        }}
-      >
-        <View
-          style={{
-            width: `${clamped}%`,
-            height: "100%",
-            borderRadius: radius.pill,
-            backgroundColor: colors.primary,
-          }}
-        />
-      </View>
-    </View>
   );
 }
 

@@ -40,5 +40,4 @@ export const qk = {
   notifications: ["notifications"] as const,
   aiConversations: ["ai-conversations"] as const,
   aiConversation: (id: number) => ["ai-conversation", id] as const,
-  aiUsage: ["ai-usage"] as const,
 };
