@@ -221,7 +221,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
       <KeyboardAwareScroll
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
         scrollEnabled={!mapActive}
-        bottomClearance={110}
+        bottomClearance={130}
       >
         {step === 1 && (
           <StepPane key="s1">

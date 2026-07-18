@@ -214,7 +214,7 @@ export default function NewListingScreen() {
     <View style={{ flex: 1 }}>
       {isEditing && <Stack.Screen options={{ title: t("newListing.editNavTitle") }} />}
       <StepDots step={step} total={4} onJump={isEditing ? setStep : undefined} />
-      <KeyboardAwareScroll contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} bottomClearance={110}>
+      <KeyboardAwareScroll contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} bottomClearance={130}>
         {step === 1 && (
           <StepPane key="step1">
             <StepTitle>{t("newListing.whatAreYouListing")}</StepTitle>

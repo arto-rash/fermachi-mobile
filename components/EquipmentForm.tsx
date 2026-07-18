@@ -209,7 +209,7 @@ export function EquipmentForm({ id }: { id?: number }) {
       <StepDots step={step} total={3} onJump={isEdit ? setStep : undefined} />
       <KeyboardAwareScroll
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
-        bottomClearance={110}
+        bottomClearance={130}
       >
         {step === 1 && (
           <StepPane key="s1">

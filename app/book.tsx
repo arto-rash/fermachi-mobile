@@ -270,7 +270,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
   return (
     <View style={{ flex: 1 }}>
       <StepDots step={step} total={3} />
-      <KeyboardAwareScroll contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} bottomClearance={110}>
+      <KeyboardAwareScroll contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }} bottomClearance={130}>
         {step === 1 && (
           <StepPane key="step1">
             <StepTitle>{t("book.whatDoYouNeed")}</StepTitle>
@@ -584,7 +584,7 @@ function PostRequest() {
       <KeyboardAwareScroll
         contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: insets.bottom + 130, gap: spacing.lg }}
         scrollEnabled={!mapActive}
-        bottomClearance={110}
+        bottomClearance={130}
       >
         {step === 1 && (
           <StepPane key="step1">

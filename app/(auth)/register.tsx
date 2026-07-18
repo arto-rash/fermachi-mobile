@@ -313,7 +313,7 @@ export default function RegisterScreen() {
       <KeyboardAwareScroll
         contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingBottom: insets.bottom + 130 }}
         scrollEnabled={!mapActive}
-        bottomClearance={110}
+        bottomClearance={130}
       >
         {step === 1 && (
           <StepPane key="s1">

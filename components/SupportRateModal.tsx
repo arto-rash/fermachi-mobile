@@ -28,9 +28,18 @@ export function SupportRateModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
-      {/* Keyboard padding keeps the card centered in the space that is left,
-          instead of half-hidden behind the keyboard on edge-to-edge Android. */}
-      <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "center", padding: spacing.lg, paddingBottom: spacing.lg + keyboard }}>
+      {/* Centered when the keyboard is down; once it opens, anchor the card just
+          above the keyboard (flex-end) instead of centering in the shrunken
+          space, which shoved it far up the screen. */}
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: "rgba(0,0,0,0.4)",
+          justifyContent: keyboard > 0 ? "flex-end" : "center",
+          padding: spacing.lg,
+          paddingBottom: (keyboard > 0 ? keyboard : 0) + spacing.lg,
+        }}
+      >
         <View style={{ backgroundColor: colors.background, borderRadius: 22, padding: spacing.xl, gap: spacing.md }}>
           <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.foreground, textAlign: "center" }}>{t("support.rateTitle")}</Text>
           <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>{t("support.rateSubtitle")}</Text>

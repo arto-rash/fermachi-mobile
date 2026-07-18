@@ -1,96 +1,108 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
   Keyboard,
+  type KeyboardEvent,
   Platform,
   ScrollView,
   type ScrollViewProps,
   TextInput,
-  useWindowDimensions,
 } from "react-native";
-import { useKeyboardHeight } from "@/lib/useKeyboardHeight";
 
 /**
  * The one scroll container for screens with text inputs.
  *
- * Why it exists: SDK 54 Android is edge-to-edge, so the window no longer
- * resizes for the keyboard. That silently disabled every classic mechanism —
- * KeyboardAvoidingView's "height" behavior does nothing, and Android's own
- * scroll-to-focused-input brings the field on screen but not above the
- * keyboard. iOS never had the problem: `automaticallyAdjustKeyboardInsets`
- * both pads the content and scrolls the focused field into view.
+ * Why it exists: SDK 54 Android is edge-to-edge, so the window never resizes for
+ * the keyboard, which silently broke every classic mechanism (KeyboardAvoiding
+ * View "height" is a no-op; `automaticallyAdjustKeyboardInsets` is iOS-only and,
+ * even there, only lifts a field to just above the keyboard, not above a floating
+ * bottom bar). So this does the work itself, the same way on both platforms:
  *
- * So: on iOS this is a plain ScrollView with that flag. On Android it pads the
- * content by the keyboard height and scrolls the focused input clear itself.
- * Bottom bars (WizardBar) keep lifting themselves; this only moves content.
+ *   - while the keyboard is open, pad the content by keyboard height + clearance
+ *     so there is always room to scroll the LAST field clear of the keyboard AND
+ *     of a floating WizardBar;
+ *   - on the keyboard opening (and when focus hops between fields), scroll the
+ *     focused input so its bottom sits `bottomClearance` above the keyboard's
+ *     top (its real `screenY`, the one coordinate every OEM agrees on).
  */
 export interface KeyboardAwareScrollProps extends ScrollViewProps {
   /**
-   * Extra space to keep between the focused input and the keyboard. Wizard
-   * screens pass ~110 so the field also clears the lifted WizardBar.
+   * Gap kept between the focused input's bottom and the top of the keyboard.
+   * Screens with a floating bottom bar (WizardBar, ~70px) pass ~130 so the
+   * field clears the bar too; plain screens use the small default.
    */
   bottomClearance?: number;
 }
 
 export const KeyboardAwareScroll = forwardRef<ScrollView, KeyboardAwareScrollProps>(
   function KeyboardAwareScroll(
-    { bottomClearance = 16, contentContainerStyle, onScroll, children, ...rest },
+    { bottomClearance = 24, contentContainerStyle, onScroll, children, ...rest },
     ref,
   ) {
     const scrollRef = useRef<ScrollView>(null);
     useImperativeHandle(ref, () => scrollRef.current as ScrollView);
 
     const offsetY = useRef(0);
-    const keyboard = useKeyboardHeight();
-    const { height: windowH } = useWindowDimensions();
+    const [keyboard, setKeyboard] = useState(0);
 
-    // Scroll the focused input above the keyboard. measureInWindow gives
-    // screen coordinates, which is the one frame of reference that agrees
-    // with the keyboard's endCoordinates across OEMs.
-    const ensureVisible = () => {
-      if (Platform.OS !== "android") return;
-      const input = TextInput.State.currentlyFocusedInput();
-      const scroller = scrollRef.current;
-      if (!input || !scroller) return;
-      // Next frame, so the keyboard padding below has been applied first.
-      requestAnimationFrame(() => {
-        input.measureInWindow((_x, y, _w, h) => {
-          // Read the height fresh: the keyboardDidShow listener below closes
-          // over an older render, so state from that closure would be stale.
-          const kbTop = windowH - (Keyboard.metrics()?.height ?? 0);
-          const overlap = y + h + bottomClearance - kbTop;
-          if (overlap > 0) {
-            scroller.scrollTo({ y: offsetY.current + overlap, animated: true });
-          }
+    // Bring the focused input above the keyboard top (screenY). measureInWindow
+    // is in screen coordinates, the same frame as endCoordinates.screenY.
+    const scrollToFocused = useCallback(
+      (keyboardTop: number) => {
+        const input = TextInput.State.currentlyFocusedInput?.();
+        const scroller = scrollRef.current;
+        if (!input || !scroller || keyboardTop <= 0) return;
+        // Next frame, so the padding below is applied before we measure/scroll.
+        requestAnimationFrame(() => {
+          input.measureInWindow((_x, y, _w, h) => {
+            const overlap = y + h + bottomClearance - keyboardTop;
+            if (overlap > 0) {
+              scroller.scrollTo({ y: offsetY.current + overlap, animated: true });
+            }
+          });
         });
-      });
-    };
+      },
+      [bottomClearance],
+    );
 
     useEffect(() => {
-      if (Platform.OS !== "android") return;
-      const sub = Keyboard.addListener("keyboardDidShow", ensureVisible);
-      return () => sub.remove();
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [windowH, bottomClearance]);
+      const showEvt = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+      const hideEvt = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+      const onShow = (e: KeyboardEvent) => {
+        setKeyboard(e.endCoordinates.height);
+        scrollToFocused(e.endCoordinates.screenY);
+      };
+      const show = Keyboard.addListener(showEvt, onShow);
+      const hide = Keyboard.addListener(hideEvt, () => setKeyboard(0));
+      return () => {
+        show.remove();
+        hide.remove();
+      };
+    }, [scrollToFocused]);
 
     return (
       <ScrollView
         ref={scrollRef}
-        // iOS: the native mechanism does everything (inset + scroll-into-view).
-        automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
         onScroll={(e) => {
           offsetY.current = e.nativeEvent.contentOffset.y;
           onScroll?.(e);
         }}
         scrollEventThrottle={16}
-        // keyboardDidShow fires on open but not when focus hops between fields
-        // while the keyboard stays up; a tap is how that happens, so re-check
-        // shortly after every touch.
-        onTouchEnd={Platform.OS === "android" ? () => setTimeout(ensureVisible, 250) : undefined}
+        // keyboardDidShow does not re-fire when focus hops between fields while
+        // the keyboard stays up; re-check shortly after a tap settles.
+        onTouchEnd={() => {
+          if (keyboard <= 0) return;
+          setTimeout(() => {
+            const m = Keyboard.metrics?.();
+            if (m) scrollToFocused(m.screenY);
+          }, 80);
+        }}
         contentContainerStyle={[
           contentContainerStyle,
-          // Android only: iOS gets the same room from the automatic insets.
-          Platform.OS === "android" && keyboard > 0 ? { paddingBottom: keyboard } : null,
+          // Room to lift the last field clear of the keyboard and the bar. This
+          // overrides the screen's own paddingBottom while the keyboard is open.
+          keyboard > 0 ? { paddingBottom: keyboard + bottomClearance } : null,
         ]}
         {...rest}
       >
