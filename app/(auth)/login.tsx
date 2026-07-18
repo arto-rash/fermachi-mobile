@@ -12,16 +12,6 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { colors, font, shadow, spacing } from "@/theme";
 
-const DEMO = [
-  // Three interchangeable members (anyone can buy and sell) + an admin, matching
-  // the web demo logins and the numbers in DemoDataSeeder. All passwords are
-  // `password`.
-  { label: "Üzv 1", phone: "+994501000001" },
-  { label: "Üzv 2", phone: "+994501000002" },
-  { label: "Üzv 3", phone: "+994501000003" },
-  { label: "Admin", phone: "+994501000000" },
-];
-
 /** The green hero canvas shared by the auth screens — same voice as Home. */
 export function AuthHero({ subtitle }: { subtitle: string }) {
   const insets = useSafeAreaInsets();
@@ -79,12 +69,6 @@ export default function LoginScreen() {
     }
   }
 
-  function fillDemo(demoPhone: string) {
-    setPhone(demoPhone);
-    setPassword("password");
-    setError(null);
-  }
-
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <KeyboardAwareScroll contentContainerStyle={{ flexGrow: 1, paddingBottom: spacing.xxl }}>
@@ -131,31 +115,6 @@ export default function LoginScreen() {
                 </Link>
               </View>
             </Card>
-          </Animated.View>
-
-          <Animated.View entering={FadeInDown.delay(80).duration(320)} style={{ gap: spacing.sm }}>
-            <Muted style={{ textAlign: "center" }}>{t("auth.demoAccounts")}</Muted>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, justifyContent: "center" }}>
-              {DEMO.map((d) => (
-                <Pressable
-                  key={d.phone}
-                  onPress={() => fillDemo(d.phone)}
-                  style={{
-                    backgroundColor: colors.card,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    borderRadius: 999,
-                    paddingVertical: 8,
-                    paddingHorizontal: 16,
-                    ...shadow.card,
-                  }}
-                >
-                  <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
-                    {d.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
           </Animated.View>
         </View>
       </KeyboardAwareScroll>
