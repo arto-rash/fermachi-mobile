@@ -2,13 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { SupportChat } from "@/components/SupportChat";
 import { SupportRateModal } from "@/components/SupportRateModal";
 import { ErrorView, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
+import { SettingsApi, type ContactSettings, type SocialPlatform } from "@/lib/services";
 import { SupportApi } from "@/lib/services";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
@@ -182,6 +183,81 @@ function Faq({ onAsk }: { onAsk: () => void }) {
         </View>
         <Ionicons name="chevron-forward" size={18} color="rgba(255,255,255,0.85)" />
       </Pressable>
+
+      <ContactBlock />
     </ScrollView>
+  );
+}
+
+const SOCIAL_ICON: Record<SocialPlatform, keyof typeof Ionicons.glyphMap> = {
+  instagram: "logo-instagram",
+  facebook: "logo-facebook",
+  whatsapp: "logo-whatsapp",
+  telegram: "paper-plane",
+  tiktok: "logo-tiktok",
+  youtube: "logo-youtube",
+  linkedin: "logo-linkedin",
+  x: "logo-twitter",
+  website: "globe-outline",
+};
+
+/** The admin-managed contact block: tappable phone/email/socials under the FAQ. */
+function ContactBlock() {
+  const t = useT();
+  const { data } = useQuery({ queryKey: ["contact"], queryFn: SettingsApi.contact, retry: false });
+  if (!data) return null;
+
+  const digits = (v: string) => v.replace(/[^\d]/g, "");
+  const rows: { icon: keyof typeof Ionicons.glyphMap; label: string; url?: string }[] = [];
+  if (data.phone) rows.push({ icon: "call", label: data.phone, url: `tel:${digits(data.phone)}` });
+  if (data.whatsapp) rows.push({ icon: "logo-whatsapp", label: data.whatsapp, url: `https://wa.me/${digits(data.whatsapp)}` });
+  if (data.email) rows.push({ icon: "mail", label: data.email, url: `mailto:${data.email}` });
+  if (data.address) rows.push({ icon: "location", label: data.address });
+  const socials = (data.socials ?? []).filter((s) => s.url);
+  if (rows.length === 0 && socials.length === 0) return null;
+
+  return (
+    <View
+      style={{
+        marginTop: spacing.md,
+        backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: radius.xl,
+        padding: spacing.lg,
+        gap: spacing.sm,
+        ...shadow.card,
+      }}
+    >
+      <Text style={{ fontSize: font.base, fontWeight: "800", color: colors.foreground, marginBottom: spacing.xs }}>
+        {t("support.contactTitle")}
+      </Text>
+      {rows.map((r, i) => (
+        <Pressable
+          key={i}
+          disabled={!r.url}
+          onPress={() => r.url && Linking.openURL(r.url)}
+          style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: 6 }}
+        >
+          <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name={r.icon} size={17} color={colors.primary} />
+          </View>
+          <Text style={{ flex: 1, fontSize: font.sm, color: r.url ? colors.foreground : colors.muted }}>{r.label}</Text>
+        </Pressable>
+      ))}
+      {socials.length > 0 && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs }}>
+          {socials.map((s, i) => (
+            <Pressable
+              key={i}
+              onPress={() => Linking.openURL(s.url)}
+              style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" }}
+            >
+              <Ionicons name={SOCIAL_ICON[s.platform] ?? "globe-outline"} size={20} color={colors.primary} />
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </View>
   );
 }

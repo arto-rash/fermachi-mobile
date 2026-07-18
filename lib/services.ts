@@ -765,4 +765,25 @@ export const NotificationApi = {
   },
 };
 
+// ---------------------------------------------------------------- Site settings
+export type SocialPlatform =
+  | "instagram" | "facebook" | "whatsapp" | "telegram"
+  | "tiktok" | "youtube" | "linkedin" | "x" | "website";
+
+export interface ContactSettings {
+  phone: string | null;
+  email: string | null;
+  whatsapp: string | null;
+  address: string | null;
+  socials: { platform: SocialPlatform; url: string }[];
+}
+
+export const SettingsApi = {
+  /** The admin-managed contact block (phone, email, socials). Public. */
+  async contact() {
+    const r = await http.get<Envelope<ContactSettings>>("/settings/contact");
+    return r.data.data;
+  },
+};
+
 export { data };
