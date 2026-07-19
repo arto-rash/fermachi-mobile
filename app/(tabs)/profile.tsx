@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, Text, View } from "react-native";
 import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { AppleWorm, Bee, Beehive, Butterfly, CarrotPull, Corn, Dragonfly, Drone, Grapes, HoneyDrip, Ladybug, Mushrooms, Pumpkin, RainCloud, RandomCelebration, SeedSprout, Snail, Sun, SunflowerGrow, WateringCan, Wheat, Windmill } from "@/components/Delights";
@@ -11,20 +11,28 @@ import { AvatarPicker } from "@/components/AvatarPicker";
 import { Body, Button, Card, Field, Muted, SectionHeader, Stars } from "@/components/ui";
 import { ApiError, WEB_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { AuthApi, UploadApi } from "@/lib/services";
+import { AuthApi, SellerApi, UploadApi } from "@/lib/services";
 import { LOCALE_LABEL, LOCALES, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/locale";
 import { useTour, useTourTarget } from "@/lib/tour";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
 export default function ProfileScreen() {
-  const { user, signOut, hasRole, updateProfile } = useAuth();
+  const { user, signOut, hasRole, updateProfile, refresh } = useAuth();
   const [avatarBusy, setAvatarBusy] = useState(false);
   // Optional email, added whenever the member feels like it (usually never).
   const [emailDraft, setEmailDraft] = useState(user?.email ?? "");
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [emailSaved, setEmailSaved] = useState(false);
+  // Seller (təchizatçı) business identity, shown only to selling members. The
+  // place a member adds the VÖEN their first sale needs.
+  const [sellerName, setSellerName] = useState("");
+  const [sellerVoen, setSellerVoen] = useState("");
+  const [sellerOrig, setSellerOrig] = useState({ name: "", voen: "" });
+  const [sellerBusy, setSellerBusy] = useState(false);
+  const [sellerError, setSellerError] = useState<string | null>(null);
+  const [sellerSaved, setSellerSaved] = useState(false);
   const [demo, setDemo] = useState<
     | null
     | "tractor"
@@ -63,6 +71,29 @@ export default function ProfileScreen() {
   const scrollY = useRef(0);
   const scroll = { ref: scrollRef, offsetRef: scrollY };
   const languageRef = useTourTarget("profile.language", scroll);
+
+  // Load the seller profile once for selling members (the global user object
+  // from register/login does not carry it). Prefills the editor below.
+  useEffect(() => {
+    if (!user?.is_seller) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const fresh = await SellerApi.get();
+        if (cancelled) return;
+        const name = fresh.seller_profile?.business_name ?? "";
+        const voen = fresh.seller_profile?.voen ?? "";
+        setSellerName(name);
+        setSellerVoen(voen);
+        setSellerOrig({ name, voen });
+      } catch {
+        /* editor still works; it just starts blank */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.is_seller]);
 
   if (!user) return null;
 
@@ -128,6 +159,26 @@ export default function ProfileScreen() {
     }
   }
 
+  async function saveSeller() {
+    setSellerBusy(true);
+    setSellerError(null);
+    try {
+      await SellerApi.upsert({ business_name: sellerName.trim(), voen: sellerVoen.trim() || null });
+      setSellerOrig({ name: sellerName.trim(), voen: sellerVoen.trim() });
+      setSellerSaved(true);
+      // Keep the app-wide user fresh so can_sell_goods flips on immediately.
+      refresh();
+    } catch (e) {
+      setSellerError(
+        e instanceof ApiError ? e.errors?.voen?.[0] ?? e.errors?.business_name?.[0] ?? e.message : t("common.failed"),
+      );
+    } finally {
+      setSellerBusy(false);
+    }
+  }
+
+  const sellerDirty = sellerName.trim() !== sellerOrig.name || sellerVoen.trim() !== sellerOrig.voen;
+
   return (
     <>
     <KeyboardAwareScroll ref={scrollRef} onScroll={onScroll} contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg }}>
@@ -165,6 +216,44 @@ export default function ProfileScreen() {
         )}
         {emailSaved && <Muted style={{ color: colors.primary }}>{t("profile.contactSaved")}</Muted>}
       </Card>
+
+      {/* Seller details — only for selling members. The VÖEN gates the first
+          Goods sale, so a missing one is called out. */}
+      {user.is_seller && (
+        <Card style={{ gap: spacing.sm }}>
+          <SectionHeader>{t("auth.sellerTitle")}</SectionHeader>
+          <Field
+            label={t("auth.businessName")}
+            placeholder="AqroTexnika MMC"
+            value={sellerName}
+            onChangeText={(v) => {
+              setSellerName(v);
+              setSellerError(null);
+              setSellerSaved(false);
+            }}
+          />
+          <Field
+            label={t("auth.voen")}
+            hint={t("auth.voenHint")}
+            placeholder="1234567890"
+            keyboardType="number-pad"
+            value={sellerVoen}
+            onChangeText={(v) => {
+              setSellerVoen(v.replace(/\D/g, "").slice(0, 10));
+              setSellerError(null);
+              setSellerSaved(false);
+            }}
+            error={sellerError ?? undefined}
+          />
+          {!sellerVoen.trim() && !sellerDirty && (
+            <Muted style={{ color: colors.amber }}>{t("auth.voenNeededToSell")}</Muted>
+          )}
+          {sellerDirty && sellerName.trim().length > 0 && (
+            <Button title={t("common.save")} onPress={saveSeller} loading={sellerBusy} full />
+          )}
+          {sellerSaved && <Muted style={{ color: colors.primary }}>{t("profile.contactSaved")}</Muted>}
+        </Card>
+      )}
 
       {/* Language — big, obvious, always one tap away. */}
       <View ref={languageRef}>

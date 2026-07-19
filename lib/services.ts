@@ -48,8 +48,20 @@ export interface RegisterBody {
   home_lng?: number;
   /** App language so notifications match the UI. */
   locale?: string;
+  /** How the member self-identified in the wizard (fermer / təchizatçı). */
+  is_farmer?: boolean;
+  is_seller?: boolean;
   /** Member accepted the Terms of Service + Privacy Policy (required). */
   accept_terms?: boolean;
+}
+
+/** Upsert body for a member's supplier (təchizatçı) business identity. */
+export interface SellerProfileBody {
+  business_name: string;
+  /** AZ taxpayer id (10 digits). Optional at signup, required before selling. */
+  voen?: string | null;
+  /** Top-level Goods category ids the supplier sells in. */
+  category_ids?: number[];
 }
 
 export const AuthApi = {
@@ -240,6 +252,20 @@ export const FarmApi = {
   },
   async remove(id: number) {
     await http.delete(`/farms/${id}`);
+  },
+};
+
+// ---------------------------------------------------------------- Seller profile
+export const SellerApi = {
+  /** The caller's user with their seller profile loaded (for the profile editor). */
+  async get() {
+    const r = await http.get<Envelope<User>>("/seller-profile");
+    return r.data.data;
+  },
+  /** Upsert the caller's seller profile; returns the refreshed user. */
+  async upsert(body: SellerProfileBody) {
+    const r = await http.put<Envelope<User>>("/seller-profile", body);
+    return r.data.data;
   },
 };
 

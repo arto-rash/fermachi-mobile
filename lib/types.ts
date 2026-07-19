@@ -61,11 +61,27 @@ export interface User {
   is_active: boolean | null;
   /** Whether the member has proven their phone by SMS. Gates ordering/selling. */
   phone_verified?: boolean;
+  /** How the member self-identified at signup (fermer / təchizatçı). */
+  is_farmer?: boolean;
+  is_seller?: boolean;
+  /** True once they may publish a Goods listing (a VÖEN on the seller profile). */
+  can_sell_goods?: boolean;
+  /** The supplier business identity, present when eager-loaded (e.g. /me). */
+  seller_profile?: SellerProfile | null;
   /** FermachiAI subscription state (only present for the current user, on /me). */
   ai_premium_active?: boolean;
   /** Free FermachiAI messages left this month (self only). */
   ai_free_remaining?: number;
   created_at: string;
+}
+
+/** A selling member's (təchizatçı) minimal business identity. */
+export interface SellerProfile {
+  business_name: string;
+  voen: string | null;
+  has_voen: boolean;
+  /** Top-level Goods categories they sell in. */
+  categories: { id: number; slug: string; name: string; icon: string | null }[];
 }
 
 export interface Category {
