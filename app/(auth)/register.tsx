@@ -67,7 +67,10 @@ export default function RegisterScreen() {
   const [point, setPoint] = useState<PointResult | null>(null);
   const [region, setRegion] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
-  const [locatedOnce, setLocatedOnce] = useState(false);
+  // A ref, not state: flipping it must NOT retrigger the auto-locate effect (that
+  // re-ran the effect, whose cleanup cancelled the in-flight GPS read, so the
+  // spinner hung forever).
+  const locatedOnce = useRef(false);
   const [mapActive, setMapActive] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -77,21 +80,26 @@ export default function RegisterScreen() {
 
   // Auto-locate the first time the user reaches the location step.
   useEffect(() => {
-    if (step !== 5 || locatedOnce) return;
-    setLocatedOnce(true);
+    if (step !== 5 || locatedOnce.current) return;
+    locatedOnce.current = true;
     setLocating(true);
     let cancelled = false;
     (async () => {
-      const loc = await getCurrentLocation();
-      if (cancelled) return;
-      setCenter(loc.center);
-      if (loc.fromDevice) setPoint({ lat: loc.lat, lng: loc.lng });
-      setLocating(false);
+      try {
+        const loc = await getCurrentLocation();
+        if (cancelled) return;
+        setCenter(loc.center);
+        if (loc.fromDevice) setPoint({ lat: loc.lat, lng: loc.lng });
+      } finally {
+        // Always stop the spinner, even if the read was slow or threw — a stuck
+        // "yeriniz müəyyən edilir" is worse than a fallback map.
+        if (!cancelled) setLocating(false);
+      }
     })();
     return () => {
       cancelled = true;
     };
-  }, [step, locatedOnce]);
+  }, [step]);
 
   // Reverse-geocode the chosen point to a friendly region name (best-effort).
   const lastGeocoded = useRef<string>("");

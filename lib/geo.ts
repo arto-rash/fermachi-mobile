@@ -26,7 +26,7 @@ export interface CurrentLocation {
  */
 export async function getCurrentLocation(
   fallback: LngLat = DEFAULT_CENTER,
-  timeoutMs = 7000,
+  timeoutMs = 8000,
 ): Promise<CurrentLocation> {
   const fallbackResult: CurrentLocation = {
     center: fallback,
@@ -34,28 +34,35 @@ export async function getCurrentLocation(
     lat: fallback[1],
     fromDevice: false,
   };
-  try {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== "granted") return fallbackResult;
 
-    // A cached fix returns instantly. A fresh read can hang indefinitely on a
-    // weak/no GPS signal, so race it against a timeout — the caller then falls
-    // back to a usable map center + the search bar instead of spinning forever.
-    let pos = await Location.getLastKnownPositionAsync();
-    if (!pos) {
-      pos = await Promise.race([
-        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
-      ]);
+  // Every step here can hang: the permission prompt (if the user never answers),
+  // the last-known read, or a fresh fix on a weak signal. Rather than racing
+  // just one of them, bound the WHOLE attempt against a single timeout so this
+  // ALWAYS resolves — the caller falls back to a usable map center + the search
+  // bar instead of spinning "yeriniz müəyyən edilir" forever.
+  const attempt = (async (): Promise<CurrentLocation> => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") return fallbackResult;
+
+      const pos =
+        (await Location.getLastKnownPositionAsync()) ??
+        (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+      if (pos) {
+        const { latitude, longitude } = pos.coords;
+        return { center: [longitude, latitude], lat: latitude, lng: longitude, fromDevice: true };
+      }
+    } catch {
+      /* fall through */
     }
-    if (pos) {
-      const { latitude, longitude } = pos.coords;
-      return { center: [longitude, latitude], lat: latitude, lng: longitude, fromDevice: true };
-    }
-  } catch {
-    /* fall through to fallback */
-  }
-  return fallbackResult;
+    return fallbackResult;
+  })();
+
+  const timeout = new Promise<CurrentLocation>((resolve) =>
+    setTimeout(() => resolve(fallbackResult), timeoutMs),
+  );
+
+  return Promise.race([attempt, timeout]);
 }
 
 /**
