@@ -6,11 +6,13 @@ import { colors, font, radius, spacing } from "@/theme";
 /**
  * The 6-digit code from the confirmation SMS.
  *
- * One real TextInput behind a row of boxes: the boxes are just painted from the
- * value, which keeps OS autofill working. That matters more than it looks —
- * `textContentType="oneTimeCode"` lets iOS offer the code straight from the SMS,
- * and `autoComplete="sms-otp"` does the same on Android, so most members never
- * type it. Six separate inputs would break both.
+ * The boxes are painted from `value`; a single real TextInput sits ON TOP,
+ * covering the whole row, transparent text and caret. It is a genuine
+ * interactive input (not opacity:0, which the OS skips), so:
+ *   - long-press offers Paste (whole code goes in, non-digits stripped);
+ *   - iOS shows the code above the keyboard (`textContentType="oneTimeCode"`);
+ *   - Android autofills it from the SMS (`autoComplete="sms-otp"`).
+ * One input, not six, keeps all three working.
  */
 export function OtpField({
   value,
@@ -42,48 +44,56 @@ export function OtpField({
 
   return (
     <View style={{ gap: 6 }}>
-      <Pressable
-        onPress={() => inputRef.current?.focus()}
-        style={{ flexDirection: "row", gap: spacing.sm, justifyContent: "center" }}
-      >
-        {digits.map((d, i) => {
-          // Highlight the box the next digit will land in.
-          const active = focused && (i === value.length || (i === length - 1 && value.length === length));
-          return (
-            <View
-              key={i}
-              style={{
-                width: 46,
-                height: 56,
-                borderRadius: radius.md,
-                borderWidth: active ? 2 : 1,
-                borderColor: error ? colors.danger : active ? colors.primary : colors.border,
-                backgroundColor: colors.card,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{d}</Text>
-            </View>
-          );
-        })}
-      </Pressable>
+      <View style={{ position: "relative" }}>
+        <View style={{ flexDirection: "row", gap: spacing.sm, justifyContent: "center" }}>
+          {digits.map((d, i) => {
+            // Highlight the box the next digit will land in.
+            const active = focused && (i === value.length || (i === length - 1 && value.length === length));
+            return (
+              <View
+                key={i}
+                style={{
+                  width: 46,
+                  height: 56,
+                  borderRadius: radius.md,
+                  borderWidth: active ? 2 : 1,
+                  borderColor: error ? colors.danger : active ? colors.primary : colors.border,
+                  backgroundColor: colors.card,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{d}</Text>
+              </View>
+            );
+          })}
+        </View>
 
-      <TextInput
-        ref={inputRef}
-        value={value}
-        onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, length))}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        autoFocus={autoFocus}
-        keyboardType="number-pad"
-        textContentType="oneTimeCode"
-        autoComplete="sms-otp"
-        maxLength={length}
-        // Invisible but focusable and on-screen: RN will not open the keyboard
-        // for an input that is display:none or moved off the layout.
-        style={{ position: "absolute", opacity: 0, height: 56, width: "100%" }}
-      />
+        <TextInput
+          ref={inputRef}
+          value={value}
+          onChangeText={(v) => onChange(v.replace(/\D/g, "").slice(0, length))}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          autoFocus={autoFocus}
+          keyboardType="number-pad"
+          inputMode="numeric"
+          textContentType="oneTimeCode"
+          autoComplete="sms-otp"
+          importantForAutofill="yes"
+          autoCapitalize="none"
+          caretHidden
+          selectionColor="transparent"
+          // No maxLength on purpose: it would truncate a pasted SMS body to its
+          // first N characters BEFORE the digit-strip runs, losing the code.
+          // onChangeText strips non-digits then slices to `length` instead.
+          // A real, full-cover input (not opacity:0, which the OS skips for
+          // paste + autofill): text and caret are transparent, so the boxes
+          // behind show the value while every touch — tap, long-press-to-paste,
+          // the SMS-code suggestion — lands here.
+          style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, color: "transparent", textAlign: "center", fontSize: font.xl }}
+        />
+      </View>
 
       {error && <Text style={{ color: colors.danger, fontSize: font.sm, textAlign: "center" }}>{error}</Text>}
     </View>
