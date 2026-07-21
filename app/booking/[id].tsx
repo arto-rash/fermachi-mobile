@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
-import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Alert, AppState, Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar, Body, Button, Card, Field, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { WhenPicker } from "@/components/WhenPicker";
@@ -724,16 +724,78 @@ function PayPanel({ booking, onClose, onDone }: { booking: Booking; onClose: () 
   const isFee = booking.status === "cancelled";
   const [method, setMethod] = useState<PaymentMethod>("card");
   const [err, setErr] = useState<string | null>(null);
+  // Redirect rail (United Payment): after pay we hold the payment id + open the
+  // hosted page, then confirm the escrow when the buyer returns to the app.
+  const [pendingId, setPendingId] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const polling = useRef(false);
+
+  const done = useCallback(() => {
+    onDone();
+    onClose();
+    Alert.alert(
+      t(isFee ? "booking.paymentComplete" : "booking.escrowHeldTitle"),
+      t(isFee ? "booking.paymentRecorded" : "booking.escrowHeldBody"),
+    );
+  }, [isFee, onClose, onDone, t]);
 
   const mutation = useMutation({
     mutationFn: () => BookingApi.pay(booking.id, { amount, method, currency: booking.currency ?? "AZN" }),
-    onSuccess: () => {
-      onDone();
-      onClose();
-      Alert.alert(t(isFee ? "booking.paymentComplete" : "booking.escrowHeldTitle"), t(isFee ? "booking.paymentRecorded" : "booking.escrowHeldBody"));
+    onSuccess: (payment) => {
+      if (payment.checkout_url) {
+        // Redirect rail: open the hosted bank page; settle on return.
+        setPendingId(payment.id);
+        Linking.openURL(payment.checkout_url).catch(() => setErr(t("booking.paymentFailed")));
+      } else {
+        done(); // instant rail (stub): already funded
+      }
     },
     onError: (e) => setErr(e instanceof ApiError ? e.message : t("booking.paymentFailed")),
   });
+
+  const poll = useCallback(async () => {
+    if (pendingId == null || polling.current) return;
+    polling.current = true;
+    setConfirming(true);
+    setErr(null);
+    try {
+      let payment = await BookingApi.confirmPayment(pendingId);
+      // The webhook may still be settling; give it a few tries.
+      for (let i = 0; i < 4 && payment.status === "processing"; i++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        payment = await BookingApi.confirmPayment(pendingId);
+      }
+      if (payment.status === "held" || payment.status === "completed") done();
+      else if (payment.status === "failed") setErr(t("booking.paymentDeclined"));
+      else setErr(t("booking.paymentStillProcessing"));
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : t("booking.paymentFailed"));
+    } finally {
+      polling.current = false;
+      setConfirming(false);
+    }
+  }, [pendingId, done, t]);
+
+  // Auto-check when the buyer comes back to the app from the browser.
+  useEffect(() => {
+    if (pendingId == null) return;
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") poll();
+    });
+    return () => sub.remove();
+  }, [pendingId, poll]);
+
+  // Once the hosted page is open, wait for the buyer to finish + return.
+  if (pendingId != null) {
+    return (
+      <>
+        <PanelTitle>{t("booking.completingPayment")}</PanelTitle>
+        <Muted>{t("booking.completePaymentInBrowser")}</Muted>
+        {err && <Text style={{ color: colors.danger, fontSize: font.sm }}>{err}</Text>}
+        <Button title={t("booking.iPaidCheckStatus")} icon="refresh" full loading={confirming} onPress={poll} />
+      </>
+    );
+  }
 
   return (
     <>

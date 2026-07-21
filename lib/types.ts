@@ -37,6 +37,7 @@ export type PaymentMethod = "cash" | "mobile_money" | "card" | "bank_transfer";
 export type PaymentStatus =
   | "pending"
   | "processing"
+  | "held"
   | "completed"
   | "failed"
   | "refunded";
@@ -296,6 +297,8 @@ export interface Payment {
   currency: string;
   method: PaymentMethod;
   provider: string | null;
+  /** Redirect providers (United Payment): the hosted page to send the buyer to. */
+  checkout_url?: string | null;
   provider_reference: string | null;
   status: PaymentStatus;
   /** What the charge was for (booking_payment | listing_premium | ai_subscription …). */

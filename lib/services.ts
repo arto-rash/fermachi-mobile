@@ -444,6 +444,11 @@ export const BookingApi = {
     });
     return r.data.data;
   },
+  /** Settle a redirect payment after the buyer returns from the hosted page. */
+  async confirmPayment(paymentId: number) {
+    const r = await http.post<Envelope<Payment>>(`/payments/${paymentId}/confirm`, {});
+    return r.data.data;
+  },
 };
 
 // ---------------------------------------------------------------- Open requests (provider feed)
