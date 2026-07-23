@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -413,14 +414,39 @@ function UserBubble({ content, attachment, createdAt }: { content: string; attac
 
 function AssistantBubble({ content, createdAt }: { content: string; createdAt?: string }) {
   const router = useRouter();
-  // In-app links the AI emits (fermachi: tokens) route inside the app; anything
-  // else falls through to the default handler (opens in the browser). #F1/#F2.
-  const onLinkPress = (url: string) => {
-    const target = resolveAiLink(url);
-    if (!target) return true;
-    router.push(target as never);
-    return false;
-  };
+  // Render the links FermachiAI emits (features F1/F2). We override the markdown
+  // `link` rule instead of relying on onLinkPress so `fermachi:` tokens become a
+  // clear, tappable in-app chip that routes directly (no dependency on the OS
+  // URL handler, which never opens the `fermachi:` scheme). Every other link
+  // keeps the plain inline style and opens in the browser.
+  const rules = useMemo(
+    () => ({
+      link: (node: { key: string; attributes?: { href?: string } }, children: ReactNode) => {
+        const href = node.attributes?.href;
+        const target = resolveAiLink(href);
+        if (target) {
+          return (
+            <Text key={node.key} onPress={() => router.push(target as never)} style={aiLinkChipStyle}>
+              {children}
+              {"  ›"}
+            </Text>
+          );
+        }
+        return (
+          <Text
+            key={node.key}
+            onPress={() => {
+              if (href) Linking.openURL(href).catch(() => undefined);
+            }}
+            style={markdownStyles.link}
+          >
+            {children}
+          </Text>
+        );
+      },
+    }),
+    [router],
+  );
   return (
     <View style={{ flexDirection: "row", justifyContent: "flex-start", gap: spacing.sm, alignItems: "flex-start" }}>
       <View style={styles_botAvatar}>
@@ -438,7 +464,7 @@ function AssistantBubble({ content, createdAt }: { content: string; createdAt?: 
           paddingHorizontal: 13,
         }}
       >
-        <Markdown style={markdownStyles} onLinkPress={onLinkPress}>{content}</Markdown>
+        <Markdown style={markdownStyles} rules={rules}>{content}</Markdown>
         {createdAt && (
           <Text style={{ fontSize: 10, color: colors.mutedSoft, marginTop: 1, marginBottom: 4, alignSelf: "flex-end" }}>
             {fmtTime(createdAt)}
@@ -665,6 +691,15 @@ const styles_botAvatar = {
   alignItems: "center" as const,
   justifyContent: "center" as const,
   marginTop: 2,
+};
+
+// FermachiAI in-app links (fermachi: tokens) render as a bold, underlined action
+// chip with a trailing chevron so it reads as tappable, not plain text (F1/F2).
+const aiLinkChipStyle = {
+  color: colors.primary,
+  fontWeight: "700" as const,
+  textDecorationLine: "underline" as const,
+  lineHeight: 26,
 };
 
 // Markdown styling tuned to match the app's typography/palette.

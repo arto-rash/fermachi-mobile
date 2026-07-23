@@ -16,8 +16,6 @@ import { queryClient } from "@/lib/query";
 import { RealtimeProvider } from "@/lib/RealtimeProvider";
 import { TourProvider } from "@/lib/tour";
 import { colors } from "@/theme";
-import { PinGate } from "@/components/PinGate";
-import { PinProvider } from "@/lib/pin";
 
 export const unstable_settings = {
   initialRouteName: "(tabs)",
@@ -99,8 +97,6 @@ function RootNavigator() {
       <WelcomeIntro />
       {/* Occasional background life, low on the screen — never blocks touches. */}
       {user && <AmbientDelights />}
-      {/* Last on purpose: the bank-style lock must cover every other overlay. */}
-      <PinGate />
     </View>
   );
 }
@@ -113,14 +109,12 @@ export default function RootLayout() {
           <LocaleProvider>
             <OnboardingProvider>
               <AuthProvider>
-                <PinProvider>
-                  <RealtimeProvider>
-                    <TourProvider>
-                      <StatusBar style="dark" />
-                      <RootNavigator />
-                    </TourProvider>
-                  </RealtimeProvider>
-                </PinProvider>
+                <RealtimeProvider>
+                  <TourProvider>
+                    <StatusBar style="dark" />
+                    <RootNavigator />
+                  </TourProvider>
+                </RealtimeProvider>
               </AuthProvider>
             </OnboardingProvider>
           </LocaleProvider>

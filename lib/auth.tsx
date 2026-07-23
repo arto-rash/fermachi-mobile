@@ -34,17 +34,6 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | undefined>(undefined);
 
-// Whether the current user state came from typing credentials this app launch
-// (signIn/signUp) rather than from a token restored off disk. The PIN gate
-// reads this: someone who just proved the password is not asked for a PIN on
-// top, while a cold start with a restored session is. Module-level and session
-// -only on purpose (same pattern as onboarding's introSeenThisSession).
-let interactiveAuth = false;
-
-export function wasInteractiveAuthThisSession(): boolean {
-  return interactiveAuth;
-}
-
 /** Priority order when a user has multiple roles. */
 function pickPrimaryRole(roles: Role[] = []): Role | null {
   for (const r of ["admin", "member"] as Role[]) {
@@ -114,7 +103,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(
     async (phone: string, password: string) => {
       const res = await AuthApi.login(phone, password);
-      interactiveAuth = true;
       await persist(res.token);
       setUser(res.user);
     },
@@ -124,7 +112,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signUp = useCallback(
     async (body: RegisterBody) => {
       const res = await AuthApi.register(body);
-      interactiveAuth = true;
       await persist(res.token);
       setUser(res.user);
     },
