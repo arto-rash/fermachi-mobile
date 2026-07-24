@@ -381,10 +381,50 @@ export default function ProfileScreen() {
         </Text>
       </Pressable>
 
-      {/* Danger zone: soft-close the account (#5). */}
-      <Pressable onPress={confirmDeleteAccount} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: spacing.sm }}>
-        <Text style={{ fontSize: font.sm, color: colors.muted, textDecorationLine: "underline" }}>{t("profile.deleteAccount")}</Text>
-      </Pressable>
+      {/* Danger zone: soft-close the account (#5). Boxed + labelled so account
+          deletion is a clear, discoverable path (App Store / Google Play both
+          require one in-app). */}
+      <View
+        style={{
+          borderWidth: 1,
+          borderColor: colors.danger,
+          borderRadius: radius.xl,
+          padding: spacing.lg,
+          gap: spacing.sm,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: font.sm,
+            fontWeight: "800",
+            color: colors.danger,
+            textTransform: "uppercase",
+            letterSpacing: 0.5,
+          }}
+        >
+          {t("profile.dangerZone")}
+        </Text>
+        <Muted>{t("profile.deleteAccountConfirm")}</Muted>
+        <Pressable
+          onPress={confirmDeleteAccount}
+          accessibilityRole="button"
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: spacing.sm,
+            backgroundColor: colors.danger,
+            borderRadius: radius.lg,
+            paddingVertical: spacing.md,
+            opacity: pressed ? 0.85 : 1,
+          })}
+        >
+          <Ionicons name="trash-outline" size={18} color="#fff" />
+          <Text style={{ fontSize: font.md, fontWeight: "700", color: "#fff" }}>
+            {t("profile.deleteAccount")}
+          </Text>
+        </Pressable>
+      </View>
 
       <Muted style={{ textAlign: "center" }}>{t("profile.version")}</Muted>
     </KeyboardAwareScroll>
