@@ -6,6 +6,7 @@ import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { ImagesField } from "@/components/ImagesField";
+import { VideoField } from "@/components/VideoField";
 import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
@@ -60,6 +61,7 @@ export default function NewListingScreen() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [price, setPrice] = useState("");
   const [priceUnit, setPriceUnit] = useState<PriceUnit>("per_day");
   // Goods-specific. `unit` holds the final value (a preset label or, in "other"
@@ -119,6 +121,7 @@ export default function NewListingScreen() {
     setTitle(l.title ?? "");
     setDescription(l.description ?? "");
     setPhotoUrls(l.photos?.length ? l.photos : l.photo_url ? [l.photo_url] : []);
+    setVideoUrl(l.video_url ?? null);
     setPrice(l.price != null ? String(l.price) : "");
     if (l.price_unit) setPriceUnit(l.price_unit);
     if (l.unit) {
@@ -155,6 +158,7 @@ export default function NewListingScreen() {
         location_lng: isGoods ? null : region.lng,
         service_radius_km: isGoods ? null : 100,
         photo_urls: photoUrls,
+        video_url: videoUrl,
         attributes,
       };
       return isEditing ? ProviderApi.update(editingId!, body) : ProviderApi.create(body);
@@ -278,6 +282,10 @@ export default function NewListingScreen() {
               <View style={{ gap: 6 }}>
                 <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.photos")}</Text>
                 <ImagesField value={photoUrls} onChange={setPhotoUrls} />
+              </View>
+              <View style={{ gap: 6 }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("video.sectionTitle")}</Text>
+                <VideoField value={videoUrl} onChange={setVideoUrl} />
               </View>
               <Field label={t("newListing.title")} placeholder={isGoods ? t("newListing.titlePlaceholderGoods") : t("newListing.titlePlaceholderEquip")} value={title} onChangeText={setTitle} error={errors.title} required />
               <Field label={t("newListing.description")} placeholder={t("newListing.descriptionPlaceholder")} value={description} onChangeText={setDescription} multiline style={{ minHeight: 70, textAlignVertical: "top" }} />

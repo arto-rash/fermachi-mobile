@@ -422,6 +422,15 @@ const az = {
     libraryPermission: "Şəkil seçmək üçün qalereyaya giriş icazəsi verin.",
     cameraPermission: "Şəkil çəkmək üçün kameraya giriş icazəsi verin.",
   },
+  video: {
+    sectionTitle: "Video",
+    add: "Video əlavə et",
+    uploading: "Yüklənir...",
+    attached: "Video əlavə edildi",
+    remove: "Sil",
+    uploadFailed: "Video yüklənmədi",
+    hint: "Qısa məhsul videosu, maksimum 50 MB.",
+  },
   book: {
     whatDoYouNeed: "Nə lazımdır?",
     noListingsAvailable: "Hazırda mövcud elan yoxdur.",
@@ -1241,6 +1250,15 @@ const en: Dict = {
     libraryPermission: "Allow photo library access to pick an image.",
     cameraPermission: "Allow camera access to take a photo.",
   },
+  video: {
+    sectionTitle: "Video",
+    add: "Add a video",
+    uploading: "Uploading...",
+    attached: "Video added",
+    remove: "Remove",
+    uploadFailed: "Video upload failed",
+    hint: "A short product clip, up to 50 MB.",
+  },
   book: {
     whatDoYouNeed: "What do you need?",
     noListingsAvailable: "No listings available right now.",
@@ -2051,6 +2069,15 @@ const ru: Dict = {
     permissionNeeded: "Требуется разрешение",
     libraryPermission: "Разрешите доступ к галерее, чтобы выбрать изображение.",
     cameraPermission: "Разрешите доступ к камере, чтобы сделать фото.",
+  },
+  video: {
+    sectionTitle: "Видео",
+    add: "Добавить видео",
+    uploading: "Загрузка...",
+    attached: "Видео добавлено",
+    remove: "Удалить",
+    uploadFailed: "Не удалось загрузить видео",
+    hint: "Короткое видео товара, до 50 МБ.",
   },
   book: {
     whatDoYouNeed: "Что вам нужно?",

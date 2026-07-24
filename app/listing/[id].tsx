@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { WebView } from "react-native-webview";
 import { ListingGallery, StatusBadge, priceLabel } from "@/components/cards";
 import { Avatar, Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -18,6 +19,28 @@ const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
   service: "listing.typeService",
   goods: "listing.typeGoods",
 };
+
+/** Inline product-video player. Uses a WebView with an HTML5 <video> (no extra
+ *  native module), so the clip plays right in the screen and ships over OTA. */
+function ListingVideo({ url }: { url: string }) {
+  const src = url.replace(/"/g, "&quot;");
+  const html =
+    `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">` +
+    `<style>*{margin:0;padding:0}html,body{background:#000;height:100%}video{width:100%;height:100%;object-fit:contain;background:#000}</style>` +
+    `</head><body><video src="${src}" controls playsinline preload="metadata"></video></body></html>`;
+  return (
+    <View style={{ height: 220, backgroundColor: "#000" }}>
+      <WebView
+        originWhitelist={["*"]}
+        source={{ html }}
+        style={{ flex: 1, backgroundColor: "#000" }}
+        allowsInlineMediaPlayback
+        mediaPlaybackRequiresUserAction
+        scrollEnabled={false}
+      />
+    </View>
+  );
+}
 
 export default function ListingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -47,6 +70,7 @@ export default function ListingDetailScreen() {
       <Stack.Screen options={{ title: l.title }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
         <ListingGallery listing={l} height={240} />
+        {l.video_url ? <ListingVideo url={l.video_url} /> : null}
 
         <View style={{ padding: spacing.lg, gap: spacing.md }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>

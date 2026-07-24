@@ -190,6 +190,8 @@ export interface Listing {
   photo_url: string | null;
   /** All listing images (falls back to [photo_url] from older data). */
   photos: string[];
+  /** Optional short product video (hosted URL), one per listing. */
+  video_url: string | null;
   /** Moderation state: hidden from public discovery until "approved". */
   approval_status?: ApprovalStatus;
   approved_at?: string | null;

@@ -491,6 +491,8 @@ export interface ProviderListingBody {
   photo_url?: string | null;
   /** All listing images; the backend mirrors photos[0] into photo_url. */
   photo_urls?: string[];
+  /** Optional single product video (hosted URL). */
+  video_url?: string | null;
   attributes?: Record<string, unknown>;
 }
 
@@ -696,6 +698,43 @@ export const UploadApi = {
           Accept: "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           // No Content-Type: RN fills in multipart/form-data; boundary included.
+        },
+        body: form,
+        signal: controller.signal,
+      });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : {};
+      if (!res.ok) {
+        throw new ApiError(res.status, (data as { message?: string })?.message || `Upload failed (${res.status})`, data);
+      }
+      return data as UploadResult;
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError(0, e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+
+  /** Upload a local video (from expo-image-picker) to `POST /api/uploads/video`.
+   *  Same fetch+FormData approach as image(); a longer timeout since clips are big. */
+  async video(localUri: string): Promise<UploadResult> {
+    const name = localUri.split("/").pop() || `upload-${Date.now()}.mp4`;
+    const ext = (name.split(".").pop() || "mp4").toLowerCase();
+    const type = ext === "mov" ? "video/quicktime" : ext === "webm" ? "video/webm" : "video/mp4";
+
+    const form = new FormData();
+    form.append("file", { uri: localUri, name, type } as unknown as Blob);
+
+    const token = getAuthToken();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 180000);
+    try {
+      const res = await fetch(`${API_BASE}/api/uploads/video`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: form,
         signal: controller.signal,
