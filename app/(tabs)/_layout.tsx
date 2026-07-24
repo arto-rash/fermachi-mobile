@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Platform, Pressable, View, Text } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { ServicesSheet } from "@/components/ServicesSheet";
+import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { useT } from "@/lib/locale";
 import { useTourTarget } from "@/lib/tour";
 import { useUnreadMessages, useUnreadNotifications } from "@/lib/unread";
@@ -186,6 +187,8 @@ export default function TabsLayout() {
         <Tabs.Screen name="messages" options={{ href: null, title: t("tabs.messages") }} />
         <Tabs.Screen name="farms" options={{ href: null, title: t("tabs.farms") }} />
       </Tabs>
+      {/* Always-there WhatsApp contact, above the tab bar, on every main screen. */}
+      <WhatsAppFab />
       <ServicesSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </View>
   );
