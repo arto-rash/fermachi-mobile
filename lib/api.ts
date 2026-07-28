@@ -121,6 +121,14 @@ export function setApiLocale(locale: string) {
   apiLocale = locale;
 }
 
+let visitorId: string | null = null;
+
+/** Anonymous analytics id (lib/visits.ts) sent as X-Visitor-Id so server-side
+ * events (listing views) tie to the same visitor as the presence beacon. */
+export function setVisitorId(id: string | null) {
+  visitorId = id;
+}
+
 /** Current bearer token (for non-axios requests like the fetch-based uploader). */
 export function getAuthToken(): string | null {
   return authToken;
@@ -147,6 +155,10 @@ http.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${authToken}`;
   }
   config.headers["X-Locale"] = apiLocale;
+  config.headers["X-Platform"] = "mobile";
+  if (visitorId) {
+    config.headers["X-Visitor-Id"] = visitorId;
+  }
   return config;
 });
 

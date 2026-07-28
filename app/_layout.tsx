@@ -11,6 +11,7 @@ import { TourOverlay } from "@/components/TourOverlay";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { LocaleProvider, useT } from "@/lib/locale";
+import { startVisitTracking } from "@/lib/visits";
 import { OnboardingProvider, useOnboarding } from "@/lib/onboarding";
 import { queryClient } from "@/lib/query";
 import { RealtimeProvider } from "@/lib/RealtimeProvider";
@@ -27,6 +28,11 @@ function RootNavigator() {
   const t = useT();
   const segments = useSegments();
   const router = useRouter();
+
+  // Anonymous visit/heartbeat beacon for the admin traffic stats.
+  useEffect(() => {
+    startVisitTracking();
+  }, []);
 
   useEffect(() => {
     if (loading || onboarded === null) return;
