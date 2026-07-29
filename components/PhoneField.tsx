@@ -136,12 +136,17 @@ export function PhoneField({
     emit(reformatted, code);
   }
 
+  // Only built when the picker is actually opened. The field itself never
+  // needs the list, and paying for it on mount is what made every screen with
+  // a phone input (login, register) slow to appear.
   const countries = useMemo(
     () =>
-      localizedCountries(locale)
-        .map((c) => ({ name: c.name, code: c.code.toUpperCase() as CountryCode }))
-        .filter((c) => callingCode(c.code) !== ""),
-    [locale],
+      open
+        ? localizedCountries(locale)
+            .map((c) => ({ name: c.name, code: c.code.toUpperCase() as CountryCode }))
+            .filter((c) => callingCode(c.code) !== "")
+        : [],
+    [locale, open],
   );
   const filtered = useMemo(() => {
     // Diacritic-insensitive so "turk" also matches "Türkiye".

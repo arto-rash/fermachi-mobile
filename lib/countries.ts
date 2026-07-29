@@ -45,7 +45,22 @@ export function countryName(code: string | null | undefined, locale: Locale = "a
   }
 }
 
+// Building this list means ~250 Intl.DisplayNames lookups plus a locale-aware
+// sort. On V8 that is a few milliseconds; on Hermes (React Native), where Intl
+// is polyfilled and localeCompare is slow, it costs on the order of seconds —
+// enough to make a screen that merely renders a phone field feel frozen.
+// Compute it at most once per locale.
+const LOCALIZED_CACHE = new Map<string, { code: string; name: string }[]>();
+
 export function localizedCountries(locale: Locale = "az"): { code: string; name: string }[] {
+  const cached = LOCALIZED_CACHE.get(locale);
+  if (cached) return cached;
+  const built = buildLocalizedCountries(locale);
+  LOCALIZED_CACHE.set(locale, built);
+  return built;
+}
+
+function buildLocalizedCountries(locale: Locale): { code: string; name: string }[] {
   let dn: { of: (c: string) => string | undefined } | null = null;
   try {
     dn = new Intl.DisplayNames([locale], { type: "region" });

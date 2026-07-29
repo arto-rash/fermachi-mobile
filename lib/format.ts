@@ -233,6 +233,14 @@ export function sectorName(name: string | null | undefined, slug: string | null 
   return SECTOR_NAMES[activeLocale]?.[slug] ?? name;
 }
 
+// Constructing an Intl.NumberFormat is expensive on Hermes, and a listing grid
+// formats a price per card. Build it once.
+let MONEY_FORMATTER: Intl.NumberFormat | null = null;
+function moneyFormatter(): Intl.NumberFormat {
+  MONEY_FORMATTER ??= new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 0 });
+  return MONEY_FORMATTER;
+}
+
 export function fmtMoney(
   amount: number | null | undefined,
   currency: string | null | undefined = DEFAULT_CURRENCY,
@@ -241,7 +249,7 @@ export function fmtMoney(
   const ccy = (currency || DEFAULT_CURRENCY).toUpperCase();
   let num: string;
   try {
-    num = new Intl.NumberFormat(LOCALE_TAG, { maximumFractionDigits: 0 }).format(amount);
+    num = moneyFormatter().format(amount);
   } catch {
     num = amount.toFixed(0);
   }
