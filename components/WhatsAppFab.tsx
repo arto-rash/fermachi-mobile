@@ -2,7 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Linking, Pressable } from "react-native";
 import { SettingsApi } from "@/lib/services";
-import { colors } from "@/theme";
+
+
+/** WhatsApp brand green. */
+const WHATSAPP_GREEN = "#25D366";
 
 /** Digits-only, for wa.me links. */
 function digits(v: string): string {
@@ -40,7 +43,7 @@ export function WhatsAppHeaderButton() {
       hitSlop={10}
       style={({ pressed }) => ({ marginRight: 18, opacity: pressed ? 0.6 : 1 })}
     >
-      <Ionicons name="logo-whatsapp" size={23} color={colors.foreground} />
+      <Ionicons name="logo-whatsapp" size={23} color={WHATSAPP_GREEN} />
     </Pressable>
   );
 }
