@@ -58,20 +58,22 @@ export function SectionHeader({ children, action }: { children: React.ReactNode;
  */
 export function TextLink({
   children,
-  onPress,
   style,
   bold = true,
   align = "center",
-}: {
+  ...rest
+}: PressableProps & {
   children: React.ReactNode;
-  onPress?: () => void;
   style?: TextProps["style"];
   bold?: boolean;
   align?: "auto" | "left" | "center" | "right";
 }) {
   return (
     <Pressable
-      onPress={onPress}
+      // `<Link asChild>` clones this element with the props that make the
+      // navigation work (onPress, and href/onClick on web). Spreading them is
+      // what keeps the link a link — picking only onPress silently breaks it.
+      {...rest}
       accessibilityRole="link"
       hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
       style={({ pressed }) => ({

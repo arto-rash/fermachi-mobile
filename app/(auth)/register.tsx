@@ -7,7 +7,12 @@ import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type AvatarCrop } from "@/components/AvatarCropModal";
 import { AvatarPicker } from "@/components/AvatarPicker";
-import { MapPicker, type PointResult } from "@/components/MapPicker";
+import { lazy, Suspense } from "react";
+// The map pulls in react-native-webview and builds its HTML document; loading
+// it lazily keeps it out of the register screen's first render (the location
+// step is the last one).
+const MapPicker = lazy(() => import("@/components/MapPicker").then((m) => ({ default: m.MapPicker })));
+import { type PointResult } from "@/components/MapPicker";
 import { OtpField, ResendTimer } from "@/components/OtpField";
 import { PhoneField } from "@/components/PhoneField";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
@@ -70,7 +75,14 @@ export default function RegisterScreen() {
   const [role, setRole] = useState({ farmer: false, seller: false });
 
   // Farming step — production sectors (only shown to farmers).
-  const sectorsQuery = useQuery({ queryKey: ["sectors"], queryFn: SectorApi.list });
+  // Fetched once the visitor says they farm, not on mount: the sector list is
+  // a step-4 concern and a request racing the first paint makes the screen
+  // feel slow to open.
+  const sectorsQuery = useQuery({
+    queryKey: ["sectors"],
+    queryFn: SectorApi.list,
+    enabled: role.farmer,
+  });
   const [picked, setPicked] = useState<number[]>([]);
   const toggleSector = (id: number) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -593,14 +605,16 @@ export default function RegisterScreen() {
                   <Muted>{t("auth.locating")}</Muted>
                 </View>
               )}
-              <MapPicker
-                mode="point"
-                center={center}
-                initialPoint={point}
-                onChange={setPoint}
-                onInteractingChange={setMapActive}
-                style={{ height: 360, borderRadius: radius.lg, overflow: "hidden" }}
-              />
+              <Suspense fallback={<ActivityIndicator color={colors.primary} />}>
+                <MapPicker
+                  mode="point"
+                  center={center}
+                  initialPoint={point}
+                  onChange={setPoint}
+                  onInteractingChange={setMapActive}
+                  style={{ height: 360, borderRadius: radius.lg, overflow: "hidden" }}
+                />
+              </Suspense>
               {point && (
                 <Muted>
                   {t("map.locationSelected")}: {point.lat.toFixed(4)}, {point.lng.toFixed(4)}
