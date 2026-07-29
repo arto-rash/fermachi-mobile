@@ -238,7 +238,7 @@ export function TourOverlay() {
             ) : (
               <View />
             )}
-            <Button title={isLast ? t("tour.done") : t("tour.next")} onPress={next} icon={isLast ? "checkmark" : "arrow-forward"} />
+            <Button title={isLast ? t("tour.done") : t("tour.next")} onPress={next} icon={isLast ? "checkmark" : "chevron-forward"} />
           </View>
         </Animated.View>
       </View>

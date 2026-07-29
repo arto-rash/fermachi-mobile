@@ -337,7 +337,7 @@ export function EquipmentForm({ id }: { id?: number }) {
       <WizardBar
         onBack={step > 1 ? back : undefined}
         nextLabel={step < 3 ? t("common.continue") : t("equipment.save")}
-        nextIcon={step < 3 ? "arrow-forward" : "checkmark"}
+        nextIcon={step < 3 ? "chevron-forward" : "checkmark"}
         nextDisabled={step === 1 && typeChoice == null}
         nextLoading={save.isPending}
         onNext={next}

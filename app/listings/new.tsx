@@ -446,7 +446,7 @@ export default function NewListingScreen() {
       <WizardBar
         onBack={step > 1 ? back : undefined}
         nextLabel={step < 4 ? t("common.continue") : t(isEditing ? "newListing.saveChanges" : "newListing.createListing")}
-        nextIcon={step < 4 ? "arrow-forward" : "checkmark"}
+        nextIcon={step < 4 ? "chevron-forward" : "checkmark"}
         nextDisabled={step === 1 && !categoryId}
         nextLoading={mutation.isPending}
         onNext={next}

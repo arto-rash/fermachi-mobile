@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { useT } from "@/lib/locale";
+import { TextLink } from "@/components/ui";
 import { colors, font, radius, spacing } from "@/theme";
 
 /**
@@ -125,10 +126,6 @@ export function ResendTimer({ seconds, onResend }: { seconds: number; onResend: 
   }
 
   return (
-    <Pressable onPress={onResend} hitSlop={8}>
-      <Text style={{ textAlign: "center", color: colors.primary, fontWeight: "700", fontSize: font.sm }}>
-        {t("auth.otpResend")}
-      </Text>
-    </Pressable>
+    <TextLink onPress={onResend}>{t("auth.otpResend")}</TextLink>
   );
 }

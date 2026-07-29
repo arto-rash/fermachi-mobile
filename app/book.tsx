@@ -464,7 +464,7 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
       <WizardBar
         onBack={step > firstStep ? back : undefined}
         nextLabel={step < 3 ? t("common.continue") : isGoods ? t("book.placeOrder") : t("book.sendRequest")}
-        nextIcon={step < 3 ? "arrow-forward" : isGoods ? "cart" : "paper-plane"}
+        nextIcon={step < 3 ? "chevron-forward" : isGoods ? "cart" : "paper-plane"}
         nextDisabled={step === 1 && !listing}
         nextLoading={mutation.isPending}
         onNext={next}
@@ -702,7 +702,7 @@ function PostRequest() {
       <WizardBar
         onBack={step > 1 ? back : undefined}
         nextLabel={step < 3 ? t("common.continue") : t("book.postRequest")}
-        nextIcon={step < 3 ? "arrow-forward" : "megaphone"}
+        nextIcon={step < 3 ? "chevron-forward" : "megaphone"}
         nextDisabled={step === 1 && !categoryId}
         nextLoading={mutation.isPending}
         onNext={next}

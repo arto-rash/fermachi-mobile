@@ -216,7 +216,7 @@ export default function BookingDetailScreen() {
         {/* Plain "what to do next" so the order status is never a guessing game. */}
         {nextStep && !expired && (
           <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: colors.primarySoft, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.lg }}>
-            <Ionicons name="arrow-forward-circle" size={20} color={colors.primary} />
+            <Ionicons name="chevron-forward-circle" size={20} color={colors.primary} />
             <Text style={{ flex: 1, fontSize: font.sm, fontWeight: "600", color: colors.primary }}>{nextStep}</Text>
           </View>
         )}

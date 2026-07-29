@@ -143,21 +143,20 @@ export default function TabsLayout() {
           ...screen,
         }}
       >
+        {/* Home IS the marketplace now (FermachiAI + the listings), so it uses
+            the stock header like every other tab. */}
         <Tabs.Screen
           name="index"
           options={{
             title: t("tabs.home"),
-            // Home draws its own hero header (greeting + bell), so the stock
-            // navigation header would double up.
-            headerShown: false,
             tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} />,
           }}
         />
         <Tabs.Screen
-          name="discover"
+          name="listings"
           options={{
-            title: t("tabs.discover"),
-            tabBarIcon: ({ color, size }) => <Ionicons name="storefront-outline" size={size} color={color} />,
+            title: t("tabs.listings"),
+            tabBarIcon: ({ color, size }) => <Ionicons name="pricetags-outline" size={size} color={color} />,
           }}
         />
         {/* The center "+" is not a screen: it opens the services sheet. */}
@@ -182,8 +181,10 @@ export default function TabsLayout() {
             tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={color} />,
           }}
         />
-        {/* Reachable from the services sheet / profile / home, not the bar. */}
-        <Tabs.Screen name="listings" options={{ href: null, title: t("tabs.listings") }} />
+        {/* Reachable from the services sheet / profile / home, not the bar.
+            Discover keeps its route for deep links (?type=…) even though Home
+            renders the same browser. */}
+        <Tabs.Screen name="discover" options={{ href: null, title: t("tabs.discover") }} />
         <Tabs.Screen name="messages" options={{ href: null, title: t("tabs.messages") }} />
         <Tabs.Screen name="farms" options={{ href: null, title: t("tabs.farms") }} />
       </Tabs>

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { LogoMark } from "@/components/LogoMark";
 import { PhoneField } from "@/components/PhoneField";
-import { Body, Button, Card, Field, Muted } from "@/components/ui";
+import { Body, Button, Card, Field, Muted, TextLink } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
@@ -97,21 +97,13 @@ export default function LoginScreen() {
               <Button title={t("auth.signIn")} onPress={onSubmit} loading={submitting} full />
 
               <Link href="/(auth)/forgot-password" asChild>
-                <Pressable hitSlop={8}>
-                  <Text style={{ color: colors.primary, fontWeight: "600", fontSize: font.sm, textAlign: "center" }}>
-                    {t("auth.forgotPassword")}
-                  </Text>
-                </Pressable>
+                <TextLink bold={false}>{t("auth.forgotPassword")}</TextLink>
               </Link>
 
-              <View style={{ flexDirection: "row", justifyContent: "center", gap: 6 }}>
+              <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 4 }}>
                 <Muted>{t("auth.newHere")}</Muted>
                 <Link href="/(auth)/register" asChild>
-                  <Pressable>
-                    <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.sm }}>
-                      {t("auth.createAccount")}
-                    </Text>
-                  </Pressable>
+                  <TextLink>{t("auth.createAccount")}</TextLink>
                 </Link>
               </View>
             </Card>

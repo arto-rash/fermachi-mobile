@@ -560,7 +560,7 @@ function EmptyIntro({ onPick }: { onPick: (prompt: string) => void }) {
           >
             <Ionicons name="bulb-outline" size={18} color={colors.accent} />
             <Text style={{ flex: 1, fontSize: font.sm, color: colors.foreground }}>{ex}</Text>
-            <Ionicons name="arrow-forward" size={16} color={colors.mutedSoft} />
+            <Ionicons name="chevron-forward" size={16} color={colors.mutedSoft} />
           </Pressable>
         ))}
       </View>

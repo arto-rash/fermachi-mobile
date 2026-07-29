@@ -114,7 +114,7 @@ export function IntroSlides({
       </View>
 
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.xl }}>
-        <Button title={isLast ? t(finishLabelKey) : t("onboarding.next")} icon={isLast ? "arrow-forward" : undefined} full onPress={next} />
+        <Button title={isLast ? t(finishLabelKey) : t("onboarding.next")} icon={isLast ? "chevron-forward" : undefined} full onPress={next} />
       </View>
     </View>
   );

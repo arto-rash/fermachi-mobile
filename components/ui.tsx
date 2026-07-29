@@ -48,6 +48,52 @@ export function SectionHeader({ children, action }: { children: React.ReactNode;
 }
 
 // ---------------------------------------------------------------- Card
+/**
+ * A tappable text link ("Şifrəni unutmusunuz?", "Hesab yaradın").
+ *
+ * Plain <Pressable><Text> around one line of 13px text gives a ~18pt tall
+ * target, which people miss over and over. This pads to the 44pt minimum and
+ * adds hitSlop on top, so the words are the label but the target is a button.
+ * Use it for every inline link; never wrap bare Text in a Pressable.
+ */
+export function TextLink({
+  children,
+  onPress,
+  style,
+  bold = true,
+  align = "center",
+}: {
+  children: React.ReactNode;
+  onPress?: () => void;
+  style?: TextProps["style"];
+  bold?: boolean;
+  align?: "auto" | "left" | "center" | "right";
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      hitSlop={{ top: 12, bottom: 12, left: 16, right: 16 }}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        justifyContent: "center",
+        paddingVertical: 10,
+        paddingHorizontal: 6,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <Text
+        style={[
+          { color: colors.primary, fontWeight: bold ? "700" : "600", fontSize: font.sm, textAlign: align },
+          style,
+        ]}
+      >
+        {children}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function Card({ style, ...p }: ViewProps) {
   return <View {...p} style={[styles.card, style]} />;
 }

@@ -11,7 +11,7 @@ import { MapPicker, type PointResult } from "@/components/MapPicker";
 import { OtpField, ResendTimer } from "@/components/OtpField";
 import { PhoneField } from "@/components/PhoneField";
 import { StepDots, StepPane, WizardBar } from "@/components/Stepper";
-import { Card, Field, Muted } from "@/components/ui";
+import { Card, Field, Muted, TextLink } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { DEFAULT_COUNTRY } from "@/lib/countries";
@@ -439,12 +439,10 @@ export default function RegisterScreen() {
               {topError && <Text style={{ color: colors.danger, fontSize: font.sm }}>{topError}</Text>}
             </Card>
 
-            <View style={{ flexDirection: "row", justifyContent: "center", gap: 6, marginTop: spacing.lg }}>
+            <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 4, marginTop: spacing.md }}>
               <Muted>{t("auth.alreadyHaveAccount")}</Muted>
               <Link href="/(auth)/login" asChild>
-                <Pressable>
-                  <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.sm }}>{t("auth.signIn")}</Text>
-                </Pressable>
+                <TextLink>{t("auth.signIn")}</TextLink>
               </Link>
             </View>
           </StepPane>
@@ -471,11 +469,11 @@ export default function RegisterScreen() {
               />
               {topError && <Text style={{ color: colors.danger, fontSize: font.sm, textAlign: "center" }}>{topError}</Text>}
             </Card>
-            <Pressable onPress={headerBack} hitSlop={8} style={{ marginTop: spacing.lg }}>
-              <Text style={{ color: colors.primary, fontWeight: "600", fontSize: font.sm, textAlign: "center" }}>
+            <View style={{ marginTop: spacing.sm, alignItems: "center" }}>
+              <TextLink bold={false} onPress={headerBack}>
                 {t("auth.otpWrongNumber")}
-              </Text>
-            </Pressable>
+              </TextLink>
+            </View>
           </StepPane>
         )}
 
@@ -621,7 +619,7 @@ export default function RegisterScreen() {
 
       <WizardBar
         nextLabel={stepKey === "otp" ? t("auth.otpConfirm") : step < total ? t("common.continue") : t("auth.createAccount")}
-        nextIcon={step < total ? "arrow-forward" : "checkmark"}
+        nextIcon={step < total ? "chevron-forward" : "checkmark"}
         nextLoading={submitting || checking || verifying}
         onNext={goNext}
       />

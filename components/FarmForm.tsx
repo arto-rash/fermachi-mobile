@@ -345,7 +345,7 @@ export function FarmForm({ farm }: { farm?: Farm }) {
       <WizardBar
         onBack={step > 1 ? goBack : undefined}
         nextLabel={step < 3 ? t("common.continue") : editing ? t("farms.saveChanges") : t("farms.saveFarm")}
-        nextIcon={step < 3 ? "arrow-forward" : "checkmark"}
+        nextIcon={step < 3 ? "chevron-forward" : "checkmark"}
         nextLoading={mutation.isPending}
         onNext={goNext}
       />
