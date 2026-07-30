@@ -307,6 +307,7 @@ const az = {
     selling: "Satıram",
     nothingHereYet: "Hələ heç nə yoxdur",
     ordersWillAppear: "Sifariş və bron­larınız burada görünəcək.",
+    noneForFilter: "Bu filtrə uyğun sifariş yoxdur",
   },
   listing: {
     orderThis: "Bunu sifariş et",
@@ -1135,6 +1136,7 @@ const en: Dict = {
     selling: "Selling",
     nothingHereYet: "Nothing here yet",
     ordersWillAppear: "Your orders and bookings will appear here.",
+    noneForFilter: "No orders match this filter",
   },
   listing: {
     orderThis: "Order this",
@@ -1955,6 +1957,7 @@ const ru: Dict = {
     selling: "Продаю",
     nothingHereYet: "Пока ничего нет",
     ordersWillAppear: "Ваши заказы и бронирования появятся здесь.",
+    noneForFilter: "Нет заказов по этому фильтру",
   },
   listing: {
     orderThis: "Заказать",

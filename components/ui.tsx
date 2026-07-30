@@ -309,6 +309,51 @@ export function InfiniteFooter({ loading }: { loading: boolean }) {
   );
 }
 
+/**
+ * The create button on list screens: bottom-right, above the tab bar.
+ *
+ * This was copy-pasted identically into three screens (listings, farms,
+ * equipment), each hand-rolling a shadow the theme already defines and none
+ * carrying an accessibility label. One FAB per screen, and it is that screen's
+ * primary action; the tab bar's raised "+" remains the general services menu.
+ */
+export function Fab({
+  onPress,
+  icon = "add",
+  accessibilityLabel,
+}: {
+  onPress: () => void;
+  icon?: keyof typeof Ionicons.glyphMap;
+  accessibilityLabel: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [
+        {
+          position: "absolute",
+          right: spacing.lg,
+          bottom: spacing.xl,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: colors.primary,
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        // The same tinted glow the tab bar's raised "+" uses, so the two create
+        // affordances read as one family.
+        shadow.primary,
+        pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
+      ]}
+    >
+      <Ionicons name={icon} size={30} color="#fff" />
+    </Pressable>
+  );
+}
+
 export function EmptyState({
   icon = "leaf-outline",
   title,

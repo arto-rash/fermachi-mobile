@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { BookingCard, bookingHint } from "@/components/cards";
-import { EmptyState, ErrorView, InfiniteFooter, LoadingView } from "@/components/ui";
+import { Button, EmptyState, ErrorView, Fab, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -114,15 +114,29 @@ export default function BookingsScreen() {
           )}
           ListEmptyComponent={
             <View style={{ height: 360 }}>
-              <EmptyState
-                icon="receipt-outline"
-                title={t("bookings.nothingHereYet")}
-                message={t("bookings.ordersWillAppear")}
-              />
+              {/* Two different empties: never ordered anything (offer the CTA) vs
+                  the status filter hid everything (say so, don't claim it's empty). */}
+              {all.length === 0 ? (
+                <EmptyState
+                  icon="receipt-outline"
+                  title={t("bookings.nothingHereYet")}
+                  message={t("bookings.ordersWillAppear")}
+                  action={
+                    <Button
+                      title={t("home.placeAnOrder")}
+                      icon="add"
+                      onPress={() => router.push("/book")}
+                    />
+                  }
+                />
+              ) : (
+                <EmptyState icon="funnel-outline" title={t("bookings.noneForFilter")} />
+              )}
             </View>
           }
         />
       )}
+      <Fab onPress={() => router.push("/book")} accessibilityLabel={t("home.placeAnOrder")} />
     </View>
   );
 }

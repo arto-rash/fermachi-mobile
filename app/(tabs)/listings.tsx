@@ -1,13 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
 import { ListingGridCard } from "@/components/cards";
-import { EmptyState, ErrorView, LoadingView } from "@/components/ui";
+import { Button, EmptyState, ErrorView, Fab, LoadingView } from "@/components/ui";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
-import { colors, spacing } from "@/theme";
+import { spacing } from "@/theme";
 
 /**
  * The member's own listings, laid out exactly like the marketplace grid so
@@ -40,31 +40,18 @@ export default function MyListingsScreen() {
               icon="pricetags-outline"
               title={t("myListings.noListingsYet")}
               message={t("myListings.listSomething")}
+              action={
+                <Button
+                  title={t("home.postListing")}
+                  icon="add"
+                  onPress={() => router.push("/listings/new")}
+                />
+              }
             />
           </View>
         }
       />
-      <Pressable
-        onPress={() => router.push("/listings/new")}
-        style={{
-          position: "absolute",
-          right: spacing.lg,
-          bottom: spacing.xl,
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: colors.primary,
-          alignItems: "center",
-          justifyContent: "center",
-          shadowColor: "#000",
-          shadowOpacity: 0.2,
-          shadowRadius: 8,
-          shadowOffset: { width: 0, height: 3 },
-          elevation: 4,
-        }}
-      >
-        <Ionicons name="add" size={30} color="#fff" />
-      </Pressable>
+      <Fab onPress={() => router.push("/listings/new")} accessibilityLabel={t("home.postListing")} />
     </View>
   );
 }
