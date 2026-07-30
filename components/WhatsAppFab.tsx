@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
-import { Linking, Pressable } from "react-native";
+import { Linking, Pressable, View } from "react-native";
 import { SettingsApi } from "@/lib/services";
 
 
@@ -43,7 +43,18 @@ export function WhatsAppHeaderButton() {
       hitSlop={10}
       style={({ pressed }) => ({ marginRight: 18, opacity: pressed ? 0.6 : 1 })}
     >
-      <Ionicons name="logo-whatsapp" size={23} color={WHATSAPP_GREEN} />
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 16,
+          backgroundColor: WHATSAPP_GREEN,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Ionicons name="logo-whatsapp" size={20} color="#fff" />
+      </View>
     </Pressable>
   );
 }
