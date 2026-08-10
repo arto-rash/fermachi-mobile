@@ -155,6 +155,9 @@ function BookListing({ presetListingId }: { presetListingId: number | null }) {
     const q = search.trim().toLowerCase();
     return all.filter(
       (l) =>
+        // Imported partner listings are referral-only; the server rejects a
+        // booking against them, so they never belong in the picker.
+        !l.is_external &&
         (pickSubtree === null || (l.category != null && pickSubtree.has(l.category.id))) &&
         (!q || l.title.toLowerCase().includes(q)),
     );

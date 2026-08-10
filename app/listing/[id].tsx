@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, Text, View } from "react-native";
+import { Linking, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { ListingGallery, StatusBadge, priceLabel } from "@/components/cards";
@@ -62,7 +62,10 @@ export default function ListingDetailScreen() {
 
   const l = query.data;
   const attributeRows = Object.entries(l.attributes ?? {}).filter(([, v]) => v != null && v !== "");
-  const bookable = l.status === "available";
+  // Imported partner listings are referral-only: we hand off to their site
+  // rather than take an order we can't fulfil.
+  const external = l.is_external === true && !!l.external_url;
+  const bookable = l.status === "available" && !external;
   const ctaLabel = l.type === "goods" ? t("listing.orderThis") : t("listing.requestThis");
 
   return (
@@ -125,6 +128,23 @@ export default function ListingDetailScreen() {
             </Card>
           )}
 
+          {/* No Fermachi member behind an imported listing: name the partner
+              shop instead so the buyer knows who they'd be buying from. */}
+          {!l.provider && l.external_store_name && (
+            <Card style={{ gap: spacing.sm }}>
+              <SectionHeader>{t("listing.provider")}</SectionHeader>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
+                <Avatar name={l.external_store_name} size={44} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>
+                    {l.external_store_name}
+                  </Text>
+                  <Muted>{t("external.badge")}</Muted>
+                </View>
+              </View>
+            </Card>
+          )}
+
           {l.provider && (
             <Card style={{ gap: spacing.sm }}>
               <SectionHeader>{t("listing.provider")}</SectionHeader>
@@ -141,7 +161,7 @@ export default function ListingDetailScreen() {
         </View>
       </ScrollView>
 
-      {bookable && (
+      {(bookable || external) && (
         <View
           style={{
             position: "absolute",
@@ -155,7 +175,19 @@ export default function ListingDetailScreen() {
             borderTopColor: colors.border,
           }}
         >
-          {isAdmin ? (
+          {external ? (
+            <View style={{ gap: spacing.sm }}>
+              <Button
+                title={t("external.viewOn")}
+                icon="open-outline"
+                full
+                onPress={() => Linking.openURL(l.external_url!).catch(() => undefined)}
+              />
+              <Text style={{ fontSize: font.xs, color: colors.muted, textAlign: "center" }}>
+                {t("external.soldExternally")}
+              </Text>
+            </View>
+          ) : isAdmin ? (
             <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>
               {t("listing.adminBrowseOnly")}
             </Text>

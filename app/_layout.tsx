@@ -2,11 +2,11 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AmbientDelights } from "@/components/AmbientDelights";
-import { LoadingView } from "@/components/ui";
+import { LoadingDelight } from "@/components/LoadingDelight";
 import { TourOverlay } from "@/components/TourOverlay";
 import { WelcomeIntro } from "@/components/WelcomeIntro";
 import { AuthProvider, useAuth } from "@/lib/auth";
@@ -16,7 +16,7 @@ import { OnboardingProvider, useOnboarding } from "@/lib/onboarding";
 import { queryClient } from "@/lib/query";
 import { RealtimeProvider } from "@/lib/RealtimeProvider";
 import { TourProvider } from "@/lib/tour";
-import { colors } from "@/theme";
+import { colors, font } from "@/theme";
 
 export const unstable_settings = {
   initialRouteName: "(tabs)",
@@ -58,9 +58,23 @@ function RootNavigator() {
   }, [user, loading, onboarded, segments, router]);
 
   if (loading || onboarded === null) {
+    // A farm delight instead of a spinner: the wordmark sits low, the animation
+    // owns the screen, and a new one starts whenever the last finishes.
     return (
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <LoadingView label="Fermachi" />
+      <View style={{ flex: 1, backgroundColor: colors.background, alignItems: "center", justifyContent: "center" }}>
+        <LoadingDelight />
+        <Text
+          style={{
+            position: "absolute",
+            bottom: 72,
+            fontSize: font.base,
+            fontWeight: "700",
+            color: colors.muted,
+            letterSpacing: 0.5,
+          }}
+        >
+          Fermachi
+        </Text>
       </View>
     );
   }

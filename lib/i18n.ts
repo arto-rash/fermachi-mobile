@@ -355,6 +355,11 @@ const az = {
     success: "Elan indi premiumdur",
     failed: "Əməliyyat alınmadı",
   },
+  external: {
+    badge: "Tapagro",
+    viewOn: "Tapagro-da bax",
+    soldExternally: "Bu məhsul Tapagro-da satılır.",
+  },
   listingStatus: {
     available: "Mövcuddur",
     busy: "Məşğuldur",
@@ -1184,6 +1189,11 @@ const en: Dict = {
     success: "Your listing is now premium",
     failed: "Couldn't complete that",
   },
+  external: {
+    badge: "Tapagro",
+    viewOn: "View on Tapagro",
+    soldExternally: "This product is sold on Tapagro.",
+  },
   listingStatus: {
     available: "Available",
     busy: "Busy",
@@ -2004,6 +2014,11 @@ const ru: Dict = {
     confirm: "Оплатить и продвинуть",
     success: "Объявление теперь премиум",
     failed: "Не удалось выполнить",
+  },
+  external: {
+    badge: "Tapagro",
+    viewOn: "Смотреть на Tapagro",
+    soldExternally: "Этот товар продаётся на Tapagro.",
   },
   listingStatus: {
     available: "Доступно",

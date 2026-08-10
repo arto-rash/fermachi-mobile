@@ -162,6 +162,33 @@ export function PremiumBadge({ style }: { style?: import("react-native").ViewSty
   );
 }
 
+/** Marks a card as an imported partner listing that links out instead of selling. */
+export function SourceBadge({ style }: { style?: import("react-native").ViewStyle }) {
+  const t = useT();
+  return (
+    <View
+      style={[
+        {
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 3,
+          backgroundColor: "rgba(255,255,255,0.92)",
+          borderRadius: radius.pill,
+          paddingVertical: 3,
+          paddingHorizontal: 8,
+          ...shadowOnGold,
+        },
+        style,
+      ]}
+    >
+      <Ionicons name="open-outline" size={11} color={colors.muted} />
+      <Text style={{ color: colors.muted, fontWeight: "800", fontSize: font.xs }}>
+        {t("external.badge")}
+      </Text>
+    </View>
+  );
+}
+
 const shadowOnGold = {
   shadowColor: "#000",
   shadowOpacity: 0.18,
@@ -197,6 +224,9 @@ export function ListingGridCard({
         <View>
           <ListingPhoto listing={l} iconSize={34} style={{ width: "100%", aspectRatio: 1 }} />
           {l.is_premium && <PremiumBadge style={{ position: "absolute", top: 8, left: 8 }} />}
+          {l.is_external && !l.is_premium && (
+            <SourceBadge style={{ position: "absolute", top: 8, left: 8 }} />
+          )}
           {ownerBadges && (
             <View style={{ position: "absolute", top: 8, right: 8, alignItems: "flex-end", gap: 4 }}>
               <StatusBadge status={l.status} />
@@ -264,6 +294,9 @@ export function ListingCard({
         <View style={{ flexDirection: "row", alignItems: "stretch", minHeight: 96 }}>
           <ListingPhoto listing={l} iconSize={28} style={{ width: 96, alignSelf: "stretch" }} />
           {l.is_premium && <PremiumBadge style={{ position: "absolute", top: 6, left: 6, zIndex: 1 }} />}
+          {l.is_external && !l.is_premium && (
+            <SourceBadge style={{ position: "absolute", top: 6, left: 6, zIndex: 1 }} />
+          )}
           {selected && (
             <View
               style={{
