@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import React from "react";
 import {
@@ -255,12 +255,14 @@ export function Avatar({
       accessibilityRole="image"
       accessibilityLabel={name ?? undefined}
     >
-      {/* A brimmed-hat figure rather than a generic person: this is a farming
-          marketplace, and it matches the farmer outline the web avatars use. */}
-      <MaterialCommunityIcons
-        name="account-cowboy-hat-outline"
-        size={Math.round(size * 0.62)}
-        color={tint.fg}
+      {/* The same farmer artwork the web avatars use, tinted to match. Drawn
+          from an asset rather than an icon font so both platforms show exactly
+          the same mark. */}
+      <Image
+        source={require("@/assets/farmer.png")}
+        style={{ width: Math.round(size * 0.62), height: Math.round(size * 0.62) }}
+        tintColor={tint.fg}
+        contentFit="contain"
       />
     </View>
   );
