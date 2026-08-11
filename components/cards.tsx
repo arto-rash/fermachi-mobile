@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ViewStyle } from "react-native";
 import { Bouncy } from "@/components/Bouncy";
 import { MapPicker } from "@/components/MapPicker";
 import { Avatar, Badge, Card, Stars } from "@/components/ui";
@@ -39,9 +39,18 @@ const TYPE_LABEL_KEY: Record<Listing["type"], string> = {
 };
 
 /** Price + unit, e.g. "₼40/ha" or "Price on request" (pass `t` to localize). */
-export function priceLabel(l: Pick<Listing, "price" | "price_unit" | "currency">, t?: Translator): string {
+export function priceLabel(
+  l: Pick<Listing, "price" | "price_unit" | "currency" | "unit" | "is_external">,
+  t?: Translator,
+): string {
   if (l.price == null) return t ? t("listing.priceOnRequest") : "Price on request";
-  return `${fmtMoney(l.price, l.currency)}${priceUnitLabel(l.price_unit)}`;
+  // Imported listings carry what the price actually buys in `unit` ("0.25 litr")
+  // and have no PriceUnit; ours bill by the hour, hectare and so on.
+  const suffix = l.is_external
+    ? (l.unit ? `/${l.unit}` : "")
+    : priceUnitLabel(l.price_unit);
+
+  return `${fmtMoney(l.price, l.currency)}${suffix}`;
 }
 
 const TYPE_ICON: Record<Listing["type"], keyof typeof import("@expo/vector-icons").Ionicons.glyphMap> = {
@@ -81,9 +90,78 @@ export function ListingPhoto({
       </View>
     );
   }
+  return <FieldPlaceholder tint={tint} style={style} />;
+}
+
+/**
+ * Stand-in for a listing with no photo — a fifth of the imported catalogue.
+ * A tractor on a ploughed field, in the listing's tint, so a photoless card
+ * reads as farmland instead of a grey hole in the grid.
+ *
+ * Plain Views and border radii, matching Delights.tsx: there is no
+ * react-native-svg in this project and this ships over the air without one.
+ */
+function FieldPlaceholder({
+  tint,
+  style,
+}: {
+  tint: { bg: string; fg: string };
+  style?: ViewStyle;
+}) {
+  const ink = tint.fg;
+
   return (
-    <View style={[{ backgroundColor: tint.bg, alignItems: "center", justifyContent: "center" }, style]}>
-      <Ionicons name={TYPE_ICON[listing.type]} size={iconSize} color={tint.fg} />
+    <View style={[{ backgroundColor: tint.bg, overflow: "hidden", justifyContent: "flex-end" }, style]}>
+      {/* Sun, high right. */}
+      <View
+        style={{
+          position: "absolute", top: "14%", right: "12%",
+          width: 26, height: 26, borderRadius: 13,
+          backgroundColor: ink, opacity: 0.16,
+        }}
+      />
+      {/* Two hills; the far one lighter so the tint reads as depth. */}
+      <View
+        style={{
+          position: "absolute", left: "-18%", right: "-18%", bottom: "22%",
+          height: "46%", borderTopLeftRadius: 999, borderTopRightRadius: 999,
+          backgroundColor: ink, opacity: 0.12,
+        }}
+      />
+      <View
+        style={{
+          position: "absolute", left: "-25%", right: "-10%", bottom: 0,
+          height: "36%", borderTopLeftRadius: 999, borderTopRightRadius: 999,
+          backgroundColor: ink, opacity: 0.2,
+        }}
+      />
+      {/* Tractor, sitting on the near hill. */}
+      <View style={{ position: "absolute", left: "22%", bottom: "20%", flexDirection: "row", alignItems: "flex-end" }}>
+        <View style={{ alignItems: "flex-start" }}>
+          {/* Exhaust stack */}
+          <View style={{ width: 3, height: 9, borderRadius: 2, backgroundColor: ink, opacity: 0.55, marginLeft: 4 }} />
+          {/* Cab + bonnet */}
+          <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
+            <View style={{ width: 15, height: 12, borderRadius: 3, backgroundColor: ink, opacity: 0.6 }} />
+            <View style={{ width: 13, height: 8, borderRadius: 2, backgroundColor: ink, opacity: 0.6, marginLeft: -1 }} />
+          </View>
+          {/* Wheels */}
+          <View style={{ flexDirection: "row", alignItems: "flex-end", marginTop: -3 }}>
+            <View
+              style={{
+                width: 16, height: 16, borderRadius: 8,
+                borderWidth: 3.5, borderColor: ink, backgroundColor: tint.bg, opacity: 0.85,
+              }}
+            />
+            <View
+              style={{
+                width: 10, height: 10, borderRadius: 5, marginLeft: 3,
+                borderWidth: 2.5, borderColor: ink, backgroundColor: tint.bg, opacity: 0.85,
+              }}
+            />
+          </View>
+        </View>
+      </View>
     </View>
   );
 }
@@ -222,7 +300,9 @@ export function ListingGridCard({
     <Bouncy onPress={onPress} style={{ flex: 1, maxWidth: "50%" }}>
       <Card style={{ padding: 0, overflow: "hidden", flex: 1 }}>
         <View>
-          <ListingPhoto listing={l} iconSize={34} style={{ width: "100%", aspectRatio: 1 }} />
+          {/* 4:3 rather than square: two square photos plus four text rows made
+              the card taller than the screen could show at a glance. */}
+          <ListingPhoto listing={l} iconSize={30} style={{ width: "100%", aspectRatio: 4 / 3 }} />
           {l.is_premium && <PremiumBadge style={{ position: "absolute", top: 8, left: 8 }} />}
           {l.is_external && !l.is_premium && (
             <SourceBadge style={{ position: "absolute", top: 8, left: 8 }} />
@@ -234,31 +314,56 @@ export function ListingGridCard({
             </View>
           )}
         </View>
-        <View style={{ padding: spacing.md, gap: 5 }}>
-          <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground, minHeight: 34 }} numberOfLines={2}>
+        {/* Every row below is a fixed height, so titles, categories, sellers and
+            prices sit on the same line across a grid row whether or not a given
+            product has a two-line name or a seller. */}
+        <View style={{ padding: spacing.md, paddingTop: spacing.sm, gap: 3 }}>
+          <Text
+            style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground, height: 34 }}
+            numberOfLines={2}
+          >
             {l.title}
           </Text>
-          <Text style={{ fontSize: font.xs, color: colors.muted }} numberOfLines={1}>
+          <Text style={{ fontSize: font.xs, color: colors.muted, height: 15 }} numberOfLines={1}>
             {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
           </Text>
-          <Text style={{ fontSize: font.md, fontWeight: "800", color: colors.primary }} numberOfLines={1}>
-            {priceLabel(l, t)}
+          {/* Who is behind it: our member, or the partner shop. */}
+          <Text style={{ fontSize: font.xs, color: colors.mutedSoft, height: 15 }} numberOfLines={1}>
+            {l.provider?.name ?? l.external_store_name ?? ""}
           </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 16 }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 6,
+              marginTop: 2,
+            }}
+          >
+            {/* The price never truncates: at two cards to a row there is only
+                about 85pt here, and "40 ₼/s…" tells a buyer nothing. The meta
+                beside it gives way instead, and drops the "away" wording. */}
+            <Text
+              style={{ fontSize: font.md, fontWeight: "800", color: colors.primary, flexShrink: 0 }}
+              numberOfLines={1}
+            >
+              {priceLabel(l, t)}
+            </Text>
             {l.rating_count > 0 ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
-                <Ionicons name="star" size={12} color={colors.star} />
-                <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.foreground }}>{l.rating_avg.toFixed(1)}</Text>
-                <Text style={{ fontSize: font.xs, color: colors.muted }}>({l.rating_count})</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 2, flexShrink: 1 }}>
+                <Ionicons name="star" size={11} color={colors.star} />
+                <Text style={{ fontSize: font.xs, fontWeight: "700", color: colors.foreground }}>
+                  {l.rating_avg.toFixed(1)}
+                </Text>
               </View>
-            ) : (
-              <View />
-            )}
-            {l.distance_km != null && (
-              <Text style={{ fontSize: font.xs, color: colors.muted }}>
-                <Ionicons name="location-outline" size={11} color={colors.muted} /> {l.distance_km.toFixed(0)} {t("listing.kmAway")}
-              </Text>
-            )}
+            ) : l.distance_km != null ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 1, flexShrink: 1 }}>
+                <Ionicons name="location-outline" size={10} color={colors.muted} />
+                <Text style={{ fontSize: font.xs, color: colors.muted }} numberOfLines={1}>
+                  {l.distance_km.toFixed(0)} km
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
       </Card>
