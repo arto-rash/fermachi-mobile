@@ -22,7 +22,6 @@ import {
   StatusTone,
   toneStyles,
 } from "@/theme";
-import { initials } from "@/lib/format";
 import { useT } from "@/lib/locale";
 
 // ---------------------------------------------------------------- Text
@@ -224,7 +223,7 @@ export function Avatar({
 }: {
   name?: string | null;
   size?: number;
-  /** Profile photo URL (local or hosted); falls back to initials when absent. */
+  /** Profile photo URL (local or hosted); falls back to a drawn figure. */
   uri?: string | null;
 }) {
   if (uri) {
@@ -236,16 +235,47 @@ export function Avatar({
       />
     );
   }
+  // Initials fall apart on company names: '"Toxumçuluq və tingçilik" MMC'
+  // opens with a quote mark and its second word is a conjunction, so the avatar
+  // read '"V'. A drawn figure says "no photo" without inventing letters, on a
+  // tint derived from the name so it stays the same between renders.
+  const tint = AVATAR_TINTS[Math.abs(hashString(name ?? "")) % AVATAR_TINTS.length];
+
   return (
     <View
-      style={[
-        styles.avatar,
-        { width: size, height: size, borderRadius: size / 2 },
-      ]}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: tint.bg,
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+      }}
+      accessibilityRole="image"
+      accessibilityLabel={name ?? undefined}
     >
-      <Text style={[styles.avatarText, { fontSize: size * 0.38 }]}>{initials(name)}</Text>
+      <Ionicons name="person" size={Math.round(size * 0.5)} color={tint.fg} />
     </View>
   );
+}
+
+/** Muted tones, same family as the listing placeholder tints. */
+const AVATAR_TINTS: { bg: string; fg: string }[] = [
+  { bg: "#e3f3e7", fg: "#1f6b3a" },
+  { bg: "#dfeaf8", fg: "#215a91" },
+  { bg: "#fbedd2", fg: "#96631a" },
+  { bg: "#efe6f7", fg: "#63438c" },
+  { bg: "#fbe1de", fg: "#96301f" },
+  { bg: "#dcf1ef", fg: "#186a63" },
+];
+
+/** Stable so the same name always lands on the same tint. */
+function hashString(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h << 5) - h + s.charCodeAt(i);
+
+  return h;
 }
 
 // ---------------------------------------------------------------- Stars

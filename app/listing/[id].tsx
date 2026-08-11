@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Linking, ScrollView, Text, View } from "react-native";
@@ -62,6 +61,16 @@ export default function ListingDetailScreen() {
 
   const l = query.data;
   const attributeRows = Object.entries(l.attributes ?? {}).filter(([, v]) => v != null && v !== "");
+  // Localized spec label where we have one, title-cased key otherwise, so a
+  // detail page never reads "production_country". Unresolved keys come back
+  // from t() as the key itself.
+  const attrLabel = (key: string) => {
+    const path = `attribute.${key}`;
+    const label = t(path);
+
+    return label === path ? titleCase(key) : label;
+  };
+
   // Imported partner listings are referral-only: we hand off to their site
   // rather than take an order we can't fulfil.
   const external = l.is_external === true && !!l.external_url;
@@ -76,47 +85,61 @@ export default function ListingDetailScreen() {
         {l.video_url ? <ListingVideo url={l.video_url} /> : null}
 
         <View style={{ padding: spacing.lg, gap: spacing.md }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>{l.title}</Text>
-              {/* Full breadcrumb (Gübrə › Kaliumlu › Kalium sulfat) so the
-                  buyer knows exactly what shelf this product sits on. */}
-              <Text style={{ fontSize: font.sm, color: colors.muted }}>
-                {categoryPathLabel(l.category_path) ||
-                  categoryName(l.category?.name, l.category?.slug) ||
-                  t(TYPE_LABEL_KEY[l.type])}
+          {/* Category, name, price: the three things you decide on, in that
+              order and without competition. The status badge used to sit up
+              here reading "Mövcud" on every listing, since discovery only ever
+              returns available ones. */}
+          <View style={{ gap: 6 }}>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "700",
+                letterSpacing: 0.5,
+                textTransform: "uppercase",
+                color: colors.primary,
+              }}
+              numberOfLines={2}
+            >
+              {categoryPathLabel(l.category_path) ||
+                categoryName(l.category?.name, l.category?.slug) ||
+                t(TYPE_LABEL_KEY[l.type])}
+            </Text>
+            <View style={{ flexDirection: "row", alignItems: "flex-start", gap: spacing.sm }}>
+              <Text
+                style={{ flex: 1, fontSize: font.xl, fontWeight: "800", color: colors.foreground }}
+              >
+                {l.title}
               </Text>
-              <Stars value={l.rating_avg} count={l.rating_count} />
+              {l.status !== "available" && <StatusBadge status={l.status} />}
             </View>
-            <StatusBadge status={l.status} />
+            <Text style={{ fontSize: 26, fontWeight: "800", color: colors.primary }}>
+              {priceLabel(l, t)}
+            </Text>
+            {/* A rating only once someone has left one: "0.0" on everything
+                reads as a bad score rather than as no data yet. */}
+            {l.rating_count > 0 && <Stars value={l.rating_avg} count={l.rating_count} />}
           </View>
 
-          <Card style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <View>
-              <Muted>{t("listing.price")}</Muted>
-              <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.primary }}>{priceLabel(l, t)}</Text>
-            </View>
-            <Ionicons name="pricetag-outline" size={28} color={colors.primary} />
-          </Card>
-
-          <Card style={{ gap: 2 }}>
-            <SectionHeader>{t("listing.details")}</SectionHeader>
-            <InfoRow icon="pricetags-outline" label={t("listing.type")} value={t(TYPE_LABEL_KEY[l.type])} />
-            {l.category && <InfoRow icon="apps-outline" label={t("listing.category")} value={categoryPathLabel(l.category_path) || categoryName(l.category.name, l.category.slug)} />}
-            {l.quantity_available != null && (
-              <InfoRow icon="cube-outline" label={t("listing.available")} value={`${l.quantity_available}${l.unit ? ` ${l.unit}` : ""}`} />
-            )}
-            {l.location.service_radius_km != null && (
-              <InfoRow icon="navigate-outline" label={t("listing.serviceRadius")} value={`${l.location.service_radius_km} ${t("common.km")}`} />
-            )}
-            {l.distance_km != null && <InfoRow icon="location-outline" label={t("listing.distance")} value={`${l.distance_km.toFixed(1)} ${t("common.km")}`} />}
-          </Card>
+          {(l.quantity_available != null ||
+            l.location.service_radius_km != null ||
+            l.distance_km != null) && (
+            <Card style={{ gap: 2 }}>
+              <SectionHeader>{t("listing.details")}</SectionHeader>
+              {l.quantity_available != null && (
+                <InfoRow icon="cube-outline" label={t("listing.available")} value={`${l.quantity_available}${l.unit ? ` ${l.unit}` : ""}`} />
+              )}
+              {l.location.service_radius_km != null && (
+                <InfoRow icon="navigate-outline" label={t("listing.serviceRadius")} value={`${l.location.service_radius_km} ${t("common.km")}`} />
+              )}
+              {l.distance_km != null && <InfoRow icon="location-outline" label={t("listing.distance")} value={`${l.distance_km.toFixed(1)} ${t("common.km")}`} />}
+            </Card>
+          )}
 
           {attributeRows.length > 0 && (
             <Card style={{ gap: 2 }}>
               <SectionHeader>{t("listing.specs")}</SectionHeader>
               {attributeRows.map(([k, v]) => (
-                <InfoRow key={k} icon="ellipse-outline" label={titleCase(k)} value={String(v)} />
+                <InfoRow key={k} icon="ellipse-outline" label={attrLabel(k)} value={String(v)} />
               ))}
             </Card>
           )}
