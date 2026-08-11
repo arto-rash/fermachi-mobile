@@ -318,14 +318,26 @@ export function ListingGridCard({
             prices sit on the same line across a grid row whether or not a given
             product has a two-line name or a seller. */}
         <View style={{ padding: spacing.md, paddingTop: spacing.sm, gap: 3 }}>
+          {/* Category first, small and quiet: it orients you before you read
+              the name. */}
+          <Text
+            style={{
+              fontSize: 10,
+              fontWeight: "700",
+              letterSpacing: 0.4,
+              textTransform: "uppercase",
+              color: colors.primary,
+              height: 14,
+            }}
+            numberOfLines={1}
+          >
+            {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
+          </Text>
           <Text
             style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground, height: 34 }}
             numberOfLines={2}
           >
             {l.title}
-          </Text>
-          <Text style={{ fontSize: font.xs, color: colors.muted, height: 15 }} numberOfLines={1}>
-            {categoryName(l.category?.name, l.category?.slug) || t(TYPE_LABEL_KEY[l.type])}
           </Text>
           {/* Who is behind it: our member, or the partner shop. */}
           <Text style={{ fontSize: font.xs, color: colors.mutedSoft, height: 15 }} numberOfLines={1}>
