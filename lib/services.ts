@@ -23,6 +23,7 @@ import type {
   Sector,
   SupportMessage,
   SupportThread,
+  ListingContact,
   User,
 } from "./types";
 
@@ -177,6 +178,15 @@ export const DiscoveryApi = {
   },
   async get(id: number) {
     const r = await http.get<Envelope<Listing>>(`/listings/${id}`);
+    return r.data.data;
+  },
+  /**
+   * Seller contact details for an imported listing. Its own request, fired only
+   * when someone presses "show contact": keeping these off the listing payload
+   * is what stops the numbers being harvested in bulk.
+   */
+  async contact(id: number) {
+    const r = await http.get<Envelope<ListingContact>>(`/listings/${id}/contact`);
     return r.data.data;
   },
 };

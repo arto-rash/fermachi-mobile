@@ -373,6 +373,10 @@ const az = {
   external: {
     badge: "Tapagro",
     viewOn: "Tapagro-da bax",
+    showContact: "Əlaqə məlumatları",
+    contactHint: "Satıcı ilə birbaşa əlaqə saxlayın.",
+    noContact: "Bu satıcı üçün əlaqə məlumatı yoxdur.",
+    somethingWrong: "Nəsə səhv getdi. Yenidən cəhd edin.",
     soldExternally: "Bu məhsul Tapagro-da satılır.",
   },
   listingStatus: {
@@ -1222,6 +1226,10 @@ const en: Dict = {
   external: {
     badge: "Tapagro",
     viewOn: "View on Tapagro",
+    showContact: "Show contact",
+    contactHint: "Reach the seller directly.",
+    noContact: "No contact details for this seller.",
+    somethingWrong: "Something went wrong. Try again.",
     soldExternally: "This product is sold on Tapagro.",
   },
   listingStatus: {
@@ -2063,6 +2071,10 @@ const ru: Dict = {
   external: {
     badge: "Tapagro",
     viewOn: "Смотреть на Tapagro",
+    showContact: "Показать контакты",
+    contactHint: "Свяжитесь с продавцом напрямую.",
+    noContact: "Контактов этого продавца нет.",
+    somethingWrong: "Что-то пошло не так. Попробуйте снова.",
     soldExternally: "Этот товар продаётся на Tapagro.",
   },
   listingStatus: {

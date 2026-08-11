@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Linking, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
+import { ContactReveal } from "@/components/ContactReveal";
 import { ListingGallery, StatusBadge, priceLabel } from "@/components/cards";
 import { Avatar, Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -71,9 +72,9 @@ export default function ListingDetailScreen() {
     return label === path ? titleCase(key) : label;
   };
 
-  // Imported partner listings are referral-only: we hand off to their site
-  // rather than take an order we can't fulfil.
-  const external = l.is_external === true && !!l.external_url;
+  // Imported partner listings can't be ordered here, so the action is to reach
+  // the seller directly.
+  const external = l.is_external === true;
   const bookable = l.status === "available" && !external;
   const ctaLabel = l.type === "goods" ? t("listing.orderThis") : t("listing.requestThis");
 
@@ -199,17 +200,7 @@ export default function ListingDetailScreen() {
           }}
         >
           {external ? (
-            <View style={{ gap: spacing.sm }}>
-              <Button
-                title={t("external.viewOn")}
-                icon="open-outline"
-                full
-                onPress={() => Linking.openURL(l.external_url!).catch(() => undefined)}
-              />
-              <Text style={{ fontSize: font.xs, color: colors.muted, textAlign: "center" }}>
-                {t("external.soldExternally")}
-              </Text>
-            </View>
+            <ContactReveal listingId={l.id} />
           ) : isAdmin ? (
             <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>
               {t("listing.adminBrowseOnly")}

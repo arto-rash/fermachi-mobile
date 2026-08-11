@@ -88,6 +88,20 @@ export interface SellerProfile {
   categories: { id: number; slug: string; name: string; icon: string | null }[];
 }
 
+/**
+ * How to reach the seller behind an imported listing. Served only by
+ * /listings/{id}/contact, never as part of a Listing, so the numbers stay out
+ * of payloads that could be harvested in bulk.
+ */
+export interface ListingContact {
+  seller: string | null;
+  phones: { display: string; tel: string | null }[];
+  email: string | null;
+  website: string | null;
+  address: string | null;
+  delivery_cities: string[];
+}
+
 export interface Category {
   id: number;
   parent_id: number | null;
