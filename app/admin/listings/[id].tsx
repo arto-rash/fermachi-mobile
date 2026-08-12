@@ -107,7 +107,7 @@ export default function AdminListingReview() {
                     <Image
                       source={{ uri: p }}
                       style={{ width: "100%", height: "100%", borderRadius: radius.md, opacity: isRemoved ? 0.3 : 1 }}
-                      contentFit="cover"
+                      contentFit="contain"
                     />
                     {isRemoved && (
                       <View style={[StyleSheet.absoluteFillObject, { alignItems: "center", justifyContent: "center" }]}>

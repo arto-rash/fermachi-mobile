@@ -86,7 +86,7 @@ export function ListingPhoto({
       // height (on native expo-image would otherwise blow the card up to the
       // photo's natural height); the container's size comes from `style`.
       <View style={[{ backgroundColor: colors.borderSoft, overflow: "hidden" }, style]}>
-        <Image source={listing.photo_url} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image source={listing.photo_url} style={StyleSheet.absoluteFill} contentFit="contain" />
       </View>
     );
   }
@@ -185,7 +185,7 @@ export function ListingGallery({
   if (photos.length === 1) {
     return (
       <View style={{ height, backgroundColor: colors.borderSoft }}>
-        <Image source={photos[0]} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image source={photos[0]} style={StyleSheet.absoluteFill} contentFit="contain" />
       </View>
     );
   }
@@ -203,7 +203,7 @@ export function ListingGallery({
         }}
       >
         {photos.map((p, i) => (
-          <Image key={`${p}-${i}`} source={p} style={{ width, height }} contentFit="cover" />
+          <Image key={`${p}-${i}`} source={p} style={{ width, height }} contentFit="contain" />
         ))}
       </ScrollView>
       <View style={{ position: "absolute", bottom: 8, left: 0, right: 0, flexDirection: "row", justifyContent: "center", gap: 6 }}>
