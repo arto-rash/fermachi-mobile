@@ -49,7 +49,6 @@ export function ContactReveal({ listingId }: { listingId: number }) {
           <Button
             key={p.display}
             title={p.display}
-            icon="call"
             full
             onPress={() => Linking.openURL(`tel:${p.tel}`).catch(() => undefined)}
           />

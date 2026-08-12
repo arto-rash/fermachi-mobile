@@ -163,7 +163,6 @@ export default function ListingDetailScreen() {
                   <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>
                     {l.external_store_name}
                   </Text>
-                  <Muted>{t("external.badge")}</Muted>
                 </View>
               </View>
             </Card>
