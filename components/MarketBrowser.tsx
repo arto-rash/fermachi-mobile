@@ -14,14 +14,14 @@ import { qk } from "@/lib/query";
 import { CatalogApi, DiscoveryApi } from "@/lib/services";
 import { useInfiniteList } from "@/lib/useInfiniteList";
 import { useTourTarget } from "@/lib/tour";
-import type { Category, ListingType } from "@/lib/types";
+import { categoryInSegment, machinerySaleIds, type Category, type Segment } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
-const TYPES: { value: ListingType | null; labelKey: string }[] = [
+const TYPES: { value: Segment | null; labelKey: string }[] = [
   { value: null, labelKey: "common.all" },
-  { value: "rental", labelKey: "discover.equipment" },
-  { value: "service", labelKey: "discover.services" },
-  { value: "goods", labelKey: "discover.supplies" },
+  { value: "machinery", labelKey: "discover.equipment" },
+  { value: "services", labelKey: "discover.services" },
+  { value: "supplies", labelKey: "discover.supplies" },
 ];
 
 /**
@@ -38,7 +38,7 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
   const t = useT();
   const { user } = useAuth();
   const searchRef = useTourTarget("discover.search");
-  const [type, setType] = useState<ListingType | null>(null);
+  const [segment, setSegment] = useState<Segment | null>(null);
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
 
@@ -47,17 +47,34 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
   // marketplace instead of a wall of filters.
   const params0 = useLocalSearchParams<{ type?: string }>();
   useEffect(() => {
-    const preset = params0.type;
-    if (preset === "rental" || preset === "service" || preset === "goods") {
-      setType(preset);
+    // Links already out there say ?type=rental; they mean the Texnika shelf.
+    const preset: Segment | null =
+      params0.type === "rental" || params0.type === "machinery" ? "machinery"
+      : params0.type === "service" || params0.type === "services" ? "services"
+      : params0.type === "goods" || params0.type === "supplies" ? "supplies"
+      : null;
+    if (preset) {
+      setSegment(preset);
       setCategoryId(null);
     }
   }, [params0.type]);
 
-  const categories = useQuery({
-    queryKey: qk.categories(type ?? undefined),
-    queryFn: () => CatalogApi.categories(type ?? undefined),
+  // The whole tree, filtered on the client: a shelf spans more than one type
+  // (Texnika holds rental machinery and machinery for sale), so the API's
+  // per-type fetch cannot express it.
+  const allCategories = useQuery({
+    queryKey: qk.categories(),
+    queryFn: () => CatalogApi.categories(),
   });
+  const saleIds = useMemo(() => machinerySaleIds(allCategories.data ?? []), [allCategories.data]);
+  const categories = useMemo(
+    () => ({
+      data: (allCategories.data ?? []).filter(
+        (c) => segment === null || categoryInSegment(c, segment, saleIds),
+      ),
+    }),
+    [allCategories.data, segment, saleIds],
+  );
 
   const [catSheetOpen, setCatSheetOpen] = useState(false);
 
@@ -85,7 +102,7 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
   const [nearMe, setNearMe] = useState(true);
   const params = useMemo(
     () => ({
-      type: type ?? undefined,
+      segment: segment ?? undefined,
       category_id: categoryId ?? undefined,
       q: query.trim() || undefined,
       lat: nearMe && hasHome ? homeLat : undefined,
@@ -93,7 +110,7 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
       radius_km: nearMe && hasHome ? 50 : undefined,
       per_page: 50,
     }),
-    [type, categoryId, query, nearMe, hasHome, homeLat, homeLng],
+    [segment, categoryId, query, nearMe, hasHome, homeLat, homeLng],
   );
 
   const { query: listings, items, loadMore } = useInfiniteList(
@@ -124,9 +141,9 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
           <Chip
             key={ty.labelKey}
             label={t(ty.labelKey)}
-            active={type === ty.value}
+            active={segment === ty.value}
             onPress={() => {
-              setType(ty.value);
+              setSegment(ty.value);
               setCategoryId(null);
             }}
           />
@@ -142,7 +159,7 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
       {/* One compact selector instead of a wall of category + subcategory
           pills: it shows the current breadcrumb and opens a drill-down sheet.
           Only once a type is picked, so the default view stays clean. */}
-      {type !== null && (
+      {segment !== null && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
           <Pressable
             onPress={() => setCatSheetOpen(true)}

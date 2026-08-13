@@ -102,6 +102,39 @@ export interface ListingContact {
   delivery_cities: string[];
 }
 
+/**
+ * The three shelves the marketplace browses by.
+ *
+ * Distinct from `ListingType`, which says how a listing is transacted. Nobody
+ * shops that way: a tractor to rent and a tractor for sale are both "Texnika",
+ * though their types are `rental` and `goods`.
+ */
+export type Segment = "machinery" | "services" | "supplies";
+
+/** Ids of the machinery-for-sale root and everything under it. */
+export function machinerySaleIds(categories: Category[]): Set<number> {
+  const out = new Set<number>();
+  const collect = (c: Category) => {
+    out.add(c.id);
+    (c.children ?? []).forEach(collect);
+  };
+  const find = (list: Category[]): void => {
+    for (const c of list) {
+      if (c.slug === "machinery-sale") collect(c);
+      else find(c.children ?? []);
+    }
+  };
+  find(categories);
+  return out;
+}
+
+/** Whether a category belongs on the given shelf. */
+export function categoryInSegment(c: Category, segment: Segment, saleIds: Set<number>): boolean {
+  if (segment === "machinery") return c.type === "rental" || saleIds.has(c.id);
+  if (segment === "services") return c.type === "service";
+  return c.type === "goods" && !saleIds.has(c.id);
+}
+
 export interface Category {
   id: number;
   parent_id: number | null;
