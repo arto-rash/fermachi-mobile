@@ -44,6 +44,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     return addNotificationTapListener((data) => {
       if (data?.type === "open_request") router.push("/requests");
       else if (data?.booking_id) router.push(`/booking/${data.booking_id}`);
+      else if (data?.auction_id) router.push(`/auction/${data.auction_id}`);
     });
   }, [router]);
 

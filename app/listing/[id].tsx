@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
@@ -61,6 +61,12 @@ export default function ListingDetailScreen() {
   if (query.isError || !query.data) return <ErrorView message={(query.error as Error)?.message ?? t("common.notFound")} onRetry={() => query.refetch()} />;
 
   const l = query.data;
+
+  // A lot is bid on, not ordered: its home is the auction screen.
+  if (l.sale_mode === "auction" && l.auction) {
+    return <Redirect href={`/auction/${l.auction.id}`} />;
+  }
+
   const attributeRows = Object.entries(l.attributes ?? {}).filter(([, v]) => v != null && v !== "");
   // Localized spec label where we have one, title-cased key otherwise, so a
   // detail page never reads "production_country". Unresolved keys come back

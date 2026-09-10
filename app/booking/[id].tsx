@@ -213,6 +213,41 @@ export default function BookingDetailScreen() {
           </View>
         </View>
 
+        {/* A won lot settles as an ordinary order, but the deadline is the
+            auction's, so say so where the buyer is looking. */}
+        {b.auction_id != null && (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: spacing.sm,
+              backgroundColor: colors.card,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: radius.lg,
+              paddingVertical: spacing.md,
+              paddingHorizontal: spacing.lg,
+            }}
+          >
+            <Ionicons name="hammer-outline" size={18} color={colors.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.foreground }}>
+                {t("auction.orderFromAuction")}
+              </Text>
+              {b.auction_payment_due_at && !b.is_funded && (
+                <Text style={{ fontSize: font.xs, color: colors.muted }}>
+                  {t("auction.payBy", { date: fmtDateTime(b.auction_payment_due_at) })}
+                </Text>
+              )}
+            </View>
+            <Pressable onPress={() => router.push(`/auction/${b.auction_id}`)} hitSlop={8}>
+              <Text style={{ color: colors.primary, fontWeight: "700", fontSize: font.sm }}>
+                {t("auction.lot")}
+              </Text>
+            </Pressable>
+          </View>
+        )}
+
         {/* Plain "what to do next" so the order status is never a guessing game. */}
         {nextStep && !expired && (
           <View style={{ flexDirection: "row", gap: spacing.sm, alignItems: "center", backgroundColor: colors.primarySoft, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.lg }}>

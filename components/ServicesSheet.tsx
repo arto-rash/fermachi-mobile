@@ -27,6 +27,8 @@ const ROWS: SheetRow[] = [
   { key: "order", labelKey: "home.placeAnOrder", icon: "cart", path: "/book" },
   { key: "request", labelKey: "home.postRequest", icon: "megaphone", path: "/book?mode=request" },
   { key: "listing", labelKey: "home.postListing", icon: "pricetag", path: "/listings/new" },
+  { key: "auctions", labelKey: "auction.title", icon: "hammer", path: "/auctions" },
+  { key: "myAuctions", labelKey: "auction.mine", icon: "ribbon", path: "/auctions/mine" },
   { key: "ai", labelKey: "ai.title", icon: "sparkles", path: "/ai?new=1" },
   { key: "farms", labelKey: "tabs.farms", icon: "map", path: "/(tabs)/farms" },
   { key: "equipment", labelKey: "equipment.myEquipment", icon: "construct", path: "/equipment" },

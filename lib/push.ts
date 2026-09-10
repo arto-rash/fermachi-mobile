@@ -46,7 +46,7 @@ export function configurePushHandler(): void {
  * function; a no-op in Expo Go.
  */
 export function addNotificationTapListener(
-  onTap: (data: { type?: string; booking_id?: number }) => void,
+  onTap: (data: { type?: string; booking_id?: number; auction_id?: number }) => void,
 ): () => void {
   const Notifications = loadNotifications();
   if (!Notifications) return () => undefined;
@@ -55,6 +55,7 @@ export function addNotificationTapListener(
       (response.notification.request.content.data ?? {}) as {
         type?: string;
         booking_id?: number;
+        auction_id?: number;
       },
     );
   });

@@ -250,6 +250,10 @@ export interface Listing {
   is_premium?: boolean;
   /** ISO timestamp the premium promotion runs until, or null when not promoted. */
   premium_until?: string | null;
+  /** fixed (default) or auction. Auction lots live under the Hərrac screens. */
+  sale_mode?: SaleMode;
+  /** The lot's current auction run, when the endpoint eager-loads it. */
+  auction?: AuctionSummary | null;
   /** Where the listing came from. Our own members post "fermachi" listings. */
   source?: ListingSource;
   /**
@@ -267,6 +271,128 @@ export interface Listing {
 }
 
 export type ApprovalStatus = "pending" | "approved" | "rejected";
+
+/** How a listing is sold: at its price, or to the highest bidder (Hərrac). */
+export type SaleMode = "fixed" | "auction";
+
+export type AuctionStatus =
+  | "draft"
+  | "scheduled"
+  | "live"
+  | "sold"
+  | "reserve_not_met"
+  | "unsold"
+  | "cancelled"
+  | "unpaid";
+
+/** The auction summary embedded in a Listing (its current or latest run). */
+export interface AuctionSummary {
+  id: number;
+  status: AuctionStatus;
+  starting_price: number;
+  current_price: number | null;
+  min_next_bid: number;
+  bid_count: number;
+  ends_at: string | null;
+  reserve_met: boolean | null;
+  has_reserve: boolean;
+  duration_days: number;
+  scheduled_start_at: string | null;
+  /** Only the seller and admins receive the reserve itself. */
+  reserve_price?: number | null;
+}
+
+/** One row of a lot's public history. The bidder is only ever an alias. */
+export interface AuctionBid {
+  id: number;
+  alias_no: number;
+  amount: number;
+  kind: "bid" | "auto";
+  created_at: string;
+  is_me: boolean;
+}
+
+/**
+ * One auction run. The viewer block (my_max_bid, am_leading…) is present only
+ * for the member asking; `reserve_price` only for the seller or an admin;
+ * `order` only for the seller, the winner or an admin.
+ */
+export interface Auction {
+  id: number;
+  status: AuctionStatus;
+  currency: string;
+  listing_id: number;
+  listing?: Listing;
+  seller_id: number;
+  starting_price: number;
+  current_price: number | null;
+  min_next_bid: number;
+  increment: number;
+  bid_count: number;
+  bidder_count: number;
+  has_reserve: boolean;
+  reserve_met: boolean | null;
+  duration_days: number;
+  scheduled_start_at: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  original_ends_at: string | null;
+  extension_count: number;
+  is_extended: boolean;
+  seconds_left: number;
+  closed_at: string | null;
+  reserve_decision_due_at: string | null;
+  payment_due_at: string | null;
+  leading_alias_no: number | null;
+  winner_alias_no: number | null;
+  hammer_price: number | null;
+  watchers_count: number | null;
+  /** The API's clock at response time; the countdown corrects against it. */
+  server_time: string;
+  my_alias_no?: number | null;
+  my_max_bid?: number | null;
+  am_leading?: boolean;
+  i_won?: boolean;
+  is_watching?: boolean | null;
+  is_seller?: boolean;
+  can_bid?: boolean;
+  can_cancel?: boolean;
+  can_accept_reserve?: boolean;
+  can_relist?: boolean;
+  reserve_price?: number | null;
+  order?: {
+    id: number;
+    reference: string;
+    status: BookingStatus;
+    is_funded: boolean | null;
+    is_completed: boolean;
+  } | null;
+}
+
+/** What placing a bid did, alongside the fresh auction. */
+export interface BidOutcome {
+  am_leading: boolean;
+  reason: "leading" | "raised" | "outbid" | "tie_lost";
+  extended: boolean;
+}
+
+/** The live payload on the public `auction.{id}` channel. */
+export interface BidPlacedPayload {
+  auction_id: number;
+  status: AuctionStatus;
+  current_price: number | null;
+  min_next_bid: number;
+  increment: number;
+  bid_count: number;
+  bidder_count: number;
+  ends_at: string | null;
+  extension_count: number;
+  extended: boolean;
+  reserve_met: boolean | null;
+  leading_alias_no: number | null;
+  server_time: string;
+  last_bid: AuctionBid;
+}
 
 /** Admin-managed promo banner shown in the dashboard carousel. */
 export interface Banner {
@@ -287,6 +413,9 @@ export interface Booking {
   conversation_id?: number | null;
   kind: BookingKind;
   status: BookingStatus;
+  /** Set when the order settles a won auction (5% commission, pay-by deadline). */
+  auction_id?: number | null;
+  auction_payment_due_at?: string | null;
   /** True when this is an open request not yet tied to a listing/provider. */
   is_open?: boolean;
   /** Distance in km from the query point (set by /requests/open). */

@@ -14,7 +14,7 @@ import { categoryName, fmtMoney, priceUnitLabel } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, ProviderApi } from "@/lib/services";
-import type { Category, ListingType, PriceUnit } from "@/lib/types";
+import type { Category, ListingType, PriceUnit, SaleMode } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
 const TYPES: { value: ListingType; labelKey: string; hintKey: string }[] = [
@@ -27,6 +27,9 @@ const PRICE_UNITS: PriceUnit[] = ["per_hour", "per_day", "per_hectare", "per_tri
 
 // Quick-pick goods units; anything else goes through the "other" free-text field.
 const PRESET_UNITS = ["kq", "ton", "litr", "ədəd", "kisə"];
+
+// Durations a seller can pick, mirroring config/marketplace.auction.durations.
+const AUCTION_DURATIONS = [3, 5, 7, 10, 14];
 
 // A few common Azerbaijani regions for a quick coordinate prefill (rental/service).
 const REGIONS: { name: string; lat: number; lng: number }[] = [
@@ -46,12 +49,17 @@ export default function NewListingScreen() {
   const insets = useSafeAreaInsets();
 
   // When an `id` is passed we edit that listing instead of creating a new one.
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, mode } = useLocalSearchParams<{ id?: string; mode?: string }>();
   const editingId = id ? Number(id) : null;
   const isEditing = editingId != null;
 
   const [step, setStep] = useState(1);
-  const [type, setType] = useState<ListingType>("rental");
+  // "+ Hərraca çıxar" lands here with the goods shelf and auction preselected.
+  const [type, setType] = useState<ListingType>(mode === "auction" ? "goods" : "rental");
+  const [saleMode, setSaleMode] = useState<SaleMode>(mode === "auction" ? "auction" : "fixed");
+  const [startingPrice, setStartingPrice] = useState("");
+  const [reservePrice, setReservePrice] = useState("");
+  const [durationDays, setDurationDays] = useState(7);
   const categories = useQuery({
     queryKey: qk.categories(type),
     queryFn: () => CatalogApi.categories(type),
@@ -78,6 +86,8 @@ export default function NewListingScreen() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isGoods = type === "goods";
+  // Only goods can be auctioned: a lot changes hands, a rental does not.
+  const isAuction = isGoods && saleMode === "auction";
   // The categories index is a tree now; the picked node may sit two levels
   // down, so resolve it (and its breadcrumb) by walking, not a flat find.
   const selected = useMemo(() => {
@@ -97,6 +107,7 @@ export default function NewListingScreen() {
     setType(next);
     setCategoryId(null);
     setPriceUnit(next === "goods" ? "per_item" : "per_day");
+    if (next !== "goods") setSaleMode("fixed");
   }
 
   function pickCategory(id: number) {
@@ -112,6 +123,10 @@ export default function NewListingScreen() {
     enabled: isEditing,
   });
   const prefilled = useRef(false);
+  // Bidders bid on what they saw, so a running (or settling) lot cannot change.
+  const auctionLocked = ["scheduled", "live", "sold", "reserve_not_met"].includes(
+    existing.data?.auction?.status ?? "",
+  );
   useEffect(() => {
     const l = existing.data;
     if (!l || prefilled.current) return;
@@ -129,6 +144,12 @@ export default function NewListingScreen() {
       setUnitMode(PRESET_UNITS.includes(l.unit) ? "preset" : "other");
     }
     setQuantity(l.quantity_available != null ? String(l.quantity_available) : "");
+    setSaleMode(l.sale_mode ?? "fixed");
+    if (l.auction) {
+      setStartingPrice(String(l.auction.starting_price));
+      setReservePrice(l.auction.reserve_price != null ? String(l.auction.reserve_price) : "");
+      setDurationDays(l.auction.duration_days);
+    }
     const a = (l.attributes ?? {}) as Record<string, unknown>;
     if (a.make) setMake(String(a.make));
     if (a.model) setModel(String(a.model));
@@ -145,12 +166,21 @@ export default function NewListingScreen() {
       }
       const body = {
         type,
+        sale_mode: saleMode,
+        auction: isAuction
+          ? {
+              starting_price: parseInt(startingPrice, 10),
+              reserve_price: reservePrice ? parseInt(reservePrice, 10) : null,
+              duration_days: durationDays,
+            }
+          : null,
         category_id: categoryId!,
         title: title.trim(),
         description: description.trim() || null,
         status: "available" as const,
-        price: price ? parseFloat(price) : null,
-        price_unit: selectedCategory?.default_price_unit ?? priceUnit,
+        // A lot has no asking price: the auction row carries the numbers.
+        price: isAuction ? null : price ? parseFloat(price) : null,
+        price_unit: isAuction ? null : (selectedCategory?.default_price_unit ?? priceUnit),
         currency: "AZN",
         unit: isGoods ? unit.trim() || null : null,
         quantity_available: isGoods && quantity ? parseFloat(quantity) : null,
@@ -194,7 +224,15 @@ export default function NewListingScreen() {
       if (!title.trim()) return setErrors({ title: t("common.required") });
       return setStep(3);
     }
-    if (step === 3) return setStep(4);
+    if (step === 3) {
+      if (isAuction && !parseInt(startingPrice, 10)) {
+        return setErrors({ starting_price: t("common.required") });
+      }
+      if (isAuction && reservePrice && parseInt(reservePrice, 10) < parseInt(startingPrice, 10)) {
+        return setErrors({ reserve_price: t("auction.formReserveHint") });
+      }
+      return setStep(4);
+    }
     // Final submit — re-check the earlier steps in case of jumps.
     if (!categoryId) {
       setStep(1);
@@ -295,7 +333,118 @@ export default function NewListingScreen() {
 
         {step === 3 && (
           <StepPane key="step3">
-            <StepTitle>{t("newListing.priceAzn")}</StepTitle>
+            <StepTitle>{isAuction ? t("auction.saleAuction") : t("newListing.priceAzn")}</StepTitle>
+
+            {/* Goods can be sold at a price or auctioned. Rentals and services
+                are always priced, so the choice only shows for goods. */}
+            {isGoods && (
+              <View style={{ gap: spacing.sm }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
+                  {t("auction.saleMode")}
+                </Text>
+                <View style={{ flexDirection: "row", gap: spacing.sm }}>
+                  {(["fixed", "auction"] as SaleMode[]).map((m) => {
+                    const active = saleMode === m;
+                    return (
+                      <Pressable
+                        key={m}
+                        disabled={auctionLocked}
+                        onPress={() => setSaleMode(m)}
+                        style={{
+                          flex: 1,
+                          backgroundColor: active ? colors.primarySoft : colors.card,
+                          borderWidth: 1.5,
+                          borderColor: active ? colors.primary : colors.border,
+                          borderRadius: radius.lg,
+                          padding: spacing.md,
+                          opacity: auctionLocked ? 0.5 : 1,
+                          gap: 2,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontWeight: "700",
+                            fontSize: font.base,
+                            color: active ? colors.primary : colors.foreground,
+                          }}
+                        >
+                          {m === "auction" ? t("auction.saleAuction") : t("auction.saleFixed")}
+                        </Text>
+                        {m === "auction" && (
+                          <Text style={{ fontSize: font.xs, color: colors.muted }}>
+                            {t("auction.saleAuctionHint")}
+                          </Text>
+                        )}
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                {auctionLocked && (
+                  <Text style={{ color: colors.danger, fontSize: font.xs }}>{t("auction.formLocked")}</Text>
+                )}
+              </View>
+            )}
+
+            {isAuction && (
+              <Card style={{ gap: spacing.md }}>
+                <Field
+                  label={t("auction.formStartingPrice")}
+                  placeholder="300"
+                  keyboardType="number-pad"
+                  value={startingPrice}
+                  onChangeText={(v) => setStartingPrice(v.replace(/[^0-9]/g, ""))}
+                  error={errors.starting_price}
+                  required
+                />
+                <Field
+                  label={t("auction.formReservePrice")}
+                  placeholder={t("common.optional")}
+                  keyboardType="number-pad"
+                  value={reservePrice}
+                  onChangeText={(v) => setReservePrice(v.replace(/[^0-9]/g, ""))}
+                  hint={t("auction.formReserveHint")}
+                  error={errors.reserve_price}
+                />
+                <View style={{ gap: spacing.sm }}>
+                  <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
+                    {t("auction.formDuration")}
+                  </Text>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                    {AUCTION_DURATIONS.map((d) => {
+                      const active = durationDays === d;
+                      return (
+                        <Pressable
+                          key={d}
+                          onPress={() => setDurationDays(d)}
+                          style={{
+                            backgroundColor: active ? colors.primary : colors.card,
+                            borderWidth: 1,
+                            borderColor: active ? colors.primary : colors.border,
+                            borderRadius: radius.pill,
+                            paddingVertical: 8,
+                            paddingHorizontal: 16,
+                          }}
+                        >
+                          <Text
+                            style={{
+                              color: active ? "#fff" : colors.foreground,
+                              fontWeight: "600",
+                              fontSize: font.sm,
+                            }}
+                          >
+                            {t("auction.formDays", { n: d })}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                </View>
+                <Muted>{t("auction.formCommission")}</Muted>
+                <Muted>{t("auction.formStartsAfterApproval")}</Muted>
+              </Card>
+            )}
+
+            {!isAuction && (
             <Card style={{ gap: spacing.md }}>
               <Field label={t("newListing.price")} placeholder={t("newListing.pricePlaceholder")} keyboardType="decimal-pad" value={price} onChangeText={setPrice} />
               <View style={{ gap: spacing.sm }}>
@@ -323,10 +472,11 @@ export default function NewListingScreen() {
                 </View>
               </View>
             </Card>
+            )}
 
             {isGoods && (
               <Card style={{ gap: spacing.md }}>
-                <SectionHeader>{t("newListing.stock")}</SectionHeader>
+                <SectionHeader>{isAuction ? t("auction.lotQuantity") : t("newListing.stock")}</SectionHeader>
                 <Field label={t("newListing.quantityAvailable")} placeholder="100" keyboardType="decimal-pad" value={quantity} onChangeText={setQuantity} />
                 <View style={{ gap: spacing.sm }}>
                   <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.unit")}</Text>
@@ -429,11 +579,34 @@ export default function NewListingScreen() {
                   value={selected.path.map((c) => categoryName(c.name, c.slug)).join(" › ")}
                 />
               )}
-              <SummaryRow
-                icon="cash"
-                label={t("newListing.price")}
-                value={price ? `${fmtMoney(parseFloat(price))} ${priceUnitLabel(effectivePriceUnit)}` : "–"}
-              />
+              {isAuction ? (
+                <>
+                  <SummaryRow icon="hammer" label={t("auction.saleMode")} value={t("auction.saleAuction")} />
+                  <SummaryRow
+                    icon="cash"
+                    label={t("auction.startingPrice")}
+                    value={startingPrice ? fmtMoney(parseInt(startingPrice, 10)) : "–"}
+                  />
+                  {reservePrice ? (
+                    <SummaryRow
+                      icon="lock-closed"
+                      label={t("auction.reservePrice")}
+                      value={fmtMoney(parseInt(reservePrice, 10))}
+                    />
+                  ) : null}
+                  <SummaryRow
+                    icon="time"
+                    label={t("auction.formDuration")}
+                    value={t("auction.formDays", { n: durationDays })}
+                  />
+                </>
+              ) : (
+                <SummaryRow
+                  icon="cash"
+                  label={t("newListing.price")}
+                  value={price ? `${fmtMoney(parseFloat(price))} ${priceUnitLabel(effectivePriceUnit)}` : "–"}
+                />
+              )}
               {isGoods && quantity ? (
                 <SummaryRow icon="cube" label={t("newListing.quantityAvailable")} value={`${quantity}${unit ? ` ${unit}` : ""}`} />
               ) : null}

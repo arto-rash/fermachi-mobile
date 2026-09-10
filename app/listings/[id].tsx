@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { AuctionStatusBadge } from "@/components/AuctionCard";
 import { ModerationBadge, StatusBadge, priceLabel } from "@/components/cards";
 import { ImagesField } from "@/components/ImagesField";
 import { Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
-import { categoryName, fmtDate, titleCase } from "@/lib/format";
+import { categoryName, fmtDate, fmtDateTime, fmtMoney, titleCase } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
@@ -179,6 +180,39 @@ export default function ProviderListingScreen() {
           </Card>
         )}
 
+        {/* A lot's price is decided by bidding and promoting it while it runs
+            makes no sense, so the auction card takes the premium slot. */}
+        {l.sale_mode === "auction" && l.auction ? (
+          <Card style={{ gap: spacing.sm }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
+              <Ionicons name="hammer" size={18} color={colors.primary} />
+              <Text style={{ fontSize: font.md, fontWeight: "800", color: colors.foreground, flex: 1 }}>
+                {t("auction.title")}
+              </Text>
+              <AuctionStatusBadge status={l.auction.status} />
+            </View>
+            <InfoRow
+              icon="cash-outline"
+              label={l.auction.current_price != null ? t("auction.currentBid") : t("auction.startingPrice")}
+              value={fmtMoney(l.auction.current_price ?? l.auction.starting_price, l.currency)}
+            />
+            <InfoRow
+              icon="people-outline"
+              label={t("auction.history")}
+              value={t("auction.bids", { n: l.auction.bid_count })}
+            />
+            {l.auction.ends_at && (
+              <InfoRow icon="time-outline" label={t("auction.endsIn")} value={fmtDateTime(l.auction.ends_at)} />
+            )}
+            <Button
+              title={t("auction.browse")}
+              icon="hammer"
+              variant="outline"
+              full
+              onPress={() => router.push(`/auction/${l.auction!.id}`)}
+            />
+          </Card>
+        ) : (
         <Card style={{ gap: spacing.sm, backgroundColor: colors.accentSoft, borderColor: "#f0dcae" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
             <Ionicons name="star" size={18} color={colors.accent} />
@@ -201,6 +235,7 @@ export default function ProviderListingScreen() {
             onPress={confirmPremium}
           />
         </Card>
+        )}
 
         <Button title={t("myListings.editListing")} icon="create-outline" variant="outline" full onPress={() => router.push({ pathname: "/listings/new", params: { id: String(l.id) } })} />
         <Button title={t("myListings.deleteListing")} icon="trash-outline" variant="danger" full loading={deleteMutation.isPending} onPress={confirmDelete} />

@@ -1,6 +1,9 @@
 import { API_BASE, ApiError, getAuthToken, http } from "./api";
 import type {
   AiConversation,
+  Auction,
+  AuctionBid,
+  BidOutcome,
   AppNotification,
   AuthResponse,
   Banner,
@@ -24,6 +27,7 @@ import type {
   SupportMessage,
   SupportThread,
   ListingContact,
+  SaleMode,
   User,
 } from "./types";
 
@@ -504,6 +508,14 @@ export interface ProviderListingBody {
   /** Optional single product video (hosted URL). */
   video_url?: string | null;
   attributes?: Record<string, unknown>;
+  /** fixed (default) or auction; the auction block is required in auction mode. */
+  sale_mode?: SaleMode;
+  auction?: {
+    starting_price: number;
+    reserve_price?: number | null;
+    duration_days: number;
+    scheduled_start_at?: string | null;
+  } | null;
 }
 
 export const ProviderApi = {
@@ -529,6 +541,74 @@ export const ProviderApi = {
   /** Pay the monthly fee to promote this listing to the top of discovery. */
   async makePremium(id: number) {
     const r = await http.post<Envelope<Listing>>(`/provider/listings/${id}/premium`, {});
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Auctions (Hərrac)
+export interface AuctionSearch {
+  status?: "live" | "scheduled" | "ended" | "all";
+  segment?: string;
+  category_id?: number;
+  q?: string;
+  sort?: "ending_soon" | "newest" | "price_asc" | "price_desc";
+  per_page?: number;
+  page?: number;
+}
+
+export type MyAuctionsRole = "selling" | "bidding" | "watching";
+
+export const AuctionApi = {
+  /** The public lot catalogue. */
+  async list(params: AuctionSearch = {}) {
+    const r = await http.get<Paginated<Auction>>("/auctions", { params });
+    return r.data;
+  },
+  async get(id: number) {
+    const r = await http.get<Envelope<Auction>>(`/auctions/${id}`);
+    return r.data.data;
+  },
+  async bids(id: number, page = 1) {
+    const r = await http.get<Paginated<AuctionBid>>(`/auctions/${id}/bids`, { params: { page } });
+    return r.data;
+  },
+  /**
+   * Name the most you will pay. The server bids the minimum needed to lead and
+   * answers challengers up to it, so this is a ceiling, not the price.
+   */
+  async bid(id: number, maxAmount: number) {
+    const r = await http.post<Envelope<Auction> & { outcome: BidOutcome }>(`/auctions/${id}/bids`, {
+      max_amount: maxAmount,
+    });
+    return { auction: r.data.data, outcome: r.data.outcome };
+  },
+  async watch(id: number) {
+    const r = await http.post<Envelope<Auction>>(`/auctions/${id}/watch`, {});
+    return r.data.data;
+  },
+  async unwatch(id: number) {
+    const r = await http.delete<Envelope<Auction>>(`/auctions/${id}/watch`);
+    return r.data.data;
+  },
+  /** The member's own lots: selling, bidding on, or watching. */
+  async mine(role: MyAuctionsRole, page = 1) {
+    const r = await http.get<Paginated<Auction>>("/me/auctions", { params: { role, page } });
+    return r.data;
+  },
+  async cancel(id: number, reason?: string) {
+    const r = await http.patch<Envelope<Auction>>(`/auctions/${id}/cancel`, { reason });
+    return r.data.data;
+  },
+  async acceptReserve(id: number) {
+    const r = await http.patch<Envelope<Auction>>(`/auctions/${id}/accept-reserve`, {});
+    return r.data.data;
+  },
+  async declineReserve(id: number) {
+    const r = await http.patch<Envelope<Auction>>(`/auctions/${id}/decline-reserve`, {});
+    return r.data.data;
+  },
+  async relist(id: number) {
+    const r = await http.patch<Envelope<Auction>>(`/auctions/${id}/relist`, {});
     return r.data.data;
   },
 };

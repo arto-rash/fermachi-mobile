@@ -27,9 +27,37 @@ const TYPE_META: Record<string, { titleKey: string; bodyKey: string; icon: keyof
   listing_rejected: { titleKey: "notifications.typeListingRejectedTitle", bodyKey: "notifications.typeListingRejectedBody", icon: "close-circle-outline" },
 };
 
+/**
+ * Auction notifications carry their own copy from the server (the lot's name
+ * and the amounts are in it), so they only need an icon here.
+ */
+const AUCTION_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
+  auction_live: "hammer-outline",
+  auction_outbid: "trending-up-outline",
+  auction_ending_soon: "time-outline",
+  auction_won: "trophy-outline",
+  auction_lost: "sad-outline",
+  auction_sold: "cash-outline",
+  auction_reserve_not_met: "alert-circle-outline",
+  auction_unsold: "close-circle-outline",
+  auction_payment_reminder: "card-outline",
+  auction_unpaid: "close-circle-outline",
+  auction_cancelled: "close-circle-outline",
+};
+
 function describe(n: AppNotification, t: Translator): { title: string; body: string; icon: keyof typeof Ionicons.glyphMap } {
   const d = n.data ?? {};
-  const meta = TYPE_META[String(d.type ?? "")];
+  const type = String(d.type ?? "");
+  const meta = TYPE_META[type];
+
+  // The server already localized these to the member's language.
+  if (AUCTION_ICONS[type]) {
+    return {
+      title: (d.title as string) || t("auction.title"),
+      body: (d.body as string) || "",
+      icon: AUCTION_ICONS[type],
+    };
+  }
 
   if (meta) {
     const vars = {
@@ -71,7 +99,9 @@ function destination(n: AppNotification): string | null {
   if (d.type === "listing_approved" || d.type === "listing_rejected" || d.type === "listing_photos_removed") {
     return d.listing_id ? `/listings/${d.listing_id}` : "/(tabs)/listings";
   }
+  // A won or unpaid lot is really about the order; anything else about the lot.
   if (d.booking_id) return `/booking/${d.booking_id}`;
+  if (d.auction_id) return `/auction/${d.auction_id}`;
   return null;
 }
 
