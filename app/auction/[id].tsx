@@ -6,6 +6,8 @@ import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuctionStatusBadge } from "@/components/AuctionCard";
 import { BidSheet } from "@/components/BidSheet";
+import { ConditionReport, LotGradeBadge, REPORTED_KEYS } from "@/components/ConditionReport";
+import { SimaGate } from "@/components/SimaGate";
 import { Countdown } from "@/components/Countdown";
 import { ListingGallery } from "@/components/cards";
 import {
@@ -71,6 +73,11 @@ export default function AuctionDetailScreen() {
     mutationFn: (on: boolean) => (on ? AuctionApi.watch(auctionId) : AuctionApi.unwatch(auctionId)),
     onSuccess: (fresh) => qc.setQueryData(qk.auction(auctionId), fresh),
   });
+  const buyNowMutation = useMutation({
+    mutationFn: () => AuctionApi.buyNow(auctionId),
+    onSuccess: () => refresh(),
+    onError: (e) => Alert.alert(t("auction.couldNotBuy"), e instanceof Error ? e.message : t("common.failed")),
+  });
   const sellerMutation = useMutation({
     mutationFn: (action: "cancel" | "accept" | "decline" | "relist") =>
       action === "cancel"
@@ -100,7 +107,11 @@ export default function AuctionDetailScreen() {
   const price = a.current_price ?? a.starting_price;
   const bids = bidsQuery.data?.data ?? [];
   const visibleBids = showAllBids ? bids : bids.slice(0, 8);
-  const attributeRows = Object.entries(listing?.attributes ?? {}).filter(([, v]) => v != null && v !== "");
+  // The machine data and the condition report have their own panel; what is
+  // left over shows as plain specs.
+  const attributeRows = Object.entries(listing?.attributes ?? {}).filter(
+    ([k, v]) => v != null && v !== "" && !REPORTED_KEYS.includes(k),
+  );
 
   const confirm = (message: string, action: "cancel" | "accept" | "decline" | "relist") =>
     Alert.alert(t("auction.title"), message, [
@@ -152,7 +163,30 @@ export default function AuctionDetailScreen() {
             <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>
               {listing?.title ?? `${t("auction.lot")} #${a.id}`}
             </Text>
+            {/* What the lot is: a machine, a donor for parts, or metal by
+                weight. Three different buyers, so it is said first. */}
+            {listing?.lot_grade ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" }}>
+                <LotGradeBadge grade={listing.lot_grade} />
+                <Text style={{ fontSize: font.xs, color: colors.muted, flex: 1 }}>
+                  {t(`auction.grade${listing.lot_grade === "parts" ? "Parts" : listing.lot_grade === "scrap" ? "Scrap" : "Reparable"}Hint`)}
+                </Text>
+              </View>
+            ) : null}
           </View>
+
+          {/* The sale this lot belongs to, and its turn in the closing order. */}
+          {a.event ? (
+            <Pressable onPress={() => router.push(`/auctions/sale/${a.event!.slug}`)}>
+              <Card style={{ gap: 2 }}>
+                <Muted>{a.lot_number ? t("auction.lotNumber", { n: a.lot_number }) : t("auction.inSale")}</Muted>
+                <Text style={{ fontSize: font.base, fontWeight: "700", color: colors.foreground }}>
+                  {a.event.title}
+                </Text>
+                {a.event.location ? <Muted>{a.event.location}</Muted> : null}
+              </Card>
+            </Pressable>
+          ) : null}
 
           {/* Price, clock and where this viewer stands. */}
           <Card style={{ gap: spacing.md }}>
@@ -208,6 +242,42 @@ export default function AuctionDetailScreen() {
             )}
           </Card>
 
+          {/* Buy Now: the way past a two-month wait, while nobody has bid. */}
+          {live && a.can_buy_now ? (
+            <Card style={{ gap: spacing.sm, backgroundColor: colors.primarySoft, borderColor: colors.primary }}>
+              <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" }}>
+                <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.primary }}>
+                  {t("auction.buyNowPrice")}
+                </Text>
+                <Text style={{ fontSize: font.lg, fontWeight: "800", color: colors.primary }}>
+                  {fmtMoney(a.buy_now_price, a.currency)}
+                </Text>
+              </View>
+              <Muted>{t("auction.buyNowHint")}</Muted>
+              {a.can_buy_now_now ? (
+                <Button
+                  title={t("auction.buyNow")}
+                  icon="flash"
+                  full
+                  loading={buyNowMutation.isPending}
+                  onPress={() =>
+                    Alert.alert(
+                      t("auction.buyNow"),
+                      t("auction.buyNowConfirm", { price: fmtMoney(a.buy_now_price, a.currency) }),
+                      [
+                        { text: t("common.cancel"), style: "cancel" },
+                        { text: t("common.ok"), onPress: () => buyNowMutation.mutate() },
+                      ],
+                    )
+                  }
+                />
+              ) : null}
+            </Card>
+          ) : null}
+
+          {/* Identity. A bid is a commitment, so the auction asks for SIMA. */}
+          {live && !a.is_seller && !isAdmin && a.needs_sima ? <SimaGate onVerified={refresh} /> : null}
+
           {/* The outcome, once there is one. */}
           {a.status === "sold" && (
             <Card style={{ gap: spacing.sm }}>
@@ -215,6 +285,7 @@ export default function AuctionDetailScreen() {
               <Text style={{ fontSize: font.xl, fontWeight: "800", color: colors.foreground }}>
                 {fmtMoney(a.hammer_price, a.currency)}
               </Text>
+              {a.bought_now_at ? <Badge label={t("auction.bought")} tone="green" /> : null}
               {a.i_won && <Text style={{ color: colors.primary, fontWeight: "700" }}>{t("auction.won")}</Text>}
               {a.is_seller && <Text style={{ fontWeight: "700" }}>{t("auction.soldTitle")}</Text>}
               {a.payment_due_at && (a.i_won || a.is_seller) && (
@@ -290,6 +361,8 @@ export default function AuctionDetailScreen() {
               {listing?.description ? <Body style={{ color: colors.muted }}>{listing.description}</Body> : null}
             </Card>
           )}
+
+          <ConditionReport attributes={listing?.attributes ?? {}} />
 
           {attributeRows.length > 0 && (
             <Card style={{ gap: 2 }}>
@@ -388,6 +461,10 @@ export default function AuctionDetailScreen() {
           ) : isAdmin ? (
             <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>
               {t("auction.adminBrowseOnly")}
+            </Text>
+          ) : a.needs_sima ? (
+            <Text style={{ fontSize: font.sm, color: colors.muted, textAlign: "center" }}>
+              {t("auction.simaWhy")}
             </Text>
           ) : (
             <Button title={t("auction.placeBid")} icon="hammer" full onPress={() => setBidOpen(true)} />

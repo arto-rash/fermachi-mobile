@@ -105,6 +105,7 @@ function RootNavigator() {
       <Stack.Screen name="listings/[id]" options={{ title: t("nav.listing") }} />
       <Stack.Screen name="auctions/index" options={{ title: t("auction.title") }} />
       <Stack.Screen name="auctions/mine" options={{ title: t("auction.mine") }} />
+      <Stack.Screen name="auctions/sale/[slug]" options={{ title: t("auction.saleTitle") }} />
       <Stack.Screen name="auction/[id]" options={{ title: t("auction.title") }} />
       <Stack.Screen name="conversation/[id]" options={{ title: t("nav.conversation") }} />
       <Stack.Screen name="ai/index" options={{ title: t("nav.ai") }} />

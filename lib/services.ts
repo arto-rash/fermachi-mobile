@@ -3,6 +3,7 @@ import type {
   AiConversation,
   Auction,
   AuctionBid,
+  AuctionEvent,
   BidOutcome,
   AppNotification,
   AuthResponse,
@@ -510,10 +511,15 @@ export interface ProviderListingBody {
   attributes?: Record<string, unknown>;
   /** fixed (default) or auction; the auction block is required in auction mode. */
   sale_mode?: SaleMode;
+  /** reparable | parts | scrap; required on an auction lot. */
+  lot_grade?: string | null;
   auction?: {
     starting_price: number;
     reserve_price?: number | null;
-    duration_days: number;
+    buy_now_price?: number | null;
+    /** File the lot into a dated sale; it then closes when the sale does. */
+    event_id?: number | null;
+    duration_days?: number | null;
     scheduled_start_at?: string | null;
   } | null;
 }
@@ -550,6 +556,12 @@ export interface AuctionSearch {
   status?: "live" | "scheduled" | "ended" | "all";
   segment?: string;
   category_id?: number;
+  /** Only lots in one sale. */
+  event_id?: number;
+  /** reparable | parts | scrap. */
+  grade?: string;
+  /** Only lots that can still be taken outright. */
+  buy_now?: number;
   q?: string;
   sort?: "ending_soon" | "newest" | "price_asc" | "price_desc";
   per_page?: number;
@@ -609,6 +621,49 @@ export const AuctionApi = {
   },
   async relist(id: number) {
     const r = await http.patch<Envelope<Auction>>(`/auctions/${id}/relist`, {});
+    return r.data.data;
+  },
+  /** Take the lot outright instead of waiting for the sale. */
+  async buyNow(id: number) {
+    const r = await http.post<Envelope<Auction>>(`/auctions/${id}/buy-now`, {});
+    return r.data.data;
+  },
+};
+
+/** Sales: the dated catalogues lots belong to. */
+export const AuctionEventApi = {
+  async list(params: { status?: "open" | "closed" | "all"; per_page?: number } = {}) {
+    const r = await http.get<Paginated<AuctionEvent>>("/auction-events", { params });
+    return r.data;
+  },
+  async get(slug: string) {
+    const r = await http.get<Envelope<AuctionEvent>>(`/auction-events/${slug}`);
+    return r.data.data;
+  },
+  async lots(slug: string, page = 1, params: { grade?: string; q?: string } = {}) {
+    const r = await http.get<Paginated<Auction>>(`/auction-events/${slug}/lots`, {
+      params: { page, ...params },
+    });
+    return r.data;
+  },
+};
+
+/** SIMA identity, required to bid. Two steps: the app confirms out of band. */
+export interface SimaChallenge {
+  reference: string;
+  expires_at: string;
+  deep_link: string | null;
+  code: string | null;
+  verified?: boolean;
+}
+
+export const SimaApi = {
+  async start() {
+    const r = await http.post<SimaChallenge>("/auth/sima/start", {});
+    return r.data;
+  },
+  async confirm(reference: string) {
+    const r = await http.post<Envelope<User>>("/auth/sima/confirm", { reference });
     return r.data.data;
   },
 };

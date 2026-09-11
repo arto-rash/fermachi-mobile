@@ -14,7 +14,7 @@ import { categoryName, fmtMoney, priceUnitLabel } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, ProviderApi } from "@/lib/services";
-import type { Category, ListingType, PriceUnit, SaleMode } from "@/lib/types";
+import type { Category, ListingType, LotGrade, PriceUnit, SaleMode } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
 const TYPES: { value: ListingType; labelKey: string; hintKey: string }[] = [
@@ -30,6 +30,34 @@ const PRESET_UNITS = ["kq", "ton", "litr", "ədəd", "kisə"];
 
 // Durations a seller can pick, mirroring config/marketplace.auction.durations.
 const AUCTION_DURATIONS = [3, 5, 7, 10, 14];
+const LOT_GRADES: LotGrade[] = ["reparable", "parts", "scrap"];
+const GRADE_LABEL: Record<LotGrade, string> = {
+  reparable: "auction.gradeReparable",
+  parts: "auction.gradeParts",
+  scrap: "auction.gradeScrap",
+};
+const GRADE_HINT: Record<LotGrade, string> = {
+  reparable: "auction.gradeReparableHint",
+  parts: "auction.gradePartsHint",
+  scrap: "auction.gradeScrapHint",
+};
+// The key components a lot's condition report rates (mirrors the API).
+const CONDITION_COMPONENTS = ["engine", "transmission", "hydraulics", "undercarriage", "cab_electrics", "tyres"] as const;
+const CONDITION_RATINGS = ["works", "repair", "broken", "unknown"] as const;
+const COMPONENT_LABEL: Record<string, string> = {
+  engine: "auction.componentEngine",
+  transmission: "auction.componentTransmission",
+  hydraulics: "auction.componentHydraulics",
+  undercarriage: "auction.componentUndercarriage",
+  cab_electrics: "auction.componentCabElectrics",
+  tyres: "auction.componentTyres",
+};
+const RATING_LABEL: Record<string, string> = {
+  works: "auction.ratingWorks",
+  repair: "auction.ratingRepair",
+  broken: "auction.ratingBroken",
+  unknown: "auction.ratingUnknown",
+};
 
 // A few common Azerbaijani regions for a quick coordinate prefill (rental/service).
 const REGIONS: { name: string; lat: number; lng: number }[] = [
@@ -59,7 +87,18 @@ export default function NewListingScreen() {
   const [saleMode, setSaleMode] = useState<SaleMode>(mode === "auction" ? "auction" : "fixed");
   const [startingPrice, setStartingPrice] = useState("");
   const [reservePrice, setReservePrice] = useState("");
+  const [buyNowPrice, setBuyNowPrice] = useState("");
   const [durationDays, setDurationDays] = useState(7);
+  const [lotGrade, setLotGrade] = useState<LotGrade>("reparable");
+  // A lot filed into a dated sale closes with the sale, so it is not asked
+  // for a run length of its own.
+  const [eventId, setEventId] = useState<number | null>(null);
+  // What a buyer who cannot come and look is actually buying.
+  const [serialNumber, setSerialNumber] = useState("");
+  const [hours, setHours] = useState("");
+  const [year, setYear] = useState("");
+  const [maintenance, setMaintenance] = useState("");
+  const [condition, setCondition] = useState<Record<string, string>>({});
   const categories = useQuery({
     queryKey: qk.categories(type),
     queryFn: () => CatalogApi.categories(type),
@@ -145,20 +184,41 @@ export default function NewListingScreen() {
     }
     setQuantity(l.quantity_available != null ? String(l.quantity_available) : "");
     setSaleMode(l.sale_mode ?? "fixed");
+    if (l.lot_grade) setLotGrade(l.lot_grade);
     if (l.auction) {
       setStartingPrice(String(l.auction.starting_price));
       setReservePrice(l.auction.reserve_price != null ? String(l.auction.reserve_price) : "");
-      setDurationDays(l.auction.duration_days);
+      setBuyNowPrice(l.auction.buy_now_price != null ? String(l.auction.buy_now_price) : "");
+      if (l.auction.duration_days) setDurationDays(l.auction.duration_days);
     }
     const a = (l.attributes ?? {}) as Record<string, unknown>;
     if (a.make) setMake(String(a.make));
     if (a.model) setModel(String(a.model));
     if (a.horsepower) setHp(String(a.horsepower));
+    if (a.serial_number) setSerialNumber(String(a.serial_number));
+    if (a.hours) setHours(String(a.hours));
+    if (a.year) setYear(String(a.year));
+    if (a.maintenance_history) setMaintenance(String(a.maintenance_history));
+    if (a.condition && typeof a.condition === "object") {
+      setCondition(a.condition as Record<string, string>);
+    }
   }, [existing.data]);
 
   const mutation = useMutation({
     mutationFn: () => {
       const attributes: Record<string, unknown> = {};
+      if (isAuction) {
+        // The machine data a distant buyer is buying, plus the condition
+        // report the brief calls the buyer's assurance.
+        if (make.trim()) attributes.make = make.trim();
+        if (model.trim()) attributes.model = model.trim();
+        if (year) attributes.year = parseInt(year, 10);
+        if (hours) attributes.hours = parseInt(hours, 10);
+        if (serialNumber.trim()) attributes.serial_number = serialNumber.trim();
+        if (maintenance.trim()) attributes.maintenance_history = maintenance.trim();
+        const rated = Object.fromEntries(Object.entries(condition).filter(([, v]) => v));
+        if (Object.keys(rated).length) attributes.condition = rated;
+      }
       if (!isGoods) {
         if (make.trim()) attributes.make = make.trim();
         if (model.trim()) attributes.model = model.trim();
@@ -167,11 +227,14 @@ export default function NewListingScreen() {
       const body = {
         type,
         sale_mode: saleMode,
+        lot_grade: isAuction ? lotGrade : null,
         auction: isAuction
           ? {
               starting_price: parseInt(startingPrice, 10),
               reserve_price: reservePrice ? parseInt(reservePrice, 10) : null,
-              duration_days: durationDays,
+              buy_now_price: buyNowPrice ? parseInt(buyNowPrice, 10) : null,
+              event_id: eventId,
+              duration_days: eventId != null ? null : durationDays,
             }
           : null,
         category_id: categoryId!,
@@ -387,6 +450,42 @@ export default function NewListingScreen() {
 
             {isAuction && (
               <Card style={{ gap: spacing.md }}>
+                {/* Three markets buy three different things, so the lot says
+                    which one it is in before anything else. */}
+                <View style={{ gap: spacing.sm }}>
+                  <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
+                    {t("auction.grade")}
+                  </Text>
+                  {LOT_GRADES.map((g) => {
+                    const active = lotGrade === g;
+                    return (
+                      <Pressable
+                        key={g}
+                        onPress={() => setLotGrade(g)}
+                        style={{
+                          backgroundColor: active ? colors.primarySoft : colors.card,
+                          borderWidth: 1.5,
+                          borderColor: active ? colors.primary : colors.border,
+                          borderRadius: radius.lg,
+                          padding: spacing.md,
+                          gap: 2,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontWeight: "700",
+                            fontSize: font.base,
+                            color: active ? colors.primary : colors.foreground,
+                          }}
+                        >
+                          {t(GRADE_LABEL[g])}
+                        </Text>
+                        <Text style={{ fontSize: font.xs, color: colors.muted }}>{t(GRADE_HINT[g])}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
                 <Field
                   label={t("auction.formStartingPrice")}
                   placeholder="300"
@@ -404,6 +503,14 @@ export default function NewListingScreen() {
                   onChangeText={(v) => setReservePrice(v.replace(/[^0-9]/g, ""))}
                   hint={t("auction.formReserveHint")}
                   error={errors.reserve_price}
+                />
+                <Field
+                  label={t("auction.buyNowPrice")}
+                  placeholder={t("common.optional")}
+                  keyboardType="number-pad"
+                  value={buyNowPrice}
+                  onChangeText={(v) => setBuyNowPrice(v.replace(/[^0-9]/g, ""))}
+                  hint={t("auction.buyNowHint")}
                 />
                 <View style={{ gap: spacing.sm }}>
                   <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
@@ -441,6 +548,98 @@ export default function NewListingScreen() {
                 </View>
                 <Muted>{t("auction.formCommission")}</Muted>
                 <Muted>{t("auction.formStartsAfterApproval")}</Muted>
+              </Card>
+            )}
+
+            {/* What a buyer who cannot come and look is buying. The brief
+                calls this the buyer's assurance, so the seller fills it in. */}
+            {isAuction && (
+              <Card style={{ gap: spacing.md }}>
+                <SectionHeader>{t("auction.machine")}</SectionHeader>
+                <View style={{ flexDirection: "row", gap: spacing.md }}>
+                  <View style={{ flex: 1 }}>
+                    <Field label={t("auction.make")} placeholder="MTZ Belarus" value={make} onChangeText={setMake} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Field label={t("auction.model")} placeholder="1221.3" value={model} onChangeText={setModel} />
+                  </View>
+                </View>
+                <View style={{ flexDirection: "row", gap: spacing.md }}>
+                  <View style={{ flex: 1 }}>
+                    <Field
+                      label={t("auction.year")}
+                      placeholder="2016"
+                      keyboardType="number-pad"
+                      value={year}
+                      onChangeText={(v) => setYear(v.replace(/[^0-9]/g, ""))}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Field
+                      label={t("auction.hours")}
+                      placeholder="6200"
+                      keyboardType="number-pad"
+                      value={hours}
+                      onChangeText={(v) => setHours(v.replace(/[^0-9]/g, ""))}
+                    />
+                  </View>
+                </View>
+                <Field
+                  label={t("auction.serialNumber")}
+                  placeholder={t("common.optional")}
+                  value={serialNumber}
+                  onChangeText={setSerialNumber}
+                />
+                <Field
+                  label={t("auction.maintenance")}
+                  placeholder={t("common.optional")}
+                  value={maintenance}
+                  onChangeText={setMaintenance}
+                  multiline
+                  style={{ minHeight: 70, textAlignVertical: "top" }}
+                />
+
+                <View style={{ gap: spacing.sm }}>
+                  <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>
+                    {t("auction.condition")}
+                  </Text>
+                  {CONDITION_COMPONENTS.map((component) => (
+                    <View key={component} style={{ gap: 6 }}>
+                      <Text style={{ fontSize: font.xs, color: colors.muted }}>{t(COMPONENT_LABEL[component])}</Text>
+                      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
+                        {CONDITION_RATINGS.map((r) => {
+                          const active = condition[component] === r;
+                          return (
+                            <Pressable
+                              key={r}
+                              onPress={() =>
+                                setCondition((prev) => ({ ...prev, [component]: active ? "" : r }))
+                              }
+                              style={{
+                                backgroundColor: active ? colors.primary : colors.card,
+                                borderWidth: 1,
+                                borderColor: active ? colors.primary : colors.border,
+                                borderRadius: radius.pill,
+                                paddingVertical: 6,
+                                paddingHorizontal: 12,
+                              }}
+                            >
+                              <Text
+                                style={{
+                                  color: active ? "#fff" : colors.foreground,
+                                  fontWeight: "600",
+                                  fontSize: font.xs,
+                                }}
+                              >
+                                {t(RATING_LABEL[r])}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  ))}
+                </View>
               </Card>
             )}
 
@@ -582,6 +781,7 @@ export default function NewListingScreen() {
               {isAuction ? (
                 <>
                   <SummaryRow icon="hammer" label={t("auction.saleMode")} value={t("auction.saleAuction")} />
+                  <SummaryRow icon="build" label={t("auction.grade")} value={t(GRADE_LABEL[lotGrade])} />
                   <SummaryRow
                     icon="cash"
                     label={t("auction.startingPrice")}
@@ -592,6 +792,13 @@ export default function NewListingScreen() {
                       icon="lock-closed"
                       label={t("auction.reservePrice")}
                       value={fmtMoney(parseInt(reservePrice, 10))}
+                    />
+                  ) : null}
+                  {buyNowPrice ? (
+                    <SummaryRow
+                      icon="flash"
+                      label={t("auction.buyNowPrice")}
+                      value={fmtMoney(parseInt(buyNowPrice, 10))}
                     />
                   ) : null}
                   <SummaryRow

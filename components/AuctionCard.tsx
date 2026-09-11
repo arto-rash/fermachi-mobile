@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { Bouncy } from "@/components/Bouncy";
 import { Badge, Card } from "@/components/ui";
 import { Countdown } from "@/components/Countdown";
+import { LotGradeBadge } from "@/components/ConditionReport";
 import { ListingPhoto } from "@/components/cards";
 import { categoryName, fmtMoney } from "@/lib/format";
 import { useT } from "@/lib/locale";
@@ -62,11 +63,10 @@ export function AuctionCard({ auction, onPress }: { auction: Auction; onPress: (
             <AuctionStatusBadge status={a.status} />
             {live && a.is_extended && <Badge label={t("auction.extended")} tone="amber" />}
           </View>
-          {live && a.am_leading && (
-            <View style={{ position: "absolute", top: 8, right: 8 }}>
-              <Badge label={t("auction.youLead")} tone="green" />
-            </View>
-          )}
+          <View style={{ position: "absolute", top: 8, right: 8, gap: 4, alignItems: "flex-end" }}>
+            {live && a.am_leading ? <Badge label={t("auction.youLead")} tone="green" /> : null}
+            {listing?.lot_grade ? <LotGradeBadge grade={listing.lot_grade} /> : null}
+          </View>
         </View>
 
         <View style={{ padding: spacing.md, paddingTop: spacing.sm, gap: 3 }}>
@@ -90,6 +90,7 @@ export function AuctionCard({ auction, onPress }: { auction: Auction; onPress: (
             {listing?.title ?? `${t("auction.lot")} #${a.id}`}
           </Text>
           <Text style={{ fontSize: font.xs, color: colors.mutedSoft, height: 15 }} numberOfLines={1}>
+            {a.lot_number ? `${t("auction.lotNumber", { n: a.lot_number })} · ` : ""}
             {a.bid_count > 0 ? t("auction.bids", { n: a.bid_count }) : t("auction.noBidsYet")}
           </Text>
 
@@ -104,7 +105,11 @@ export function AuctionCard({ auction, onPress }: { auction: Auction; onPress: (
               >
                 {fmtMoney(price, a.currency)}
               </Text>
-              {live ? (
+              {a.can_buy_now ? (
+                <Text style={{ fontSize: 10, fontWeight: "700", color: colors.accent }} numberOfLines={1}>
+                  {t("auction.buyNow")} {fmtMoney(a.buy_now_price, a.currency)}
+                </Text>
+              ) : live ? (
                 <Countdown
                   to={a.ends_at}
                   serverNow={a.server_time}
