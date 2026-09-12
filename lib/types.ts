@@ -411,6 +411,10 @@ export interface Auction {
   can_accept_reserve?: boolean;
   can_relist?: boolean;
   reserve_price?: number | null;
+  /** Which attempt this run is, and the lot's total. Seller and admin only. */
+  run_no?: number | null;
+  runs_used?: number | null;
+  runs_allowed?: number | null;
   order?: {
     id: number;
     reference: string;

@@ -326,6 +326,21 @@ export default function AuctionDetailScreen() {
             </Card>
           )}
 
+          {/* How many times this lot may still go up. The API sends these to
+              the seller and admins only, so for anyone else they are absent. */}
+          {a.runs_used != null && a.runs_allowed != null && (
+            <Card style={{ gap: 4 }}>
+              <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
+                {t("auction.attempts", { used: a.runs_used, allowed: a.runs_allowed })}
+              </Text>
+              <Text style={{ fontSize: 12, color: colors.muted }}>
+                {a.runs_allowed - a.runs_used > 0
+                  ? t("auction.attemptsLeft", { n: a.runs_allowed - a.runs_used })
+                  : t("auction.attemptsNone")}
+              </Text>
+            </Card>
+          )}
+
           {(a.can_cancel || a.can_relist) && (
             <Card style={{ gap: spacing.sm }}>
               {a.can_relist && (
