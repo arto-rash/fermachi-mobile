@@ -9,8 +9,10 @@ import type { Banner } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
 const AUTO_ADVANCE_MS = 5000;
-// Wide rectangular banner (image width : height).
-const ASPECT = 2.4;
+// Wide rectangular banner (image width : height). Matches the web slot and the
+// admin cropper exactly, so a banner is framed once and looks the same
+// everywhere instead of being re-cropped per client.
+const ASPECT = 2.6;
 
 /**
  * Promo banner carousel for the top of the home dashboard. Slides are
