@@ -15,6 +15,9 @@ const AUTO_ADVANCE_MS = 5000;
 const MIN_ASPECT = 1.7;
 const MAX_ASPECT = 4;
 const FALLBACK_ASPECT = 2.6;
+// Enforced by limiting the width, not the height: capping the height would make
+// the slot stop matching the picture wherever the screen is widest, so the same
+// banner showed whole on a phone and cropped on a tablet. Mirrors web.
 const MAX_HEIGHT = 260;
 
 function aspectOf(b: Banner): number {
@@ -64,12 +67,15 @@ export function BannerCarousel() {
 
   // The home ScrollView pads its content by spacing.lg on each side, so a
   // full-bleed slide is the screen width minus that padding.
-  const slideW = screenW - spacing.lg * 2;
   const count = banners?.length ?? 0;
-  // One height for the strip, set by the tallest banner in it, so the page
-  // does not jump as the slides rotate. A lone banner gets its own shape.
+  // One shape for the strip, set by the tallest banner in it, so the page does
+  // not jump as the slides rotate. A lone banner gets its own shape.
   const aspect = count > 0 ? Math.min(...banners!.map(aspectOf)) : FALLBACK_ASPECT;
-  const height = Math.min(MAX_HEIGHT, Math.round(slideW / aspect));
+  // The home ScrollView pads its content by spacing.lg on each side, and the
+  // banner never grows past the height ceiling, so on a wide screen it narrows
+  // rather than being cropped.
+  const slideW = Math.min(screenW - spacing.lg * 2, Math.round(MAX_HEIGHT * aspect));
+  const height = Math.round(slideW / aspect);
 
   // Auto-advance every 5s, wrapping back to the first slide.
   useEffect(() => {
@@ -98,11 +104,17 @@ export function BannerCarousel() {
   }
 
   return (
-    <View style={{ marginBottom: spacing.lg }}>
+    <View style={{ marginBottom: spacing.lg, alignItems: "center" }}>
       <ScrollView
         ref={scrollRef}
         horizontal
-        pagingEnabled
+        // Snapping by the slide rather than pagingEnabled, which pages by the
+        // viewport: now that a wide screen narrows the banner instead of
+        // cropping it, the two are no longer the same width.
+        snapToInterval={slideW}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        style={{ width: slideW }}
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
         onMomentumScrollEnd={(e) => {
