@@ -32,6 +32,7 @@ export const qk = {
   auctionEvents: (params: object) => ["auction-events", params] as const,
   auctionEvent: (slug: string) => ["auction-event", slug] as const,
   auctionEventLots: (slug: string, params: object) => ["auction-event-lots", slug, params] as const,
+  weather: ["weather"] as const,
   farms: ["farms"] as const,
   farm: (id: number) => ["farm", id] as const,
   equipment: ["equipment"] as const,

@@ -30,6 +30,7 @@ import type {
   ListingContact,
   SaleMode,
   User,
+  Weather,
 } from "./types";
 
 const data = <T>(r: { data: T }) => r.data;
@@ -242,6 +243,17 @@ export interface FarmBody {
   /** Production sectors picked in the registration wizard. */
   sector_ids?: number[];
 }
+
+export const WeatherApi = {
+  /**
+   * The forecast for the member's own land. Always 200: `data` is null when
+   * there is no location to report on, or the provider could not be reached.
+   */
+  async get() {
+    const r = await http.get<{ data: Weather | null }>("/weather");
+    return r.data.data;
+  },
+};
 
 export const FarmApi = {
   async list() {
