@@ -2,6 +2,7 @@ import { Redirect, useRouter } from "expo-router";
 import { View } from "react-native";
 import { AiBanner } from "@/components/AiBanner";
 import { AuctionBanner } from "@/components/AuctionBanner";
+import { BannerCarousel } from "@/components/BannerCarousel";
 import { MarketBrowser } from "@/components/MarketBrowser";
 import { useAuth } from "@/lib/auth";
 import { colors } from "@/theme";
@@ -23,6 +24,7 @@ export default function HomeScreen() {
       <MarketBrowser
         headerTop={
           <View style={{ gap: 12 }}>
+            <BannerCarousel />
             <AiBanner onPress={() => router.push({ pathname: "/ai", params: { new: "1" } })} />
             <AuctionBanner onPress={() => router.push("/auctions")} />
           </View>
