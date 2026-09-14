@@ -21,7 +21,26 @@ function aspectOf(b: Banner): number {
   const w = b.image_width ?? 0;
   const h = b.image_height ?? 0;
   if (w <= 0 || h <= 0) return FALLBACK_ASPECT;
-  return Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, w / h));
+  const c = b.crop;
+  const a = c && c.w > 0 && c.h > 0 ? (c.w * w) / (c.h * h) : w / h;
+  return Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, a));
+}
+
+/**
+ * Show only the stored rectangle: blow the picture up to 1/crop of the slot
+ * and slide it so the rectangle's corner lands on the slot's corner. The whole
+ * picture is still there, which is what makes the crop re-editable.
+ */
+function cropLayout(b: Banner, slotW: number, slotH: number) {
+  const c = b.crop;
+  if (!c || c.w <= 0 || c.h <= 0) return { width: "100%" as const, height: "100%" as const };
+  return {
+    position: "absolute" as const,
+    width: slotW / c.w,
+    height: slotH / c.h,
+    left: -(c.x / c.w) * slotW,
+    top: -(c.y / c.h) * slotH,
+  };
 }
 
 /**
@@ -92,7 +111,7 @@ export function BannerCarousel() {
         {banners.map((b) => (
           <Pressable key={b.id} onPress={() => openBanner(b)} style={{ width: slideW, height }}>
             <View style={{ flex: 1, borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.borderSoft }}>
-              <Image source={b.image_url} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+              <Image source={b.image_url} style={cropLayout(b, slideW, height)} contentFit="cover" />
               {!!b.title && (
                 // Dark scrim behind the title keeps it legible over any photo
                 // (no gradient dependency on SDK 54).
