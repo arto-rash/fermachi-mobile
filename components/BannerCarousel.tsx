@@ -9,10 +9,20 @@ import type { Banner } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
 const AUTO_ADVANCE_MS = 5000;
-// Wide rectangular banner (image width : height). Matches the web slot and the
-// admin cropper exactly, so a banner is framed once and looks the same
-// everywhere instead of being re-cropped per client.
-const ASPECT = 2.6;
+// The slot follows the picture, between these limits, so a banner that is
+// already a sensible shape is shown whole instead of being centre-cropped.
+// Mirrors web/lib/banner.ts; keep the two in step.
+const MIN_ASPECT = 1.7;
+const MAX_ASPECT = 4;
+const FALLBACK_ASPECT = 2.6;
+const MAX_HEIGHT = 260;
+
+function aspectOf(b: Banner): number {
+  const w = b.image_width ?? 0;
+  const h = b.image_height ?? 0;
+  if (w <= 0 || h <= 0) return FALLBACK_ASPECT;
+  return Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, w / h));
+}
 
 /**
  * Promo banner carousel for the top of the home dashboard. Slides are
@@ -34,8 +44,11 @@ export function BannerCarousel() {
   // The home ScrollView pads its content by spacing.lg on each side, so a
   // full-bleed slide is the screen width minus that padding.
   const slideW = screenW - spacing.lg * 2;
-  const height = Math.round(slideW / ASPECT);
   const count = banners?.length ?? 0;
+  // One height for the strip, set by the tallest banner in it, so the page
+  // does not jump as the slides rotate. A lone banner gets its own shape.
+  const aspect = count > 0 ? Math.min(...banners!.map(aspectOf)) : FALLBACK_ASPECT;
+  const height = Math.min(MAX_HEIGHT, Math.round(slideW / aspect));
 
   // Auto-advance every 5s, wrapping back to the first slide.
   useEffect(() => {
