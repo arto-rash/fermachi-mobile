@@ -249,8 +249,10 @@ export const WeatherApi = {
    * The forecast for the member's own land. Always 200: `data` is null when
    * there is no location to report on, or the provider could not be reached.
    */
-  async get() {
-    const r = await http.get<{ data: Weather | null }>("/weather");
+  async get(at?: { lat: number; lng: number }) {
+    // Only consulted when the account knows of no land; a member with a farm
+    // always gets the forecast for the field.
+    const r = await http.get<{ data: Weather | null }>("/weather", { params: at });
     return r.data.data;
   },
 };

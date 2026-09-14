@@ -1,10 +1,8 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { Text, View } from "react-native";
 import { Bouncy } from "@/components/Bouncy";
 import { useT } from "@/lib/locale";
-import { qk } from "@/lib/query";
-import { WeatherApi } from "@/lib/services";
+import { useFarmWeather } from "@/lib/useFarmWeather";
 import type { WeatherAdviceKey, WeatherCondition } from "@/lib/types";
 import { colors, font, radius, shadow, spacing } from "@/theme";
 
@@ -43,14 +41,53 @@ export function conditionLabel(t: ReturnType<typeof useT>, condition: string): s
  */
 export function WeatherBanner({ onPress }: { onPress: () => void }) {
   const t = useT();
-  const { data } = useQuery({
-    queryKey: qk.weather,
-    queryFn: WeatherApi.get,
-    // The API caches for half an hour; there is no point asking sooner.
-    staleTime: 30 * 60_000,
-  });
+  const { weather: data, needsLocation, asking, denied, ask } = useFarmWeather();
 
-  if (!data) return null;
+  // Nothing on the account to forecast for: offer the phone's location rather
+  // than showing an empty space. The prompt only fires on a tap.
+  if (!data) {
+    if (!needsLocation || denied) return null;
+
+    return (
+      <Bouncy
+        onPress={ask}
+        accessibilityRole="button"
+        style={{
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: radius.xl,
+          padding: spacing.lg,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: spacing.md,
+          ...shadow.card,
+        }}
+      >
+        <View
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: radius.lg,
+            backgroundColor: colors.primarySoft,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons name={asking ? "navigate" : "navigate-outline"} size={22} color={colors.primary} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontSize: font.md, fontWeight: "800", color: colors.foreground }}>
+            {t("weather.askTitle")}
+          </Text>
+          <Text style={{ fontSize: font.sm, color: colors.muted }} numberOfLines={2}>
+            {t("weather.askBlurb")}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.mutedSoft} />
+      </Bouncy>
+    );
+  }
 
   const isWind = data.advice.key === "wind";
   const icon = ADVICE_ICON[data.advice.key] ?? CONDITION_ICON[data.condition] ?? "cloudy-outline";

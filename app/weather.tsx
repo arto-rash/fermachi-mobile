@@ -1,12 +1,10 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useQuery } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import { conditionLabel } from "@/components/WeatherBanner";
 import { Button, Card, EmptyState, LoadingView } from "@/components/ui";
+import { useFarmWeather } from "@/lib/useFarmWeather";
 import { useLocale, useT } from "@/lib/locale";
-import { qk } from "@/lib/query";
-import { WeatherApi } from "@/lib/services";
 import type { WeatherCondition } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
@@ -29,11 +27,10 @@ export default function WeatherScreen() {
   const t = useT();
   const { locale } = useLocale();
   const router = useRouter();
-  const query = useQuery({ queryKey: qk.weather, queryFn: WeatherApi.get, staleTime: 30 * 60_000 });
+  const { weather: w, loading, needsLocation, asking, denied, ask } = useFarmWeather();
 
-  if (query.isLoading) return <LoadingView />;
+  if (loading) return <LoadingView />;
 
-  const w = query.data;
   if (!w) {
     return (
       <>
@@ -42,8 +39,19 @@ export default function WeatherScreen() {
           <EmptyState
             icon="cloudy-outline"
             title={t("weather.unavailable")}
-            message={t("weather.noLocation")}
-            action={<Button title={t("nav.myFarms")} icon="map-outline" onPress={() => router.push("/(tabs)/farms")} />}
+            message={denied ? t("weather.askDenied") : t("weather.askBlurb")}
+            action={
+              needsLocation && !denied ? (
+                <Button
+                  title={t("weather.askAction")}
+                  icon="navigate-outline"
+                  loading={asking}
+                  onPress={ask}
+                />
+              ) : (
+                <Button title={t("nav.myFarms")} icon="map-outline" onPress={() => router.push("/(tabs)/farms")} />
+              )
+            }
           />
         </View>
       </>
