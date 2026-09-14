@@ -34,6 +34,8 @@ function aspectOf(b: Banner): number {
 function cropLayout(b: Banner, slotW: number, slotH: number) {
   const c = b.crop;
   if (!c || c.w <= 0 || c.h <= 0) return { width: "100%" as const, height: "100%" as const };
+  // The slot only has the crop's proportions while MAX_HEIGHT is not clamping
+  // it; contentFit="cover" on the Image keeps a clamped slot from squashing.
   return {
     position: "absolute" as const,
     width: slotW / c.w,
