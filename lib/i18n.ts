@@ -369,6 +369,8 @@ const az = {
     new: "Yeni",
     variety: "Sort",
     grade: "Dərəcə",
+    mkt_code: "MKT kodu",
+    barcode: "Barkod",
   },
   external: {
     showContact: "Əlaqə məlumatları",
@@ -1406,6 +1408,8 @@ const en: Dict = {
     new: "New",
     variety: "Variety",
     grade: "Grade",
+    mkt_code: "MKT code",
+    barcode: "Barcode",
   },
   external: {
     showContact: "Show contact",
@@ -2435,6 +2439,8 @@ const ru: Dict = {
     new: "Новый",
     variety: "Сорт",
     grade: "Класс",
+    mkt_code: "Код MKT",
+    barcode: "Штрихкод",
   },
   external: {
     showContact: "Показать контакты",

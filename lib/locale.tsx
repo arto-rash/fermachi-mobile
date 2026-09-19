@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import { setApiLocale } from "./api";
-import { setFormatLocale } from "./format";
+import { setFormatLocale, titleCase } from "./format";
 import { DEFAULT_LOCALE, dict, type Dict, type Locale, LOCALES } from "./i18n";
 
 const LOCALE_KEY = "hf_locale";
@@ -57,6 +57,16 @@ export function makeTranslator(locale: Locale): Translator {
     if (value == null) return key; // last resort: surface the key
     return interpolate(value, vars);
   };
+}
+
+/**
+ * The label for a spec row. Listings carry whatever attributes their category
+ * or their seller's sheet defines, so a key the dictionaries do not name falls
+ * back to title case rather than surfacing a dotted key at the user.
+ */
+export function attributeLabel(t: Translator, key: string): string {
+  const label = t(`attribute.${key}`);
+  return label === `attribute.${key}` ? titleCase(key) : label;
 }
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {

@@ -6,8 +6,8 @@ import { AuctionStatusBadge } from "@/components/AuctionCard";
 import { ModerationBadge, StatusBadge, priceLabel } from "@/components/cards";
 import { ImagesField } from "@/components/ImagesField";
 import { Body, Button, Card, ErrorView, InfoRow, LoadingView, Muted, SectionHeader, Stars } from "@/components/ui";
-import { categoryName, fmtDate, fmtDateTime, fmtMoney, titleCase } from "@/lib/format";
-import { useT } from "@/lib/locale";
+import { categoryName, fmtDate, fmtDateTime, fmtMoney } from "@/lib/format";
+import { attributeLabel, useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { ProviderApi } from "@/lib/services";
 import type { Listing, ListingStatus } from "@/lib/types";
@@ -168,7 +168,7 @@ export default function ProviderListingScreen() {
           <Card style={{ gap: 2 }}>
             <SectionHeader>{t("listing.specs")}</SectionHeader>
             {attributeRows.map(([k, v]) => (
-              <InfoRow key={k} icon="ellipse-outline" label={titleCase(k)} value={String(v)} />
+              <InfoRow key={k} icon="ellipse-outline" label={attributeLabel(t, k)} value={String(v)} />
             ))}
           </Card>
         )}

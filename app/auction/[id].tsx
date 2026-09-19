@@ -24,7 +24,7 @@ import {
 } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { categoryName, categoryPathLabel, fmtDateTime, fmtMoney, relative, titleCase } from "@/lib/format";
-import { useT } from "@/lib/locale";
+import { attributeLabel, useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { AuctionApi } from "@/lib/services";
 import { useAuctionChannel } from "@/lib/useAuctionChannel";
@@ -383,7 +383,7 @@ export default function AuctionDetailScreen() {
             <Card style={{ gap: 2 }}>
               <SectionHeader>{t("listing.specs")}</SectionHeader>
               {attributeRows.map(([k, v]) => (
-                <InfoRow key={k} icon="ellipse-outline" label={titleCase(k)} value={String(v)} />
+                <InfoRow key={k} icon="ellipse-outline" label={attributeLabel(t, k)} value={String(v)} />
               ))}
             </Card>
           )}
