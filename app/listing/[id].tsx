@@ -128,6 +128,7 @@ export default function ListingDetailScreen() {
           </View>
 
           {(l.quantity_available != null ||
+            l.location.city_name ||
             l.location.service_radius_km != null ||
             l.distance_km != null) && (
             <Card style={{ gap: 2 }}>
@@ -135,6 +136,9 @@ export default function ListingDetailScreen() {
               {l.quantity_available != null && (
                 <InfoRow icon="cube-outline" label={t("listing.available")} value={`${l.quantity_available}${l.unit ? ` ${l.unit}` : ""}`} />
               )}
+              {l.location.city_name ? (
+                <InfoRow icon="location-outline" label={t("listing.city")} value={l.location.city_name} />
+              ) : null}
               {l.location.service_radius_km != null && (
                 <InfoRow icon="navigate-outline" label={t("listing.serviceRadius")} value={`${l.location.service_radius_km} ${t("common.km")}`} />
               )}

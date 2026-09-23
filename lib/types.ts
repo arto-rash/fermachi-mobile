@@ -232,6 +232,9 @@ export interface Listing {
   unit: string | null;
   quantity_available: number | null;
   location: {
+    /** City/district slug (see City) and its name in the caller's locale. */
+    city?: string | null;
+    city_name?: string | null;
     lat: number | null;
     lng: number | null;
     service_radius_km: number | null;
@@ -712,4 +715,13 @@ export interface Envelope<T> {
 export interface AuthResponse {
   token: string;
   user: User;
+}
+
+/** A city or district a listing can be placed in (GET /cities). */
+export interface City {
+  slug: string;
+  name: { az: string; en: string; ru: string };
+  /** Town centre. */
+  lat: number;
+  lng: number;
 }

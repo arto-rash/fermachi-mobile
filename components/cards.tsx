@@ -345,6 +345,13 @@ export function ListingGridCard({
                   {l.distance_km.toFixed(0)} km
                 </Text>
               </View>
+            ) : l.location?.city_name ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 1, flexShrink: 1 }}>
+                <Ionicons name="location-outline" size={10} color={colors.muted} />
+                <Text style={{ fontSize: font.xs, color: colors.muted }} numberOfLines={1}>
+                  {l.location.city_name}
+                </Text>
+              </View>
             ) : null}
           </View>
         </View>
@@ -413,9 +420,15 @@ export function ListingCard({
               <Stars value={l.rating_avg} count={l.rating_count} size={12} />
               <Text style={{ fontSize: font.sm, fontWeight: "700", color: colors.primary }}>{priceLabel(l, t)}</Text>
             </View>
-            {l.distance_km != null && (
-              <Text style={{ fontSize: font.xs, color: colors.muted }}>
-                <Ionicons name="location-outline" size={11} color={colors.muted} /> {l.distance_km.toFixed(1)} {t("listing.kmAway")}
+            {(l.distance_km != null || l.location?.city_name) && (
+              <Text style={{ fontSize: font.xs, color: colors.muted }} numberOfLines={1}>
+                <Ionicons name="location-outline" size={11} color={colors.muted} />{" "}
+                {[
+                  l.location?.city_name,
+                  l.distance_km != null ? `${l.distance_km.toFixed(1)} ${t("listing.kmAway")}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </Text>
             )}
           </View>

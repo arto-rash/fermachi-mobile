@@ -5,13 +5,16 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { KeyboardAwareScroll } from "@/components/KeyboardAwareScroll";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CategoryPicker } from "@/components/CategoryPicker";
+import { type CityChoice, CityPicker } from "@/components/CityPicker";
 import { ImagesField } from "@/components/ImagesField";
 import { VideoField } from "@/components/VideoField";
 import { StepDots, StepPane, StepTitle, SummaryRow, WizardBar } from "@/components/Stepper";
 import { Card, Field, Muted, SectionHeader } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { categoryName, fmtMoney, priceUnitLabel } from "@/lib/format";
-import { useT } from "@/lib/locale";
+import { useAuth } from "@/lib/auth";
+import { cityName, guessCity, useCities } from "@/lib/cities";
+import { useLocale, useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
 import { CatalogApi, ProviderApi } from "@/lib/services";
 import type { Category, ListingType, LotGrade, PriceUnit, SaleMode } from "@/lib/types";
@@ -59,20 +62,13 @@ const RATING_LABEL: Record<string, string> = {
   unknown: "auction.ratingUnknown",
 };
 
-// A few common Azerbaijani regions for a quick coordinate prefill (rental/service).
-const REGIONS: { name: string; lat: number; lng: number }[] = [
-  { name: "Bakı", lat: 40.4093, lng: 49.8671 },
-  { name: "Gəncə", lat: 40.6828, lng: 46.3606 },
-  { name: "Şəki", lat: 41.1919, lng: 47.1706 },
-  { name: "Lənkəran", lat: 38.7536, lng: 48.8512 },
-  { name: "Mingəçevir", lat: 40.764, lng: 47.0595 },
-];
-
 // A 4-step wizard: 1) what are you offering, 2) photos & name, 3) price,
 // 4) location & confirm. When editing, the dots are tappable to jump around.
 export default function NewListingScreen() {
   const router = useRouter();
   const t = useT();
+  const { locale } = useLocale();
+  const { user } = useAuth();
   const qc = useQueryClient();
   const insets = useSafeAreaInsets();
 
@@ -120,8 +116,11 @@ export default function NewListingScreen() {
   const [make, setMake] = useState("");
   const [model, setModel] = useState("");
   const [hp, setHp] = useState("");
-  // Location (rental/service)
-  const [region, setRegion] = useState(REGIONS[1]);
+  // Where it is. Every type names a city; rentals and services are also
+  // pinned (the device's exact point when shared, else the town centre).
+  const cities = useCities();
+  const [city, setCity] = useState<CityChoice | null>(null);
+  const cityEntry = cities.data?.find((c) => c.slug === city?.slug) ?? null;
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isGoods = type === "goods";
@@ -183,6 +182,15 @@ export default function NewListingScreen() {
       setUnitMode(PRESET_UNITS.includes(l.unit) ? "preset" : "other");
     }
     setQuantity(l.quantity_available != null ? String(l.quantity_available) : "");
+    if (l.location?.city) {
+      setCity({
+        slug: l.location.city,
+        lat: l.location.lat ?? 0,
+        lng: l.location.lng ?? 0,
+        // Kept as-is on save: an existing pin is the seller's, not ours to move.
+        exact: l.location.lat != null && l.location.lng != null,
+      });
+    }
     setSaleMode(l.sale_mode ?? "fixed");
     if (l.lot_grade) setLotGrade(l.lot_grade);
     if (l.auction) {
@@ -203,6 +211,16 @@ export default function NewListingScreen() {
       setCondition(a.condition as Record<string, string>);
     }
   }, [existing.data]);
+
+  // A new listing starts in the seller's own region when the profile names
+  // one we recognise. Edits keep what the listing already says.
+  const guessed = useRef(false);
+  useEffect(() => {
+    if (isEditing || guessed.current || city || !cities.data) return;
+    guessed.current = true;
+    const g = guessCity(cities.data, user?.region);
+    if (g) setCity({ slug: g.slug, lat: g.lat, lng: g.lng, exact: false });
+  }, [isEditing, city, cities.data, user?.region]);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -247,8 +265,10 @@ export default function NewListingScreen() {
         currency: "AZN",
         unit: isGoods ? unit.trim() || null : null,
         quantity_available: isGoods && quantity ? parseFloat(quantity) : null,
-        location_lat: isGoods ? null : region.lat,
-        location_lng: isGoods ? null : region.lng,
+        city: city?.slug ?? null,
+        // Goods stay unpinned so a "nearby" search keeps showing them.
+        current_lat: isGoods || !city ? null : city.exact ? city.lat : (cityEntry?.lat ?? city.lat),
+        current_lng: isGoods || !city ? null : city.exact ? city.lng : (cityEntry?.lng ?? city.lng),
         service_radius_km: isGoods ? null : 100,
         photo_urls: photoUrls,
         video_url: videoUrl,
@@ -305,6 +325,7 @@ export default function NewListingScreen() {
       setStep(2);
       return setErrors({ title: t("common.required") });
     }
+    if (!city) return setErrors({ city: t("newListing.cityPick") });
     mutation.mutate();
   }
 
@@ -741,33 +762,16 @@ export default function NewListingScreen() {
           <StepPane key="step4">
             <StepTitle>{t("book.stepConfirm")}</StepTitle>
 
-            {!isGoods && (
-              <View style={{ gap: spacing.sm }}>
-                <Text style={{ fontSize: font.sm, fontWeight: "600", color: colors.foreground }}>{t("newListing.baseLocation")}</Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
-                  {REGIONS.map((r) => {
-                    const active = r.name === region.name;
-                    return (
-                      <Pressable
-                        key={r.name}
-                        onPress={() => setRegion(r)}
-                        style={{
-                          backgroundColor: active ? colors.primary : colors.card,
-                          borderWidth: 1,
-                          borderColor: active ? colors.primary : colors.border,
-                          borderRadius: radius.pill,
-                          paddingVertical: 8,
-                          paddingHorizontal: 15,
-                        }}
-                      >
-                        <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{r.name}</Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-                <Muted>{t("newListing.coordinates")}: {region.lat.toFixed(3)}, {region.lng.toFixed(3)}</Muted>
-              </View>
-            )}
+            <CityPicker
+              label={t(isGoods ? "newListing.goodsCityLabel" : "newListing.cityLabel")}
+              value={city?.slug ?? null}
+              exact={city?.exact}
+              onChange={(c) => {
+                setCity(c);
+                setErrors((e) => ({ ...e, city: "" }));
+              }}
+              error={errors.city || undefined}
+            />
 
             <Card style={{ gap: 2 }}>
               <SummaryRow icon="pricetags" label={t("newListing.title")} value={title || "–"} />
@@ -817,7 +821,11 @@ export default function NewListingScreen() {
               {isGoods && quantity ? (
                 <SummaryRow icon="cube" label={t("newListing.quantityAvailable")} value={`${quantity}${unit ? ` ${unit}` : ""}`} />
               ) : null}
-              {!isGoods && <SummaryRow icon="location" label={t("newListing.baseLocation")} value={region.name} />}
+              <SummaryRow
+                icon="location"
+                label={t(isGoods ? "newListing.goodsCityLabel" : "newListing.cityLabel")}
+                value={cityEntry ? cityName(cityEntry, locale) : "–"}
+              />
             </Card>
           </StepPane>
         )}
@@ -827,7 +835,7 @@ export default function NewListingScreen() {
         onBack={step > 1 ? back : undefined}
         nextLabel={step < 4 ? t("common.continue") : t(isEditing ? "newListing.saveChanges" : "newListing.createListing")}
         nextIcon={step < 4 ? "chevron-forward" : "checkmark"}
-        nextDisabled={step === 1 && !categoryId}
+        nextDisabled={(step === 1 && !categoryId) || (step === 4 && !city)}
         nextLoading={mutation.isPending}
         onNext={next}
       />

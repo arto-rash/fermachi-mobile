@@ -10,6 +10,7 @@ import type {
   Banner,
   Booking,
   Category,
+  City,
   Conversation,
   Envelope,
   Equipment,
@@ -160,6 +161,15 @@ export const CatalogApi = {
   },
   async category(id: number) {
     const r = await http.get<Envelope<Category>>(`/categories/${id}`);
+    return r.data.data;
+  },
+};
+
+// ---------------------------------------------------------------- Cities (public)
+export const CitiesApi = {
+  /** Every city/district a listing can be placed in, in Azerbaijani order. */
+  async list() {
+    const r = await http.get<{ data: City[] }>("/cities");
     return r.data.data;
   },
 };
@@ -514,8 +524,10 @@ export interface ProviderListingBody {
   currency?: string | null;
   unit?: string | null;
   quantity_available?: number | null;
-  location_lat?: number | null;
-  location_lng?: number | null;
+  /** City/district slug from CitiesApi. */
+  city?: string | null;
+  current_lat?: number | null;
+  current_lng?: number | null;
   service_radius_km?: number | null;
   photo_url?: string | null;
   /** All listing images; the backend mirrors photos[0] into photo_url. */

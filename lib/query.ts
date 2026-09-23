@@ -22,6 +22,7 @@ export const qk = {
   me: ["me"] as const,
   banners: ["banners"] as const,
   categories: (type?: string) => ["categories", type ?? "all"] as const,
+  cities: ["cities"] as const,
   category: (id: number) => ["category", id] as const,
   listings: (params: object) => ["listings", params] as const,
   listing: (id: number) => ["listing", id] as const,
