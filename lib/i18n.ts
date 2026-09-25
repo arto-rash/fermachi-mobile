@@ -290,6 +290,7 @@ const az = {
     nearbyRequestsHint: "Yaxınlıqdakı açıq sorğulara baxın və iş götürün",
   },
   discover: {
+    locationUnavailable: "Yeriniz tapılmadı. Telefonda məkan icazəsini yoxlayın.",
     searchPlaceholder: "Texnika, xidmət və ləvazimat axtarın",
     equipment: "Texnika",
     services: "Xidmətlər",
@@ -1339,6 +1340,7 @@ const en: Dict = {
     nearbyRequestsHint: "See open requests near you and claim work",
   },
   discover: {
+    locationUnavailable: "Couldn't find your location. Check location permission.",
     searchPlaceholder: "Search equipment, services & supplies",
     equipment: "Equipment",
     services: "Services",
@@ -2380,6 +2382,7 @@ const ru: Dict = {
     nearbyRequestsHint: "Смотрите открытые заявки рядом и берите работу",
   },
   discover: {
+    locationUnavailable: "Не удалось определить место. Проверьте доступ к геолокации.",
     searchPlaceholder: "Поиск техники, услуг и товаров",
     equipment: "Техника",
     services: "Услуги",

@@ -1,13 +1,16 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { FlatList, Modal, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import * as Location from "expo-location";
+import { ActivityIndicator, FlatList, Modal, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { ListingGridCard } from "@/components/cards";
 import { EmptyState, ErrorView, Field, InfiniteFooter, LoadingView } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { getCurrentLocation } from "@/lib/geo";
+import { getToken, setToken } from "@/lib/tokenStore";
 import { categoryName } from "@/lib/format";
 import { useT } from "@/lib/locale";
 import { qk } from "@/lib/query";
@@ -23,6 +26,10 @@ const TYPES: { value: Segment | null; labelKey: string }[] = [
   { value: "services", labelKey: "discover.services" },
   { value: "supplies", labelKey: "discover.supplies" },
 ];
+
+const NEAR_ME_KM = 50;
+/** The member's last near-me choice, so turning it off sticks across launches. */
+const NEAR_ME_KEY = "fermachi_near_me";
 
 /**
  * The marketplace browser: search, type chips, the drill-down category filter
@@ -93,24 +100,81 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
     return walk(categories.data ?? [], []) ?? [];
   }, [categories.data, categoryId]);
 
+  // "Yaxınlıqda": 50 km around where the phone is now, not the pin dropped at
+  // signup (most members never set one, and farmers move between fields).
+  // Off until asked for, so opening the tab never throws a location prompt.
+  // The API keeps listings without coordinates (goods) in a radius query, so
+  // it floats the closest located items first rather than hiding the rest.
   const homeLat = user?.home_lat != null ? Number(user.home_lat) : undefined;
   const homeLng = user?.home_lng != null ? Number(user.home_lng) : undefined;
-  const hasHome = homeLat != null && homeLng != null;
-  // "Yaxınlıqda" is ON by default (50 km around home). The API keeps listings
-  // without coordinates (goods) in a radius query, so nearby no longer hides the
-  // goods catalogue — it just floats the located items closest to you first.
-  const [nearMe, setNearMe] = useState(true);
+  const [nearMe, setNearMe] = useState(false);
+  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locateNote, setLocateNote] = useState(false);
+  const locateId = useRef(0);
+
+  /** Find the phone and switch the filter on; `silent` never prompts. */
+  async function enableNearMe(silent: boolean) {
+    const id = ++locateId.current;
+    setLocating(true);
+    setLocateNote(false);
+    const loc = await getCurrentLocation();
+    if (id !== locateId.current) return; // turned off (or retapped) meanwhile
+    setLocating(false);
+    if (loc.fromDevice) {
+      setOrigin({ lat: loc.lat, lng: loc.lng });
+      setNearMe(true);
+    } else if (homeLat != null && homeLng != null) {
+      setOrigin({ lat: homeLat, lng: homeLng });
+      setNearMe(true);
+    } else {
+      setNearMe(false);
+      if (!silent) setLocateNote(true);
+      return;
+    }
+    if (!silent) setToken(NEAR_ME_KEY, "1").catch(() => undefined);
+  }
+
+  function toggleNearMe() {
+    if (nearMe || locating) {
+      locateId.current++;
+      setLocating(false);
+      setNearMe(false);
+      setLocateNote(false);
+      setToken(NEAR_ME_KEY, "0").catch(() => undefined);
+    } else {
+      void enableNearMe(false);
+    }
+  }
+
+  // Back on automatically for someone who already allowed location and last
+  // left the filter on. Only checks the permission, so it never prompts.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [choice, perm] = await Promise.all([
+        getToken(NEAR_ME_KEY).catch(() => null),
+        Location.getForegroundPermissionsAsync().catch(() => null),
+      ]);
+      if (alive && choice === "1" && perm?.granted) void enableNearMe(true);
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const params = useMemo(
     () => ({
       segment: segment ?? undefined,
       category_id: categoryId ?? undefined,
       q: query.trim() || undefined,
-      lat: nearMe && hasHome ? homeLat : undefined,
-      lng: nearMe && hasHome ? homeLng : undefined,
-      radius_km: nearMe && hasHome ? 50 : undefined,
+      lat: nearMe && origin ? origin.lat : undefined,
+      lng: nearMe && origin ? origin.lng : undefined,
+      radius_km: nearMe && origin ? NEAR_ME_KM : undefined,
       per_page: 50,
     }),
-    [segment, categoryId, query, nearMe, hasHome, homeLat, homeLng],
+    [segment, categoryId, query, nearMe, origin],
   );
 
   const { query: listings, items, loadMore } = useInfiniteList(
@@ -148,14 +212,16 @@ export function MarketBrowser({ headerTop }: { headerTop?: ReactNode }) {
             }}
           />
         ))}
-        {hasHome && (
-          <Chip
-            label={`📍 ${t("requests.nearMe")}`}
-            active={nearMe}
-            onPress={() => setNearMe((v) => !v)}
-          />
-        )}
+        <Chip
+          label={`📍 ${t("requests.nearMe")}`}
+          active={nearMe}
+          loading={locating}
+          onPress={toggleNearMe}
+        />
       </ScrollView>
+      {locateNote && (
+        <Text style={{ fontSize: font.xs, color: colors.muted }}>{t("discover.locationUnavailable")}</Text>
+      )}
       {/* One compact selector instead of a wall of category + subcategory
           pills: it shows the current breadcrumb and opens a drill-down sheet.
           Only once a type is picked, so the default view stays clean. */}
@@ -319,11 +385,24 @@ function CategorySheet({
   );
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function Chip({
+  label,
+  active,
+  loading = false,
+  onPress,
+}: {
+  label: string;
+  active: boolean;
+  loading?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       onPress={onPress}
       style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 6,
         backgroundColor: active ? colors.primary : colors.card,
         borderWidth: 1,
         borderColor: active ? colors.primary : colors.border,
@@ -332,6 +411,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
         paddingHorizontal: 16,
       }}
     >
+      {loading && <ActivityIndicator size="small" color={active ? "#fff" : colors.primary} />}
       <Text style={{ color: active ? "#fff" : colors.foreground, fontWeight: "600", fontSize: font.sm }}>{label}</Text>
     </Pressable>
   );
