@@ -13,6 +13,32 @@ flutter run --dart-define-from-file=env/local.json
 flutter run --dart-define-from-file=env/prod.json
 ```
 
+### Web (UI testing only)
+
+```bash
+flutter build web --debug --dart-define-from-file=env/web.local.json   # API on :8010
+python3 -m http.server 3020 --directory build/web
+```
+
+Push and the map picker (WebView) are native-only; everything else runs.
+
+### iOS on a slow connection
+
+CocoaPods clones the whole `firebase-ios-sdk` repo for each Firebase pod. The
+Podfile builds those pods from a sparse checkout instead, when one exists at
+`~/development/firebase-ios-sdk` (or `$FIREBASE_IOS_SDK`). Match the tag to
+`firebase_sdk_version!` in the `firebase_core` plugin:
+
+```bash
+git clone --depth 1 --filter=blob:none --sparse --branch CocoaPods-12.19.0 \
+  https://github.com/firebase/firebase-ios-sdk.git ~/development/firebase-ios-sdk
+cd ~/development/firebase-ios-sdk && git sparse-checkout add FirebaseCore \
+  FirebaseCoreInternal FirebaseCoreExtension FirebaseInstallations FirebaseMessaging Interop
+```
+
+Swift Package Manager is disabled (`flutter config --no-enable-swift-package-manager`)
+for the same reason.
+
 ## Generated code
 
 Regenerate after changing the sources (Node needed, uses the RN app's TypeScript):
@@ -20,6 +46,7 @@ Regenerate after changing the sources (Node needed, uses the RN app's TypeScript
 ```bash
 node tool/gen_models.cjs ../mobile/lib/types.ts lib/data/models.g.dart   # wire types
 node tool/gen_i18n.cjs                                                      # i18n/*.json → strings.g.dart
+node tool/gen_mdi.cjs <pub-cache>/material_design_icons_flutter-*/lib/icon_map.dart  # MDI codepoints
 ```
 
 `i18n/strings_{az,en,ru}.i18n.json` is now the source of the app's text:

@@ -1,5 +1,5 @@
 # Uncomment this line to define a global platform for your project
-# platform :ios, '15.0'
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -31,6 +31,16 @@ target 'Runner' do
   use_frameworks!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+
+  # Slow links: CocoaPods clones the whole firebase-ios-sdk repo for each
+  # Firebase pod. With a sparse checkout at the matching CocoaPods-<version>
+  # tag here, the pods build from it instead (see README).
+  firebase_src = ENV['FIREBASE_IOS_SDK'] || File.expand_path('~/development/firebase-ios-sdk')
+  if File.exist?(File.join(firebase_src, 'FirebaseCore.podspec'))
+    %w[Firebase FirebaseCore FirebaseCoreInternal FirebaseCoreExtension FirebaseInstallations FirebaseMessaging].each do |name|
+      pod name, :path => firebase_src
+    end
+  end
   target 'RunnerTests' do
     inherit! :search_paths
   end
