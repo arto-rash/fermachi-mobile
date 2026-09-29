@@ -1063,6 +1063,7 @@ class PromoBanner {
   const PromoBanner({
     required this.id,
     this.title,
+    required this.showTitle,
     required this.imageUrl,
     this.imageWidth,
     this.imageHeight,
@@ -1076,6 +1077,8 @@ class PromoBanner {
 
   final int id;
   final String? title;
+  /// False when the artwork carries its own headline: the title is then alt text only.
+  final bool showTitle;
   final String imageUrl;
   /// The picture's own proportions; the slot follows them, within limits.
   final int? imageWidth;
@@ -1094,6 +1097,7 @@ class PromoBanner {
   factory PromoBanner.fromJson(Map<String, dynamic> j) => PromoBanner(
         id: J.int_(j['id']),
         title: j['title'] == null ? null : J.str(j['title']),
+        showTitle: J.boolean(j['show_title']),
         imageUrl: J.str(j['image_url']),
         imageWidth: j['image_width'] == null ? null : J.int_(j['image_width']),
         imageHeight: j['image_height'] == null ? null : J.int_(j['image_height']),

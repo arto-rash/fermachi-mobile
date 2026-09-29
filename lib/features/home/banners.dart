@@ -166,16 +166,9 @@ class AuctionBanner extends StatelessWidget {
   }
 }
 
-// The slot follows the picture between these limits (mirrors web/lib/banner.ts).
-const double _minAspect = 1.7, _maxAspect = 4, _fallbackAspect = 2.6, _maxHeight = 260;
-
-double _aspectOf(PromoBanner b) {
-  final w = b.imageWidth ?? 0, h = b.imageHeight ?? 0;
-  if (w <= 0 || h <= 0) return _fallbackAspect;
-  final c = b.crop;
-  final a = c != null && c.w > 0 && c.h > 0 ? (c.w * w) / (c.h * h) : w / h;
-  return a.clamp(_minAspect, _maxAspect);
-}
+// Every banner shows at one locked shape, so designed artwork is never cropped
+// and the carousel never resizes between slides. Mirrors web/lib/banner.ts.
+const double _aspect = 16 / 9, _maxHeight = 260;
 
 /// Admin promo banners: swipeable, auto-advance every 5 s, tap opens the link.
 class BannerCarousel extends StatefulWidget {
@@ -228,7 +221,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           final banners = q.data ?? const <PromoBanner>[];
           WidgetsBinding.instance.addPostFrameCallback((_) => _arm(banners.length));
           if (banners.isEmpty) return const SizedBox.shrink();
-          final aspect = banners.map(_aspectOf).reduce(math.min);
+          const aspect = _aspect;
           return LayoutBuilder(builder: (context, c) {
             final slideW = math.min(c.maxWidth, (_maxHeight * aspect).roundToDouble());
             final height = (slideW / aspect).roundToDouble();
@@ -299,7 +292,8 @@ class _Slide extends StatelessWidget {
           color: AppColors.borderSoft,
           child: Stack(children: [
             Positioned.fill(child: image),
-            if ((banner.title ?? '').isNotEmpty)
+            // Artwork with its own headline turns the caption off.
+            if ((banner.title ?? '').isNotEmpty && banner.showTitle)
               Positioned(
                 left: 0,
                 right: 0,
