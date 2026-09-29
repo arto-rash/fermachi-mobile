@@ -6,6 +6,8 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -26,6 +28,7 @@ class Push {
   /// at start; failures (no config) leave push disabled.
   Future<void> init({required PushTap onTap}) async {
     _onTap = onTap;
+    if (kIsWeb) return; // push is native-only
     try {
       await Firebase.initializeApp();
       await _local.initialize(

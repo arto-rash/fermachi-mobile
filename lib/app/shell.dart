@@ -34,7 +34,7 @@ class AppShell extends StatelessWidget {
               Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color)),
+                  style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: color)),
             ]),
           ),
         ),

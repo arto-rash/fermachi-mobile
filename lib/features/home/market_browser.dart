@@ -190,11 +190,11 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                       SliverPadding(
                         padding: const EdgeInsets.all(AppSpacing.lg),
                         sliver: SliverGrid(
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
                             mainAxisSpacing: AppSpacing.md,
                             crossAxisSpacing: AppSpacing.md,
-                            mainAxisExtent: 268,
+                            mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2),
                           ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) {

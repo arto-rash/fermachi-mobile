@@ -4,7 +4,7 @@ Status: ✅ ported · 🟡 partial · ⬜ not yet
 
 ## Phase 0 — foundation
 - ✅ theme tokens, design system (`components/ui.tsx` → `widgets/ui.dart`)
-- ✅ i18n (965 keys × az/en/ru, generated, key parity enforced)
+- ✅ i18n (966 keys × az/en/ru, generated, key parity enforced)
 - ✅ API client, error handling, all endpoint groups (`lib/services.ts` → `data/api.dart`)
 - ✅ wire models (generated from `lib/types.ts`)
 - ✅ auth, secure storage (same keys), onboarding flag, locale persistence
@@ -21,13 +21,17 @@ Status: ✅ ported · 🟡 partial · ⬜ not yet
 - ✅ realtime (Reverb/Pusher protocol, user channel) · FCM push · visit beacon
 
 ## Phase 2 — the rest
-- ⬜ messages list · conversation (realtime, attachments)
-- ⬜ FermachiAI list + chat (streaming, markdown, paywall)
-- ⬜ notifications · support chat · open requests
-- ⬜ farms tab + farm form (polygon map) · equipment list + form
-- ⬜ weather · billing · legal
-- ⬜ auctions list · my auctions · sale · lot (bid sheet, SIMA gate, live bids)
-- ⬜ admin console (stats, moderation, support inbox, conversations)
+- ✅ messages list · conversation (realtime, attachments)
+- ✅ FermachiAI list + chat (streaming over the user channel, markdown, `fermachi:` links, paywall)
+- ✅ notifications · support (FAQ, chat, rating, contact block) · open requests (near-me, claim, capability gate)
+- ✅ farms tab + farm form (point or polygon map) · equipment list + form (type-to-function gating)
+- ✅ weather · billing · legal
+- ✅ auctions list · my auctions · sale · lot (bid sheet, SIMA gate, live bids on `auction.{id}`)
+- ✅ admin console (stats, moderation + photo removal, support inbox/thread, conversation oversight)
+- ✅ demo walkthrough
+
+Known RN bug not carried over: RN calls `t("common.ok")`, which no locale defines.
+The Flutter dictionaries add `common.ok` (az "Oldu", en "OK", ru "ОК").
 
 ## Phase 3 — delight & polish
 - ⬜ ~30 animations (`Delights.tsx` etc.), coach-mark tour overlay, boot animation

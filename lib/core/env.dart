@@ -1,5 +1,7 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 /// Build-time configuration, passed with
 /// `--dart-define-from-file=env/local.json` (or env/prod.json). Mirrors the RN
 /// app's EXPO_PUBLIC_* variables.
@@ -17,7 +19,7 @@ abstract final class Env {
   static final String apiBase = () {
     var base = _apiBase.isNotEmpty ? _apiBase : 'http://localhost:8000';
     base = base.replaceAll(RegExp(r'/$'), '');
-    if (Platform.isAndroid) base = base.replaceFirst(RegExp(r'localhost|127\.0\.0\.1'), '10.0.2.2');
+    if (!kIsWeb && Platform.isAndroid) base = base.replaceFirst(RegExp(r'localhost|127\.0\.0\.1'), '10.0.2.2');
     return base;
   }();
 

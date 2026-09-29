@@ -269,6 +269,10 @@ Widget _metaChip(IconData icon, String text) => Row(mainAxisSize: MainAxisSize.m
 
 /// E-commerce grid card: 4:3 photo, category, title, seller, price. Every
 /// text row has a fixed height so a grid row lines up.
+/// Grid cell height for a [ListingGridCard] of [width]: the 4:3 photo plus
+/// the fixed text block below it.
+double listingCardExtent(double width) => width * 3 / 4 + 140;
+
 class ListingGridCard extends StatelessWidget {
   const ListingGridCard({super.key, required this.listing, required this.onPressed, this.ownerBadges = false});
   final Listing listing;

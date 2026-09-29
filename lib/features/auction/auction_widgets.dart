@@ -136,6 +136,10 @@ class _CountdownState extends State<Countdown> {
   }
 }
 
+/// Grid cell height for an [AuctionCard] of [width]: the 4:3 photo plus the
+/// fixed text block below it.
+double auctionCardExtent(double width) => width * 3 / 4 + 146;
+
 /// A lot in the auction grid: photo, the price that matters, time left.
 class AuctionCard extends StatelessWidget {
   const AuctionCard({super.key, required this.auction, required this.onPressed});
@@ -181,14 +185,10 @@ class AuctionCard extends StatelessWidget {
                 if (live && a.isExtended) ...[const SizedBox(height: 4), AppBadge(t.auction.extended, tone: StatusTone.amber)],
               ]),
             ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (live && (a.amLeading ?? false)) AppBadge(t.auction.youLead, tone: StatusTone.green),
-                if (l?.lotGrade != null) ...[const SizedBox(height: 4), LotGradeBadge(grade: l!.lotGrade)],
-              ]),
-            ),
+            if (live && (a.amLeading ?? false)) Positioned(top: 8, right: 8, child: AppBadge(t.auction.youLead, tone: StatusTone.green)),
+            // Bottom-left: on a half-width card the grade label collides with the
+            // status badge when both sit on top.
+            if (l?.lotGrade != null) Positioned(bottom: 8, left: 8, child: LotGradeBadge(grade: l!.lotGrade)),
           ]),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),

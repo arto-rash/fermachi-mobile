@@ -36,12 +36,13 @@ class AuctionGrid extends StatelessWidget {
     } else if (q.items.isEmpty) {
       body = SliverToBoxAdapter(child: empty);
     } else {
+      final cell = (MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2;
       body = SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           mainAxisSpacing: AppSpacing.md,
           crossAxisSpacing: AppSpacing.md,
-          mainAxisExtent: 262,
+          mainAxisExtent: auctionCardExtent(cell),
         ),
         delegate: SliverChildBuilderDelegate(
           (context, i) {

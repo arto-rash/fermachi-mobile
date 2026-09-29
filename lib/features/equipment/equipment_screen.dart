@@ -17,47 +17,51 @@ class EquipmentListScreen extends StatelessWidget {
     final t = context.t;
     return Scaffold(
       appBar: AppBar(title: Text(t.equipment.navTitle)),
-      floatingActionButton: Fab(onPressed: () => context.push('/equipment/new'), semanticLabel: t.equipment.addFirst),
-      body: InfiniteQueryBuilder<Equipment>(
-        queryKey: [...Qk.equipment, 'feed'],
-        fetchPage: EquipmentApi.page,
-        builder: (context, q) {
-          if (q.loading) return const LoadingView();
-          if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
-          return RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: q.refetch,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) q.loadMore();
-                return false;
-              },
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
-                children: [
-                  MutedText(t.equipment.subtitle),
-                  const SizedBox(height: AppSpacing.md),
-                  if (q.items.isEmpty)
-                    SizedBox(
-                      height: 420,
-                      child: EmptyState(
-                        icon: Ionicons.constructOutline,
-                        title: t.equipment.empty,
-                        message: t.equipment.emptyHint,
-                        action: AppButton(t.equipment.addFirst, icon: Ionicons.add, onPressed: () => context.push('/equipment/new')),
-                      ),
-                    ),
-                  for (final e in q.items) ...[
-                    _EquipmentCard(item: e, onPressed: () => context.push('/equipment/${e.id}')),
-                    const SizedBox(height: AppSpacing.md),
-                  ],
-                  InfiniteFooter(loading: q.loadingMore),
-                ],
-              ),
-            ),
-          );
-        },
+      body: Stack(
+        children: [
+          InfiniteQueryBuilder<Equipment>(
+            queryKey: [...Qk.equipment, 'feed'],
+            fetchPage: EquipmentApi.page,
+            builder: (context, q) {
+              if (q.loading) return const LoadingView();
+              if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
+              return RefreshIndicator(
+                color: AppColors.primary,
+                onRefresh: q.refetch,
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) q.loadMore();
+                    return false;
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
+                    children: [
+                      MutedText(t.equipment.subtitle),
+                      const SizedBox(height: AppSpacing.md),
+                      if (q.items.isEmpty)
+                        SizedBox(
+                          height: 420,
+                          child: EmptyState(
+                            icon: Ionicons.constructOutline,
+                            title: t.equipment.empty,
+                            message: t.equipment.emptyHint,
+                            action: AppButton(t.equipment.addFirst, icon: Ionicons.add, onPressed: () => context.push('/equipment/new')),
+                          ),
+                        ),
+                      for (final e in q.items) ...[
+                        _EquipmentCard(item: e, onPressed: () => context.push('/equipment/${e.id}')),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      InfiniteFooter(loading: q.loadingMore),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          Fab(onPressed: () => context.push('/equipment/new'), semanticLabel: t.equipment.addFirst),
+        ],
       ),
     );
   }
@@ -73,31 +77,45 @@ class _EquipmentCard extends StatelessWidget {
     return Pressable(
       onPressed: onPressed,
       child: AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Ionicons.constructOutline, size: 18, color: AppColors.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Ionicons.constructOutline, size: 18, color: AppColors.primary),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    item.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                  ),
+                ),
+                const Icon(Ionicons.chevronForward, size: 18, color: AppColors.mutedSoft),
+              ],
             ),
-            const Icon(Ionicons.chevronForward, size: 18, color: AppColors.mutedSoft),
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            AppBadge(item.typeName, tone: StatusTone.green),
-            if (item.functions.isNotEmpty) MutedText(t.equipment.functionsCount(count: item.functions.length)),
-          ]),
-          if (item.serialNumber != null) ...[const SizedBox(height: AppSpacing.sm), MutedText('#${item.serialNumber}')],
-          const SizedBox(height: AppSpacing.sm),
-          Row(children: [
-            const Icon(Ionicons.navigateCircleOutline, size: 13, color: AppColors.muted),
-            const SizedBox(width: 4),
-            Expanded(child: MutedText('${t.equipment.trackingLabel}: ${t.equipment.trackingComingSoon}')),
-          ]),
-        ]),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                AppBadge(item.typeName, tone: StatusTone.green),
+                if (item.functions.isNotEmpty) MutedText(t.equipment.functionsCount(count: item.functions.length)),
+              ],
+            ),
+            if (item.serialNumber != null) ...[const SizedBox(height: AppSpacing.sm), MutedText('#${item.serialNumber}')],
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                const Icon(Ionicons.navigateCircleOutline, size: 13, color: AppColors.muted),
+                const SizedBox(width: 4),
+                Expanded(child: MutedText('${t.equipment.trackingLabel}: ${t.equipment.trackingComingSoon}')),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
