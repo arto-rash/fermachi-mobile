@@ -9,25 +9,15 @@ import type { Banner } from "@/lib/types";
 import { colors, font, radius, spacing } from "@/theme";
 
 const AUTO_ADVANCE_MS = 5000;
-// The slot follows the picture, between these limits, so a banner that is
-// already a sensible shape is shown whole instead of being centre-cropped.
-// Mirrors web/lib/banner.ts; keep the two in step.
-const MIN_ASPECT = 1.7;
-const MAX_ASPECT = 4;
-const FALLBACK_ASPECT = 2.6;
-// Enforced by limiting the width, not the height: capping the height would make
-// the slot stop matching the picture wherever the screen is widest, so the same
-// banner showed whole on a phone and cropped on a tablet. Mirrors web.
+// Every banner shows at one locked shape: designed banners carry their headline
+// in the artwork, so the slot follows the artwork instead of cropping it, and
+// the carousel never changes size between slides. The admin crop tool frames
+// new banners to it; an older banner of another shape fills the slot, trimmed
+// slightly. Mirrors web/lib/banner.ts; keep the two in step.
+const ASPECT = 16 / 9;
+// Enforced by limiting the width, so a tablet narrows the banner rather than
+// cropping it. Mirrors web.
 const MAX_HEIGHT = 260;
-
-function aspectOf(b: Banner): number {
-  const w = b.image_width ?? 0;
-  const h = b.image_height ?? 0;
-  if (w <= 0 || h <= 0) return FALLBACK_ASPECT;
-  const c = b.crop;
-  const a = c && c.w > 0 && c.h > 0 ? (c.w * w) / (c.h * h) : w / h;
-  return Math.min(MAX_ASPECT, Math.max(MIN_ASPECT, a));
-}
 
 /**
  * Show only the stored rectangle: blow the picture up to 1/crop of the slot
@@ -68,9 +58,7 @@ export function BannerCarousel() {
   // The home ScrollView pads its content by spacing.lg on each side, so a
   // full-bleed slide is the screen width minus that padding.
   const count = banners?.length ?? 0;
-  // One shape for the strip, set by the tallest banner in it, so the page does
-  // not jump as the slides rotate. A lone banner gets its own shape.
-  const aspect = count > 0 ? Math.min(...banners!.map(aspectOf)) : FALLBACK_ASPECT;
+  const aspect = ASPECT;
   // The home ScrollView pads its content by spacing.lg on each side, and the
   // banner never grows past the height ceiling, so on a wide screen it narrows
   // rather than being cropped.
@@ -125,8 +113,9 @@ export function BannerCarousel() {
         {banners.map((b) => (
           <Pressable key={b.id} onPress={() => openBanner(b)} style={{ width: slideW, height }}>
             <View style={{ flex: 1, borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.borderSoft }}>
-              <Image source={b.image_url} style={cropLayout(b, slideW, height)} contentFit="cover" />
-              {!!b.title && (
+              <Image source={b.image_url} style={cropLayout(b, slideW, height)} contentFit="cover" accessibilityLabel={b.title ?? undefined} />
+              {/* Artwork with its own headline turns the caption off. */}
+              {!!b.title && b.show_title !== false && (
                 // Dark scrim behind the title keeps it legible over any photo
                 // (no gradient dependency on SDK 54).
                 <View

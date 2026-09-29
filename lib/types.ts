@@ -495,6 +495,8 @@ export interface Weather {
 export interface Banner {
   id: number;
   title: string | null;
+  /** False when the artwork carries its own headline: the title is then alt text only. */
+  show_title: boolean;
   image_url: string;
   /** The picture's own proportions; the slot follows them, within limits. */
   image_width?: number | null;
