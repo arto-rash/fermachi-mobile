@@ -1,0 +1,34 @@
+# Parity with the RN app (`../mobile`)
+
+Status: ✅ ported · 🟡 partial · ⬜ not yet
+
+## Phase 0 — foundation
+- ✅ theme tokens, design system (`components/ui.tsx` → `widgets/ui.dart`)
+- ✅ i18n (965 keys × az/en/ru, generated, key parity enforced)
+- ✅ API client, error handling, all endpoint groups (`lib/services.ts` → `data/api.dart`)
+- ✅ wire models (generated from `lib/types.ts`)
+- ✅ auth, secure storage (same keys), onboarding flag, locale persistence
+- ✅ router + onboarding/auth gate, tab shell with raised "+" and services sheet, header badges
+- ✅ query cache (TanStack-style keys, invalidation, infinite lists, polling)
+
+## Phase 1 — core flows
+- ✅ onboarding slides · login · register wizard (OTP, role, sectors, seller, photo crop, map) · forgot password
+- ✅ home / marketplace (banners, FermachiAI, weather, auctions, search, shelves, near-me, category sheet)
+- ✅ listing detail (gallery, video, contact reveal) · my listings · manage listing (status, photos, premium, delete)
+- ✅ create / edit listing wizard (category, photos, video, auction terms + condition report, city)
+- ✅ book wizard (book a listing / post an open request) · orders list · booking detail (negotiation, escrow pay, all panels)
+- ✅ profile (avatar, email, seller/VÖEN, language, links, sign out, delete account)
+- ✅ realtime (Reverb/Pusher protocol, user channel) · FCM push · visit beacon
+
+## Phase 2 — the rest
+- ⬜ messages list · conversation (realtime, attachments)
+- ⬜ FermachiAI list + chat (streaming, markdown, paywall)
+- ⬜ notifications · support chat · open requests
+- ⬜ farms tab + farm form (polygon map) · equipment list + form
+- ⬜ weather · billing · legal
+- ⬜ auctions list · my auctions · sale · lot (bid sheet, SIMA gate, live bids)
+- ⬜ admin console (stats, moderation, support inbox, conversations)
+
+## Phase 3 — delight & polish
+- ⬜ ~30 animations (`Delights.tsx` etc.), coach-mark tour overlay, boot animation
+- ⬜ app icon / splash, tester builds

@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:ionicons/ionicons.dart';
+
+import '../../app/shell.dart';
+import '../../core/i18n/locale.dart';
+import '../../core/query.dart';
+import '../../core/query_keys.dart';
+import '../../core/theme/tokens.dart';
+import '../../data/api.dart';
+import '../../data/models.g.dart';
+import '../../widgets/cards.dart';
+import '../../widgets/ui.dart';
+
+/// The member's own listings, laid out exactly like the marketplace grid,
+/// plus owner-only status/moderation badges.
+class MyListingsScreen extends StatelessWidget {
+  const MyListingsScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return TabScaffold(
+      title: t.tabs.listings,
+      floating: Fab(onPressed: () => context.push('/listings/new'), semanticLabel: t.home.postListing),
+      body: QueryBuilder<List<Listing>>(
+        queryKey: Qk.providerListings,
+        fetch: ProviderApi.list,
+        builder: (context, q) {
+          if (q.loading) return const LoadingView();
+          if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
+          final items = q.data ?? const <Listing>[];
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: q.refetch,
+            child: items.isEmpty
+                ? ListView(children: [
+                    SizedBox(
+                      height: 420,
+                      child: EmptyState(
+                        icon: Ionicons.pricetagsOutline,
+                        title: t.myListings.noListingsYet,
+                        message: t.myListings.listSomething,
+                        action: AppButton(t.home.postListing, icon: Ionicons.add, onPressed: () => context.push('/listings/new')),
+                      ),
+                    ),
+                  ])
+                : GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: AppSpacing.md,
+                      crossAxisSpacing: AppSpacing.md,
+                      mainAxisExtent: 268,
+                    ),
+                    itemCount: items.length,
+                    itemBuilder: (context, i) =>
+                        ListingGridCard(listing: items[i], ownerBadges: true, onPressed: () => context.push('/listings/${items[i].id}')),
+                  ),
+          );
+        },
+      ),
+    );
+  }
+}

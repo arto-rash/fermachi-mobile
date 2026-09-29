@@ -1,0 +1,6 @@
+{
+  "API_BASE_URL": "http://localhost:8000",
+  "REVERB_KEY": "5xttexbrhjcfr5lfzot4",
+  "REVERB_PORT": "8080",
+  "REVERB_SCHEME": "http"
+}

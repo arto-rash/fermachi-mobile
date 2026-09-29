@@ -1,0 +1,532 @@
+// Typed endpoints — a 1:1 port of the RN app's lib/services.ts.
+//
+// Request bodies are plain maps with the API's own snake_case keys (exactly
+// what the RN app sent); responses are parsed into the generated models.
+
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+
+import '../core/api/api_client.dart';
+import '../core/api/api_error.dart';
+import 'json.dart';
+import 'models.g.dart';
+
+typedef Json = Map<String, dynamic>;
+
+/// A Laravel paginated resource: `{data, meta: {current_page, last_page, …}}`.
+class ApiPage<T> {
+  const ApiPage(this.data, {this.currentPage = 1, this.lastPage = 1, this.total = 0, this.extra = const {}});
+
+  final List<T> data;
+  final int currentPage;
+  final int lastPage;
+  final int total;
+
+  /// Top-level keys beside data/meta (e.g. notifications' `unread_count`).
+  final Json extra;
+
+  bool get hasMore => currentPage < lastPage;
+
+  static ApiPage<T> parse<T>(Object? body, T Function(Json) f) {
+    final j = J.map(body);
+    final meta = J.map(j['meta']);
+    return ApiPage<T>(
+      J.list(j['data'], (x) => f(J.map(x))),
+      currentPage: meta.isEmpty ? 1 : J.int_(meta['current_page']),
+      lastPage: meta.isEmpty ? 1 : J.int_(meta['last_page']),
+      total: J.int_(meta['total']),
+      extra: j,
+    );
+  }
+}
+
+Json _j(Response r) => J.map(r.data);
+T _data<T>(Response r, T Function(Json) f) => f(J.map(_j(r)['data']));
+List<T> _list<T>(Response r, T Function(Json) f) => J.list(_j(r)['data'], (x) => f(J.map(x)));
+
+/// Drops null values so optional query params are omitted (like axios does).
+Json _q(Json m) => {
+      for (final e in m.entries)
+        if (e.value != null) e.key: e.value,
+    };
+
+// ---------------------------------------------------------------- Auth
+class AuthResponse {
+  AuthResponse(this.token, this.user);
+  final String token;
+  final User user;
+}
+
+class OtpSent {
+  OtpSent(this.sent, this.expiresIn, this.resendIn);
+  final bool sent;
+  final int expiresIn;
+  final int resendIn;
+}
+
+abstract final class AuthApi {
+  static Future<AuthResponse> login(String phone, String password, {String deviceName = 'mobile'}) => call(() async {
+        final r = await http.post('/auth/login', data: {'phone': phone, 'password': password, 'device_name': deviceName});
+        return AuthResponse(J.str(_j(r)['token']), User.fromJson(J.map(_j(r)['user'])));
+      });
+
+  static Future<AuthResponse> register(Json body) => call(() async {
+        final r = await http.post('/auth/register', data: body);
+        return AuthResponse(J.str(_j(r)['token']), User.fromJson(J.map(_j(r)['user'])));
+      });
+
+  /// purpose: "register" | "password_reset".
+  static Future<OtpSent> requestOtp(String phone, String purpose) => call(() async {
+        final r = await http.post('/auth/otp/request', data: {'phone': phone, 'purpose': purpose});
+        final j = _j(r);
+        return OtpSent(J.boolean(j['sent']), J.int_(j['expires_in']), J.int_(j['resend_in']));
+      });
+
+  static Future<String> verifyOtp(String phone, String code, String purpose) => call(() async {
+        final r = await http.post('/auth/otp/verify', data: {'phone': phone, 'code': code, 'purpose': purpose});
+        return J.str(_j(r)['token']);
+      });
+
+  static Future<void> resetPassword(Json body) => call(() => http.post('/auth/password/reset', data: body));
+
+  static Future<User> me() => call(() async => _data(await http.get('/auth/me'), User.fromJson));
+
+  static Future<User> updateProfile(Json body) =>
+      call(() async => _data(await http.patch('/auth/profile', data: body), User.fromJson));
+
+  static Future<void> logout() => call(() => http.post('/auth/logout'));
+
+  static Future<void> deleteAccount() => call(() => http.delete('/auth/account'));
+}
+
+abstract final class BillingApi {
+  static Future<ApiPage<Payment>> page([int page = 1]) =>
+      call(() async => ApiPage.parse((await http.get('/billing', queryParameters: {'page': page})).data, Payment.fromJson));
+}
+
+// ---------------------------------------------------------------- Catalog
+abstract final class CatalogApi {
+  static Future<List<Category>> categories([String? type]) =>
+      call(() async => _list(await http.get('/categories', queryParameters: _q({'type': type})), Category.fromJson));
+
+  static Future<Category> category(int id) => call(() async => _data(await http.get('/categories/$id'), Category.fromJson));
+}
+
+abstract final class CitiesApi {
+  static Future<List<City>> list() => call(() async => _list(await http.get('/cities'), City.fromJson));
+}
+
+abstract final class DiscoveryApi {
+  /// params: type, category_id, q, lat, lng, radius_km, min_hp, per_page, page.
+  static Future<ApiPage<Listing>> search([Json params = const {}]) =>
+      call(() async => ApiPage.parse((await http.get('/listings', queryParameters: _q(params))).data, Listing.fromJson));
+
+  static Future<Listing> get(int id) => call(() async => _data(await http.get('/listings/$id'), Listing.fromJson));
+
+  static Future<ListingContact> contact(int id) =>
+      call(() async => _data(await http.get('/listings/$id/contact'), ListingContact.fromJson));
+}
+
+abstract final class BannersApi {
+  static Future<List<PromoBanner>> list() => call(() async => _list(await http.get('/banners'), PromoBanner.fromJson));
+}
+
+class LegalDoc {
+  LegalDoc.fromJson(Json j)
+      : slug = J.str(j['slug']),
+        locale = J.str(j['locale']),
+        title = J.str(j['title']),
+        intro = j['intro']?.toString(),
+        body = J.str(j['body']),
+        updatedAt = j['updated_at']?.toString();
+  final String slug, locale, title, body;
+  final String? intro, updatedAt;
+}
+
+abstract final class LegalApi {
+  static Future<List<LegalDoc>> get(String slug) => call(() async => _list(await http.get('/legal/$slug'), LegalDoc.fromJson));
+}
+
+abstract final class WeatherApi {
+  /// Null when there is no location to report on or the provider is down.
+  static Future<Weather?> get({double? lat, double? lng}) => call(() async {
+        final r = await http.get('/weather', queryParameters: _q({'lat': lat, 'lng': lng}));
+        final d = _j(r)['data'];
+        return d == null ? null : Weather.fromJson(J.map(d));
+      });
+}
+
+// ---------------------------------------------------------------- Farms
+abstract final class FarmApi {
+  static Future<List<Farm>> list() => call(() async => _list(await http.get('/farms'), Farm.fromJson));
+
+  static Future<ApiPage<Farm>> page([int page = 1]) =>
+      call(() async => ApiPage.parse((await http.get('/farms', queryParameters: {'page': page})).data, Farm.fromJson));
+
+  static Future<Farm> get(int id) => call(() async => _data(await http.get('/farms/$id'), Farm.fromJson));
+
+  static Future<Farm> create(Json body) => call(() async => _data(await http.post('/farms', data: body), Farm.fromJson));
+
+  static Future<Farm> update(int id, Json body) =>
+      call(() async => _data(await http.put('/farms/$id', data: body), Farm.fromJson));
+
+  static Future<void> remove(int id) => call(() => http.delete('/farms/$id'));
+}
+
+abstract final class SellerApi {
+  static Future<User> get() => call(() async => _data(await http.get('/seller-profile'), User.fromJson));
+
+  /// body: business_name, voen, category_ids.
+  static Future<User> upsert(Json body) =>
+      call(() async => _data(await http.put('/seller-profile', data: body), User.fromJson));
+}
+
+abstract final class SectorApi {
+  static Future<List<Sector>> list() => call(() async => _list(await http.get('/sectors'), Sector.fromJson));
+}
+
+// ---------------------------------------------------------------- Equipment
+abstract final class EquipmentApi {
+  static Future<List<Equipment>> list() => call(() async => _list(await http.get('/equipment'), Equipment.fromJson));
+
+  static Future<ApiPage<Equipment>> page([int page = 1]) =>
+      call(() async => ApiPage.parse((await http.get('/equipment', queryParameters: {'page': page})).data, Equipment.fromJson));
+
+  static Future<Equipment> get(int id) => call(() async => _data(await http.get('/equipment/$id'), Equipment.fromJson));
+
+  static Future<Equipment> create(Json body) =>
+      call(() async => _data(await http.post('/equipment', data: body), Equipment.fromJson));
+
+  static Future<Equipment> update(int id, Json body) =>
+      call(() async => _data(await http.put('/equipment/$id', data: body), Equipment.fromJson));
+
+  static Future<void> remove(int id) => call(() => http.delete('/equipment/$id'));
+}
+
+// ---------------------------------------------------------------- Bookings
+abstract final class BookingApi {
+  /// filters: status, role ("customer" | "provider"), page, per_page.
+  static Future<ApiPage<Booking>> list([Json filters = const {}]) =>
+      call(() async => ApiPage.parse((await http.get('/bookings', queryParameters: _q(filters))).data, Booking.fromJson));
+
+  static Future<Booking> get(int id) => call(() async => _data(await http.get('/bookings/$id'), Booking.fromJson));
+
+  static Future<Booking> create(Json body) =>
+      call(() async => _data(await http.post('/bookings', data: body), Booking.fromJson));
+
+  static Future<Booking> _patch(int id, String action, [Json body = const {}]) =>
+      call(() async => _data(await http.patch('/bookings/$id/$action', data: body), Booking.fromJson));
+
+  static Future<Booking> cancel(int id, [String? reason]) => _patch(id, 'cancel', {'reason': reason});
+  static Future<Booking> claim(int id, {double? quotedPrice}) => _patch(id, 'claim', _q({'quoted_price': quotedPrice}));
+
+  /// body: price, scheduled_for, delivery_fee.
+  static Future<Booking> proposePrice(int id, Json body) => _patch(id, 'propose-price', body);
+  static Future<Booking> agreePrice(int id) => _patch(id, 'agree-price');
+  static Future<Booking> withdraw(int id, [String? reason]) => _patch(id, 'withdraw', {'reason': reason});
+
+  /// body: quoted_price, scheduled_for, delivery_fee.
+  static Future<Booking> accept(int id, [Json body = const {}]) => _patch(id, 'accept', body);
+  static Future<Booking> decline(int id, [String? reason]) => _patch(id, 'decline', {'reason': reason});
+  static Future<Booking> start(int id) => _patch(id, 'start');
+
+  /// body: actual_hectares, actual_hours, quantity, completion_notes.
+  static Future<Booking> complete(int id, [Json body = const {}]) => _patch(id, 'complete', body);
+  static Future<Booking> confirmDone(int id) => _patch(id, 'confirm-done');
+
+  static Future<Review> review(int id, {required int rating, String? comment}) => call(() async =>
+      _data(await http.post('/bookings/$id/review', data: {'rating': rating, 'comment': comment}), Review.fromJson));
+
+  /// body: amount, method, currency, provider_reference.
+  static Future<Payment> pay(int id, Json body) => call(() async =>
+      _data(await http.post('/bookings/$id/payments', data: {'currency': 'AZN', ...body}), Payment.fromJson));
+
+  static Future<Payment> confirmPayment(int paymentId) =>
+      call(() async => _data(await http.post('/payments/$paymentId/confirm', data: {}), Payment.fromJson));
+}
+
+abstract final class RequestApi {
+  /// params: lat, lng, radius_km, category_id, per_page, page.
+  static Future<ApiPage<Booking>> openRequests([Json params = const {}]) =>
+      call(() async => ApiPage.parse((await http.get('/requests/open', queryParameters: _q(params))).data, Booking.fromJson));
+}
+
+// ---------------------------------------------------------------- Provider listings
+abstract final class ProviderApi {
+  static Future<List<Listing>> list() => call(() async => _list(await http.get('/provider/listings'), Listing.fromJson));
+
+  static Future<Listing> get(int id) => call(() async => _data(await http.get('/provider/listings/$id'), Listing.fromJson));
+
+  static Future<Listing> create(Json body) =>
+      call(() async => _data(await http.post('/provider/listings', data: body), Listing.fromJson));
+
+  static Future<Listing> update(int id, Json body) =>
+      call(() async => _data(await http.put('/provider/listings/$id', data: body), Listing.fromJson));
+
+  static Future<void> remove(int id) => call(() => http.delete('/provider/listings/$id'));
+
+  static Future<Listing> makePremium(int id) =>
+      call(() async => _data(await http.post('/provider/listings/$id/premium', data: {}), Listing.fromJson));
+}
+
+// ---------------------------------------------------------------- Auctions
+class BidResult {
+  BidResult(this.auction, this.outcome);
+  final Auction auction;
+  final BidOutcome outcome;
+}
+
+abstract final class AuctionApi {
+  /// params: status, segment, category_id, event_id, grade, buy_now, q, sort, per_page, page.
+  static Future<ApiPage<Auction>> list([Json params = const {}]) =>
+      call(() async => ApiPage.parse((await http.get('/auctions', queryParameters: _q(params))).data, Auction.fromJson));
+
+  static Future<Auction> get(int id) => call(() async => _data(await http.get('/auctions/$id'), Auction.fromJson));
+
+  static Future<ApiPage<AuctionBid>> bids(int id, [int page = 1]) => call(() async =>
+      ApiPage.parse((await http.get('/auctions/$id/bids', queryParameters: {'page': page})).data, AuctionBid.fromJson));
+
+  /// The most you will pay; the server proxy-bids up to it.
+  static Future<BidResult> bid(int id, int maxAmount) => call(() async {
+        final r = await http.post('/auctions/$id/bids', data: {'max_amount': maxAmount});
+        return BidResult(Auction.fromJson(J.map(_j(r)['data'])), BidOutcome.fromJson(J.map(_j(r)['outcome'])));
+      });
+
+  static Future<Auction> watch(int id) => call(() async => _data(await http.post('/auctions/$id/watch', data: {}), Auction.fromJson));
+  static Future<Auction> unwatch(int id) => call(() async => _data(await http.delete('/auctions/$id/watch'), Auction.fromJson));
+
+  /// role: selling | bidding | watching.
+  static Future<ApiPage<Auction>> mine(String role, [int page = 1]) => call(() async =>
+      ApiPage.parse((await http.get('/me/auctions', queryParameters: {'role': role, 'page': page})).data, Auction.fromJson));
+
+  static Future<Auction> _patch(int id, String action, [Json body = const {}]) =>
+      call(() async => _data(await http.patch('/auctions/$id/$action', data: body), Auction.fromJson));
+
+  static Future<Auction> cancel(int id, [String? reason]) => _patch(id, 'cancel', {'reason': reason});
+  static Future<Auction> acceptReserve(int id) => _patch(id, 'accept-reserve');
+  static Future<Auction> declineReserve(int id) => _patch(id, 'decline-reserve');
+  static Future<Auction> relist(int id) => _patch(id, 'relist');
+  static Future<Auction> buyNow(int id) => call(() async => _data(await http.post('/auctions/$id/buy-now', data: {}), Auction.fromJson));
+}
+
+abstract final class AuctionEventApi {
+  /// params: status (open | closed | all), per_page.
+  static Future<ApiPage<AuctionEvent>> list([Json params = const {}]) => call(() async =>
+      ApiPage.parse((await http.get('/auction-events', queryParameters: _q(params))).data, AuctionEvent.fromJson));
+
+  static Future<AuctionEvent> get(String slug) =>
+      call(() async => _data(await http.get('/auction-events/$slug'), AuctionEvent.fromJson));
+
+  static Future<ApiPage<Auction>> lots(String slug, {int page = 1, String? grade, String? q}) => call(() async => ApiPage.parse(
+      (await http.get('/auction-events/$slug/lots', queryParameters: _q({'page': page, 'grade': grade, 'q': q}))).data,
+      Auction.fromJson));
+}
+
+class SimaChallenge {
+  SimaChallenge.fromJson(Json j)
+      : reference = J.str(j['reference']),
+        expiresAt = J.str(j['expires_at']),
+        deepLink = j['deep_link']?.toString(),
+        code = j['code']?.toString(),
+        verified = j['verified'] == null ? null : J.boolean(j['verified']);
+  final String reference, expiresAt;
+  final String? deepLink, code;
+  final bool? verified;
+}
+
+abstract final class SimaApi {
+  static Future<SimaChallenge> start() =>
+      call(() async => SimaChallenge.fromJson(_j(await http.post('/auth/sima/start', data: {}))));
+
+  static Future<User> confirm(String reference) =>
+      call(() async => _data(await http.post('/auth/sima/confirm', data: {'reference': reference}), User.fromJson));
+}
+
+// ---------------------------------------------------------------- Admin
+abstract final class AdminApi {
+  static Future<ApiPage<Listing>> listingsPage([String status = 'pending', int page = 1]) => call(() async => ApiPage.parse(
+      (await http.get('/admin/listings', queryParameters: {if (status != 'pending') 'status': status, 'page': page})).data,
+      Listing.fromJson));
+
+  static Future<Listing> listing(int id) => call(() async => _data(await http.get('/admin/listings/$id'), Listing.fromJson));
+
+  /// opts: note, photos, photos_reason.
+  static Future<Listing> approveListing(int id, [Json opts = const {}]) =>
+      call(() async => _data(await http.patch('/admin/listings/$id/approve', data: opts), Listing.fromJson));
+
+  static Future<Listing> rejectListing(int id, [String? reason]) =>
+      call(() async => _data(await http.patch('/admin/listings/$id/reject', data: {'reason': reason}), Listing.fromJson));
+
+  /// Raw stats map: users/listings/bookings/payments blocks.
+  static Future<Json> stats() => call(() async => _j(await http.get('/admin/stats')));
+
+  static Future<ApiPage<SupportThread>> supportThreadsPage([String status = 'open', int page = 1]) => call(() async => ApiPage.parse(
+      (await http.get('/admin/support', queryParameters: {if (status != 'open') 'status': status, 'page': page})).data,
+      SupportThread.fromJson));
+
+  static Future<List<SupportThread>> supportThreads([String status = 'open']) =>
+      supportThreadsPage(status).then((p) => p.data);
+
+  static Future<SupportThread> supportThread(int id) =>
+      call(() async => _data(await http.get('/admin/support/$id'), SupportThread.fromJson));
+
+  static Future<SupportMessage> supportReply(int id, String body, [String? attachmentUrl]) => call(() async => _data(
+      await http.post('/admin/support/$id/messages', data: {'body': body, 'attachment_url': attachmentUrl}),
+      SupportMessage.fromJson));
+
+  static Future<SupportThread> supportResolve(int id) =>
+      call(() async => _data(await http.patch('/admin/support/$id/resolve', data: {}), SupportThread.fromJson));
+
+  static Future<ApiPage<Conversation>> conversationsPage([int page = 1]) => call(() async =>
+      ApiPage.parse((await http.get('/admin/conversations', queryParameters: {'page': page})).data, Conversation.fromJson));
+
+  static Future<Conversation> conversation(int id) =>
+      call(() async => _data(await http.get('/admin/conversations/$id'), Conversation.fromJson));
+
+  static Future<List<Message>> conversationMessages(int id) =>
+      call(() async => _list(await http.get('/admin/conversations/$id/messages'), Message.fromJson));
+}
+
+// ---------------------------------------------------------------- Support
+abstract final class SupportApi {
+  static Future<SupportThread> thread() => call(() async => _data(await http.get('/support'), SupportThread.fromJson));
+
+  static Future<SupportMessage> send(String body, [String? attachmentUrl]) => call(() async =>
+      _data(await http.post('/support/messages', data: {'body': body, 'attachment_url': attachmentUrl}), SupportMessage.fromJson));
+
+  static Future<SupportThread> rate(int rating, [String? feedback]) => call(() async =>
+      _data(await http.post('/support/rate', data: {'rating': rating, 'feedback': feedback}), SupportThread.fromJson));
+}
+
+// ---------------------------------------------------------------- Messaging
+abstract final class MessagingApi {
+  static Future<ApiPage<Conversation>> conversationsPage([int page = 1]) => call(() async =>
+      ApiPage.parse((await http.get('/conversations', queryParameters: {'page': page})).data, Conversation.fromJson));
+
+  static Future<List<Conversation>> conversations() => conversationsPage().then((p) => p.data);
+
+  static Future<Conversation> conversation(int id) =>
+      call(() async => _data(await http.get('/conversations/$id'), Conversation.fromJson));
+
+  static Future<List<Message>> messages(int id) =>
+      call(() async => _list(await http.get('/conversations/$id/messages'), Message.fromJson));
+
+  static Future<Message> send(int id, String body, [String? attachmentUrl]) => call(() async => _data(
+      await http.post('/conversations/$id/messages', data: {'body': body, 'attachment_url': attachmentUrl}),
+      Message.fromJson));
+
+  static Future<void> markRead(int id) => call(() => http.patch('/conversations/$id/read', data: {}));
+}
+
+// ---------------------------------------------------------------- Uploads
+class UploadResult {
+  UploadResult(this.url, this.path);
+  final String url;
+  final String path;
+}
+
+/// A crop rectangle in source-image pixels; the server does the pixel work.
+class CropRect {
+  const CropRect(this.x, this.y, this.w, this.h);
+  final int x, y, w, h;
+}
+
+abstract final class UploadApi {
+  static String _mime(String path, {required bool video}) {
+    final ext = path.split('.').last.toLowerCase();
+    if (video) return ext == 'mov' ? 'video/quicktime' : ext == 'webm' ? 'video/webm' : 'video/mp4';
+    return switch (ext) { 'png' => 'image/png', 'webp' => 'image/webp', 'heic' => 'image/heic', _ => 'image/jpeg' };
+  }
+
+  static Future<UploadResult> _upload(String endpoint, String localPath, {required bool video, CropRect? crop, required Duration timeout}) =>
+      call(() async {
+        if (!File(localPath).existsSync()) throw ApiError(0, 'File not found');
+        final mime = _mime(localPath, video: video).split('/');
+        final form = FormData.fromMap({
+          'file': await MultipartFile.fromFile(localPath,
+              filename: localPath.split('/').last, contentType: DioMediaType(mime[0], mime[1])),
+          if (crop != null) ...{'crop_x': '${crop.x}', 'crop_y': '${crop.y}', 'crop_w': '${crop.w}', 'crop_h': '${crop.h}'},
+        });
+        final r = await http.post(endpoint,
+            data: form, options: Options(sendTimeout: timeout, receiveTimeout: timeout));
+        final j = _j(r);
+        return UploadResult(J.str(j['url']), J.str(j['path']));
+      });
+
+  static Future<UploadResult> image(String localPath, {CropRect? crop}) =>
+      _upload('/uploads/image', localPath, video: false, crop: crop, timeout: const Duration(seconds: 90));
+
+  static Future<UploadResult> video(String localPath) =>
+      _upload('/uploads/video', localPath, video: true, timeout: const Duration(seconds: 180));
+
+  /// Uploads several images in sequence, returning their hosted URLs.
+  static Future<List<String>> images(List<String> localPaths) async {
+    final urls = <String>[];
+    for (final p in localPaths) {
+      urls.add((await image(p)).url);
+    }
+    return urls;
+  }
+}
+
+// ---------------------------------------------------------------- FermachiAI
+abstract final class AiApi {
+  static Future<ApiPage<AiConversation>> page([int page = 1]) => call(() async =>
+      ApiPage.parse((await http.get('/ai/conversations', queryParameters: {'page': page})).data, AiConversation.fromJson));
+
+  static Future<AiConversation> create([String? title]) => call(() async =>
+      _data(await http.post('/ai/conversations', data: title != null ? {'title': title} : {}), AiConversation.fromJson));
+
+  static Future<AiConversation> get(int id) =>
+      call(() async => _data(await http.get('/ai/conversations/$id'), AiConversation.fromJson));
+
+  static Future<void> remove(int id) => call(() => http.delete('/ai/conversations/$id'));
+
+  /// 202: the reply streams back over the user channel (ai.reply.delta/done).
+  static Future<AiConversation> send(int id, String content, [String? attachmentUrl]) => call(() async {
+        final r = await http.post('/ai/conversations/$id/messages',
+            data: {'content': content, if (attachmentUrl != null) 'attachment_url': attachmentUrl});
+        return AiConversation.fromJson(J.map(_j(r)['conversation']));
+      });
+
+  static Future<User> subscribe() => call(() async => _data(await http.post('/ai/subscribe', data: {}), User.fromJson));
+}
+
+// ---------------------------------------------------------------- Notifications
+abstract final class NotificationApi {
+  /// `extra['unread_count']` carries the badge count.
+  static Future<ApiPage<AppNotification>> page([int page = 1]) => call(() async =>
+      ApiPage.parse((await http.get('/notifications', queryParameters: {'page': page})).data, AppNotification.fromJson));
+
+  static Future<void> markRead(String id) => call(() => http.patch('/notifications/$id/read', data: {}));
+  static Future<void> markAllRead() => call(() => http.patch('/notifications/read-all', data: {}));
+
+  /// platform: ios | android | web.
+  static Future<void> registerDevice(String token, String platform, [String? deviceName]) => call(() =>
+      http.post('/device-tokens', data: {'token': token, 'platform': platform, 'device_name': deviceName}));
+}
+
+// ---------------------------------------------------------------- Site settings
+class ContactSettings {
+  ContactSettings.fromJson(Json j)
+      : phone = j['phone']?.toString(),
+        email = j['email']?.toString(),
+        whatsapp = j['whatsapp']?.toString(),
+        address = j['address']?.toString(),
+        socials = J.list(j['socials'], (x) {
+          final m = J.map(x);
+          return (platform: J.str(m['platform']), url: J.str(m['url']));
+        });
+  final String? phone, email, whatsapp, address;
+  final List<({String platform, String url})> socials;
+}
+
+abstract final class SettingsApi {
+  static Future<ContactSettings> contact() =>
+      call(() async => _data(await http.get('/settings/contact'), ContactSettings.fromJson));
+}
+
+abstract final class MetricsApi {
+  static Future<void> visit(Json body) => call(() => http.post('/metrics/visit', data: body));
+}

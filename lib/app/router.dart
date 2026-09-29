@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/auth.dart';
+import '../core/onboarding.dart';
+import '../features/auth/forgot_password_screen.dart';
+import '../features/auth/login_screen.dart';
+import '../features/auth/onboarding_screen.dart';
+import '../features/auth/register_screen.dart';
+import '../features/book/book_screen.dart';
+import '../features/bookings/booking_detail_screen.dart';
+import '../features/bookings/bookings_screen.dart';
+import '../features/admin/admin_screens.dart';
+import '../features/ai/ai_chat_screen.dart';
+import '../features/ai/ai_list_screen.dart';
+import '../features/auction/auction_lists.dart';
+import '../features/auction/auction_screen.dart';
+import '../features/equipment/equipment_form_screen.dart';
+import '../features/equipment/equipment_screen.dart';
+import '../features/farms/farm_form_screen.dart';
+import '../features/farms/farms_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/requests/requests_screen.dart';
+import '../features/support/support_screen.dart';
+import '../features/tour/demo_walkthrough_screen.dart';
+import '../features/listing/listing_detail_screen.dart';
+import '../features/messages/conversation_screen.dart';
+import '../features/messages/messages_screen.dart';
+import '../features/misc/billing_screen.dart';
+import '../features/misc/legal_screen.dart';
+import '../features/misc/notifications_screen.dart';
+import '../features/my_listings/manage_listing_screen.dart';
+import '../features/my_listings/my_listings_screen.dart';
+import '../features/my_listings/new_listing_screen.dart';
+import '../features/profile/profile_screen.dart';
+import '../features/weather/weather_screen.dart';
+import 'boot_screen.dart';
+import 'shell.dart';
+
+/// Screens reachable without an account.
+const _authPaths = {'/login', '/register', '/forgot-password'};
+
+/// Re-runs the router's redirect whenever auth or onboarding changes.
+class _GateRefresh extends ChangeNotifier {
+  _GateRefresh(Ref ref) {
+    ref.listen(authProvider, (_, _) => notifyListeners());
+    ref.listen(onboardingProvider, (_, _) => notifyListeners());
+  }
+}
+
+final _rootKey = GlobalKey<NavigatorState>();
+
+/// A modal route (RN `presentation: "modal"`): slides up full-screen.
+Page<void> _modal(GoRouterState s, Widget child) =>
+    MaterialPage(key: s.pageKey, fullscreenDialog: true, child: child);
+
+GoRoute _screen(String path, Widget Function(GoRouterState s) build, {bool modal = false}) => GoRoute(
+      path: path,
+      parentNavigatorKey: _rootKey,
+      pageBuilder: modal ? (c, s) => _modal(s, build(s)) : null,
+      builder: modal ? null : (c, s) => build(s),
+    );
+
+int _id(GoRouterState s) => int.tryParse(s.pathParameters['id'] ?? '') ?? 0;
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _GateRefresh(ref);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    navigatorKey: _rootKey,
+    initialLocation: '/',
+    refreshListenable: refresh,
+    // The gate from the RN app/_layout.tsx.
+    redirect: (context, state) {
+      final auth = ref.read(authProvider);
+      final onboarded = ref.read(onboardingProvider);
+      final loc = state.matchedLocation;
+      if (auth.loading || onboarded == null) return loc == '/boot' ? null : '/boot';
+
+      final onOnboarding = loc == '/onboarding';
+      if (!onboarded) return onOnboarding ? null : '/onboarding';
+      if (onOnboarding || loc == '/boot') return auth.signedIn ? '/' : (loc == '/boot' ? '/login' : '/register');
+      final inAuth = _authPaths.contains(loc);
+      if (!auth.signedIn && !inAuth) return '/login';
+      if (auth.signedIn && inAuth) return '/';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/boot', builder: (c, s) => const BootScreen()),
+      GoRoute(path: '/onboarding', builder: (c, s) => const OnboardingScreen()),
+      GoRoute(path: '/login', builder: (c, s) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (c, s) => const RegisterScreen()),
+      GoRoute(path: '/forgot-password', builder: (c, s) => const ForgotPasswordScreen()),
+
+      StatefulShellRoute.indexedStack(
+        builder: (c, s, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/', builder: (c, s) => const HomeScreen(), routes: [
+              // Hidden tabs (href: null in the RN layout) live under Home.
+              GoRoute(path: 'discover', builder: (c, s) => DiscoverScreen(type: s.uri.queryParameters['type'])),
+              GoRoute(path: 'messages', builder: (c, s) => const MessagesScreen()),
+              GoRoute(path: 'farms', builder: (c, s) => const FarmsScreen()),
+            ]),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/listings', builder: (c, s) => const MyListingsScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/bookings', builder: (c, s) => const BookingsScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen()),
+          ]),
+        ],
+      ),
+
+      // Stack screens (root navigator, above the tab bar).
+      _screen('/listing/:id', (s) => ListingDetailScreen(id: _id(s))),
+      _screen('/booking/:id', (s) => BookingDetailScreen(id: _id(s))),
+      _screen('/book', (s) => BookScreen(listingId: int.tryParse(s.uri.queryParameters['listing_id'] ?? ''), mode: s.uri.queryParameters['mode']), modal: true),
+      _screen('/farm/new', (s) => const FarmFormScreen(), modal: true),
+      _screen('/farm/:id', (s) => FarmFormScreen(id: _id(s)), modal: true),
+      _screen('/equipment', (s) => const EquipmentListScreen()),
+      _screen('/equipment/new', (s) => const EquipmentFormScreen(), modal: true),
+      _screen('/equipment/:id', (s) => EquipmentFormScreen(id: _id(s)), modal: true),
+      _screen('/listings/new', (s) => NewListingScreen(editingId: int.tryParse(s.uri.queryParameters['id'] ?? ''), mode: s.uri.queryParameters['mode']), modal: true),
+      _screen('/listings/:id', (s) => ManageListingScreen(id: _id(s))),
+      _screen('/auctions', (s) => const AuctionsScreen()),
+      _screen('/auctions/mine', (s) => const MyAuctionsScreen()),
+      _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? '')),
+      _screen('/auction/:id', (s) => AuctionScreen(id: _id(s))),
+      _screen('/weather', (s) => const WeatherScreen()),
+      _screen('/conversation/:id', (s) => ConversationScreen(id: _id(s))),
+      _screen('/ai', (s) => AiListScreen(startNew: s.uri.queryParameters['new'] == '1')),
+      _screen('/ai/:id', (s) => AiChatScreen(id: _id(s))),
+      _screen('/notifications', (s) => const NotificationsScreen()),
+      _screen('/support', (s) => const SupportScreen()),
+      _screen('/requests', (s) => const RequestsScreen()),
+      _screen('/billing', (s) => const BillingScreen()),
+      _screen('/legal/:slug', (s) => LegalScreen(slug: s.pathParameters['slug'] ?? 'terms')),
+      _screen('/demo-walkthrough', (s) => const DemoWalkthroughScreen(), modal: true),
+      _screen('/admin', (s) => const AdminDashboardScreen()),
+      _screen('/admin/listings', (s) => const AdminListingsScreen()),
+      _screen('/admin/listings/:id', (s) => AdminListingReviewScreen(id: _id(s))),
+      _screen('/admin/support', (s) => const AdminSupportInboxScreen()),
+      _screen('/admin/support/:id', (s) => AdminSupportThreadScreen(id: _id(s))),
+      _screen('/admin/conversations', (s) => const AdminConversationsScreen()),
+      _screen('/admin/conversation/:id', (s) => AdminConversationScreen(id: _id(s))),
+    ],
+  );
+});

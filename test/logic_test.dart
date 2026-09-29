@@ -1,0 +1,96 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:fermachi/core/ai_links.dart';
+import 'package:fermachi/core/cities.dart';
+import 'package:fermachi/core/format.dart';
+import 'package:fermachi/data/api.dart';
+import 'package:fermachi/data/models.g.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Set<String> _keys(Map<String, dynamic> m, [String p = '']) => {
+      for (final e in m.entries)
+        if (e.value is Map) ..._keys(e.value as Map<String, dynamic>, '$p${e.key}.') else '$p${e.key}',
+    };
+
+void main() {
+  group('i18n', () {
+    test('az, en and ru have identical keys', () {
+      Map<String, dynamic> load(String l) => jsonDecode(File('i18n/strings_$l.i18n.json').readAsStringSync()) as Map<String, dynamic>;
+      final az = _keys(load('az'));
+      expect(_keys(load('en')), az);
+      expect(_keys(load('ru')), az);
+    });
+
+    test('no em-dashes in copy', () {
+      for (final l in ['az', 'en', 'ru']) {
+        expect(File('i18n/strings_$l.i18n.json').readAsStringSync().contains('—'), isFalse, reason: l);
+      }
+    });
+  });
+
+  group('resolveAiLink', () {
+    test('maps fermachi: tokens to routes', () {
+      expect(resolveAiLink('fermachi:listing/42'), '/listing/42');
+      expect(resolveAiLink('fermachi://discover?type=rental'), '/discover?type=rental');
+      expect(resolveAiLink('fermachi:orders'), '/bookings');
+      expect(resolveAiLink('fermachi:farms'), '/farms');
+      expect(resolveAiLink('fermachi:sell'), '/listings/new');
+    });
+    test('leaves other links alone', () {
+      expect(resolveAiLink('https://example.com'), isNull);
+      expect(resolveAiLink('fermachi:listing'), isNull);
+      expect(resolveAiLink('fermachi:unknown'), isNull);
+      expect(resolveAiLink(null), isNull);
+    });
+  });
+
+  group('format', () {
+    test('money', () {
+      expect(fmtMoney(null), '–');
+      expect(fmtMoney(80, 'AZN'), contains('₼'));
+      expect(fmtMoney(80, 'GBP'), startsWith('GBP '));
+    });
+    test('azUpper handles dotted and dotless i', () {
+      expect(azUpper('istifadəçi'), 'İSTİFADƏÇİ');
+      expect(azUpper('qızıl'), 'QIZIL');
+    });
+    test('haversine', () {
+      // Baku to Ganja is roughly 300 km as the crow flies.
+      final d = haversineKm(40.4093, 49.8671, 40.6828, 46.3606);
+      expect(d, inInclusiveRange(280, 310));
+    });
+    test('foldCity folds Azerbaijani letters', () {
+      expect(foldCity('Şəki'), foldCity('seki'));
+      expect(foldCity('Gəncə'), foldCity('gence'));
+    });
+  });
+
+  group('models', () {
+    test('ApiPage parses Laravel pagination', () {
+      final p = ApiPage.parse({
+        'data': [
+          {'id': 1, 'name': 'Tractor', 'slug': 'tractor', 'type': 'rental'},
+        ],
+        'meta': {'current_page': 1, 'last_page': 3, 'total': 25},
+      }, Category.fromJson);
+      expect(p.data.single.name, 'Tractor');
+      expect(p.hasMore, isTrue);
+      expect(p.total, 25);
+    });
+    test('equipment function ids are ints', () {
+      final e = Equipment.fromJson({
+        'id': 3,
+        'name': 'MTZ',
+        'type_slug': 'tractor',
+        'type_name': 'Traktor',
+        'functions': [],
+        'function_ids': [4, '7'],
+        'tracking_status': 'none',
+        'is_active': true,
+        'created_at': '2026-01-01T00:00:00Z',
+      });
+      expect(e.functionIds, [4, 7]);
+    });
+  });
+}

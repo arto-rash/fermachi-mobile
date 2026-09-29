@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app/router.dart';
+import 'app/session_effects.dart';
+import 'app/welcome_intro.dart';
+import 'core/auth.dart';
+import 'core/i18n/locale.dart';
+import 'core/onboarding.dart';
+import 'core/theme/tokens.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
+
+  final container = ProviderContainer();
+  // Restore persisted state before the first frame decides where to go.
+  await container.read(localeProvider.notifier).restore();
+  container.read(onboardingProvider.notifier).restore();
+  container.read(authProvider.notifier).bootstrap();
+
+  runApp(UncontrolledProviderScope(container: container, child: const FermachiApp()));
+}
+
+class FermachiApp extends ConsumerWidget {
+  const FermachiApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    final locale = ref.watch(localeProvider);
+    final strings = ref.watch(stringsProvider);
+    return MaterialApp.router(
+      title: 'Fermachi',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      routerConfig: router,
+      builder: (context, child) => L10nScope(
+        strings: strings,
+        locale: locale,
+        child: SessionEffects(router: router, child: Stack(children: [child!, const WelcomeIntro()])),
+      ),
+    );
+  }
+}
