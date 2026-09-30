@@ -520,7 +520,9 @@
     "dropPin": "На карте",
     "pickLocationFirst": "Сначала выберите место.",
     "requestPosted": "Заявка размещена",
-    "couldNotPostRequest": "Не удалось разместить заявку."
+    "couldNotPostRequest": "Не удалось разместить заявку.",
+    "estHours": "Примерно часов",
+    "enterHours": "Укажите часы (1–240)."
   },
   "requests": {
     "title": "Заявки рядом",
@@ -733,7 +735,8 @@
     "conversation": "Переписка",
     "messagePlaceholder": "Сообщение…",
     "today": "Сегодня",
-    "yesterday": "Вчера"
+    "yesterday": "Вчера",
+    "viewBooking": "Открыть заказ"
   },
   "profile": {
     "notifications": "Уведомления",
@@ -1067,5 +1070,8 @@
     "per_trip": "За рейс",
     "per_item": "За штуку",
     "per_kg": "За кг"
+  },
+  "card": {
+    "order": "Заказ"
   }
 }

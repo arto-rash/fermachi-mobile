@@ -22,7 +22,7 @@ import '../../data/api.dart';
 import '../../data/catalog.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
-import '../../widgets/category_picker.dart';
+import '../../widgets/category_sheet.dart';
 import '../../widgets/ui.dart';
 import '../../core/tour.dart';
 
@@ -161,6 +161,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
       queryKey: Qk.categories(),
       fetch: () => CatalogApi.categories(),
       builder: (context, cq) {
+        final isAdmin = ref.watch(authProvider).hasRole('admin');
         final all = cq.data ?? const <Category>[];
         final saleIds = machinerySaleIds(all);
         final shelf = _segment == null ? all : all.where((c) => categoryInSegment(c, _segment!, saleIds)).toList();
@@ -216,7 +217,13 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                           ),
                           delegate: SliverChildBuilderDelegate((context, i) {
                             final l = q.items[i];
-                            final card = ListingGridCard(listing: l, onPressed: () => context.push('/listing/${l.id}'));
+                            final card = ListingGridCard(
+                              listing: l,
+                              onPressed: () => context.push('/listing/${l.id}'),
+                              // Straight to ordering, as on web; imported listings are
+                              // contact-only and admins don't order.
+                              onOrder: l.isExternal == true || isAdmin ? null : () => context.push('/book?listing_id=${l.id}'),
+                            );
                             return i == 0 ? TourTarget(id: 'home.firstCard', child: card) : card;
                           }, childCount: q.items.length),
                         ),
@@ -364,92 +371,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   }
 
   Future<void> _openCategories(List<Category> shelf) async {
-    final t = context.t;
-    final picked = await showModalBottomSheet<({int? id})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        final mq = MediaQuery.of(ctx);
-        return Padding(
-          padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
-          child: Container(
-            constraints: BoxConstraints(maxHeight: mq.size.height * 0.82),
-            decoration: const BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-            ),
-            padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, mq.padding.bottom + AppSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.newListing.category,
-                        style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800),
-                      ),
-                    ),
-                    Pressable(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: const Icon(Ionicons.close, size: 22, color: AppColors.muted),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Pressable(
-                          onPressed: () => Navigator.pop(ctx, (id: null)),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: AppSpacing.md),
-                            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                            decoration: BoxDecoration(
-                              color: _categoryId == null ? AppColors.primarySoft : AppColors.card,
-                              border: Border.all(color: _categoryId == null ? AppColors.primary : AppColors.border, width: 1.5),
-                              borderRadius: BorderRadius.circular(AppRadius.lg),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    t.discover.allCategories,
-                                    style: TextStyle(
-                                      fontSize: AppFont.base,
-                                      fontWeight: FontWeight.w700,
-                                      color: _categoryId == null ? AppColors.primary : AppColors.foreground,
-                                    ),
-                                  ),
-                                ),
-                                if (_categoryId == null) const Icon(Ionicons.checkmarkCircle, size: 20, color: AppColors.primary),
-                              ],
-                            ),
-                          ),
-                        ),
-                        CategoryPicker(categories: shelf, selectedId: _categoryId, onPick: (c, _) => Navigator.pop(ctx, (id: c.id))),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    final picked = await showCategorySheet(context, categories: shelf, selectedId: _categoryId);
     if (picked != null && mounted) setState(() => _categoryId = picked.id);
   }
 }

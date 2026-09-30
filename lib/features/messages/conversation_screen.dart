@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth.dart';
@@ -74,7 +75,17 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         final names = (meta.data?.participants ?? const <User>[]).where((p) => p.id != me).map((p) => p.name).where((n) => n.isNotEmpty).join(', ');
         final title = names.isNotEmpty ? names : (meta.data?.subject ?? t.messages.conversation);
         return Scaffold(
-          appBar: AppBar(title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          appBar: AppBar(
+            title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            // A chat about an order links back to it.
+            actions: [
+              if (meta.data?.bookingId case final bookingId?)
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: TextLink(t.messages.viewBooking, onPressed: () => context.push('/booking/$bookingId')),
+                ),
+            ],
+          ),
           body: Column(children: [
             Expanded(
               child: QueryBuilder<List<Message>>(

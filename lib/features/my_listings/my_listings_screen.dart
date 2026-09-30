@@ -23,13 +23,13 @@ class MyListingsScreen extends StatelessWidget {
     return TabScaffold(
       title: t.tabs.listings,
       floating: TourTarget(id: 'listings.add', child: Fab(onPressed: () => context.push('/listings/new'), semanticLabel: t.home.postListing)),
-      body: QueryBuilder<List<Listing>>(
-        queryKey: Qk.providerListings,
-        fetch: ProviderApi.list,
+      body: InfiniteQueryBuilder<Listing>(
+        queryKey: [...Qk.providerListings, 'feed'],
+        fetchPage: ProviderApi.list,
         builder: (context, q) {
           if (q.loading) return const LoadingView();
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
-          final items = q.data ?? const <Listing>[];
+          final items = q.items;
           return RefreshIndicator(
             color: AppColors.primary,
             onRefresh: q.refetch,
@@ -45,18 +45,35 @@ class MyListingsScreen extends StatelessWidget {
                       ),
                     ),
                   ])
-                : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: AppSpacing.md,
-                      crossAxisSpacing: AppSpacing.md,
-                      mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2),
+                // Paged like the marketplace: the next 20 load near the end.
+                : NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      if (n.metrics.pixels > n.metrics.maxScrollExtent - 600) q.loadMore();
+                      return false;
+                    },
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
+                          sliver: SliverGrid(
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisSpacing: AppSpacing.md,
+                              crossAxisSpacing: AppSpacing.md,
+                              mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2),
+                            ),
+                            delegate: SliverChildBuilderDelegate(
+                              (context, i) => ListingGridCard(
+                                  listing: items[i], ownerBadges: true, onPressed: () => context.push('/listings/${items[i].id}')),
+                              childCount: items.length,
+                            ),
+                          ),
+                        ),
+                        SliverToBoxAdapter(child: InfiniteFooter(loading: q.loadingMore)),
+                        const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                      ],
                     ),
-                    itemCount: items.length,
-                    itemBuilder: (context, i) =>
-                        ListingGridCard(listing: items[i], ownerBadges: true, onPressed: () => context.push('/listings/${items[i].id}')),
                   ),
           );
         },

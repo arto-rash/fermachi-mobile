@@ -520,7 +520,9 @@
     "dropPin": "Xəritədə seç",
     "pickLocationFirst": "Əvvəlcə məkan seçin.",
     "requestPosted": "Sorğu yerləşdirildi",
-    "couldNotPostRequest": "Sorğunu yerləşdirmək mümkün olmadı."
+    "couldNotPostRequest": "Sorğunu yerləşdirmək mümkün olmadı.",
+    "estHours": "Təxmini saat",
+    "enterHours": "Saatı daxil edin (1–240)."
   },
   "requests": {
     "title": "Yaxınlıqdakı sorğular",
@@ -733,7 +735,8 @@
     "conversation": "Söhbət",
     "messagePlaceholder": "Mesaj…",
     "today": "Bu gün",
-    "yesterday": "Dünən"
+    "yesterday": "Dünən",
+    "viewBooking": "Sifarişə bax"
   },
   "profile": {
     "notifications": "Bildirişlər",
@@ -1067,5 +1070,8 @@
     "per_trip": "Reysə görə",
     "per_item": "Ədədə görə",
     "per_kg": "Kiloqrama görə"
+  },
+  "card": {
+    "order": "Sifariş"
   }
 }

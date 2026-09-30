@@ -24,6 +24,7 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/map_picker.dart';
 import '../../widgets/when_picker.dart';
 import '../../widgets/delights/celebrate.dart';
 
@@ -430,12 +431,15 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   if (isCustomer && !terminal && b.status != 'pending' && b.status != 'in_progress' && b.cancellableUntil != null)
                     InfoRow(icon: Ionicons.alarmOutline, label: t.booking.freeCancelUntil, value: fmtDateTime(b.cancellableUntil)),
                   if (b.estimatedHectares != null) InfoRow(icon: Ionicons.resizeOutline, label: t.booking.estSize, value: '${_n(b.estimatedHectares!)} ${t.common.ha}'),
+                  if (b.estimatedHours != null) InfoRow(icon: Ionicons.timeOutline, label: t.book.estHours, value: _n(b.estimatedHours!)),
                   if (b.actualHectares != null) InfoRow(icon: Ionicons.checkmarkOutline, label: t.booking.actualSize, value: '${_n(b.actualHectares!)} ${t.common.ha}'),
                   if ((b.notes ?? '').isNotEmpty) noteBlock(t.booking.notes, b.notes!),
                   if ((b.completionNotes ?? '').isNotEmpty) noteBlock(t.booking.completionNotes, b.completionNotes!),
                   if ((b.cancellationReason ?? '').isNotEmpty) noteBlock(t.booking.reason, b.cancellationReason!, color: AppColors.danger),
                 ]),
               ),
+              // Where the job is: the farm's outline (or its point), else the pin.
+              if (_placeMap(context, b) case final map?) ...[gap, map],
               if (b.listing != null) ...[
                 gap,
                 AppCard(
@@ -973,4 +977,51 @@ class _CancelPanelState extends State<_CancelPanel> with _PanelRunner {
           )),
     ]);
   }
+}
+
+/// A read-only map of where the order happens, or null when there's no place.
+Widget? _placeMap(BuildContext context, Booking b) {
+  final t = context.t;
+  final farm = b.farm;
+  final loc = b.location;
+  final Widget map;
+  final String title;
+  if (farm != null) {
+    title = farm.name;
+    map = farm.boundary != null
+        ? MapPicker(
+            mode: MapMode.polygon,
+            readOnly: true,
+            centerLat: farm.latitude,
+            centerLng: farm.longitude,
+            initialBoundary: farm.boundary!.raw,
+            height: 200,
+          )
+        : MapPicker(
+            mode: MapMode.point,
+            readOnly: true,
+            centerLat: farm.latitude,
+            centerLng: farm.longitude,
+            initialPoint: PointResult(farm.latitude, farm.longitude),
+            height: 200,
+          );
+  } else if (loc?.lat != null && loc?.lng != null) {
+    title = t.book.locationLabel;
+    map = MapPicker(
+      mode: MapMode.point,
+      readOnly: true,
+      centerLat: loc!.lat!,
+      centerLng: loc.lng!,
+      initialPoint: PointResult(loc.lat!, loc.lng!),
+      height: 200,
+    );
+  } else {
+    return null;
+  }
+  return AppCard(
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionHeader(title),
+      map,
+    ]),
+  );
 }

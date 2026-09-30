@@ -12,8 +12,10 @@ import '../../core/query.dart';
 import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
+import '../../data/catalog.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
+import '../../widgets/category_sheet.dart';
 import '../../widgets/ui.dart';
 import '../my_listings/new_listing_screen.dart' show Pill;
 import 'auction_widgets.dart';
@@ -100,6 +102,7 @@ class _AuctionsScreenState extends State<AuctionsScreen> {
   String _shelf = 'live', _sort = 'ending_soon';
   final _search = TextEditingController();
   String _q = '';
+  int? _categoryId;
 
   @override
   void dispose() {
@@ -117,7 +120,14 @@ class _AuctionsScreenState extends State<AuctionsScreen> {
       'price_asc': t.auction.sortPriceAsc,
       'price_desc': t.auction.sortPriceDesc,
     };
-    final params = <String, Object?>{'status': _shelf, 'sort': _sort, 'q': _q.trim().isEmpty ? null : _q.trim(), 'per_page': 20};
+    final params = <String, Object?>{
+      'status': _shelf,
+      'sort': _sort,
+      'q': _q.trim().isEmpty ? null : _q.trim(),
+      // Includes subcategories on the server.
+      'category_id': _categoryId,
+      'per_page': 20,
+    };
     const salesParams = <String, Object?>{'status': 'open', 'per_page': 5};
 
     return Scaffold(
@@ -153,6 +163,28 @@ class _AuctionsScreenState extends State<AuctionsScreen> {
             ]),
             const SizedBox(height: AppSpacing.md),
             _chipRow([
+              // Lots are goods: the category filter offers the goods tree.
+              QueryBuilder<List<Category>>(
+                queryKey: Qk.categories('goods'),
+                fetch: () => CatalogApi.categories('goods'),
+                staleTime: const Duration(minutes: 10),
+                builder: (context, cq) {
+                  final cats = cq.data ?? const <Category>[];
+                  final picked = flattenCategories(cats).where((e) => e.node.id == _categoryId).firstOrNull?.node;
+                  return Pill(
+                    picked != null ? categoryName(picked.name, picked.slug) : t.newListing.category,
+                    small: true,
+                    active: picked != null,
+                    icon: Ionicons.optionsOutline,
+                    onPressed: cats.isEmpty
+                        ? null
+                        : () async {
+                            final r = await showCategorySheet(context, categories: cats, selectedId: _categoryId);
+                            if (r != null && mounted) setState(() => _categoryId = r.id);
+                          },
+                  );
+                },
+              ),
               for (final s in _sorts) Pill(sortLabels[s]!, small: true, active: _sort == s, onPressed: () => setState(() => _sort = s)),
             ]),
           ]),

@@ -274,10 +274,13 @@ Widget _metaChip(IconData icon, String text) => Row(mainAxisSize: MainAxisSize.m
 double listingCardExtent(double width) => width * 3 / 4 + 140;
 
 class ListingGridCard extends StatelessWidget {
-  const ListingGridCard({super.key, required this.listing, required this.onPressed, this.ownerBadges = false});
+  const ListingGridCard({super.key, required this.listing, required this.onPressed, this.ownerBadges = false, this.onOrder});
   final Listing listing;
   final VoidCallback onPressed;
   final bool ownerBadges;
+
+  /// Shows an "Order" pill beside the price that skips the detail page.
+  final VoidCallback? onOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -374,11 +377,19 @@ class ListingGridCard extends StatelessWidget {
               ),
               const Spacer(),
               Row(children: [
-                // The price never truncates; the meta beside it gives way.
-                Text(priceLabel(l, t),
-                    maxLines: 1, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                // The price never truncates; the meta beside it gives way. With
+                // an order pill there's no room for the rating (it's on the page).
+                Expanded(
+                  child: Text(priceLabel(l, t),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                ),
                 const SizedBox(width: 6),
-                if (meta != null) Expanded(child: Align(alignment: Alignment.centerRight, child: meta)),
+                if (onOrder != null)
+                  _OrderPill(label: t.card.order, onPressed: onOrder!)
+                else
+                  ?meta,
               ]),
             ]),
           ),
@@ -387,6 +398,26 @@ class ListingGridCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The compact round "Order" button on a marketplace card (a cart, so the
+/// price keeps its room). Its own tap target: it doesn't open the listing.
+class _OrderPill extends StatelessWidget {
+  const _OrderPill({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onPressed: onPressed,
+        semanticLabel: label,
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+          child: const Icon(Ionicons.cartOutline, size: 16, color: Colors.white),
+        ),
+      );
 }
 
 /// Row card: photo left, text right. [selected] != null = picker mode.

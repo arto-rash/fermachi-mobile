@@ -17,6 +17,7 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import '../my_listings/new_listing_screen.dart' show Pill;
 
 const _radii = [25, 50, 100, 200];
 
@@ -32,6 +33,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   // Default: ALL open requests. "Near me" filters by the home coordinates.
   bool _nearMe = false;
   int _radiusKm = 50;
+  int? _categoryId;
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +41,12 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final user = ref.watch(authProvider).user;
     final homeLat = user?.homeLat, homeLng = user?.homeLng;
     final hasHome = homeLat != null && homeLng != null;
-    final Map<String, Object?> params =
-        _nearMe && hasHome ? {'lat': homeLat, 'lng': homeLng, 'radius_km': _radiusKm, 'per_page': 30} : {'per_page': 30};
+    final Map<String, Object?> params = {
+      if (_nearMe && hasHome) ...{'lat': homeLat, 'lng': homeLng, 'radius_km': _radiusKm},
+      // Requests are filed under a top-level category, matched exactly.
+      'category_id': _categoryId,
+      'per_page': 30,
+    };
 
     final header = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SectionHeader(_nearMe ? t.requests.nearbyRequests : t.requests.allRequests),
@@ -71,6 +77,26 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               ),
             ),
         ]),
+      const SizedBox(height: AppSpacing.sm),
+      QueryBuilder<List<Category>>(
+        queryKey: Qk.categories(),
+        fetch: () => CatalogApi.categories(),
+        staleTime: const Duration(minutes: 10),
+        builder: (context, cq) {
+          final roots = cq.data ?? const <Category>[];
+          if (roots.isEmpty) return const SizedBox.shrink();
+          return SizedBox(
+            height: 34,
+            child: ListView(scrollDirection: Axis.horizontal, children: [
+              Pill(t.common.all, small: true, active: _categoryId == null, onPressed: () => setState(() => _categoryId = null)),
+              for (final c in roots) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Pill(categoryName(c.name, c.slug), small: true, active: _categoryId == c.id, onPressed: () => setState(() => _categoryId = c.id)),
+              ],
+            ]),
+          );
+        },
+      ),
       const SizedBox(height: AppSpacing.md),
     ]);
 

@@ -191,6 +191,10 @@ class _BookListingState extends State<_BookListing> {
   DateTime _when = _defaultWhen();
   final _quantity = TextEditingController(text: '1');
   final _hectares = TextEditingController();
+  final _hours = TextEditingController(text: '4');
+  // Farm or a pin on the map; null until chosen (pin when there are no farms).
+  bool? _usePointPref;
+  PointResult? _point;
   String _delivery = 'pickup';
   final _notes = TextEditingController();
   String? _error;
@@ -201,6 +205,7 @@ class _BookListingState extends State<_BookListing> {
   void dispose() {
     _quantity.dispose();
     _hectares.dispose();
+    _hours.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -231,7 +236,11 @@ class _BookListingState extends State<_BookListing> {
               final isGoods = listing?.type == 'goods';
               final farmId = _farmId ?? farms.firstOrNull?.id;
               final farm = farms.where((f) => f.id == farmId).firstOrNull;
+              // Services and rentals need a place, as does seller delivery: a farm
+              // or a pin on the map.
               final needsFarm = listing != null && (!isGoods || _delivery == 'seller_delivery');
+              final usePoint = _usePointPref ?? farms.isEmpty;
+              final isHourly = !isGoods && listing?.priceUnit == 'per_hour';
               // The farm knows its area: prefill so the estimate uses real hectares.
               if (!_prefilledHa && farm?.sizeHectares != null && _hectares.text.isEmpty) {
                 _prefilledHa = true;
@@ -247,6 +256,9 @@ class _BookListingState extends State<_BookListing> {
                 } else if (listing.priceUnit == 'per_hectare') {
                   final ha = _parse(_hectares.text) ?? 0;
                   estimate = ha > 0 ? p * ha : null;
+                } else if (isHourly) {
+                  final h = int.tryParse(_hours.text) ?? 0;
+                  estimate = h > 0 ? p * h : null;
                 } else {
                   estimate = p;
                 }
@@ -254,11 +266,14 @@ class _BookListingState extends State<_BookListing> {
 
               String? validate() {
                 if (listing == null) return t.book.pickListingFirst;
-                if (isGoods) {
-                  if (!((_parse(_quantity.text) ?? 0) > 0)) return t.book.enterQuantity;
-                  if (_delivery == 'seller_delivery' && farmId == null) return t.book.addFarmFirst;
-                } else if (farmId == null) {
-                  return t.book.addFarmFirst;
+                if (isGoods && !((_parse(_quantity.text) ?? 0) > 0)) return t.book.enterQuantity;
+                if (isHourly) {
+                  final h = int.tryParse(_hours.text) ?? 0;
+                  if (h < 1 || h > 240) return t.book.enterHours;
+                }
+                if (needsFarm) {
+                  if (usePoint && _point == null) return t.book.pickLocationFirst;
+                  if (!usePoint && farmId == null) return t.book.addFarmFirst;
                 }
                 return null;
               }
@@ -268,12 +283,15 @@ class _BookListingState extends State<_BookListing> {
                 try {
                   final b = await BookingApi.create({
                     'listing_id': listing!.id,
-                    // Seller delivery needs a destination: the buyer's farm.
-                    'farm_id': isGoods ? (_delivery == 'seller_delivery' ? farmId : null) : farmId,
+                    // The place: a farm, or a pin (seller delivery needs one too).
+                    'farm_id': needsFarm && !usePoint ? farmId : null,
+                    'location_lat': needsFarm && usePoint ? _point?.lat : null,
+                    'location_lng': needsFarm && usePoint ? _point?.lng : null,
                     'scheduled_for': isGoods ? null : _when.toUtc().toIso8601String(),
                     'quantity': isGoods ? (_parse(_quantity.text) ?? 1) : null,
                     'delivery_method': isGoods ? _delivery : null,
                     'estimated_hectares': !isGoods && _hectares.text.isNotEmpty ? _parse(_hectares.text) : null,
+                    'estimated_hours': isHourly ? int.tryParse(_hours.text) : null,
                     'notes': _notes.text.isEmpty ? null : _notes.text,
                   });
                   queryClient.invalidate(const ['bookings']);
@@ -400,11 +418,42 @@ class _BookListingState extends State<_BookListing> {
                         onChanged: (_) => setState(() {}),
                         hint: hectaresPrefilled ? t.book.farmSizePrefilled : t.book.estimatedSizeHint,
                       ),
+                    if (isHourly)
+                      AppField(
+                        label: t.book.estHours,
+                        placeholder: '4',
+                        keyboardType: TextInputType.number,
+                        controller: _hours,
+                        onChanged: (_) => setState(() {}),
+                      ),
                   ],
                   if (needsFarm)
                     Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      SectionHeader(t.book.whichFarm),
-                      _farmList(context, farms, farmId, (id) => setState(() => _farmId = id)),
+                      SectionHeader(t.book.locationLabel),
+                      Row(children: [
+                        _LocChip(active: !usePoint, icon: Ionicons.mapOutline, label: t.book.useMyFarm, onPressed: () => setState(() => _usePointPref = false)),
+                        const SizedBox(width: AppSpacing.sm),
+                        _LocChip(active: usePoint, icon: Ionicons.locationOutline, label: t.book.dropPin, onPressed: () => setState(() => _usePointPref = true)),
+                      ]),
+                      const SizedBox(height: AppSpacing.sm),
+                      if (!usePoint)
+                        _farmList(context, farms, farmId, (id) => setState(() => _farmId = id))
+                      else ...[
+                        MutedText(t.map.pickLocationHint),
+                        const SizedBox(height: AppSpacing.sm),
+                        MapPicker(
+                          mode: MapMode.point,
+                          centerLat: farms.firstOrNull?.latitude ?? kDefaultLat,
+                          centerLng: farms.firstOrNull?.longitude ?? kDefaultLng,
+                          initialPoint: _point,
+                          height: 300,
+                          onPoint: (p) => setState(() => _point = p),
+                        ),
+                        if (_point != null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          MutedText('${t.map.locationSelected}: ${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
+                        ],
+                      ],
                     ]),
                 ]);
               } else if (listing != null) {
@@ -416,12 +465,15 @@ class _BookListingState extends State<_BookListing> {
                       if (isGoods) ...[
                         SummaryRow(icon: Ionicons.cube, label: t.book.quantity, value: '${_quantity.text}${listing.unit != null ? ' ${listing.unit}' : ''}'),
                         SummaryRow(icon: Ionicons.car, label: t.booking.delivery, value: _delivery == 'pickup' ? t.booking.deliveryPickup : t.booking.deliverySeller),
-                        if (_delivery == 'seller_delivery' && farm != null) SummaryRow(icon: Ionicons.map, label: t.book.farm, value: farm.name),
+                        if (_delivery == 'seller_delivery' && !usePoint && farm != null) SummaryRow(icon: Ionicons.map, label: t.book.farm, value: farm.name),
+                        if (_delivery == 'seller_delivery' && usePoint && _point != null) SummaryRow(icon: Ionicons.location, label: t.book.locationLabel, value: '${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
                       ] else ...[
-                        if (farm != null) SummaryRow(icon: Ionicons.map, label: t.book.farm, value: farm.name),
+                        if (!usePoint && farm != null) SummaryRow(icon: Ionicons.map, label: t.book.farm, value: farm.name),
+                        if (usePoint && _point != null) SummaryRow(icon: Ionicons.location, label: t.book.locationLabel, value: '${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
                         SummaryRow(icon: Ionicons.calendar, label: t.book.when, value: fmtWhenSummary(_when)),
                         if (listing.priceUnit == 'per_hectare' && _hectares.text.isNotEmpty)
                           SummaryRow(icon: Ionicons.resize, label: t.book.estimatedSize, value: '${_hectares.text} ${t.common.ha}'),
+                        if (isHourly) SummaryRow(icon: Ionicons.time, label: t.book.estHours, value: _hours.text),
                       ],
                     ]),
                   ),
@@ -619,31 +671,8 @@ class _PostRequestState extends State<_PostRequest> {
             submit();
           }
 
-          Widget locChip(bool point, IconData icon, String label) {
-            final active = _usePoint == point;
-            return Expanded(
-              child: Pressable(
-                onPressed: () => setState(() => _usePoint = point),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: active ? AppColors.primary : AppColors.card,
-                    border: Border.all(color: active ? AppColors.primary : AppColors.border),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(icon, size: 15, color: active ? Colors.white : AppColors.muted),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(label,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
-                    ),
-                  ]),
-                ),
-              ),
-            );
-          }
+          Widget locChip(bool point, IconData icon, String label) =>
+              _LocChip(active: _usePoint == point, icon: icon, label: label, onPressed: () => setState(() => _usePoint = point));
 
           final Widget pane;
           if (_step == 1) {
@@ -759,4 +788,37 @@ class _PostRequestState extends State<_PostRequest> {
       ),
     );
   }
+}
+
+/// Farm-or-pin toggle chip, shared by both booking flows.
+class _LocChip extends StatelessWidget {
+  const _LocChip({required this.active, required this.icon, required this.label, required this.onPressed});
+  final bool active;
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Pressable(
+          onPressed: onPressed,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            decoration: BoxDecoration(
+              color: active ? AppColors.primary : AppColors.card,
+              border: Border.all(color: active ? AppColors.primary : AppColors.border),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 15, color: active ? Colors.white : AppColors.muted),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
+              ),
+            ]),
+          ),
+        ),
+      );
 }

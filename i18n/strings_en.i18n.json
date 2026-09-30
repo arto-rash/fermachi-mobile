@@ -520,7 +520,9 @@
     "dropPin": "Pick on map",
     "pickLocationFirst": "Pick a location first.",
     "requestPosted": "Request posted",
-    "couldNotPostRequest": "Could not post the request."
+    "couldNotPostRequest": "Could not post the request.",
+    "estHours": "Estimated hours",
+    "enterHours": "Enter the hours (1–240)."
   },
   "requests": {
     "title": "Nearby requests",
@@ -733,7 +735,8 @@
     "conversation": "Conversation",
     "messagePlaceholder": "Message…",
     "today": "Today",
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "viewBooking": "View order"
   },
   "profile": {
     "notifications": "Notifications",
@@ -1067,5 +1070,8 @@
     "per_trip": "Per trip",
     "per_item": "Per item",
     "per_kg": "Per kg"
+  },
+  "card": {
+    "order": "Order"
   }
 }

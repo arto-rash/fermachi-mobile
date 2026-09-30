@@ -37,11 +37,14 @@ String _digits(String v) => v.replaceAll(RegExp(r'[^0-9]'), '');
 
 /// A selectable pill (active = solid primary).
 class Pill extends StatelessWidget {
-  const Pill(this.label, {super.key, required this.active, required this.onPressed, this.small = false});
+  const Pill(this.label, {super.key, required this.active, required this.onPressed, this.small = false, this.icon});
   final String label;
   final bool active;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool small;
+
+  /// Optional leading icon (e.g. a filter pill).
+  final IconData? icon;
   @override
   Widget build(BuildContext context) => Pressable(
         onPressed: onPressed,
@@ -52,8 +55,14 @@ class Pill extends StatelessWidget {
             border: Border.all(color: active ? AppColors.primary : AppColors.border),
             borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
-          child: Text(label,
-              style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: small ? AppFont.xs : AppFont.sm)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (icon != null) ...[
+              Icon(icon, size: small ? 13 : 15, color: active ? Colors.white : AppColors.muted),
+              const SizedBox(width: 5),
+            ],
+            Text(label,
+                style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: small ? AppFont.xs : AppFont.sm)),
+          ]),
         ),
       );
 }

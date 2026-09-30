@@ -479,6 +479,8 @@ const Map<String, String> _az = {
   'book.pickLocationFirst': 'Əvvəlcə məkan seçin.',
   'book.requestPosted': 'Sorğu yerləşdirildi',
   'book.couldNotPostRequest': 'Sorğunu yerləşdirmək mümkün olmadı.',
+  'book.estHours': 'Təxmini saat',
+  'book.enterHours': 'Saatı daxil edin (1–240).',
   'requests.title': 'Yaxınlıqdakı sorğular',
   'requests.subtitle': 'Sizə yaxın açıq sorğular. Birini götürün, sonra müştəri ilə qiyməti razılaşdırın.',
   'requests.nearbyRequests': 'Yaxınlıqdakı sorğular',
@@ -684,6 +686,7 @@ const Map<String, String> _az = {
   'messages.messagePlaceholder': 'Mesaj…',
   'messages.today': 'Bu gün',
   'messages.yesterday': 'Dünən',
+  'messages.viewBooking': 'Sifarişə bax',
   'profile.notifications': 'Bildirişlər',
   'profile.myListings': 'Təkliflərim',
   'profile.myFarms': 'Təsərrüfatlarım',
@@ -1001,6 +1004,7 @@ const Map<String, String> _az = {
   'priceUnitOption.per_trip': 'Reysə görə',
   'priceUnitOption.per_item': 'Ədədə görə',
   'priceUnitOption.per_kg': 'Kiloqrama görə',
+  'card.order': 'Sifariş',
 };
 
 const Map<String, String> _en = {
@@ -1479,6 +1483,8 @@ const Map<String, String> _en = {
   'book.pickLocationFirst': 'Pick a location first.',
   'book.requestPosted': 'Request posted',
   'book.couldNotPostRequest': 'Could not post the request.',
+  'book.estHours': 'Estimated hours',
+  'book.enterHours': 'Enter the hours (1–240).',
   'requests.title': 'Nearby requests',
   'requests.subtitle': 'Open requests near you. Claim one, then agree on the price with the customer.',
   'requests.nearbyRequests': 'Nearby requests',
@@ -1684,6 +1690,7 @@ const Map<String, String> _en = {
   'messages.messagePlaceholder': 'Message…',
   'messages.today': 'Today',
   'messages.yesterday': 'Yesterday',
+  'messages.viewBooking': 'View order',
   'profile.notifications': 'Notifications',
   'profile.myListings': 'My offers',
   'profile.myFarms': 'My farms',
@@ -2001,6 +2008,7 @@ const Map<String, String> _en = {
   'priceUnitOption.per_trip': 'Per trip',
   'priceUnitOption.per_item': 'Per item',
   'priceUnitOption.per_kg': 'Per kg',
+  'card.order': 'Order',
 };
 
 const Map<String, String> _ru = {
@@ -2479,6 +2487,8 @@ const Map<String, String> _ru = {
   'book.pickLocationFirst': 'Сначала выберите место.',
   'book.requestPosted': 'Заявка размещена',
   'book.couldNotPostRequest': 'Не удалось разместить заявку.',
+  'book.estHours': 'Примерно часов',
+  'book.enterHours': 'Укажите часы (1–240).',
   'requests.title': 'Заявки рядом',
   'requests.subtitle': 'Открытые заявки рядом с вами. Возьмите одну и согласуйте цену с заказчиком.',
   'requests.nearbyRequests': 'Заявки рядом',
@@ -2684,6 +2694,7 @@ const Map<String, String> _ru = {
   'messages.messagePlaceholder': 'Сообщение…',
   'messages.today': 'Сегодня',
   'messages.yesterday': 'Вчера',
+  'messages.viewBooking': 'Открыть заказ',
   'profile.notifications': 'Уведомления',
   'profile.myListings': 'Мои предложения',
   'profile.myFarms': 'Мои хозяйства',
@@ -3001,6 +3012,7 @@ const Map<String, String> _ru = {
   'priceUnitOption.per_trip': 'За рейс',
   'priceUnitOption.per_item': 'За штуку',
   'priceUnitOption.per_kg': 'За кг',
+  'card.order': 'Заказ',
 };
 
 const Map<AppLocale, Map<String, String>> kStrings = {
@@ -3050,6 +3062,7 @@ class Strings {
   late final WeatherStrings weather = WeatherStrings(table);
   late final AuctionStrings auction = AuctionStrings(table);
   late final PriceUnitOptionStrings priceUnitOption = PriceUnitOptionStrings(table);
+  late final CardStrings card = CardStrings(table);
 
   /// Runtime key lookup for keys built from data (e.g. `listingStatus.$status`).
   String tr(String key, [Map<String, Object?> vars = const {}]) =>
@@ -3687,6 +3700,8 @@ class BookStrings {
   String get pickLocationFirst => _t['book.pickLocationFirst']!;
   String get requestPosted => _t['book.requestPosted']!;
   String get couldNotPostRequest => _t['book.couldNotPostRequest']!;
+  String get estHours => _t['book.estHours']!;
+  String get enterHours => _t['book.enterHours']!;
 }
 
 class RequestsStrings {
@@ -3918,6 +3933,7 @@ class MessagesStrings {
   String get messagePlaceholder => _t['messages.messagePlaceholder']!;
   String get today => _t['messages.today']!;
   String get yesterday => _t['messages.yesterday']!;
+  String get viewBooking => _t['messages.viewBooking']!;
 }
 
 class ProfileStrings {
@@ -4323,5 +4339,12 @@ class PriceUnitOptionStrings {
   String get per_trip => _t['priceUnitOption.per_trip']!;
   String get per_item => _t['priceUnitOption.per_item']!;
   String get per_kg => _t['priceUnitOption.per_kg']!;
+}
+
+class CardStrings {
+  CardStrings(this._t);
+  final Map<String, String> _t;
+
+  String get order => _t['card.order']!;
 }
 

@@ -254,7 +254,9 @@ abstract final class RequestApi {
 
 // ---------------------------------------------------------------- Provider listings
 abstract final class ProviderApi {
-  static Future<List<Listing>> list() => call(() async => _list(await http.get('/provider/listings'), Listing.fromJson));
+  /// One page of the member's own listings, newest first.
+  static Future<ApiPage<Listing>> list([int page = 1]) => call(() async => ApiPage.parse(
+      (await http.get('/provider/listings', queryParameters: {'page': page, 'per_page': 20})).data, Listing.fromJson));
 
   static Future<Listing> get(int id) => call(() async => _data(await http.get('/provider/listings/$id'), Listing.fromJson));
 
