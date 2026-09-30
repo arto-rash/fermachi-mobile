@@ -255,9 +255,14 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
             style: const TextStyle(fontSize: AppFont.base),
             decoration: fieldDecoration(
               hint: t.discover.searchPlaceholder,
+              // Aligned so the pill keeps its own height instead of stretching
+              // to the field's.
               suffix: Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: TourTarget(
+                padding: const EdgeInsets.all(6),
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: TourTarget(
                   id: 'home.nearMe',
                   child: _NearMeToggle(
                     label: _locating ? t.discover.locating : t.discover.nearMe,
@@ -265,6 +270,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                     busy: _locating,
                     onPressed: _toggleNearMe,
                   ),
+                ),
                 ),
               ),
             ),
@@ -478,7 +484,7 @@ class _Chip extends StatelessWidget {
 
 
 /// The near-me toggle inside the search field. Deliberately quiet: off it is
-/// just muted text with a pin; on it gets a faint green fill and border, not a
+/// just muted text with a pin; on it is a soft green pill with a filled pin, not a
 /// solid chip (a solid one read as a second selected shelf).
 class _NearMeToggle extends StatelessWidget {
   const _NearMeToggle({required this.label, required this.active, required this.busy, required this.onPressed});
@@ -492,16 +498,15 @@ class _NearMeToggle extends StatelessWidget {
       onPressed: busy ? null : onPressed,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? AppColors.primary.withValues(alpha: 0.1) : Colors.transparent,
-          border: Border.all(color: active ? AppColors.primary.withValues(alpha: 0.25) : Colors.transparent),
-          borderRadius: BorderRadius.circular(8),
+          color: active ? AppColors.primarySoft : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           busy
               ? SizedBox(width: 14, height: 14, child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero))
-              : Icon(Ionicons.locationOutline, size: 14, color: fg),
+              : Icon(active ? Ionicons.location : Ionicons.locationOutline, size: 14, color: fg),
           const SizedBox(width: 5),
           Text(label, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: fg)),
         ]),

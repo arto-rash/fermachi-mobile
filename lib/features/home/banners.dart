@@ -225,17 +225,29 @@ class _BannerCarouselState extends State<BannerCarousel> {
           return LayoutBuilder(builder: (context, c) {
             final slideW = math.min(c.maxWidth, (_maxHeight * aspect).roundToDouble());
             final height = (slideW / aspect).roundToDouble();
+            final fullW = c.maxWidth + AppSpacing.lg * 2;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.lg),
               child: Column(children: [
+                // The pager bleeds past the page gutter to the screen edges, and
+                // each slide keeps its gutter as padding: at rest nothing moves,
+                // mid-swipe the cards have a gap and slide off the screen edge
+                // instead of being sliced at the gutter.
                 SizedBox(
-                  width: slideW,
+                  width: c.maxWidth,
                   height: height,
-                  child: PageView.builder(
-                    controller: _pc,
-                    itemCount: banners.length,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    itemBuilder: (_, i) => _Slide(banner: banners[i], w: slideW, h: height, onTap: () => _open(banners[i])),
+                  child: OverflowBox(
+                    maxWidth: fullW,
+                    minWidth: fullW,
+                    child: PageView.builder(
+                      controller: _pc,
+                      itemCount: banners.length,
+                      onPageChanged: (i) => setState(() => _index = i),
+                      itemBuilder: (_, i) => Padding(
+                        padding: EdgeInsets.symmetric(horizontal: (fullW - slideW) / 2),
+                        child: _Slide(banner: banners[i], w: slideW, h: height, onTap: () => _open(banners[i])),
+                      ),
+                    ),
                   ),
                 ),
                 if (banners.length > 1)

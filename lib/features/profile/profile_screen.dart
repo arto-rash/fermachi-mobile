@@ -47,6 +47,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _sellerName = TextEditingController();
   final _sellerVoen = TextEditingController();
   ({String name, String voen}) _sellerOrig = (name: '', voen: '');
+  List<int>? _sellerCategoryIds;
   bool _sellerBusy = false, _sellerSaved = false;
   String? _sellerError;
 
@@ -75,6 +76,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _sellerName.text = name;
         _sellerVoen.text = voen;
         _sellerOrig = (name: name, voen: voen);
+        _sellerCategoryIds = [for (final c in fresh.sellerProfile?.categories ?? const []) c.id];
       });
     } catch (_) {}
   }
@@ -113,7 +115,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _sellerError = null;
     });
     try {
-      await SellerApi.upsert({'business_name': _sellerName.text.trim(), 'voen': _sellerVoen.text.trim().isEmpty ? null : _sellerVoen.text.trim()});
+      await SellerApi.upsert({
+        'business_name': _sellerName.text.trim(),
+        'voen': _sellerVoen.text.trim().isEmpty ? null : _sellerVoen.text.trim(),
+        // Product types are edited on web: send them back unchanged (or not at
+        // all when unknown), so saving here never clears them.
+        'category_ids': ?_sellerCategoryIds,
+      });
       setState(() {
         _sellerOrig = (name: _sellerName.text.trim(), voen: _sellerVoen.text.trim());
         _sellerSaved = true;
