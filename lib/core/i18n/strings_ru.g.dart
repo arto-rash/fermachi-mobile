@@ -1,0 +1,2524 @@
+///
+/// Generated file. Do not edit.
+///
+// coverage:ignore-file
+// ignore_for_file: type=lint, unused_import
+// dart format off
+
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+import 'package:slang/generated.dart';
+import 'strings.g.dart';
+
+// Path: <root>
+class TranslationsRu extends Translations with BaseTranslations<SlangLocale, Translations> {
+	/// You can call this constructor and build your own translation instance of this locale.
+	/// Constructing via the enum [SlangLocale.build] is preferred.
+	TranslationsRu({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<SlangLocale, Translations>? meta})
+		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
+		  _meta = meta ?? TranslationMetadata(
+		    locale: SlangLocale.ru,
+		    overrides: overrides ?? {},
+		    cardinalResolver: cardinalResolver,
+		    ordinalResolver: ordinalResolver,
+		  ),
+		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
+		_meta.setFlatMapFunction(_flatMapFunction);
+	}
+
+	/// Metadata for the translations of <ru>.
+	final TranslationMetadata<SlangLocale, Translations> _meta;
+	@override TranslationMetadata<SlangLocale, Translations> get $meta => _meta;
+
+	/// Access flat map
+	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
+
+	late final TranslationsRu _root = this; // ignore: unused_field
+
+	@override 
+	TranslationsRu $copyWith({TranslationMetadata<SlangLocale, Translations>? meta}) => TranslationsRu(meta: meta ?? this.$meta);
+
+	// Translations
+	@override late final _Translations$onboarding$ru onboarding = _Translations$onboarding$ru._(_root);
+	@override late final _Translations$tour$ru tour = _Translations$tour$ru._(_root);
+	@override late final _Translations$listingModeration$ru listingModeration = _Translations$listingModeration$ru._(_root);
+	@override late final _Translations$admin$ru admin = _Translations$admin$ru._(_root);
+	@override late final _Translations$support$ru support = _Translations$support$ru._(_root);
+	@override late final _Translations$common$ru common = _Translations$common$ru._(_root);
+	@override late final _Translations$brand$ru brand = _Translations$brand$ru._(_root);
+	@override late final _Translations$legal$ru legal = _Translations$legal$ru._(_root);
+	@override late final _Translations$map$ru map = _Translations$map$ru._(_root);
+	@override late final _Translations$auth$ru auth = _Translations$auth$ru._(_root);
+	@override late final _Translations$tabs$ru tabs = _Translations$tabs$ru._(_root);
+	@override late final _Translations$home$ru home = _Translations$home$ru._(_root);
+	@override late final _Translations$discover$ru discover = _Translations$discover$ru._(_root);
+	@override late final _Translations$bookings$ru bookings = _Translations$bookings$ru._(_root);
+	@override late final _Translations$listing$ru listing = _Translations$listing$ru._(_root);
+	@override late final _Translations$myListings$ru myListings = _Translations$myListings$ru._(_root);
+	@override late final _Translations$premium$ru premium = _Translations$premium$ru._(_root);
+	@override late final _Translations$attribute$ru attribute = _Translations$attribute$ru._(_root);
+	@override late final _Translations$external$ru external = _Translations$external$ru._(_root);
+	@override late final _Translations$listingStatus$ru listingStatus = _Translations$listingStatus$ru._(_root);
+	@override late final _Translations$newListing$ru newListing = _Translations$newListing$ru._(_root);
+	@override late final _Translations$imagePicker$ru imagePicker = _Translations$imagePicker$ru._(_root);
+	@override late final _Translations$video$ru video = _Translations$video$ru._(_root);
+	@override late final _Translations$book$ru book = _Translations$book$ru._(_root);
+	@override late final _Translations$requests$ru requests = _Translations$requests$ru._(_root);
+	@override late final _Translations$booking$ru booking = _Translations$booking$ru._(_root);
+	@override late final _Translations$farms$ru farms = _Translations$farms$ru._(_root);
+	@override late final _Translations$messages$ru messages = _Translations$messages$ru._(_root);
+	@override late final _Translations$profile$ru profile = _Translations$profile$ru._(_root);
+	@override late final _Translations$notifications$ru notifications = _Translations$notifications$ru._(_root);
+	@override late final _Translations$nav$ru nav = _Translations$nav$ru._(_root);
+	@override late final _Translations$ai$ru ai = _Translations$ai$ru._(_root);
+	@override late final _Translations$equipment$ru equipment = _Translations$equipment$ru._(_root);
+	@override late final _Translations$weather$ru weather = _Translations$weather$ru._(_root);
+	@override late final _Translations$auction$ru auction = _Translations$auction$ru._(_root);
+	@override late final _Translations$priceUnitOption$ru priceUnitOption = _Translations$priceUnitOption$ru._(_root);
+	@override late final _Translations$card$ru card = _Translations$card$ru._(_root);
+	@override late final _Translations$news$ru news = _Translations$news$ru._(_root);
+}
+
+// Path: onboarding
+class _Translations$onboarding$ru extends Translations$onboarding$az {
+	_Translations$onboarding$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get skip => 'Пропустить';
+	@override String get next => 'Далее';
+	@override String get getStarted => 'Начать';
+	@override String get s1Title => 'Один аккаунт – весь маркетплейс';
+	@override String get s1Body => 'Находите технику, услуги и товары в одном месте – и продавайте сами.';
+	@override String get s2Title => 'Арендуйте технику, заказывайте услуги';
+	@override String get s2Body => 'Тракторы, дроны, агрономия и рабочие от проверенных поставщиков рядом.';
+	@override String get s3Title => 'Договоритесь, работайте, платите безопасно';
+	@override String get s3Body => 'Согласуйте цену вместе и оплатите в приложении по завершении. Прозрачный сервисный сбор.';
+	@override String get s4Title => 'Помощник FermachiAI';
+	@override String get s4Body => 'Спросите о вашей ферме и получите совет – на вашем языке.';
+}
+
+// Path: tour
+class _Translations$tour$ru extends Translations$tour$az {
+	_Translations$tour$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get welcomeTitle => 'Давайте начнём';
+	@override String get welcomeBody => 'Пройдёмся по главным разделам приложения. Нажмите «Пропустить», чтобы остановить.';
+	@override String get aiTitle => 'Помощник FermachiAI';
+	@override String get aiBody => 'Спросите о вашей ферме и получите мгновенный ответ.';
+	@override String get weatherTitle => 'Погода и советы';
+	@override String get weatherBody => 'Прогноз для вашего места и советы для полевых работ.';
+	@override String get auctionsTitle => 'Аукционы';
+	@override String get auctionsBody => 'Смотрите живые лоты и делайте ставки.';
+	@override String get searchTitle => 'Поиск';
+	@override String get searchBody => 'Ищите технику, услуги или товары по названию.';
+	@override String get nearMeTitle => 'Рядом';
+	@override String get nearMeBody => 'Включите, чтобы сначала видеть ближайшие объявления.';
+	@override String get shelvesTitle => 'Разделы';
+	@override String get shelvesBody => 'Переключайтесь между техникой, услугами и товарами.';
+	@override String get cardTitle => 'Объявления';
+	@override String get cardBody => 'Нажмите на объявление: детали, цена и заказ.';
+	@override String get messagesTitle => 'Сообщения';
+	@override String get messagesBody => 'Общайтесь с покупателями и продавцами прямо здесь.';
+	@override String get notificationsTitle => 'Уведомления';
+	@override String get notificationsBody => 'Новости по заказам и ставкам появляются здесь.';
+	@override String get whatsappTitle => 'Напишите нам';
+	@override String get whatsappBody => 'Есть вопросы? Пишите нам прямо в WhatsApp.';
+	@override String get createTitle => 'Кнопка «+»';
+	@override String get createBody => 'Открывает меню всех действий.';
+	@override String get servicesCreateTitle => 'Заказ, заявка, объявление';
+	@override String get servicesCreateBody => 'Закажите технику, разместите заявку на работу или своё объявление.';
+	@override String get servicesMoreTitle => 'Другие сервисы';
+	@override String get servicesMoreBody => 'Аукционы, погода, FermachiAI, ваши поля, техника и поддержка.';
+	@override String get listingsTitle => 'Мои объявления';
+	@override String get listingsBody => 'Здесь ваши объявления. Новое добавляется этой кнопкой.';
+	@override String get requestsTitle => 'Заявки рядом';
+	@override String get requestsBody => 'Смотрите открытые работы рядом и берите их.';
+	@override String get ordersTitle => 'Ваши заказы';
+	@override String get ordersBody => 'Все ваши заказы здесь. Фильтруйте по статусу.';
+	@override String get languageTitle => 'Язык';
+	@override String get languageBody => 'Меняйте язык приложения в любое время: азербайджанский, английский, русский.';
+	@override String get profileLinksTitle => 'Ваш аккаунт';
+	@override String get profileLinksBody => 'Поля, техника, платежи и настройки уведомлений.';
+	@override String get supportTitle => 'Поддержка';
+	@override String get supportBody => 'Пишите нам с любым вопросом. Здесь же можно повторить этот тур.';
+	@override String get doneTitle => 'Готово';
+	@override String get doneBody => 'Это всё. Повторить тур можно в любое время из Профиля.';
+	@override String get welcomeStart => 'Начнём';
+	@override String get next => 'Далее';
+	@override String get skip => 'Пропустить';
+	@override String get done => 'Завершить';
+	@override String get replay => 'Повторить тур по приложению';
+	@override String get demoReplay => 'Посмотреть первый запуск';
+	@override String get demoSeeSignup => 'Посмотреть регистрацию';
+	@override String get demoSignupTitle => 'Регистрация';
+	@override String get demoSignupNote => 'Так регистрируется новый пользователь. Только просмотр.';
+	@override String get demoClose => 'Закрыть';
+	@override String get newsTitle => 'Аграрные новости';
+	@override String get newsBody => 'Новости министерства и отрасли, обновляются каждый день.';
+}
+
+// Path: listingModeration
+class _Translations$listingModeration$ru extends Translations$listingModeration$az {
+	_Translations$listingModeration$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get pending => 'На проверке';
+	@override String get approved => 'Одобрено';
+	@override String get rejected => 'Отклонено';
+}
+
+// Path: admin
+class _Translations$admin$ru extends Translations$admin$az {
+	_Translations$admin$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Админ';
+	@override String get panel => 'Панель админа';
+	@override String get moderation => 'Подтверждения';
+	@override String get pendingListings => 'Объявления на проверке';
+	@override String pendingCount({required Object count}) => '${count} ожидает проверки';
+	@override String get overview => 'Обзор';
+	@override String get users => 'Пользователи';
+	@override String get listingsTotal => 'Объявления';
+	@override String get bookings => 'Заказы';
+	@override String get suspended => 'Заблокированные';
+	@override String get revenue => 'Доход';
+	@override String get inEscrow => 'В ожидании';
+	@override String get approve => 'Одобрить';
+	@override String get reject => 'Отклонить';
+	@override String get queueEmptyTitle => 'Всё чисто';
+	@override String get queueEmptyBody => 'Нет объявлений на проверке.';
+	@override String get rejectTitle => 'Отклонить объявление';
+	@override String get rejectReason => 'Причина (необязательно)';
+	@override String get rejectReasonPlaceholder => 'Объясните причину продавцу';
+	@override String byProvider({required Object name}) => 'Продавец: ${name}';
+	@override String get support => 'Поддержка';
+	@override String supportOpenCount({required Object count}) => '${count} открытых';
+	@override String get conversations => 'Переписки пользователей';
+	@override String get conversationsSub => 'Просмотр чатов для безопасности (только чтение)';
+	@override String get conversationsEmpty => 'Переписок пока нет';
+	@override String get supportEmptyTitle => 'Нет обращений';
+	@override String get supportEmptyBody => 'Нет открытых обращений.';
+	@override String get supportThreadTitle => 'Поддержка';
+	@override String get resolve => 'Закрыть';
+	@override String get supportResolvedNote => 'Обращение закрыто.';
+	@override String get ratingLabel => 'Оценка пользователя';
+	@override String get filterPending => 'На проверке';
+	@override String get filterApproved => 'Одобренные';
+	@override String get filterRejected => 'Отклонённые';
+	@override String get details => 'Детали';
+	@override String get seller => 'Продавец';
+	@override String get photos => 'Фото';
+	@override String get photosHint => 'Нажмите на фото, чтобы удалить';
+	@override String get removed => 'Будет удалено';
+	@override String get message => 'Сообщение (необязательно)';
+	@override String get messagePlaceholder => 'Добавьте заметку продавцу';
+	@override String get photosReason => 'Причина удаления фото';
+	@override String get photosReasonPlaceholder => 'Почему вы удаляете эти фото? Продавец это увидит.';
+	@override String get needPhotosReason => 'Укажите причину удаления фото.';
+	@override String get needRejectMessage => 'Напишите причину отклонения. Продавец увидит её как уведомление.';
+}
+
+// Path: support
+class _Translations$support$ru extends Translations$support$az {
+	_Translations$support$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Поддержка';
+	@override String get inputPlaceholder => 'Напишите сообщение…';
+	@override String get emptyHint => 'Задайте вопрос, и наша команда ответит.';
+	@override String get faqTab => 'Вопросы';
+	@override String get chatTab => 'Живой чат';
+	@override String get contactTitle => 'Связаться с нами';
+	@override String get askUs => 'Не нашли ответ? Напишите нам';
+	@override String get askUsHint => 'Наша команда отвечает в живом чате';
+	@override String get rateTitle => 'Эта сессия поддержки закрыта';
+	@override String get rateSubtitle => 'Оцените сессию и при желании оставьте отзыв.';
+	@override String get rateFeedbackPlaceholder => 'Ваш отзыв (необязательно)';
+	@override String get rateSubmit => 'Отправить';
+	@override String get rateLater => 'Позже';
+	@override String get rateThanks => 'Спасибо! Ваша оценка учтена.';
+	@override String get resolvedBanner => 'Эта сессия поддержки закрыта.';
+	@override String get faq1q => 'Как оформить заказ?';
+	@override String get faq1a => 'Нажмите \'+\' на главной и выберите \'Оформить заказ\'. Выберите объявление, укажите хозяйство и время, подтвердите. Три шага.';
+	@override String get faq2q => 'Как работает оплата?';
+	@override String get faq2a => 'После согласования цены оплата списывается, но хранится в защите. Продавец получает её только когда обе стороны подтвердят работу. Если работа сорвалась, деньги возвращаются.';
+	@override String get faq3q => 'Какая комиссия?';
+	@override String get faq3a => 'Покупатель не платит комиссию. С продавца удерживается 20% с завершённой продажи. Регистрация, объявления, заявки и переписка бесплатны.';
+	@override String get faq4q => 'Как разместить объявление?';
+	@override String get faq4a => 'Через кнопку \'+\' выберите \'Разместить объявление\'. Укажите тип, добавьте фото и название, задайте цену, подтвердите. Публикуется после проверки.';
+	@override String get faq5q => 'Что такое открытая заявка?';
+	@override String get faq5a => 'Если не хотите выбирать объявление, опишите работу: что, где, когда. Поставщики с подходящей техникой получат уведомление и пришлют предложения.';
+	@override String get faq6q => 'Кто определяет цену?';
+	@override String get faq6a => 'Вы сами, вместе. Продавец предлагает, вы принимаете или называете свою. Работа не начнётся, пока не договоритесь.';
+}
+
+// Path: common
+class _Translations$common$ru extends Translations$common$az {
+	_Translations$common$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'Все';
+	@override String get tryAgain => 'Повторить';
+	@override String get somethingWentWrong => 'Что-то пошло не так';
+	@override String get cancel => 'Отмена';
+	@override String get delete => 'Удалить';
+	@override String get save => 'Сохранить';
+	@override String get seeAll => 'Смотреть все';
+	@override String get back => 'Назад';
+	@override String get kContinue => 'Продолжить';
+	@override String get optional => '(необязательно)';
+	@override String get required => 'Обязательно';
+	@override String get error => 'Ошибка';
+	@override String get failed => 'Не удалось';
+	@override String get notFound => 'Не найдено';
+	@override String get km => 'км';
+	@override String get ha => 'га';
+	@override String get location => 'Местоположение';
+	@override String get ok => 'ОК';
+	@override String get share => 'Поделиться';
+	@override String get showPassword => 'Показать пароль';
+	@override String get hidePassword => 'Скрыть пароль';
+	@override String get close => 'Закрыть';
+	@override String get remove => 'Убрать';
+	@override String stars({required Object n}) => 'Оценка: ${n}';
+}
+
+// Path: brand
+class _Translations$brand$ru extends Translations$brand$az {
+	_Translations$brand$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get tagline => 'Аграрный маркетплейс';
+}
+
+// Path: legal
+class _Translations$legal$ru extends Translations$legal$az {
+	_Translations$legal$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get privacy => 'Политика конфиденциальности';
+	@override String get terms => 'Условия использования';
+	@override String get agreePrefix => 'Продолжая, вы соглашаетесь с';
+	@override String get agreeAnd => 'и';
+	@override String get agreeSuffix => '.';
+	@override String get acceptPrefix => 'Я принимаю';
+	@override String get acceptSuffix => '.';
+	@override String get mustAccept => 'Примите условия, чтобы продолжить.';
+}
+
+// Path: map
+class _Translations$map$ru extends Translations$map$az {
+	_Translations$map$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get finish => 'Готово';
+	@override String get clear => 'Очистить';
+	@override String get undo => 'Отменить';
+	@override String get tapToDraw => 'Нажимайте, чтобы добавить углы поля';
+	@override String get tapToDrop => 'Нажмите на карту, чтобы выбрать место';
+	@override String get search => 'Поиск места…';
+	@override String get drawYourFarm => 'Обведите ваше поле';
+	@override String get drawHint => 'Нажимайте на углы поля, чтобы обвести границу. Площадь считается автоматически.';
+	@override String get pickLocation => 'Выберите место';
+	@override String get pickLocationHint => 'Нажмите на карту, чтобы указать место заявки.';
+	@override String get boundary => 'Граница';
+	@override String get locationSelected => 'Место выбрано';
+	@override String get noBoundary => 'Граница не обведена';
+}
+
+// Path: auth
+class _Translations$auth$ru extends Translations$auth$az {
+	_Translations$auth$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get intro => 'Найдите технику, услуги и товары по всему Азербайджану – или разместите своё объявление.';
+	@override String get signIn => 'Войти';
+	@override String get password => 'Пароль';
+	@override String get enterCredentials => 'Введите номер и пароль.';
+	@override String get couldNotSignIn => 'Не удалось войти. Проверьте подключение.';
+	@override String get newHere => 'Впервые здесь?';
+	@override String get createAccount => 'Создать аккаунт';
+	@override String get forgotPassword => 'Забыли пароль?';
+	@override String get demoAccounts => 'Демо-аккаунты – пароль «password»';
+	@override String get apiHint => 'API: задайте EXPO_PUBLIC_API_BASE_URL для вашего устройства.';
+	@override String get roleMember => 'Участник';
+	@override String get roleSeller => 'Участник · продавец';
+	@override String get roleBuyer => 'Участник · покупатель';
+	@override String get countryLabel => 'Страна';
+	@override String get sectorsTitle => 'Что вы выращиваете?';
+	@override String get sectorsHint => 'Выберите всё подходящее';
+	@override String get roleTitle => 'Кто вы?';
+	@override String get roleHint => 'Выберите одно или оба';
+	@override String get roleFarmer => 'Фермер';
+	@override String get roleFarmerDesc => 'Работаю на земле, выращиваю урожай';
+	@override String get roleSupplier => 'Поставщик';
+	@override String get roleSupplierDesc => 'Продаю продукцию, удобрения или товары';
+	@override String get rolePickOne => 'Выберите хотя бы одно';
+	@override String get sellerTitle => 'Данные продавца';
+	@override String get sellerHint => 'Чтобы покупатели знали вас';
+	@override String get businessName => 'Имя / название компании';
+	@override String get voen => 'VÖEN';
+	@override String get voenHint => '10 цифр. Нужен до начала продаж, сейчас можно оставить пустым.';
+	@override String get voenNeededToSell => 'Для продажи товаров нужен VÖEN.';
+	@override String get productTypes => 'Что вы продаёте?';
+	@override String get locationTitle => 'Где ваша ферма?';
+	@override String get locationHint => 'Мы вас нашли. Двигайте метку при необходимости.';
+	@override String get locating => 'Определяем местоположение…';
+	@override String farmNameAuto({required Object name}) => 'Ферма ${name}';
+	@override String get roleOperator => 'Оператор';
+	@override String get roleAdmin => 'Админ';
+	@override String get createYourAccount => 'Создайте аккаунт';
+	@override String get registerIntro => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.';
+	@override String get fullName => 'Имя и фамилия';
+	@override String get phone => 'Телефон';
+	@override String get phoneHint => 'Мы отправим код подтверждения на ваш номер.';
+	@override String get phoneCountry => 'Выберите страну';
+	@override String get phoneSearch => 'Поиск страны…';
+	@override String get photoTitle => 'Фото профиля';
+	@override String get photoHint => 'Необязательно. Так вас узнают.';
+	@override String get confirmPassword => 'Подтвердите пароль';
+	@override String get minPassword => 'Не менее 8 символов';
+	@override String get passwordsDontMatch => 'Пароли не совпадают';
+	@override String get couldNotRegister => 'Не удалось зарегистрироваться.';
+	@override String get alreadyHaveAccount => 'Уже есть аккаунт?';
+	@override String get otpTitle => 'Подтвердите номер';
+	@override String otpSentTo({required Object phone}) => 'Мы отправили код на ${phone}.';
+	@override String get otpConfirm => 'Подтвердить';
+	@override String get otpResend => 'Отправить код снова';
+	@override String otpResendIn({required Object seconds}) => 'Новый код через ${seconds} с';
+	@override String get otpInvalid => 'Неверный код.';
+	@override String get otpWrongNumber => 'Изменить номер';
+	@override String get resetTitle => 'Сброс пароля';
+	@override String get resetIntro => 'Введите номер, мы отправим код.';
+	@override String get resetNewPassword => 'Новый пароль';
+	@override String get resetSubmit => 'Обновить пароль';
+	@override String get resetDone => 'Пароль обновлён. Теперь можно войти.';
+	@override String get emailOptional => 'Эл. почта (необязательно)';
+	@override String get emailOptionalHint => 'Для уведомлений. Не обязательно.';
+}
+
+// Path: tabs
+class _Translations$tabs$ru extends Translations$tabs$az {
+	_Translations$tabs$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get home => 'Главная';
+	@override String get discover => 'Рынок';
+	@override String get jobs => 'Мои работы';
+	@override String get orders => 'Мои заказы';
+	@override String get listings => 'Мои объявления';
+	@override String get messages => 'Сообщения';
+	@override String get profile => 'Профиль';
+	@override String get farms => 'Мои хозяйства';
+	@override String get create => 'Создать';
+}
+
+// Path: home
+class _Translations$home$ru extends Translations$home$az {
+	_Translations$home$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get subtitle => 'Ваш аграрный маркетплейс.';
+	@override String get goodMorning => 'Доброе утро';
+	@override String get goodAfternoon => 'Добрый день';
+	@override String get goodEvening => 'Добрый вечер';
+	@override String get there => 'друг';
+	@override String get services => 'Услуги';
+	@override String get rentMachinery => 'Аренда техники';
+	@override String get fieldServices => 'Полевые услуги';
+	@override String get buySupplies => 'Товары и продукция';
+	@override String get sellAndEarn => 'Продавай и зарабатывай';
+	@override String get activeOrders => 'Активные заказы';
+	@override String get ordersHint => 'Посмотрите работу в процессе';
+	@override String get noActiveOrders => 'Пока нет активных заказов';
+	@override String get placeAnOrder => 'Оформить заказ';
+	@override String get postRequest => 'Отправить заявку';
+	@override String get postListing => 'Разместить объявление';
+	@override String get nearbyRequests => 'Заявки рядом';
+	@override String get nearbyRequestsHint => 'Смотрите открытые заявки рядом и берите работу';
+}
+
+// Path: discover
+class _Translations$discover$ru extends Translations$discover$az {
+	_Translations$discover$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get locationUnavailable => 'Не удалось определить место. Проверьте доступ к геолокации.';
+	@override String get searchPlaceholder => 'Поиск техники, услуг и товаров';
+	@override String get equipment => 'Техника';
+	@override String get services => 'Услуги';
+	@override String get supplies => 'Товары';
+	@override String get allCategories => 'Все категории';
+	@override String wholeCategory({required Object name}) => 'Все: ${name}';
+	@override String get nothingFound => 'Ничего не найдено';
+	@override String get tryDifferentSearch => 'Попробуйте другую категорию или запрос.';
+	@override String get nearMe => 'Рядом';
+	@override String get locating => 'Определяем…';
+	@override String get nearMeFailed => 'Не удалось определить место. Разрешите геолокацию в настройках.';
+}
+
+// Path: bookings
+class _Translations$bookings$ru extends Translations$bookings$az {
+	_Translations$bookings$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'Активные';
+	@override String get completed => 'Завершённые';
+	@override String get cancelled => 'Отменённые';
+	@override String get buying => 'Покупаю';
+	@override String get selling => 'Продаю';
+	@override String get nothingHereYet => 'Пока ничего нет';
+	@override String get ordersWillAppear => 'Ваши заказы и бронирования появятся здесь.';
+	@override String get noneForFilter => 'Нет заказов по этому фильтру';
+}
+
+// Path: listing
+class _Translations$listing$ru extends Translations$listing$az {
+	_Translations$listing$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get orderThis => 'Заказать';
+	@override String get requestThis => 'Запросить';
+	@override String get adminBrowseOnly => 'Как администратор вы можете просматривать, но не заказывать.';
+	@override String get price => 'Цена';
+	@override String get details => 'Детали';
+	@override String get type => 'Тип';
+	@override String get category => 'Категория';
+	@override String get available => 'Доступно';
+	@override String get serviceRadius => 'Радиус обслуживания';
+	@override String get city => 'Место';
+	@override String get distance => 'Расстояние';
+	@override String get specs => 'Характеристики';
+	@override String get about => 'Описание';
+	@override String get pendingReviewNote => 'Объявление на проверке и не видно публично до одобрения.';
+	@override String get rejectedTitle => 'Объявление отклонено';
+	@override String get rejectedNoReason => 'Причина не указана.';
+	@override String get provider => 'Поставщик';
+	@override String get priceOnRequest => 'Цена по запросу';
+	@override String get kmAway => 'км';
+	@override String get typeRental => 'Аренда';
+	@override String get typeService => 'Услуга';
+	@override String get typeGoods => 'Товары';
+}
+
+// Path: myListings
+class _Translations$myListings$ru extends Translations$myListings$az {
+	_Translations$myListings$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get noListingsYet => 'Объявлений пока нет';
+	@override String get listSomething => 'Разместите технику, услугу или товары, чтобы другие могли найти и заказать их.';
+	@override String get status => 'Статус';
+	@override String get pricing => 'Цены';
+	@override String get deleteListing => 'Удалить объявление';
+	@override String get editListing => 'Редактировать объявление';
+	@override String get deleteListingConfirm => 'Объявление будет удалено с маркетплейса. Продолжить?';
+	@override String get couldNotDelete => 'Не удалось удалить';
+}
+
+// Path: premium
+class _Translations$premium$ru extends Translations$premium$az {
+	_Translations$premium$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get badge => 'Премиум';
+	@override String get make => 'Сделать премиум';
+	@override String get extend => 'Продлить премиум';
+	@override String get subtitle => 'Показывайте объявление вверху';
+	@override String get priceMonthly => '5 ₼ / мес';
+	@override String activeUntil({required Object date}) => 'Премиум активен до ${date}';
+	@override String get confirmTitle => 'Сделать объявление премиум';
+	@override String get confirmBody => '5 ₼ за 30 дней. Объявление будет вверху раздела поиска.';
+	@override String get confirm => 'Оплатить и продвинуть';
+	@override String get success => 'Объявление теперь премиум';
+	@override String get failed => 'Не удалось выполнить';
+}
+
+// Path: attribute
+class _Translations$attribute$ru extends Translations$attribute$az {
+	_Translations$attribute$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get brand => 'Бренд';
+	@override String get pack_size => 'Фасовка';
+	@override String get production_country => 'Страна происхождения';
+	@override String get production_year => 'Год выпуска';
+	@override String get horsepower => 'Мощность';
+	@override String get make => 'Марка';
+	@override String get model => 'Модель';
+	@override String get year => 'Год';
+	@override String get engine_type => 'Двигатель';
+	@override String get mileage => 'Пробег';
+	@override String get kNew => 'Новый';
+	@override String get variety => 'Сорт';
+	@override String get grade => 'Класс';
+	@override String get mkt_code => 'Код MKT';
+	@override String get barcode => 'Штрихкод';
+}
+
+// Path: external
+class _Translations$external$ru extends Translations$external$az {
+	_Translations$external$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get showContact => 'Показать контакты';
+	@override String get contactHint => 'Свяжитесь с продавцом напрямую.';
+	@override String get noContact => 'Контактов этого продавца нет.';
+	@override String get somethingWrong => 'Что-то пошло не так. Попробуйте снова.';
+}
+
+// Path: listingStatus
+class _Translations$listingStatus$ru extends Translations$listingStatus$az {
+	_Translations$listingStatus$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get available => 'Доступно';
+	@override String get busy => 'Занято';
+	@override String get maintenance => 'На обслуживании';
+	@override String get inactive => 'Неактивно';
+	@override String get out_of_stock => 'Нет в наличии';
+}
+
+// Path: newListing
+class _Translations$newListing$ru extends Translations$newListing$az {
+	_Translations$newListing$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get rentalLabel => 'Техника';
+	@override String get rentalHint => 'Сдать технику в аренду';
+	@override String get serviceLabel => 'Услуга';
+	@override String get serviceHint => 'Предложить полевые работы';
+	@override String get goodsLabel => 'Товары';
+	@override String get goodsHint => 'Продать семена, корма…';
+	@override String get whatAreYouListing => 'Что вы размещаете?';
+	@override String get category => 'Категория';
+	@override String get pickCategory => 'Выберите категорию';
+	@override String get categorySearch => 'Поиск категории…';
+	@override String categoryAll({required Object name}) => 'Все: ${name}';
+	@override String get categoryNoMatch => 'Категория не найдена.';
+	@override String get details => 'Детали';
+	@override String get title => 'Заголовок';
+	@override String get titlePlaceholderGoods => 'напр. Семена пшеницы (50 кг)';
+	@override String get titlePlaceholderEquip => 'напр. John Deere 6155M';
+	@override String get photo => 'Фото';
+	@override String get photos => 'Фото';
+	@override String get submittedTitle => 'Отправлено на проверку';
+	@override String get submittedBody => 'Объявление опубликуется после одобрения администратором.';
+	@override String get description => 'Описание';
+	@override String get descriptionPlaceholder => 'Дополнительно…';
+	@override String get priceAzn => 'Цена (AZN)';
+	@override String get price => 'Цена';
+	@override String get pricePlaceholder => 'напр. 40';
+	@override String get unit => 'Единица';
+	@override String get stock => 'Запас';
+	@override String get quantityAvailable => 'Доступное количество';
+	@override String get unitPlaceholder => 'кг, мешок, шт…';
+	@override String get unitOther => 'Другое';
+	@override String get specs => 'Характеристики';
+	@override String get make => 'Марка';
+	@override String get model => 'Модель';
+	@override String get horsepower => 'Мощность (л.с.)';
+	@override String get baseLocation => 'Базовое местоположение';
+	@override String get cityLabel => 'Город / район';
+	@override String get goodsCityLabel => 'Где находится';
+	@override String get cityPick => 'Выберите город';
+	@override String get citySearch => 'Поиск города или района';
+	@override String get cityUseMine => 'Моё местоположение';
+	@override String get cityLocating => 'Определяем...';
+	@override String get cityNoFix => 'Не удалось определить место. Выберите из списка.';
+	@override String get cityNone => 'Ничего не найдено';
+	@override String get cityExact => 'Точное место';
+	@override String get coordinates => 'Координаты';
+	@override String get createListing => 'Создать объявление';
+	@override String get saveChanges => 'Сохранить изменения';
+	@override String get editNavTitle => 'Редактировать объявление';
+	@override String get updatedTitle => 'Объявление обновлено';
+	@override String get updatedBody => 'Изменения отправлены на повторную проверку.';
+}
+
+// Path: imagePicker
+class _Translations$imagePicker$ru extends Translations$imagePicker$az {
+	_Translations$imagePicker$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get addPhoto => 'Добавить фото';
+	@override String get optionalHint => 'Необязательно, но объявления с фото привлекают больше внимания';
+	@override String maxReached({required Object count}) => 'До ${count} фото';
+	@override String photosHint({required Object count}) => 'Добавьте до ${count} фото; первое становится обложкой.';
+	@override String get cover => 'Обложка';
+	@override String get chooseFromLibrary => 'Выбрать из галереи';
+	@override String get takePhoto => 'Сделать фото';
+	@override String get cropTitle => 'Настройте фото';
+	@override String get cropHint => 'Перетащите и увеличьте, чтобы вписать в круг.';
+	@override String get replace => 'Заменить';
+	@override String get remove => 'Удалить';
+	@override String get removePhoto => 'Удалить фото?';
+	@override String get uploadFailed => 'Не удалось загрузить';
+	@override String get permissionNeeded => 'Требуется разрешение';
+	@override String get libraryPermission => 'Разрешите доступ к галерее, чтобы выбрать изображение.';
+	@override String get cameraPermission => 'Разрешите доступ к камере, чтобы сделать фото.';
+}
+
+// Path: video
+class _Translations$video$ru extends Translations$video$az {
+	_Translations$video$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get sectionTitle => 'Видео';
+	@override String get add => 'Добавить видео';
+	@override String get uploading => 'Загрузка...';
+	@override String get attached => 'Видео добавлено';
+	@override String get remove => 'Удалить';
+	@override String get uploadFailed => 'Не удалось загрузить видео';
+	@override String get hint => 'Короткое видео товара, до 50 МБ.';
+}
+
+// Path: book
+class _Translations$book$ru extends Translations$book$az {
+	_Translations$book$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get whatDoYouNeed => 'Что вам нужно?';
+	@override String get noListingsAvailable => 'Сейчас нет доступных объявлений.';
+	@override String get quantity => 'Количество';
+	@override String get quantityPlaceholder => 'напр. 10';
+	@override String get available => 'доступно';
+	@override String get whichFarm => 'Какое хозяйство?';
+	@override String get locationSet => 'Местоположение задано';
+	@override String get noFarmsYet => 'У вас пока нет хозяйств. Добавьте, чтобы запросить это.';
+	@override String get addAFarm => 'Добавить хозяйство';
+	@override String get when => 'Когда?';
+	@override String get date => 'Дата';
+	@override String get time => 'Время';
+	@override String get today => 'Сегодня';
+	@override String get done => 'Готово';
+	@override String get estimatedSize => 'Примерная площадь (гектары)';
+	@override String get estimatedSizePlaceholder => 'напр. 12';
+	@override String get estimatedSizeHint => 'Используется для оценки. Цена согласовывается до начала работы.';
+	@override String get farmSizePrefilled => 'Заполнено по площади вашего хозяйства – измените при необходимости.';
+	@override String get notesForProvider => 'Заметки для поставщика';
+	@override String get notesPlaceholder => 'Что им нужно знать…';
+	@override String get estimatedTotal => 'Примерный итог';
+	@override String get placeOrder => 'Оформить заказ';
+	@override String get sendRequest => 'Отправить заявку';
+	@override String get ordering => 'Заказ';
+	@override String get requesting => 'Запрос';
+	@override String get couldNotPlaceOrder => 'Не удалось оформить заказ.';
+	@override String get pickListingFirst => 'Сначала выберите объявление.';
+	@override String get enterQuantity => 'Укажите количество.';
+	@override String get addFarmFirst => 'Сначала добавьте хозяйство, затем вернитесь к бронированию.';
+	@override String get tomorrow => 'Завтра';
+	@override String inDays({required Object n}) => 'Через ${n} дн.';
+	@override String get nextWeek => 'На следующей неделе';
+	@override String get modeBookListing => 'Заказать объявление';
+	@override String get adminBrowseOnly => 'Как администратор вы можете просматривать, но не заказывать.';
+	@override String get modePostRequest => 'Оставить заявку';
+	@override String get stepDetails => 'Детали';
+	@override String get stepConfirm => 'Проверьте и подтвердите';
+	@override String get whereAndWhen => 'Где и когда?';
+	@override String get farm => 'Хозяйство';
+	@override String get postRequest => 'Оставить заявку';
+	@override String get postRequestHint => 'Выберите категорию и разместите заявку, чтобы поставщики могли откликнуться.';
+	@override String get chooseCategory => 'Выберите категорию';
+	@override String get pickCategoryFirst => 'Сначала выберите категорию.';
+	@override String get locationLabel => 'Местоположение';
+	@override String get useMyFarm => 'Мои хозяйства';
+	@override String get dropPin => 'На карте';
+	@override String get pickLocationFirst => 'Сначала выберите место.';
+	@override String get requestPosted => 'Заявка размещена';
+	@override String get couldNotPostRequest => 'Не удалось разместить заявку.';
+	@override String get estHours => 'Примерно часов';
+	@override String get enterHours => 'Укажите часы (1–240).';
+}
+
+// Path: requests
+class _Translations$requests$ru extends Translations$requests$az {
+	_Translations$requests$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Заявки рядом';
+	@override String get subtitle => 'Открытые заявки рядом с вами. Возьмите одну и согласуйте цену с заказчиком.';
+	@override String get nearbyRequests => 'Заявки рядом';
+	@override String get allRequests => 'Все заявки';
+	@override String get allRequestsHint => 'Все открытые заявки, сначала новые.';
+	@override String get nearMe => 'Рядом';
+	@override String get radius => 'Радиус';
+	@override String get noRequests => 'Нет открытых заявок';
+	@override String get noRequestsHint => 'Поблизости нет открытых заявок. Загляните позже.';
+	@override String get claim => 'Принять';
+	@override String get claimed => 'Принято';
+	@override String get couldNotClaim => 'Не удалось принять заявку.';
+	@override String get needHomeLocation => 'Укажите домашнее местоположение, чтобы видеть заявки рядом.';
+	@override String get open => 'Заявки рядом';
+}
+
+// Path: booking
+class _Translations$booking$ru extends Translations$booking$az {
+	_Translations$booking$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get couldNotLoad => 'Не удалось загрузить бронирование.';
+	@override String get cancelOrder => 'Отменить заказ';
+	@override String get cancelRequest => 'Отменить заявку';
+	@override String get payNow => 'Оплатить';
+	@override String get payIntoEscrow => 'Оплатить безопасно';
+	@override String get inEscrow => 'На удержании';
+	@override String get released => 'Выплачено';
+	@override String get markDone => 'Отметить выполненным';
+	@override String get confirmDone => 'Подтвердить';
+	@override String get confirmDoneCta => 'Подтвердить и выплатить';
+	@override String get confirmDoneBody => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.';
+	@override String get confirmDonePrompt => 'Работа выполнена? Подтвердите, чтобы выплатить.';
+	@override String get awaitingCustomerConfirm => 'Ожидается подтверждение клиента. После него оплата поступит вам.';
+	@override String get nextWaitingAccept => 'Ждём, пока продавец примет заказ.';
+	@override String get nextAgreePrice => 'Согласуйте цену, чтобы продолжить.';
+	@override String get nextFund => 'Оплатите безопасно, чтобы начать. Деньги удерживаются до выполнения.';
+	@override String get nextConfirm => 'Работа выполнена? Подтвердите, чтобы выплатить.';
+	@override String get nextWaitingWork => 'Платёж удержан. Продавец выполняет работу.';
+	@override String get nextReviewRequest => 'Просмотрите заказ, затем примите его или предложите цену.';
+	@override String get nextWaitingPayment => 'Ждём оплату от покупателя.';
+	@override String get nextWaitingCustomerConfirm => 'Ждём подтверждения покупателя. Затем оплата ваша.';
+	@override String get nextDoWork => 'Выполните работу, затем отметьте её выполненной.';
+	@override String get couldNotConfirm => 'Не удалось подтвердить';
+	@override String get escrowNote => 'Ваш платёж надёжно удерживается и переводится исполнителю только после того, как обе стороны подтвердят выполнение.';
+	@override String get escrowHeldTitle => 'Платёж удержан';
+	@override String get escrowHeldBody => 'Деньги удерживаются в эскроу. Подтвердите выполнение, чтобы перевести их исполнителю.';
+	@override String get leaveReview => 'Оставить отзыв';
+	@override String get accept => 'Принять';
+	@override String get decline => 'Отклонить';
+	@override String get startJob => 'Начать работу';
+	@override String get markFulfilled => 'Отметить выполненным';
+	@override String get completeAndInvoice => 'Завершить и выставить счёт';
+	@override String get couldNotStart => 'Не удалось начать';
+	@override String get orderDetails => 'Детали заказа';
+	@override String get jobDetails => 'Детали работы';
+	@override String get category => 'Категория';
+	@override String get quantity => 'Количество';
+	@override String get unitPrice => 'Цена за единицу';
+	@override String get farm => 'Хозяйство';
+	@override String get address => 'Адрес';
+	@override String get scheduled => 'Запланировано';
+	@override String get estSize => 'Примерн. площадь';
+	@override String get actualSize => 'Фактическая площадь';
+	@override String get notes => 'Заметки';
+	@override String get completionNotes => 'Заметки о завершении';
+	@override String get reason => 'Причина';
+	@override String get finalPrice => 'Итоговая цена';
+	@override String get quotedPrice => 'Предложенная цена';
+	@override String get listing => 'Объявление';
+	@override String get provider => 'Поставщик';
+	@override String get customer => 'Покупатель';
+	@override String get message => 'Сообщение';
+	@override String get timeline => 'Хронология';
+	@override String get requested => 'Запрошено';
+	@override String get started => 'Начато';
+	@override String get completed => 'Завершено';
+	@override String get cancelledAt => 'Отменено';
+	@override String get order => 'Заказ';
+	@override String get booking => 'Бронирование';
+	@override String get acceptOrder => 'Принять заказ';
+	@override String get acceptRequest => 'Принять заявку';
+	@override String get setQuoteHint => 'Примите по текущей цене или укажите свою. Другая цена требует согласия покупателя.';
+	@override String get quotedPriceAzn => 'Предложенная цена (AZN)';
+	@override String get couldNotAccept => 'Не удалось принять';
+	@override String get fulfillOrder => 'Выполнить заказ';
+	@override String get finalPriceAzn => 'Итоговая цена (AZN)';
+	@override String get finalPricePlaceholder => 'напр. 480';
+	@override String get quantitySupplied => 'Поставленное количество';
+	@override String get priceAgreement => 'Согласование цены';
+	@override String get agreedPrice => 'Согласованная цена';
+	@override String get priceAgreedOn => 'Цена согласована';
+	@override String get yourProposal => 'Ваше предложение';
+	@override String get theirProposal => 'Предложение другой стороны';
+	@override String get waitingForTheirAgreement => 'Ожидается согласие другой стороны.';
+	@override String get agreeToPrice => 'Согласиться с ценой';
+	@override String get counterOffer => 'Встречное предложение';
+	@override String get proposePrice => 'Предложить цену';
+	@override String get proposePriceTitle => 'Предложение цены';
+	@override String get proposePriceHint => 'Укажите вашу цену за эту работу. После согласия другой стороны цена фиксируется.';
+	@override String get priceAzn => 'Цена (AZN)';
+	@override String get noPriceYet => 'Цена ещё не согласована';
+	@override String get negotiationExplainer => 'Обе стороны должны согласовать цену до начала работы. Если договориться не удалось, заказчик может отменить заказ не позднее чем за 6 часов до начала.';
+	@override String get couldNotPropose => 'Не удалось отправить предложение';
+	@override String get couldNotAgree => 'Не удалось согласиться';
+	@override String get priceLockedHint => 'Цена согласована заранее – счёт будет на эту сумму.';
+	@override String get farmSize => 'Площадь хозяйства';
+	@override String get cancelDeadline => 'Отмена возможна до';
+	@override String get cancelTooLate => 'До начала работы меньше 6 часов – отменить уже нельзя.';
+	@override String get discussInChat => 'Обсудить в чате';
+	@override String get paid => 'Оплачено';
+	@override String get reviewed => 'Отзыв оставлен';
+	@override String get withdraw => 'Отказаться от заказа';
+	@override String get withdrawHint => 'Можно отказаться до начала работы. Открытая заявка снова станет доступна другим поставщикам.';
+	@override String get couldNotWithdraw => 'Не удалось отказаться';
+	@override String get proposedNewTime => 'Предложенное новое время';
+	@override String get changeTimeToo => 'Изменить и время';
+	@override String get startWindowHint => 'Начать работу можно ближе к назначенному времени (максимум за 2 часа).';
+	@override String get expired => 'Срок истёк';
+	@override String get expiredHint => 'Заявка не была принята до назначенного времени. Вы можете разместить новую.';
+	@override String get delivery => 'Доставка';
+	@override String get deliveryPickup => 'Заберу сам';
+	@override String get deliverySeller => 'Доставит продавец';
+	@override String get deliveryPlatform => 'Доставит Fermachi';
+	@override String get comingSoon => 'Скоро';
+	@override String get deliveryFee => 'Стоимость доставки';
+	@override String get deliveryFeeAzn => 'Стоимость доставки (AZN)';
+	@override String get deliveryFreePickup => 'Самовывоз бесплатно';
+	@override String get totalDue => 'Итого к оплате';
+	@override String get lateCancelWarning => 'Период бесплатной отмены прошёл – будет удержан сбор за отмену в размере 15% от согласованной цены.';
+	@override String get freeCancelUntil => 'Бесплатная отмена до';
+	@override String get cancellationFee => 'Сбор за отмену';
+	@override String get payCancellationFee => 'Оплатить сбор за отмену';
+	@override String get commission => 'Комиссия платформы';
+	@override String get youReceive => 'Вы получите';
+	@override String commissionNote({required Object rate}) => 'После комиссии Fermachi ${rate}%';
+	@override String serviceFee({required Object rate}) => 'Сервисный сбор (${rate}%)';
+	@override String get actualHectares => 'Фактические гектары';
+	@override String get markCompleted => 'Отметить завершённым';
+	@override String get couldNotComplete => 'Не удалось завершить';
+	@override String get leaveReviewTitle => 'Оставить отзыв';
+	@override String get comment => 'Комментарий';
+	@override String get commentPlaceholder => 'Как всё прошло?';
+	@override String get submitReview => 'Отправить отзыв';
+	@override String get couldNotSubmitReview => 'Не удалось отправить отзыв';
+	@override String get pay => 'Оплатить';
+	@override String get choosePaymentMethod => 'Выберите способ оплаты.';
+	@override String get paymentComplete => 'Оплата завершена';
+	@override String get paymentRecorded => 'Спасибо! Ваш платёж записан.';
+	@override String get paymentFailed => 'Платёж не прошёл';
+	@override String get completingPayment => 'Завершение оплаты';
+	@override String get completePaymentInBrowser => 'Завершите оплату в браузере и вернитесь сюда.';
+	@override String get iPaidCheckStatus => 'Я оплатил, проверить статус';
+	@override String get paymentDeclined => 'Платёж отклонён. Попробуйте ещё раз.';
+	@override String get paymentStillProcessing => 'Платёж ещё обрабатывается. Проверьте позже.';
+	@override String get methodCash => 'Наличные';
+	@override String get methodCard => 'Карта';
+	@override String get methodMobile => 'Моб. платёж';
+	@override String get methodBank => 'Банк';
+	@override String get declineRequest => 'Отклонить заявку';
+	@override String get cancel => 'Отмена';
+	@override String get declineReasonHint => 'Сообщите покупателю причину отказа.';
+	@override String get cancelHint => 'Бронирование будет освобождено. Вы сможете заказать позже.';
+	@override String get reasonOptional => 'Причина (необязательно)';
+	@override String get reasonPlaceholder => 'Причина…';
+	@override String get actionFailed => 'Действие не выполнено';
+	@override String get waitingForProvider => 'Ожидание поставщика';
+	@override String get accepted => 'Принято';
+	@override String get scheduledStatus => 'Запланировано';
+	@override String get inProgress => 'В работе';
+	@override String get fulfilled => 'Выполнено';
+	@override String get completedStatus => 'Завершено';
+	@override String get cancelledStatus => 'Отменено';
+	@override String get declined => 'Отклонено';
+}
+
+// Path: farms
+class _Translations$farms$ru extends Translations$farms$az {
+	_Translations$farms$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get noFarmsYet => 'Хозяйств пока нет';
+	@override String get addPlots => 'Добавьте свои участки, чтобы запрашивать для них услуги.';
+	@override String get addAFarm => 'Добавить хозяйство';
+	@override String get farmName => 'Название хозяйства';
+	@override String get farmNamePlaceholder => 'напр. участок Şirvan';
+	@override String get stepLocationTitle => 'Название и место';
+	@override String get stepDetailsTitle => 'Детали';
+	@override String get region => 'Регион';
+	@override String get coordinates => 'Координаты';
+	@override String get sizeHectares => 'Площадь (гектары)';
+	@override String get sizePlaceholder => 'напр. 24';
+	@override String get enterSize => 'Укажите площадь в гектарах';
+	@override String get primaryCrop => 'Основная культура';
+	@override String get cropPlaceholder => 'пшеница, хлопок, виноград…';
+	@override String get soilType => 'Тип почвы';
+	@override String get soilTypePlaceholder => 'глинистая, песчаная…';
+	@override String get notes => 'Заметки';
+	@override String get notesPlaceholder => 'Заметки об этом хозяйстве…';
+	@override String get saveFarm => 'Сохранить хозяйство';
+	@override String get saveChanges => 'Сохранить изменения';
+	@override String get editFarm => 'Редактировать хозяйство';
+	@override String get deleteFarm => 'Удалить хозяйство';
+	@override String get deleteFarmConfirm => 'Удалить это хозяйство? Это действие необратимо.';
+	@override String get couldNotDelete => 'Не удалось удалить';
+	@override String get boundary => 'Граница участка';
+	@override String get boundaryHint => 'Обведите участок на карте. Центр и площадь определяются автоматически.';
+	@override String get pointHint => 'Нажмите на карту, чтобы указать расположение хозяйства.';
+	@override String get drawFieldBoundary => 'Обвести границу поля';
+	@override String get pickLocationFirst => 'Сначала выберите место на карте.';
+	@override String get locationUnavailable => 'Местоположение недоступно. Нажмите на карту, чтобы указать его.';
+	@override String get drawnArea => 'Обведённая площадь';
+	@override String get drawBoundaryFirst => 'Сначала обведите границу участка или укажите площадь.';
+}
+
+// Path: messages
+class _Translations$messages$ru extends Translations$messages$az {
+	_Translations$messages$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get noConversations => 'Нет переписок';
+	@override String get chatsOpenUp => 'Чаты открываются после принятия бронирования.';
+	@override String get conversation => 'Переписка';
+	@override String get messagePlaceholder => 'Сообщение…';
+	@override String get today => 'Сегодня';
+	@override String get yesterday => 'Вчера';
+	@override String get viewBooking => 'Открыть заказ';
+}
+
+// Path: profile
+class _Translations$profile$ru extends Translations$profile$az {
+	_Translations$profile$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get notifications => 'Уведомления';
+	@override String get myListings => 'Мои предложения';
+	@override String get myFarms => 'Мои хозяйства';
+	@override String get openWebDashboard => 'Открыть веб-панель';
+	@override String get contact => 'Контакты';
+	@override String get contactSaved => 'Сохранено.';
+	@override String get connection => 'Подключение';
+	@override String get apiEndpoint => 'Адрес API';
+	@override String get language => 'Язык';
+	@override String get signOut => 'Выйти';
+	@override String get signOutConfirm => 'Вы уверены, что хотите выйти?';
+	@override String get version => 'Fermachi · v1.0.0';
+	@override String get billing => 'Платежи';
+	@override String get billingEmpty => 'Пока нет платежей.';
+	@override String get dangerZone => 'Опасная зона';
+	@override String get deleteAccount => 'Удалить аккаунт';
+	@override String get deleteAccountConfirm => 'Ваш аккаунт будет закрыт, а личные данные обезличены. Это необратимо. Продолжить?';
+	@override String get deleteAccountFailed => 'Не удалось удалить аккаунт.';
+	@override String get chargeBooking => 'Оплата заказа';
+	@override String get chargePremium => 'Премиум объявления';
+	@override String get chargeAi => 'Подписка FermachiAI';
+	@override String get chargeCancel => 'Плата за отмену';
+	@override String get chargeOther => 'Платёж';
+	@override String get account => 'Учётная запись';
+	@override String get name => 'Полное имя';
+	@override String get namePlaceholder => 'Ваше имя';
+	@override String get nameRequired => 'Укажите имя.';
+	@override String get region => 'Регион';
+	@override String get regionPlaceholder => 'Город / район';
+	@override String get country => 'Страна';
+	@override String get memberSince => 'С нами с';
+	@override String get roleMember => 'Участник';
+	@override String get roleOperator => 'Оператор';
+	@override String get roleAdmin => 'Админ';
+}
+
+// Path: notifications
+class _Translations$notifications$ru extends Translations$notifications$az {
+	_Translations$notifications$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Уведомления';
+	@override String get markAllRead => 'Отметить все';
+	@override String get noNotifications => 'Нет уведомлений';
+	@override String get allCaughtUp => 'Всё прочитано.';
+	@override String bookingRef({required Object ref}) => 'Бронирование ${ref}';
+	@override String get typeOpenRequestTitle => 'Новая заявка рядом';
+	@override String typeOpenRequestBody({required Object category}) => 'Новая заявка рядом: ${category}. Посмотрите и возьмите работу.';
+	@override String get typeRequestClaimedTitle => 'Вашу заявку приняли';
+	@override String typeRequestClaimedBody({required Object ref}) => 'Поставщик взял вашу заявку ${ref}. Согласуйте цену.';
+	@override String get typeBookingRequestedTitle => 'Новый запрос на заказ';
+	@override String typeBookingRequestedBody({required Object ref}) => '${ref} – у вас новый запрос на заказ.';
+	@override String get typeBookingAcceptedTitle => 'Ваш заказ принят';
+	@override String typeBookingAcceptedBody({required Object ref}) => '${ref} принят.';
+	@override String get typePriceProposedTitle => 'Новое предложение цены';
+	@override String typePriceProposedBody({required Object ref, required Object price, required Object currency}) => 'Предложение по ${ref}: ${price} ${currency}. Согласитесь или предложите свою.';
+	@override String get typePriceAgreedTitle => 'Цена согласована';
+	@override String typePriceAgreedBody({required Object ref, required Object price, required Object currency}) => 'Цена по ${ref}: ${price} ${currency}.';
+	@override String get typeBookingCancelledTitle => 'Заказ отменён';
+	@override String typeBookingCancelledBody({required Object ref}) => '${ref} отменён заказчиком.';
+	@override String get typeBookingCompletedTitle => 'Работа завершена';
+	@override String typeBookingCompletedBody({required Object ref, required Object price, required Object currency}) => '${ref} завершён. К оплате: ${price} ${currency}.';
+	@override String get typeBookingWithdrawnTitle => 'Поставщик отказался';
+	@override String typeBookingWithdrawnBody({required Object ref}) => 'Поставщик отказался от ${ref}.';
+	@override String get typeBookingExpiredTitle => 'Срок заявки истёк';
+	@override String typeBookingExpiredBody({required Object ref}) => '${ref} не был принят вовремя и истёк.';
+	@override String get typeListingSubmittedTitle => 'Объявление на проверке';
+	@override String typeListingSubmittedBody({required Object title}) => '"${title}" ожидает проверки.';
+	@override String get typeListingApprovedTitle => 'Объявление одобрено';
+	@override String typeListingApprovedBody({required Object title}) => '"${title}" теперь опубликовано.';
+	@override String get typeListingRejectedTitle => 'Объявление отклонено';
+	@override String typeListingRejectedBody({required Object title}) => '"${title}" отклонено. Измените и отправьте снова.';
+}
+
+// Path: nav
+class _Translations$nav$ru extends Translations$nav$az {
+	_Translations$nav$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get listing => 'Объявление';
+	@override String get booking => 'Бронирование';
+	@override String get placeAnOrder => 'Оформить заказ';
+	@override String get addFarm => 'Добавить хозяйство';
+	@override String get editFarm => 'Редактировать хозяйство';
+	@override String get newListing => 'Новое объявление';
+	@override String get conversation => 'Переписка';
+	@override String get notifications => 'Уведомления';
+	@override String get requests => 'Заявки рядом';
+	@override String get ai => 'FermachiAI';
+	@override String get aiChat => 'FermachiAI';
+}
+
+// Path: ai
+class _Translations$ai$ru extends Translations$ai$az {
+	_Translations$ai$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FermachiAI';
+	@override String get subtitle => 'AI-помощник для вашего хозяйства';
+	@override String get open => 'Открыть FermachiAI';
+	@override String get newChat => 'Новый чат';
+	@override String get noChats => 'Пока нет чатов';
+	@override String get noChatsHint => 'Начните новый чат, чтобы задать вопросы о хозяйстве.';
+	@override String get untitled => 'Новый чат';
+	@override String get usage => 'Использование';
+	@override String messageCount({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count,
+		one: '${count} сообщение',
+		few: '${count} сообщения',
+		many: '${count} сообщений',
+		other: '${count} сообщения',
+	);
+	@override String get placeholder => 'Спросите FermachiAI…';
+	@override String get send => 'Отправить';
+	@override String get attachImage => 'Прикрепить фото';
+	@override String get thinking => 'Думает…';
+	@override String get delete => 'Удалить чат';
+	@override String get deleteConfirm => 'Удалить этот чат?';
+	@override String get sendFailed => 'Не удалось получить ответ. Попробуйте ещё раз.';
+	@override String get retry => 'Повторить';
+	@override String get disclaimer => 'FermachiAI может ошибаться. Проверяйте важные детали.';
+	@override String get paywallTitle => 'Месячный лимит исчерпан';
+	@override String get paywallBody => '10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.';
+	@override String get subscribeCta => 'Подписка · 5 AZN/мес';
+	@override String get emptyTitle => 'Здравствуйте, я FermachiAI';
+	@override String get emptyIntro => 'Я ваш AI-помощник и знаю о ваших хозяйствах. Спросите меня о посеве, орошении, удобрениях, вредителях и технике.';
+	@override String get examplesTitle => 'Попробуйте один из вопросов';
+	@override String get example1 => 'Какое удобрение лучше для пшеницы в этом сезоне?';
+	@override String get example2 => 'Как бороться с вредителями на помидорах?';
+}
+
+// Path: equipment
+class _Translations$equipment$ru extends Translations$equipment$az {
+	_Translations$equipment$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get navTitle => 'Техника';
+	@override String get navNew => 'Добавить технику';
+	@override String get navEdit => 'Редактировать технику';
+	@override String get myEquipment => 'Моя техника';
+	@override String get title => 'Моя техника';
+	@override String get subtitle => 'Зарегистрируйте технику, чтобы брать заказы';
+	@override String get add => 'Добавить технику';
+	@override String get addFirst => 'Добавить первую технику';
+	@override String get empty => 'Техники пока нет';
+	@override String get emptyHint => 'Добавьте трактор, дрон или другую технику – только владельцы подходящей техники могут взять такой заказ.';
+	@override String get typeLabel => 'Тип техники';
+	@override String get pickType => 'Выберите тип';
+	@override String get typeStepTitle => 'Что за техника?';
+	@override String get detailsStepTitle => 'Данные техники';
+	@override String get typeOther => 'Другое';
+	@override String get otherTypeLabel => 'Название типа';
+	@override String get otherTypePlaceholder => 'напр. Плуг, Грузовик';
+	@override String get nameLabel => 'Название / Модель';
+	@override String get namePlaceholder => 'напр. MTZ Belarus 1221.3';
+	@override String get nameRequired => 'Укажите название';
+	@override String get serialLabel => 'Серийный номер';
+	@override String get serialPlaceholder => 'напр. MTZ-1221-0007';
+	@override String get functionsLabel => 'Функции';
+	@override String get functionsHint => 'Работы, которые может выполнять эта техника';
+	@override String functionsCount({required Object count}) => '${count} функц.';
+	@override String get trackingLabel => 'GPS-отслеживание';
+	@override String get trackingComingSoon => 'Скоро';
+	@override String get trackingNote => 'Живое GPS-отслеживание в разработке. Пока местоположение задаётся вручную.';
+	@override String get notesLabel => 'Заметки';
+	@override String get notesPlaceholder => 'Необязательные заметки';
+	@override String get save => 'Сохранить';
+	@override String get remove => 'Удалить технику';
+	@override String get deleteConfirm => 'Удалить эту технику?';
+	@override String get saveFailed => 'Не удалось сохранить технику';
+	@override String requiresType({required Object type}) => 'Только владельцы «${type}» могут взять этот заказ';
+	@override String addToClaim({required Object type}) => 'Добавить «${type}»';
+}
+
+// Path: weather
+class _Translations$weather$ru extends Translations$weather$az {
+	_Translations$weather$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Погода';
+	@override String forFarm({required Object name}) => 'Для «${name}»';
+	@override String get nearYou => 'Ваш район';
+	@override String feelsLike({required Object t}) => 'Ощущается как ${t}°';
+	@override String wind({required Object kmh}) => 'Ветер ${kmh} км/ч';
+	@override String humidity({required Object pct}) => 'Влажность ${pct}%';
+	@override String rainChance({required Object pct}) => 'Вероятность дождя ${pct}%';
+	@override String nightLow({required Object t}) => 'Ночью ${t}°';
+	@override String get outlook => 'Ближайшие дни';
+	@override String get today => 'Сегодня';
+	@override String get tomorrow => 'Завтра';
+	@override String get noLocation => 'Добавьте хозяйство, и мы покажем прогноз.';
+	@override String get askTitle => 'Погода';
+	@override String get askBlurb => 'Хозяйства пока нет. Использовать местоположение устройства?';
+	@override String get askAction => 'Определить местоположение';
+	@override String get askDenied => 'Доступ к местоположению не разрешён. Можно добавить хозяйство.';
+	@override String get unavailable => 'Прогноз сейчас недоступен.';
+	@override String get attribution => 'Источник: OpenWeather';
+	@override String get conditionClear => 'Ясно';
+	@override String get conditionPartlyCloudy => 'Малооблачно';
+	@override String get conditionCloudy => 'Облачно';
+	@override String get conditionRain => 'Дождь';
+	@override String get conditionStorm => 'Гроза';
+	@override String get conditionSnow => 'Снег';
+	@override String get conditionFog => 'Туман';
+}
+
+// Path: auction
+class _Translations$auction$ru extends Translations$auction$az {
+	_Translations$auction$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Аукцион';
+	@override String get subtitle => 'Лоты техники, урожая и скота';
+	@override String get sales => 'Аукционы';
+	@override String get saleTitle => 'Аукцион';
+	@override String get upcomingSale => 'Ближайший аукцион';
+	@override String get salesEmpty => 'Запланированных аукционов нет.';
+	@override String get saleStartsIn => 'До аукциона';
+	@override String get saleEndsIn => 'До закрытия';
+	@override String saleLots({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} лот',
+		few: '${n} лота',
+		many: '${n} лотов',
+		other: '${n} лота',
+	);
+	@override String get saleLocation => 'Место';
+	@override String get saleInspection => 'Осмотр';
+	@override String get saleCatalogue => 'Каталог';
+	@override String get saleClosed => 'Аукцион завершён';
+	@override String get saleOpen => 'Аукцион идёт';
+	@override String get viewSale => 'Смотреть аукцион';
+	@override String get viewLots => 'Смотреть лоты';
+	@override String lotNumber({required Object n}) => 'Лот ${n}';
+	@override String get inSale => 'В аукционе';
+	@override String get closesInOrder => 'Лоты закрываются по очереди, с интервалом в несколько минут.';
+	@override String get buyNow => 'Купить сразу';
+	@override String get buyNowPrice => 'Цена «купить сразу»';
+	@override String get buyNowHint => 'Заберите сегодня, не дожидаясь аукциона. Предложение снимается после первой ставки.';
+	@override String buyNowConfirm({required Object price}) => 'Купить лот за ${price}? Заказ будет создан сразу.';
+	@override String get bought => 'Куплен сразу';
+	@override String get grade => 'Состояние лота';
+	@override String get gradeReparable => 'На ходу / восстановимый';
+	@override String get gradeParts => 'На запчасти';
+	@override String get gradeScrap => 'Металлолом';
+	@override String get gradeReparableHint => 'Работает или заработает после небольшого ремонта.';
+	@override String get gradePartsHint => 'Не работает, донор для разбора.';
+	@override String get gradeScrapHint => 'Восстановлению не подлежит, продаётся по весу.';
+	@override String get machine => 'Данные техники';
+	@override String get make => 'Марка';
+	@override String get model => 'Модель';
+	@override String get year => 'Год выпуска';
+	@override String get hours => 'Моточасы';
+	@override String get serialNumber => 'Серийный номер';
+	@override String get maintenance => 'История обслуживания';
+	@override String get condition => 'Состояние основных узлов';
+	@override String get conditionHint => 'Лот прошёл независимый осмотр.';
+	@override String get componentEngine => 'Двигатель';
+	@override String get componentTransmission => 'Трансмиссия';
+	@override String get componentHydraulics => 'Гидравлика';
+	@override String get componentUndercarriage => 'Ходовая часть';
+	@override String get componentCabElectrics => 'Кабина и электрика';
+	@override String get componentTyres => 'Шины';
+	@override String get ratingWorks => 'Работает';
+	@override String get ratingRepair => 'Требует ремонта';
+	@override String get ratingBroken => 'Не работает';
+	@override String get ratingUnknown => 'Не проверялось';
+	@override String get simaTitle => 'Подтверждение через SIMA';
+	@override String get simaWhy => 'Подтвердите личность через SIMA, чтобы делать ставки. Для регистрации и просмотра это не нужно.';
+	@override String get simaStart => 'Подтвердить через SIMA';
+	@override String get simaWaiting => 'Подтвердите в приложении SIMA';
+	@override String simaCode({required Object code}) => 'Код подтверждения: ${code}';
+	@override String get simaConfirm => 'Я подтвердил';
+	@override String get simaDone => 'Личность подтверждена';
+	@override String get simaFailed => 'Подтверждение не прошло. Попробуйте ещё раз.';
+	@override String get simaVerified => 'Подтверждён через SIMA';
+	@override String get couldNotBuy => 'Покупка не прошла';
+	@override String get mine => 'Мои аукционы';
+	@override String get lot => 'Лот';
+	@override String get tabLive => 'Идут';
+	@override String get tabScheduled => 'Начнутся';
+	@override String get tabEnded => 'Завершённые';
+	@override String get sortEnding => 'Скоро завершатся';
+	@override String get sortNewest => 'Новые';
+	@override String get sortPriceAsc => 'Сначала дешёвые';
+	@override String get sortPriceDesc => 'Сначала дорогие';
+	@override String get searchPlaceholder => 'Поиск лотов';
+	@override String get nothingFound => 'Лоты не найдены';
+	@override String get tryDifferent => 'Попробуйте другую категорию или запрос.';
+	@override String get currentBid => 'Текущая ставка';
+	@override String get startingPrice => 'Начальная цена';
+	@override String get noBidsYet => 'Ставок пока нет';
+	@override String bids({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} ставка',
+		few: '${n} ставки',
+		many: '${n} ставок',
+		other: '${n} ставки',
+	);
+	@override String bidders({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} участник',
+		few: '${n} участника',
+		many: '${n} участников',
+		other: '${n} участника',
+	);
+	@override String get endsIn => 'Завершится через';
+	@override String get startsIn => 'Начнётся через';
+	@override String get ended => 'Завершён';
+	@override String get extended => 'Время продлено';
+	@override String get dayShort => 'д';
+	@override String get hourShort => 'ч';
+	@override String get minuteShort => 'м';
+	@override String get reserveMet => 'Резервная цена достигнута';
+	@override String get reserveNotMet => 'Резервная цена не достигнута';
+	@override String get reservePrice => 'Резервная цена';
+	@override String get placeBid => 'Сделать ставку';
+	@override String get yourMax => 'Ваш максимум (₼)';
+	@override String get yourMaxHint => 'Система ставит только минимум, нужный для лидерства.';
+	@override String minNext({required Object price}) => 'Минимум: ${price}';
+	@override String get youLead => 'Вы лидируете';
+	@override String get outbid => 'Вашу ставку перебили';
+	@override String get tieLost => 'Такая же сумма поставлена раньше';
+	@override String get raised => 'Ваш максимум повышен';
+	@override String yourMaxIs({required Object price}) => 'Ваш максимум: ${price}';
+	@override String get bidsFinal => 'Ставки окончательны и не отзываются.';
+	@override String bidderAlias({required Object n}) => 'Участник ${n}';
+	@override String get you => 'Вы';
+	@override String get auto => 'авто';
+	@override String get history => 'История ставок';
+	@override String get noHistory => 'Ставок пока нет.';
+	@override String get showAll => 'Показать все';
+	@override String get watch => 'Следить';
+	@override String get watching => 'Отслеживается';
+	@override String get adminBrowseOnly => 'Администратор может смотреть, но не делать ставки.';
+	@override String get sellerCannotBid => 'Нельзя делать ставки на собственный лот.';
+	@override String get seller => 'Продавец';
+	@override String get hammer => 'Итоговая цена';
+	@override String liveCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} активный лот',
+		few: '${n} активных лота',
+		many: '${n} активных лотов',
+		other: '${n} активного лота',
+	);
+	@override String get browse => 'Смотреть аукционы';
+	@override String get won => 'Вы выиграли аукцион';
+	@override String get lost => 'Лот продан другому участнику';
+	@override String get soldTitle => 'Лот продан';
+	@override String payBy({required Object date}) => 'Оплатить до: ${date}';
+	@override String get goToOrder => 'Перейти к оплате';
+	@override String get orderFromAuction => 'Аукционный заказ';
+	@override String get paymentDue => 'Срок оплаты';
+	@override String get sellerDecision => 'Принять высшую ставку?';
+	@override String decisionUntil({required Object date}) => 'Решение до: ${date}';
+	@override String get acceptTopBid => 'Принять ставку';
+	@override String get acceptConfirm => 'Принять высшую ставку? Будет создан заказ.';
+	@override String get declineTopBid => 'Отклонить';
+	@override String get declineConfirm => 'Отклонить ставку? Лот останется непроданным.';
+	@override String get cancel => 'Отменить аукцион';
+	@override String get cancelConfirm => 'Отменить этот аукцион?';
+	@override String get relist => 'Выставить снова';
+	@override String attempts({required Object used, required Object allowed}) => 'Попытка ${used} из ${allowed}';
+	@override String attemptsLeft({required Object n}) => 'Осталось попыток: ${n}';
+	@override String get attemptsNone => 'Попытки закончились';
+	@override String get relistConfirm => 'Выставить лот на аукцион снова?';
+	@override String get couldNotBid => 'Ставка не принята';
+	@override String get statusDraft => 'Ждёт проверки';
+	@override String get statusScheduled => 'Запланирован';
+	@override String get statusLive => 'Идёт';
+	@override String get statusSold => 'Продан';
+	@override String get statusReserveNotMet => 'Резерв не достигнут';
+	@override String get statusUnsold => 'Не продан';
+	@override String get statusCancelled => 'Отменён';
+	@override String get statusUnpaid => 'Не оплачен';
+	@override String get mineSelling => 'Продаю';
+	@override String get mineBidding => 'Участвую';
+	@override String get mineWatching => 'Слежу';
+	@override String get mineEmpty => 'Здесь пока нет лотов.';
+	@override String get saleMode => 'Способ продажи';
+	@override String get saleFixed => 'Фиксированная цена';
+	@override String get saleAuction => 'Аукцион';
+	@override String get saleAuctionHint => 'Покупатели делают ставки, побеждает наибольшая.';
+	@override String get formStartingPrice => 'Начальная цена (₼)';
+	@override String get formReservePrice => 'Резервная цена (₼)';
+	@override String get formReserveHint => 'Скрытый минимум. Оставьте пустым, если резерва нет.';
+	@override String get formDuration => 'Длительность';
+	@override String formDays({required Object n}) => '${n} дн.';
+	@override String get formCommission => 'Комиссия: 5% от цены продажи, с продавца.';
+	@override String get formStartsAfterApproval => 'Аукцион начнётся после одобрения администратором.';
+	@override String get formLocked => 'Объявление нельзя изменить, пока идёт аукцион.';
+	@override String get lotQuantity => 'Размер лота';
+	@override String get sellByAuction => 'Продать на аукционе';
+	@override String get formScheduledStart => 'Время начала';
+	@override String get formAfterApproval => 'После одобрения';
+	@override String get formPickTime => 'Выбрать время';
+	@override String get formOwnTiming => 'Отдельно';
+}
+
+// Path: priceUnitOption
+class _Translations$priceUnitOption$ru extends Translations$priceUnitOption$az {
+	_Translations$priceUnitOption$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get per_hour => 'За час';
+	@override String get per_day => 'За день';
+	@override String get per_hectare => 'За гектар';
+	@override String get per_trip => 'За рейс';
+	@override String get per_item => 'За штуку';
+	@override String get per_kg => 'За кг';
+}
+
+// Path: card
+class _Translations$card$ru extends Translations$card$az {
+	_Translations$card$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get order => 'Заказ';
+}
+
+// Path: news
+class _Translations$news$ru extends Translations$news$az {
+	_Translations$news$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Аграрные новости';
+	@override String get subtitle => 'Новости сельского хозяйства';
+	@override String get empty => 'Новостей пока нет.';
+	@override String get notFound => 'Новость не найдена.';
+	@override String get source => 'Источник';
+	@override String get more => 'Другие новости';
+}
+
+/// The flat map containing all translations for locale <ru>.
+/// Only for edge cases! For simple maps, use the map function of this library.
+///
+/// The Dart AOT compiler has issues with very large switch statements,
+/// so the map is split into smaller functions (512 entries each).
+extension on TranslationsRu {
+	dynamic _flatMapFunction(String path) {
+		return switch (path) {
+			'onboarding.skip' => 'Пропустить',
+			'onboarding.next' => 'Далее',
+			'onboarding.getStarted' => 'Начать',
+			'onboarding.s1Title' => 'Один аккаунт – весь маркетплейс',
+			'onboarding.s1Body' => 'Находите технику, услуги и товары в одном месте – и продавайте сами.',
+			'onboarding.s2Title' => 'Арендуйте технику, заказывайте услуги',
+			'onboarding.s2Body' => 'Тракторы, дроны, агрономия и рабочие от проверенных поставщиков рядом.',
+			'onboarding.s3Title' => 'Договоритесь, работайте, платите безопасно',
+			'onboarding.s3Body' => 'Согласуйте цену вместе и оплатите в приложении по завершении. Прозрачный сервисный сбор.',
+			'onboarding.s4Title' => 'Помощник FermachiAI',
+			'onboarding.s4Body' => 'Спросите о вашей ферме и получите совет – на вашем языке.',
+			'tour.welcomeTitle' => 'Давайте начнём',
+			'tour.welcomeBody' => 'Пройдёмся по главным разделам приложения. Нажмите «Пропустить», чтобы остановить.',
+			'tour.aiTitle' => 'Помощник FermachiAI',
+			'tour.aiBody' => 'Спросите о вашей ферме и получите мгновенный ответ.',
+			'tour.weatherTitle' => 'Погода и советы',
+			'tour.weatherBody' => 'Прогноз для вашего места и советы для полевых работ.',
+			'tour.auctionsTitle' => 'Аукционы',
+			'tour.auctionsBody' => 'Смотрите живые лоты и делайте ставки.',
+			'tour.searchTitle' => 'Поиск',
+			'tour.searchBody' => 'Ищите технику, услуги или товары по названию.',
+			'tour.nearMeTitle' => 'Рядом',
+			'tour.nearMeBody' => 'Включите, чтобы сначала видеть ближайшие объявления.',
+			'tour.shelvesTitle' => 'Разделы',
+			'tour.shelvesBody' => 'Переключайтесь между техникой, услугами и товарами.',
+			'tour.cardTitle' => 'Объявления',
+			'tour.cardBody' => 'Нажмите на объявление: детали, цена и заказ.',
+			'tour.messagesTitle' => 'Сообщения',
+			'tour.messagesBody' => 'Общайтесь с покупателями и продавцами прямо здесь.',
+			'tour.notificationsTitle' => 'Уведомления',
+			'tour.notificationsBody' => 'Новости по заказам и ставкам появляются здесь.',
+			'tour.whatsappTitle' => 'Напишите нам',
+			'tour.whatsappBody' => 'Есть вопросы? Пишите нам прямо в WhatsApp.',
+			'tour.createTitle' => 'Кнопка «+»',
+			'tour.createBody' => 'Открывает меню всех действий.',
+			'tour.servicesCreateTitle' => 'Заказ, заявка, объявление',
+			'tour.servicesCreateBody' => 'Закажите технику, разместите заявку на работу или своё объявление.',
+			'tour.servicesMoreTitle' => 'Другие сервисы',
+			'tour.servicesMoreBody' => 'Аукционы, погода, FermachiAI, ваши поля, техника и поддержка.',
+			'tour.listingsTitle' => 'Мои объявления',
+			'tour.listingsBody' => 'Здесь ваши объявления. Новое добавляется этой кнопкой.',
+			'tour.requestsTitle' => 'Заявки рядом',
+			'tour.requestsBody' => 'Смотрите открытые работы рядом и берите их.',
+			'tour.ordersTitle' => 'Ваши заказы',
+			'tour.ordersBody' => 'Все ваши заказы здесь. Фильтруйте по статусу.',
+			'tour.languageTitle' => 'Язык',
+			'tour.languageBody' => 'Меняйте язык приложения в любое время: азербайджанский, английский, русский.',
+			'tour.profileLinksTitle' => 'Ваш аккаунт',
+			'tour.profileLinksBody' => 'Поля, техника, платежи и настройки уведомлений.',
+			'tour.supportTitle' => 'Поддержка',
+			'tour.supportBody' => 'Пишите нам с любым вопросом. Здесь же можно повторить этот тур.',
+			'tour.doneTitle' => 'Готово',
+			'tour.doneBody' => 'Это всё. Повторить тур можно в любое время из Профиля.',
+			'tour.welcomeStart' => 'Начнём',
+			'tour.next' => 'Далее',
+			'tour.skip' => 'Пропустить',
+			'tour.done' => 'Завершить',
+			'tour.replay' => 'Повторить тур по приложению',
+			'tour.demoReplay' => 'Посмотреть первый запуск',
+			'tour.demoSeeSignup' => 'Посмотреть регистрацию',
+			'tour.demoSignupTitle' => 'Регистрация',
+			'tour.demoSignupNote' => 'Так регистрируется новый пользователь. Только просмотр.',
+			'tour.demoClose' => 'Закрыть',
+			'tour.newsTitle' => 'Аграрные новости',
+			'tour.newsBody' => 'Новости министерства и отрасли, обновляются каждый день.',
+			'listingModeration.pending' => 'На проверке',
+			'listingModeration.approved' => 'Одобрено',
+			'listingModeration.rejected' => 'Отклонено',
+			'admin.title' => 'Админ',
+			'admin.panel' => 'Панель админа',
+			'admin.moderation' => 'Подтверждения',
+			'admin.pendingListings' => 'Объявления на проверке',
+			'admin.pendingCount' => ({required Object count}) => '${count} ожидает проверки',
+			'admin.overview' => 'Обзор',
+			'admin.users' => 'Пользователи',
+			'admin.listingsTotal' => 'Объявления',
+			'admin.bookings' => 'Заказы',
+			'admin.suspended' => 'Заблокированные',
+			'admin.revenue' => 'Доход',
+			'admin.inEscrow' => 'В ожидании',
+			'admin.approve' => 'Одобрить',
+			'admin.reject' => 'Отклонить',
+			'admin.queueEmptyTitle' => 'Всё чисто',
+			'admin.queueEmptyBody' => 'Нет объявлений на проверке.',
+			'admin.rejectTitle' => 'Отклонить объявление',
+			'admin.rejectReason' => 'Причина (необязательно)',
+			'admin.rejectReasonPlaceholder' => 'Объясните причину продавцу',
+			'admin.byProvider' => ({required Object name}) => 'Продавец: ${name}',
+			'admin.support' => 'Поддержка',
+			'admin.supportOpenCount' => ({required Object count}) => '${count} открытых',
+			'admin.conversations' => 'Переписки пользователей',
+			'admin.conversationsSub' => 'Просмотр чатов для безопасности (только чтение)',
+			'admin.conversationsEmpty' => 'Переписок пока нет',
+			'admin.supportEmptyTitle' => 'Нет обращений',
+			'admin.supportEmptyBody' => 'Нет открытых обращений.',
+			'admin.supportThreadTitle' => 'Поддержка',
+			'admin.resolve' => 'Закрыть',
+			'admin.supportResolvedNote' => 'Обращение закрыто.',
+			'admin.ratingLabel' => 'Оценка пользователя',
+			'admin.filterPending' => 'На проверке',
+			'admin.filterApproved' => 'Одобренные',
+			'admin.filterRejected' => 'Отклонённые',
+			'admin.details' => 'Детали',
+			'admin.seller' => 'Продавец',
+			'admin.photos' => 'Фото',
+			'admin.photosHint' => 'Нажмите на фото, чтобы удалить',
+			'admin.removed' => 'Будет удалено',
+			'admin.message' => 'Сообщение (необязательно)',
+			'admin.messagePlaceholder' => 'Добавьте заметку продавцу',
+			'admin.photosReason' => 'Причина удаления фото',
+			'admin.photosReasonPlaceholder' => 'Почему вы удаляете эти фото? Продавец это увидит.',
+			'admin.needPhotosReason' => 'Укажите причину удаления фото.',
+			'admin.needRejectMessage' => 'Напишите причину отклонения. Продавец увидит её как уведомление.',
+			'support.title' => 'Поддержка',
+			'support.inputPlaceholder' => 'Напишите сообщение…',
+			'support.emptyHint' => 'Задайте вопрос, и наша команда ответит.',
+			'support.faqTab' => 'Вопросы',
+			'support.chatTab' => 'Живой чат',
+			'support.contactTitle' => 'Связаться с нами',
+			'support.askUs' => 'Не нашли ответ? Напишите нам',
+			'support.askUsHint' => 'Наша команда отвечает в живом чате',
+			'support.rateTitle' => 'Эта сессия поддержки закрыта',
+			'support.rateSubtitle' => 'Оцените сессию и при желании оставьте отзыв.',
+			'support.rateFeedbackPlaceholder' => 'Ваш отзыв (необязательно)',
+			'support.rateSubmit' => 'Отправить',
+			'support.rateLater' => 'Позже',
+			'support.rateThanks' => 'Спасибо! Ваша оценка учтена.',
+			'support.resolvedBanner' => 'Эта сессия поддержки закрыта.',
+			'support.faq1q' => 'Как оформить заказ?',
+			'support.faq1a' => 'Нажмите \'+\' на главной и выберите \'Оформить заказ\'. Выберите объявление, укажите хозяйство и время, подтвердите. Три шага.',
+			'support.faq2q' => 'Как работает оплата?',
+			'support.faq2a' => 'После согласования цены оплата списывается, но хранится в защите. Продавец получает её только когда обе стороны подтвердят работу. Если работа сорвалась, деньги возвращаются.',
+			'support.faq3q' => 'Какая комиссия?',
+			'support.faq3a' => 'Покупатель не платит комиссию. С продавца удерживается 20% с завершённой продажи. Регистрация, объявления, заявки и переписка бесплатны.',
+			'support.faq4q' => 'Как разместить объявление?',
+			'support.faq4a' => 'Через кнопку \'+\' выберите \'Разместить объявление\'. Укажите тип, добавьте фото и название, задайте цену, подтвердите. Публикуется после проверки.',
+			'support.faq5q' => 'Что такое открытая заявка?',
+			'support.faq5a' => 'Если не хотите выбирать объявление, опишите работу: что, где, когда. Поставщики с подходящей техникой получат уведомление и пришлют предложения.',
+			'support.faq6q' => 'Кто определяет цену?',
+			'support.faq6a' => 'Вы сами, вместе. Продавец предлагает, вы принимаете или называете свою. Работа не начнётся, пока не договоритесь.',
+			'common.all' => 'Все',
+			'common.tryAgain' => 'Повторить',
+			'common.somethingWentWrong' => 'Что-то пошло не так',
+			'common.cancel' => 'Отмена',
+			'common.delete' => 'Удалить',
+			'common.save' => 'Сохранить',
+			'common.seeAll' => 'Смотреть все',
+			'common.back' => 'Назад',
+			'common.kContinue' => 'Продолжить',
+			'common.optional' => '(необязательно)',
+			'common.required' => 'Обязательно',
+			'common.error' => 'Ошибка',
+			'common.failed' => 'Не удалось',
+			'common.notFound' => 'Не найдено',
+			'common.km' => 'км',
+			'common.ha' => 'га',
+			'common.location' => 'Местоположение',
+			'common.ok' => 'ОК',
+			'common.share' => 'Поделиться',
+			'common.showPassword' => 'Показать пароль',
+			'common.hidePassword' => 'Скрыть пароль',
+			'common.close' => 'Закрыть',
+			'common.remove' => 'Убрать',
+			'common.stars' => ({required Object n}) => 'Оценка: ${n}',
+			'brand.tagline' => 'Аграрный маркетплейс',
+			'legal.privacy' => 'Политика конфиденциальности',
+			'legal.terms' => 'Условия использования',
+			'legal.agreePrefix' => 'Продолжая, вы соглашаетесь с',
+			'legal.agreeAnd' => 'и',
+			'legal.agreeSuffix' => '.',
+			'legal.acceptPrefix' => 'Я принимаю',
+			'legal.acceptSuffix' => '.',
+			'legal.mustAccept' => 'Примите условия, чтобы продолжить.',
+			'map.finish' => 'Готово',
+			'map.clear' => 'Очистить',
+			'map.undo' => 'Отменить',
+			'map.tapToDraw' => 'Нажимайте, чтобы добавить углы поля',
+			'map.tapToDrop' => 'Нажмите на карту, чтобы выбрать место',
+			'map.search' => 'Поиск места…',
+			'map.drawYourFarm' => 'Обведите ваше поле',
+			'map.drawHint' => 'Нажимайте на углы поля, чтобы обвести границу. Площадь считается автоматически.',
+			'map.pickLocation' => 'Выберите место',
+			'map.pickLocationHint' => 'Нажмите на карту, чтобы указать место заявки.',
+			'map.boundary' => 'Граница',
+			'map.locationSelected' => 'Место выбрано',
+			'map.noBoundary' => 'Граница не обведена',
+			'auth.intro' => 'Найдите технику, услуги и товары по всему Азербайджану – или разместите своё объявление.',
+			'auth.signIn' => 'Войти',
+			'auth.password' => 'Пароль',
+			'auth.enterCredentials' => 'Введите номер и пароль.',
+			'auth.couldNotSignIn' => 'Не удалось войти. Проверьте подключение.',
+			'auth.newHere' => 'Впервые здесь?',
+			'auth.createAccount' => 'Создать аккаунт',
+			'auth.forgotPassword' => 'Забыли пароль?',
+			'auth.demoAccounts' => 'Демо-аккаунты – пароль «password»',
+			'auth.apiHint' => 'API: задайте EXPO_PUBLIC_API_BASE_URL для вашего устройства.',
+			'auth.roleMember' => 'Участник',
+			'auth.roleSeller' => 'Участник · продавец',
+			'auth.roleBuyer' => 'Участник · покупатель',
+			'auth.countryLabel' => 'Страна',
+			'auth.sectorsTitle' => 'Что вы выращиваете?',
+			'auth.sectorsHint' => 'Выберите всё подходящее',
+			'auth.roleTitle' => 'Кто вы?',
+			'auth.roleHint' => 'Выберите одно или оба',
+			'auth.roleFarmer' => 'Фермер',
+			'auth.roleFarmerDesc' => 'Работаю на земле, выращиваю урожай',
+			'auth.roleSupplier' => 'Поставщик',
+			'auth.roleSupplierDesc' => 'Продаю продукцию, удобрения или товары',
+			'auth.rolePickOne' => 'Выберите хотя бы одно',
+			'auth.sellerTitle' => 'Данные продавца',
+			'auth.sellerHint' => 'Чтобы покупатели знали вас',
+			'auth.businessName' => 'Имя / название компании',
+			'auth.voen' => 'VÖEN',
+			'auth.voenHint' => '10 цифр. Нужен до начала продаж, сейчас можно оставить пустым.',
+			'auth.voenNeededToSell' => 'Для продажи товаров нужен VÖEN.',
+			'auth.productTypes' => 'Что вы продаёте?',
+			'auth.locationTitle' => 'Где ваша ферма?',
+			'auth.locationHint' => 'Мы вас нашли. Двигайте метку при необходимости.',
+			'auth.locating' => 'Определяем местоположение…',
+			'auth.farmNameAuto' => ({required Object name}) => 'Ферма ${name}',
+			'auth.roleOperator' => 'Оператор',
+			'auth.roleAdmin' => 'Админ',
+			'auth.createYourAccount' => 'Создайте аккаунт',
+			'auth.registerIntro' => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.',
+			'auth.fullName' => 'Имя и фамилия',
+			'auth.phone' => 'Телефон',
+			'auth.phoneHint' => 'Мы отправим код подтверждения на ваш номер.',
+			'auth.phoneCountry' => 'Выберите страну',
+			'auth.phoneSearch' => 'Поиск страны…',
+			'auth.photoTitle' => 'Фото профиля',
+			'auth.photoHint' => 'Необязательно. Так вас узнают.',
+			'auth.confirmPassword' => 'Подтвердите пароль',
+			'auth.minPassword' => 'Не менее 8 символов',
+			'auth.passwordsDontMatch' => 'Пароли не совпадают',
+			'auth.couldNotRegister' => 'Не удалось зарегистрироваться.',
+			'auth.alreadyHaveAccount' => 'Уже есть аккаунт?',
+			'auth.otpTitle' => 'Подтвердите номер',
+			'auth.otpSentTo' => ({required Object phone}) => 'Мы отправили код на ${phone}.',
+			'auth.otpConfirm' => 'Подтвердить',
+			'auth.otpResend' => 'Отправить код снова',
+			'auth.otpResendIn' => ({required Object seconds}) => 'Новый код через ${seconds} с',
+			'auth.otpInvalid' => 'Неверный код.',
+			'auth.otpWrongNumber' => 'Изменить номер',
+			'auth.resetTitle' => 'Сброс пароля',
+			'auth.resetIntro' => 'Введите номер, мы отправим код.',
+			'auth.resetNewPassword' => 'Новый пароль',
+			'auth.resetSubmit' => 'Обновить пароль',
+			'auth.resetDone' => 'Пароль обновлён. Теперь можно войти.',
+			'auth.emailOptional' => 'Эл. почта (необязательно)',
+			'auth.emailOptionalHint' => 'Для уведомлений. Не обязательно.',
+			'tabs.home' => 'Главная',
+			'tabs.discover' => 'Рынок',
+			'tabs.jobs' => 'Мои работы',
+			'tabs.orders' => 'Мои заказы',
+			'tabs.listings' => 'Мои объявления',
+			'tabs.messages' => 'Сообщения',
+			'tabs.profile' => 'Профиль',
+			'tabs.farms' => 'Мои хозяйства',
+			'tabs.create' => 'Создать',
+			'home.subtitle' => 'Ваш аграрный маркетплейс.',
+			'home.goodMorning' => 'Доброе утро',
+			'home.goodAfternoon' => 'Добрый день',
+			'home.goodEvening' => 'Добрый вечер',
+			'home.there' => 'друг',
+			'home.services' => 'Услуги',
+			'home.rentMachinery' => 'Аренда техники',
+			'home.fieldServices' => 'Полевые услуги',
+			'home.buySupplies' => 'Товары и продукция',
+			'home.sellAndEarn' => 'Продавай и зарабатывай',
+			'home.activeOrders' => 'Активные заказы',
+			'home.ordersHint' => 'Посмотрите работу в процессе',
+			'home.noActiveOrders' => 'Пока нет активных заказов',
+			'home.placeAnOrder' => 'Оформить заказ',
+			'home.postRequest' => 'Отправить заявку',
+			'home.postListing' => 'Разместить объявление',
+			'home.nearbyRequests' => 'Заявки рядом',
+			'home.nearbyRequestsHint' => 'Смотрите открытые заявки рядом и берите работу',
+			'discover.locationUnavailable' => 'Не удалось определить место. Проверьте доступ к геолокации.',
+			'discover.searchPlaceholder' => 'Поиск техники, услуг и товаров',
+			'discover.equipment' => 'Техника',
+			'discover.services' => 'Услуги',
+			'discover.supplies' => 'Товары',
+			'discover.allCategories' => 'Все категории',
+			'discover.wholeCategory' => ({required Object name}) => 'Все: ${name}',
+			'discover.nothingFound' => 'Ничего не найдено',
+			'discover.tryDifferentSearch' => 'Попробуйте другую категорию или запрос.',
+			'discover.nearMe' => 'Рядом',
+			'discover.locating' => 'Определяем…',
+			'discover.nearMeFailed' => 'Не удалось определить место. Разрешите геолокацию в настройках.',
+			'bookings.active' => 'Активные',
+			'bookings.completed' => 'Завершённые',
+			'bookings.cancelled' => 'Отменённые',
+			'bookings.buying' => 'Покупаю',
+			'bookings.selling' => 'Продаю',
+			'bookings.nothingHereYet' => 'Пока ничего нет',
+			'bookings.ordersWillAppear' => 'Ваши заказы и бронирования появятся здесь.',
+			'bookings.noneForFilter' => 'Нет заказов по этому фильтру',
+			'listing.orderThis' => 'Заказать',
+			'listing.requestThis' => 'Запросить',
+			'listing.adminBrowseOnly' => 'Как администратор вы можете просматривать, но не заказывать.',
+			'listing.price' => 'Цена',
+			'listing.details' => 'Детали',
+			'listing.type' => 'Тип',
+			'listing.category' => 'Категория',
+			'listing.available' => 'Доступно',
+			'listing.serviceRadius' => 'Радиус обслуживания',
+			'listing.city' => 'Место',
+			'listing.distance' => 'Расстояние',
+			'listing.specs' => 'Характеристики',
+			'listing.about' => 'Описание',
+			'listing.pendingReviewNote' => 'Объявление на проверке и не видно публично до одобрения.',
+			'listing.rejectedTitle' => 'Объявление отклонено',
+			'listing.rejectedNoReason' => 'Причина не указана.',
+			'listing.provider' => 'Поставщик',
+			'listing.priceOnRequest' => 'Цена по запросу',
+			'listing.kmAway' => 'км',
+			'listing.typeRental' => 'Аренда',
+			'listing.typeService' => 'Услуга',
+			'listing.typeGoods' => 'Товары',
+			'myListings.noListingsYet' => 'Объявлений пока нет',
+			'myListings.listSomething' => 'Разместите технику, услугу или товары, чтобы другие могли найти и заказать их.',
+			'myListings.status' => 'Статус',
+			'myListings.pricing' => 'Цены',
+			'myListings.deleteListing' => 'Удалить объявление',
+			'myListings.editListing' => 'Редактировать объявление',
+			'myListings.deleteListingConfirm' => 'Объявление будет удалено с маркетплейса. Продолжить?',
+			'myListings.couldNotDelete' => 'Не удалось удалить',
+			'premium.badge' => 'Премиум',
+			'premium.make' => 'Сделать премиум',
+			'premium.extend' => 'Продлить премиум',
+			'premium.subtitle' => 'Показывайте объявление вверху',
+			'premium.priceMonthly' => '5 ₼ / мес',
+			'premium.activeUntil' => ({required Object date}) => 'Премиум активен до ${date}',
+			'premium.confirmTitle' => 'Сделать объявление премиум',
+			'premium.confirmBody' => '5 ₼ за 30 дней. Объявление будет вверху раздела поиска.',
+			'premium.confirm' => 'Оплатить и продвинуть',
+			'premium.success' => 'Объявление теперь премиум',
+			'premium.failed' => 'Не удалось выполнить',
+			'attribute.brand' => 'Бренд',
+			'attribute.pack_size' => 'Фасовка',
+			'attribute.production_country' => 'Страна происхождения',
+			'attribute.production_year' => 'Год выпуска',
+			'attribute.horsepower' => 'Мощность',
+			'attribute.make' => 'Марка',
+			'attribute.model' => 'Модель',
+			'attribute.year' => 'Год',
+			'attribute.engine_type' => 'Двигатель',
+			'attribute.mileage' => 'Пробег',
+			'attribute.kNew' => 'Новый',
+			'attribute.variety' => 'Сорт',
+			'attribute.grade' => 'Класс',
+			'attribute.mkt_code' => 'Код MKT',
+			'attribute.barcode' => 'Штрихкод',
+			'external.showContact' => 'Показать контакты',
+			'external.contactHint' => 'Свяжитесь с продавцом напрямую.',
+			'external.noContact' => 'Контактов этого продавца нет.',
+			'external.somethingWrong' => 'Что-то пошло не так. Попробуйте снова.',
+			'listingStatus.available' => 'Доступно',
+			'listingStatus.busy' => 'Занято',
+			'listingStatus.maintenance' => 'На обслуживании',
+			'listingStatus.inactive' => 'Неактивно',
+			'listingStatus.out_of_stock' => 'Нет в наличии',
+			'newListing.rentalLabel' => 'Техника',
+			'newListing.rentalHint' => 'Сдать технику в аренду',
+			'newListing.serviceLabel' => 'Услуга',
+			'newListing.serviceHint' => 'Предложить полевые работы',
+			'newListing.goodsLabel' => 'Товары',
+			'newListing.goodsHint' => 'Продать семена, корма…',
+			'newListing.whatAreYouListing' => 'Что вы размещаете?',
+			'newListing.category' => 'Категория',
+			'newListing.pickCategory' => 'Выберите категорию',
+			'newListing.categorySearch' => 'Поиск категории…',
+			'newListing.categoryAll' => ({required Object name}) => 'Все: ${name}',
+			'newListing.categoryNoMatch' => 'Категория не найдена.',
+			'newListing.details' => 'Детали',
+			'newListing.title' => 'Заголовок',
+			'newListing.titlePlaceholderGoods' => 'напр. Семена пшеницы (50 кг)',
+			'newListing.titlePlaceholderEquip' => 'напр. John Deere 6155M',
+			'newListing.photo' => 'Фото',
+			'newListing.photos' => 'Фото',
+			'newListing.submittedTitle' => 'Отправлено на проверку',
+			'newListing.submittedBody' => 'Объявление опубликуется после одобрения администратором.',
+			'newListing.description' => 'Описание',
+			'newListing.descriptionPlaceholder' => 'Дополнительно…',
+			'newListing.priceAzn' => 'Цена (AZN)',
+			'newListing.price' => 'Цена',
+			'newListing.pricePlaceholder' => 'напр. 40',
+			'newListing.unit' => 'Единица',
+			'newListing.stock' => 'Запас',
+			'newListing.quantityAvailable' => 'Доступное количество',
+			'newListing.unitPlaceholder' => 'кг, мешок, шт…',
+			'newListing.unitOther' => 'Другое',
+			'newListing.specs' => 'Характеристики',
+			'newListing.make' => 'Марка',
+			'newListing.model' => 'Модель',
+			'newListing.horsepower' => 'Мощность (л.с.)',
+			'newListing.baseLocation' => 'Базовое местоположение',
+			'newListing.cityLabel' => 'Город / район',
+			'newListing.goodsCityLabel' => 'Где находится',
+			'newListing.cityPick' => 'Выберите город',
+			'newListing.citySearch' => 'Поиск города или района',
+			'newListing.cityUseMine' => 'Моё местоположение',
+			'newListing.cityLocating' => 'Определяем...',
+			'newListing.cityNoFix' => 'Не удалось определить место. Выберите из списка.',
+			'newListing.cityNone' => 'Ничего не найдено',
+			'newListing.cityExact' => 'Точное место',
+			'newListing.coordinates' => 'Координаты',
+			'newListing.createListing' => 'Создать объявление',
+			'newListing.saveChanges' => 'Сохранить изменения',
+			'newListing.editNavTitle' => 'Редактировать объявление',
+			'newListing.updatedTitle' => 'Объявление обновлено',
+			'newListing.updatedBody' => 'Изменения отправлены на повторную проверку.',
+			'imagePicker.addPhoto' => 'Добавить фото',
+			'imagePicker.optionalHint' => 'Необязательно, но объявления с фото привлекают больше внимания',
+			'imagePicker.maxReached' => ({required Object count}) => 'До ${count} фото',
+			'imagePicker.photosHint' => ({required Object count}) => 'Добавьте до ${count} фото; первое становится обложкой.',
+			'imagePicker.cover' => 'Обложка',
+			'imagePicker.chooseFromLibrary' => 'Выбрать из галереи',
+			'imagePicker.takePhoto' => 'Сделать фото',
+			'imagePicker.cropTitle' => 'Настройте фото',
+			'imagePicker.cropHint' => 'Перетащите и увеличьте, чтобы вписать в круг.',
+			'imagePicker.replace' => 'Заменить',
+			'imagePicker.remove' => 'Удалить',
+			'imagePicker.removePhoto' => 'Удалить фото?',
+			'imagePicker.uploadFailed' => 'Не удалось загрузить',
+			'imagePicker.permissionNeeded' => 'Требуется разрешение',
+			'imagePicker.libraryPermission' => 'Разрешите доступ к галерее, чтобы выбрать изображение.',
+			'imagePicker.cameraPermission' => 'Разрешите доступ к камере, чтобы сделать фото.',
+			'video.sectionTitle' => 'Видео',
+			'video.add' => 'Добавить видео',
+			'video.uploading' => 'Загрузка...',
+			'video.attached' => 'Видео добавлено',
+			'video.remove' => 'Удалить',
+			'video.uploadFailed' => 'Не удалось загрузить видео',
+			'video.hint' => 'Короткое видео товара, до 50 МБ.',
+			'book.whatDoYouNeed' => 'Что вам нужно?',
+			'book.noListingsAvailable' => 'Сейчас нет доступных объявлений.',
+			'book.quantity' => 'Количество',
+			'book.quantityPlaceholder' => 'напр. 10',
+			'book.available' => 'доступно',
+			'book.whichFarm' => 'Какое хозяйство?',
+			'book.locationSet' => 'Местоположение задано',
+			'book.noFarmsYet' => 'У вас пока нет хозяйств. Добавьте, чтобы запросить это.',
+			'book.addAFarm' => 'Добавить хозяйство',
+			'book.when' => 'Когда?',
+			'book.date' => 'Дата',
+			'book.time' => 'Время',
+			'book.today' => 'Сегодня',
+			'book.done' => 'Готово',
+			'book.estimatedSize' => 'Примерная площадь (гектары)',
+			'book.estimatedSizePlaceholder' => 'напр. 12',
+			'book.estimatedSizeHint' => 'Используется для оценки. Цена согласовывается до начала работы.',
+			'book.farmSizePrefilled' => 'Заполнено по площади вашего хозяйства – измените при необходимости.',
+			'book.notesForProvider' => 'Заметки для поставщика',
+			'book.notesPlaceholder' => 'Что им нужно знать…',
+			'book.estimatedTotal' => 'Примерный итог',
+			'book.placeOrder' => 'Оформить заказ',
+			'book.sendRequest' => 'Отправить заявку',
+			'book.ordering' => 'Заказ',
+			'book.requesting' => 'Запрос',
+			'book.couldNotPlaceOrder' => 'Не удалось оформить заказ.',
+			'book.pickListingFirst' => 'Сначала выберите объявление.',
+			'book.enterQuantity' => 'Укажите количество.',
+			'book.addFarmFirst' => 'Сначала добавьте хозяйство, затем вернитесь к бронированию.',
+			'book.tomorrow' => 'Завтра',
+			'book.inDays' => ({required Object n}) => 'Через ${n} дн.',
+			'book.nextWeek' => 'На следующей неделе',
+			'book.modeBookListing' => 'Заказать объявление',
+			'book.adminBrowseOnly' => 'Как администратор вы можете просматривать, но не заказывать.',
+			'book.modePostRequest' => 'Оставить заявку',
+			'book.stepDetails' => 'Детали',
+			'book.stepConfirm' => 'Проверьте и подтвердите',
+			'book.whereAndWhen' => 'Где и когда?',
+			'book.farm' => 'Хозяйство',
+			'book.postRequest' => 'Оставить заявку',
+			'book.postRequestHint' => 'Выберите категорию и разместите заявку, чтобы поставщики могли откликнуться.',
+			'book.chooseCategory' => 'Выберите категорию',
+			'book.pickCategoryFirst' => 'Сначала выберите категорию.',
+			'book.locationLabel' => 'Местоположение',
+			'book.useMyFarm' => 'Мои хозяйства',
+			'book.dropPin' => 'На карте',
+			'book.pickLocationFirst' => 'Сначала выберите место.',
+			'book.requestPosted' => 'Заявка размещена',
+			'book.couldNotPostRequest' => 'Не удалось разместить заявку.',
+			'book.estHours' => 'Примерно часов',
+			'book.enterHours' => 'Укажите часы (1–240).',
+			'requests.title' => 'Заявки рядом',
+			'requests.subtitle' => 'Открытые заявки рядом с вами. Возьмите одну и согласуйте цену с заказчиком.',
+			'requests.nearbyRequests' => 'Заявки рядом',
+			'requests.allRequests' => 'Все заявки',
+			'requests.allRequestsHint' => 'Все открытые заявки, сначала новые.',
+			'requests.nearMe' => 'Рядом',
+			'requests.radius' => 'Радиус',
+			'requests.noRequests' => 'Нет открытых заявок',
+			'requests.noRequestsHint' => 'Поблизости нет открытых заявок. Загляните позже.',
+			'requests.claim' => 'Принять',
+			'requests.claimed' => 'Принято',
+			'requests.couldNotClaim' => 'Не удалось принять заявку.',
+			'requests.needHomeLocation' => 'Укажите домашнее местоположение, чтобы видеть заявки рядом.',
+			'requests.open' => 'Заявки рядом',
+			'booking.couldNotLoad' => 'Не удалось загрузить бронирование.',
+			'booking.cancelOrder' => 'Отменить заказ',
+			'booking.cancelRequest' => 'Отменить заявку',
+			'booking.payNow' => 'Оплатить',
+			'booking.payIntoEscrow' => 'Оплатить безопасно',
+			'booking.inEscrow' => 'На удержании',
+			'booking.released' => 'Выплачено',
+			'booking.markDone' => 'Отметить выполненным',
+			'booking.confirmDone' => 'Подтвердить',
+			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
+			'booking.confirmDoneBody' => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.',
+			'booking.confirmDonePrompt' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
+			_ => null,
+		} ?? switch (path) {
+			'booking.awaitingCustomerConfirm' => 'Ожидается подтверждение клиента. После него оплата поступит вам.',
+			'booking.nextWaitingAccept' => 'Ждём, пока продавец примет заказ.',
+			'booking.nextAgreePrice' => 'Согласуйте цену, чтобы продолжить.',
+			'booking.nextFund' => 'Оплатите безопасно, чтобы начать. Деньги удерживаются до выполнения.',
+			'booking.nextConfirm' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
+			'booking.nextWaitingWork' => 'Платёж удержан. Продавец выполняет работу.',
+			'booking.nextReviewRequest' => 'Просмотрите заказ, затем примите его или предложите цену.',
+			'booking.nextWaitingPayment' => 'Ждём оплату от покупателя.',
+			'booking.nextWaitingCustomerConfirm' => 'Ждём подтверждения покупателя. Затем оплата ваша.',
+			'booking.nextDoWork' => 'Выполните работу, затем отметьте её выполненной.',
+			'booking.couldNotConfirm' => 'Не удалось подтвердить',
+			'booking.escrowNote' => 'Ваш платёж надёжно удерживается и переводится исполнителю только после того, как обе стороны подтвердят выполнение.',
+			'booking.escrowHeldTitle' => 'Платёж удержан',
+			'booking.escrowHeldBody' => 'Деньги удерживаются в эскроу. Подтвердите выполнение, чтобы перевести их исполнителю.',
+			'booking.leaveReview' => 'Оставить отзыв',
+			'booking.accept' => 'Принять',
+			'booking.decline' => 'Отклонить',
+			'booking.startJob' => 'Начать работу',
+			'booking.markFulfilled' => 'Отметить выполненным',
+			'booking.completeAndInvoice' => 'Завершить и выставить счёт',
+			'booking.couldNotStart' => 'Не удалось начать',
+			'booking.orderDetails' => 'Детали заказа',
+			'booking.jobDetails' => 'Детали работы',
+			'booking.category' => 'Категория',
+			'booking.quantity' => 'Количество',
+			'booking.unitPrice' => 'Цена за единицу',
+			'booking.farm' => 'Хозяйство',
+			'booking.address' => 'Адрес',
+			'booking.scheduled' => 'Запланировано',
+			'booking.estSize' => 'Примерн. площадь',
+			'booking.actualSize' => 'Фактическая площадь',
+			'booking.notes' => 'Заметки',
+			'booking.completionNotes' => 'Заметки о завершении',
+			'booking.reason' => 'Причина',
+			'booking.finalPrice' => 'Итоговая цена',
+			'booking.quotedPrice' => 'Предложенная цена',
+			'booking.listing' => 'Объявление',
+			'booking.provider' => 'Поставщик',
+			'booking.customer' => 'Покупатель',
+			'booking.message' => 'Сообщение',
+			'booking.timeline' => 'Хронология',
+			'booking.requested' => 'Запрошено',
+			'booking.started' => 'Начато',
+			'booking.completed' => 'Завершено',
+			'booking.cancelledAt' => 'Отменено',
+			'booking.order' => 'Заказ',
+			'booking.booking' => 'Бронирование',
+			'booking.acceptOrder' => 'Принять заказ',
+			'booking.acceptRequest' => 'Принять заявку',
+			'booking.setQuoteHint' => 'Примите по текущей цене или укажите свою. Другая цена требует согласия покупателя.',
+			'booking.quotedPriceAzn' => 'Предложенная цена (AZN)',
+			'booking.couldNotAccept' => 'Не удалось принять',
+			'booking.fulfillOrder' => 'Выполнить заказ',
+			'booking.finalPriceAzn' => 'Итоговая цена (AZN)',
+			'booking.finalPricePlaceholder' => 'напр. 480',
+			'booking.quantitySupplied' => 'Поставленное количество',
+			'booking.priceAgreement' => 'Согласование цены',
+			'booking.agreedPrice' => 'Согласованная цена',
+			'booking.priceAgreedOn' => 'Цена согласована',
+			'booking.yourProposal' => 'Ваше предложение',
+			'booking.theirProposal' => 'Предложение другой стороны',
+			'booking.waitingForTheirAgreement' => 'Ожидается согласие другой стороны.',
+			'booking.agreeToPrice' => 'Согласиться с ценой',
+			'booking.counterOffer' => 'Встречное предложение',
+			'booking.proposePrice' => 'Предложить цену',
+			'booking.proposePriceTitle' => 'Предложение цены',
+			'booking.proposePriceHint' => 'Укажите вашу цену за эту работу. После согласия другой стороны цена фиксируется.',
+			'booking.priceAzn' => 'Цена (AZN)',
+			'booking.noPriceYet' => 'Цена ещё не согласована',
+			'booking.negotiationExplainer' => 'Обе стороны должны согласовать цену до начала работы. Если договориться не удалось, заказчик может отменить заказ не позднее чем за 6 часов до начала.',
+			'booking.couldNotPropose' => 'Не удалось отправить предложение',
+			'booking.couldNotAgree' => 'Не удалось согласиться',
+			'booking.priceLockedHint' => 'Цена согласована заранее – счёт будет на эту сумму.',
+			'booking.farmSize' => 'Площадь хозяйства',
+			'booking.cancelDeadline' => 'Отмена возможна до',
+			'booking.cancelTooLate' => 'До начала работы меньше 6 часов – отменить уже нельзя.',
+			'booking.discussInChat' => 'Обсудить в чате',
+			'booking.paid' => 'Оплачено',
+			'booking.reviewed' => 'Отзыв оставлен',
+			'booking.withdraw' => 'Отказаться от заказа',
+			'booking.withdrawHint' => 'Можно отказаться до начала работы. Открытая заявка снова станет доступна другим поставщикам.',
+			'booking.couldNotWithdraw' => 'Не удалось отказаться',
+			'booking.proposedNewTime' => 'Предложенное новое время',
+			'booking.changeTimeToo' => 'Изменить и время',
+			'booking.startWindowHint' => 'Начать работу можно ближе к назначенному времени (максимум за 2 часа).',
+			'booking.expired' => 'Срок истёк',
+			'booking.expiredHint' => 'Заявка не была принята до назначенного времени. Вы можете разместить новую.',
+			'booking.delivery' => 'Доставка',
+			'booking.deliveryPickup' => 'Заберу сам',
+			'booking.deliverySeller' => 'Доставит продавец',
+			'booking.deliveryPlatform' => 'Доставит Fermachi',
+			'booking.comingSoon' => 'Скоро',
+			'booking.deliveryFee' => 'Стоимость доставки',
+			'booking.deliveryFeeAzn' => 'Стоимость доставки (AZN)',
+			'booking.deliveryFreePickup' => 'Самовывоз бесплатно',
+			'booking.totalDue' => 'Итого к оплате',
+			'booking.lateCancelWarning' => 'Период бесплатной отмены прошёл – будет удержан сбор за отмену в размере 15% от согласованной цены.',
+			'booking.freeCancelUntil' => 'Бесплатная отмена до',
+			'booking.cancellationFee' => 'Сбор за отмену',
+			'booking.payCancellationFee' => 'Оплатить сбор за отмену',
+			'booking.commission' => 'Комиссия платформы',
+			'booking.youReceive' => 'Вы получите',
+			'booking.commissionNote' => ({required Object rate}) => 'После комиссии Fermachi ${rate}%',
+			'booking.serviceFee' => ({required Object rate}) => 'Сервисный сбор (${rate}%)',
+			'booking.actualHectares' => 'Фактические гектары',
+			'booking.markCompleted' => 'Отметить завершённым',
+			'booking.couldNotComplete' => 'Не удалось завершить',
+			'booking.leaveReviewTitle' => 'Оставить отзыв',
+			'booking.comment' => 'Комментарий',
+			'booking.commentPlaceholder' => 'Как всё прошло?',
+			'booking.submitReview' => 'Отправить отзыв',
+			'booking.couldNotSubmitReview' => 'Не удалось отправить отзыв',
+			'booking.pay' => 'Оплатить',
+			'booking.choosePaymentMethod' => 'Выберите способ оплаты.',
+			'booking.paymentComplete' => 'Оплата завершена',
+			'booking.paymentRecorded' => 'Спасибо! Ваш платёж записан.',
+			'booking.paymentFailed' => 'Платёж не прошёл',
+			'booking.completingPayment' => 'Завершение оплаты',
+			'booking.completePaymentInBrowser' => 'Завершите оплату в браузере и вернитесь сюда.',
+			'booking.iPaidCheckStatus' => 'Я оплатил, проверить статус',
+			'booking.paymentDeclined' => 'Платёж отклонён. Попробуйте ещё раз.',
+			'booking.paymentStillProcessing' => 'Платёж ещё обрабатывается. Проверьте позже.',
+			'booking.methodCash' => 'Наличные',
+			'booking.methodCard' => 'Карта',
+			'booking.methodMobile' => 'Моб. платёж',
+			'booking.methodBank' => 'Банк',
+			'booking.declineRequest' => 'Отклонить заявку',
+			'booking.cancel' => 'Отмена',
+			'booking.declineReasonHint' => 'Сообщите покупателю причину отказа.',
+			'booking.cancelHint' => 'Бронирование будет освобождено. Вы сможете заказать позже.',
+			'booking.reasonOptional' => 'Причина (необязательно)',
+			'booking.reasonPlaceholder' => 'Причина…',
+			'booking.actionFailed' => 'Действие не выполнено',
+			'booking.waitingForProvider' => 'Ожидание поставщика',
+			'booking.accepted' => 'Принято',
+			'booking.scheduledStatus' => 'Запланировано',
+			'booking.inProgress' => 'В работе',
+			'booking.fulfilled' => 'Выполнено',
+			'booking.completedStatus' => 'Завершено',
+			'booking.cancelledStatus' => 'Отменено',
+			'booking.declined' => 'Отклонено',
+			'farms.noFarmsYet' => 'Хозяйств пока нет',
+			'farms.addPlots' => 'Добавьте свои участки, чтобы запрашивать для них услуги.',
+			'farms.addAFarm' => 'Добавить хозяйство',
+			'farms.farmName' => 'Название хозяйства',
+			'farms.farmNamePlaceholder' => 'напр. участок Şirvan',
+			'farms.stepLocationTitle' => 'Название и место',
+			'farms.stepDetailsTitle' => 'Детали',
+			'farms.region' => 'Регион',
+			'farms.coordinates' => 'Координаты',
+			'farms.sizeHectares' => 'Площадь (гектары)',
+			'farms.sizePlaceholder' => 'напр. 24',
+			'farms.enterSize' => 'Укажите площадь в гектарах',
+			'farms.primaryCrop' => 'Основная культура',
+			'farms.cropPlaceholder' => 'пшеница, хлопок, виноград…',
+			'farms.soilType' => 'Тип почвы',
+			'farms.soilTypePlaceholder' => 'глинистая, песчаная…',
+			'farms.notes' => 'Заметки',
+			'farms.notesPlaceholder' => 'Заметки об этом хозяйстве…',
+			'farms.saveFarm' => 'Сохранить хозяйство',
+			'farms.saveChanges' => 'Сохранить изменения',
+			'farms.editFarm' => 'Редактировать хозяйство',
+			'farms.deleteFarm' => 'Удалить хозяйство',
+			'farms.deleteFarmConfirm' => 'Удалить это хозяйство? Это действие необратимо.',
+			'farms.couldNotDelete' => 'Не удалось удалить',
+			'farms.boundary' => 'Граница участка',
+			'farms.boundaryHint' => 'Обведите участок на карте. Центр и площадь определяются автоматически.',
+			'farms.pointHint' => 'Нажмите на карту, чтобы указать расположение хозяйства.',
+			'farms.drawFieldBoundary' => 'Обвести границу поля',
+			'farms.pickLocationFirst' => 'Сначала выберите место на карте.',
+			'farms.locationUnavailable' => 'Местоположение недоступно. Нажмите на карту, чтобы указать его.',
+			'farms.drawnArea' => 'Обведённая площадь',
+			'farms.drawBoundaryFirst' => 'Сначала обведите границу участка или укажите площадь.',
+			'messages.noConversations' => 'Нет переписок',
+			'messages.chatsOpenUp' => 'Чаты открываются после принятия бронирования.',
+			'messages.conversation' => 'Переписка',
+			'messages.messagePlaceholder' => 'Сообщение…',
+			'messages.today' => 'Сегодня',
+			'messages.yesterday' => 'Вчера',
+			'messages.viewBooking' => 'Открыть заказ',
+			'profile.notifications' => 'Уведомления',
+			'profile.myListings' => 'Мои предложения',
+			'profile.myFarms' => 'Мои хозяйства',
+			'profile.openWebDashboard' => 'Открыть веб-панель',
+			'profile.contact' => 'Контакты',
+			'profile.contactSaved' => 'Сохранено.',
+			'profile.connection' => 'Подключение',
+			'profile.apiEndpoint' => 'Адрес API',
+			'profile.language' => 'Язык',
+			'profile.signOut' => 'Выйти',
+			'profile.signOutConfirm' => 'Вы уверены, что хотите выйти?',
+			'profile.version' => 'Fermachi · v1.0.0',
+			'profile.billing' => 'Платежи',
+			'profile.billingEmpty' => 'Пока нет платежей.',
+			'profile.dangerZone' => 'Опасная зона',
+			'profile.deleteAccount' => 'Удалить аккаунт',
+			'profile.deleteAccountConfirm' => 'Ваш аккаунт будет закрыт, а личные данные обезличены. Это необратимо. Продолжить?',
+			'profile.deleteAccountFailed' => 'Не удалось удалить аккаунт.',
+			'profile.chargeBooking' => 'Оплата заказа',
+			'profile.chargePremium' => 'Премиум объявления',
+			'profile.chargeAi' => 'Подписка FermachiAI',
+			'profile.chargeCancel' => 'Плата за отмену',
+			'profile.chargeOther' => 'Платёж',
+			'profile.account' => 'Учётная запись',
+			'profile.name' => 'Полное имя',
+			'profile.namePlaceholder' => 'Ваше имя',
+			'profile.nameRequired' => 'Укажите имя.',
+			'profile.region' => 'Регион',
+			'profile.regionPlaceholder' => 'Город / район',
+			'profile.country' => 'Страна',
+			'profile.memberSince' => 'С нами с',
+			'profile.roleMember' => 'Участник',
+			'profile.roleOperator' => 'Оператор',
+			'profile.roleAdmin' => 'Админ',
+			'notifications.title' => 'Уведомления',
+			'notifications.markAllRead' => 'Отметить все',
+			'notifications.noNotifications' => 'Нет уведомлений',
+			'notifications.allCaughtUp' => 'Всё прочитано.',
+			'notifications.bookingRef' => ({required Object ref}) => 'Бронирование ${ref}',
+			'notifications.typeOpenRequestTitle' => 'Новая заявка рядом',
+			'notifications.typeOpenRequestBody' => ({required Object category}) => 'Новая заявка рядом: ${category}. Посмотрите и возьмите работу.',
+			'notifications.typeRequestClaimedTitle' => 'Вашу заявку приняли',
+			'notifications.typeRequestClaimedBody' => ({required Object ref}) => 'Поставщик взял вашу заявку ${ref}. Согласуйте цену.',
+			'notifications.typeBookingRequestedTitle' => 'Новый запрос на заказ',
+			'notifications.typeBookingRequestedBody' => ({required Object ref}) => '${ref} – у вас новый запрос на заказ.',
+			'notifications.typeBookingAcceptedTitle' => 'Ваш заказ принят',
+			'notifications.typeBookingAcceptedBody' => ({required Object ref}) => '${ref} принят.',
+			'notifications.typePriceProposedTitle' => 'Новое предложение цены',
+			'notifications.typePriceProposedBody' => ({required Object ref, required Object price, required Object currency}) => 'Предложение по ${ref}: ${price} ${currency}. Согласитесь или предложите свою.',
+			'notifications.typePriceAgreedTitle' => 'Цена согласована',
+			'notifications.typePriceAgreedBody' => ({required Object ref, required Object price, required Object currency}) => 'Цена по ${ref}: ${price} ${currency}.',
+			'notifications.typeBookingCancelledTitle' => 'Заказ отменён',
+			'notifications.typeBookingCancelledBody' => ({required Object ref}) => '${ref} отменён заказчиком.',
+			'notifications.typeBookingCompletedTitle' => 'Работа завершена',
+			'notifications.typeBookingCompletedBody' => ({required Object ref, required Object price, required Object currency}) => '${ref} завершён. К оплате: ${price} ${currency}.',
+			'notifications.typeBookingWithdrawnTitle' => 'Поставщик отказался',
+			'notifications.typeBookingWithdrawnBody' => ({required Object ref}) => 'Поставщик отказался от ${ref}.',
+			'notifications.typeBookingExpiredTitle' => 'Срок заявки истёк',
+			'notifications.typeBookingExpiredBody' => ({required Object ref}) => '${ref} не был принят вовремя и истёк.',
+			'notifications.typeListingSubmittedTitle' => 'Объявление на проверке',
+			'notifications.typeListingSubmittedBody' => ({required Object title}) => '"${title}" ожидает проверки.',
+			'notifications.typeListingApprovedTitle' => 'Объявление одобрено',
+			'notifications.typeListingApprovedBody' => ({required Object title}) => '"${title}" теперь опубликовано.',
+			'notifications.typeListingRejectedTitle' => 'Объявление отклонено',
+			'notifications.typeListingRejectedBody' => ({required Object title}) => '"${title}" отклонено. Измените и отправьте снова.',
+			'nav.listing' => 'Объявление',
+			'nav.booking' => 'Бронирование',
+			'nav.placeAnOrder' => 'Оформить заказ',
+			'nav.addFarm' => 'Добавить хозяйство',
+			'nav.editFarm' => 'Редактировать хозяйство',
+			'nav.newListing' => 'Новое объявление',
+			'nav.conversation' => 'Переписка',
+			'nav.notifications' => 'Уведомления',
+			'nav.requests' => 'Заявки рядом',
+			'nav.ai' => 'FermachiAI',
+			'nav.aiChat' => 'FermachiAI',
+			'ai.title' => 'FermachiAI',
+			'ai.subtitle' => 'AI-помощник для вашего хозяйства',
+			'ai.open' => 'Открыть FermachiAI',
+			'ai.newChat' => 'Новый чат',
+			'ai.noChats' => 'Пока нет чатов',
+			'ai.noChatsHint' => 'Начните новый чат, чтобы задать вопросы о хозяйстве.',
+			'ai.untitled' => 'Новый чат',
+			'ai.usage' => 'Использование',
+			'ai.messageCount' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(count, one: '${count} сообщение', few: '${count} сообщения', many: '${count} сообщений', other: '${count} сообщения', ), 
+			'ai.placeholder' => 'Спросите FermachiAI…',
+			'ai.send' => 'Отправить',
+			'ai.attachImage' => 'Прикрепить фото',
+			'ai.thinking' => 'Думает…',
+			'ai.delete' => 'Удалить чат',
+			'ai.deleteConfirm' => 'Удалить этот чат?',
+			'ai.sendFailed' => 'Не удалось получить ответ. Попробуйте ещё раз.',
+			'ai.retry' => 'Повторить',
+			'ai.disclaimer' => 'FermachiAI может ошибаться. Проверяйте важные детали.',
+			'ai.paywallTitle' => 'Месячный лимит исчерпан',
+			'ai.paywallBody' => '10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.',
+			'ai.subscribeCta' => 'Подписка · 5 AZN/мес',
+			'ai.emptyTitle' => 'Здравствуйте, я FermachiAI',
+			'ai.emptyIntro' => 'Я ваш AI-помощник и знаю о ваших хозяйствах. Спросите меня о посеве, орошении, удобрениях, вредителях и технике.',
+			'ai.examplesTitle' => 'Попробуйте один из вопросов',
+			'ai.example1' => 'Какое удобрение лучше для пшеницы в этом сезоне?',
+			'ai.example2' => 'Как бороться с вредителями на помидорах?',
+			'equipment.navTitle' => 'Техника',
+			'equipment.navNew' => 'Добавить технику',
+			'equipment.navEdit' => 'Редактировать технику',
+			'equipment.myEquipment' => 'Моя техника',
+			'equipment.title' => 'Моя техника',
+			'equipment.subtitle' => 'Зарегистрируйте технику, чтобы брать заказы',
+			'equipment.add' => 'Добавить технику',
+			'equipment.addFirst' => 'Добавить первую технику',
+			'equipment.empty' => 'Техники пока нет',
+			'equipment.emptyHint' => 'Добавьте трактор, дрон или другую технику – только владельцы подходящей техники могут взять такой заказ.',
+			'equipment.typeLabel' => 'Тип техники',
+			'equipment.pickType' => 'Выберите тип',
+			'equipment.typeStepTitle' => 'Что за техника?',
+			'equipment.detailsStepTitle' => 'Данные техники',
+			'equipment.typeOther' => 'Другое',
+			'equipment.otherTypeLabel' => 'Название типа',
+			'equipment.otherTypePlaceholder' => 'напр. Плуг, Грузовик',
+			'equipment.nameLabel' => 'Название / Модель',
+			'equipment.namePlaceholder' => 'напр. MTZ Belarus 1221.3',
+			'equipment.nameRequired' => 'Укажите название',
+			'equipment.serialLabel' => 'Серийный номер',
+			'equipment.serialPlaceholder' => 'напр. MTZ-1221-0007',
+			'equipment.functionsLabel' => 'Функции',
+			'equipment.functionsHint' => 'Работы, которые может выполнять эта техника',
+			'equipment.functionsCount' => ({required Object count}) => '${count} функц.',
+			'equipment.trackingLabel' => 'GPS-отслеживание',
+			'equipment.trackingComingSoon' => 'Скоро',
+			'equipment.trackingNote' => 'Живое GPS-отслеживание в разработке. Пока местоположение задаётся вручную.',
+			'equipment.notesLabel' => 'Заметки',
+			'equipment.notesPlaceholder' => 'Необязательные заметки',
+			'equipment.save' => 'Сохранить',
+			'equipment.remove' => 'Удалить технику',
+			'equipment.deleteConfirm' => 'Удалить эту технику?',
+			'equipment.saveFailed' => 'Не удалось сохранить технику',
+			'equipment.requiresType' => ({required Object type}) => 'Только владельцы «${type}» могут взять этот заказ',
+			'equipment.addToClaim' => ({required Object type}) => 'Добавить «${type}»',
+			'weather.title' => 'Погода',
+			'weather.forFarm' => ({required Object name}) => 'Для «${name}»',
+			'weather.nearYou' => 'Ваш район',
+			'weather.feelsLike' => ({required Object t}) => 'Ощущается как ${t}°',
+			'weather.wind' => ({required Object kmh}) => 'Ветер ${kmh} км/ч',
+			'weather.humidity' => ({required Object pct}) => 'Влажность ${pct}%',
+			'weather.rainChance' => ({required Object pct}) => 'Вероятность дождя ${pct}%',
+			'weather.nightLow' => ({required Object t}) => 'Ночью ${t}°',
+			'weather.outlook' => 'Ближайшие дни',
+			'weather.today' => 'Сегодня',
+			'weather.tomorrow' => 'Завтра',
+			'weather.noLocation' => 'Добавьте хозяйство, и мы покажем прогноз.',
+			'weather.askTitle' => 'Погода',
+			'weather.askBlurb' => 'Хозяйства пока нет. Использовать местоположение устройства?',
+			'weather.askAction' => 'Определить местоположение',
+			'weather.askDenied' => 'Доступ к местоположению не разрешён. Можно добавить хозяйство.',
+			'weather.unavailable' => 'Прогноз сейчас недоступен.',
+			'weather.attribution' => 'Источник: OpenWeather',
+			'weather.conditionClear' => 'Ясно',
+			'weather.conditionPartlyCloudy' => 'Малооблачно',
+			'weather.conditionCloudy' => 'Облачно',
+			'weather.conditionRain' => 'Дождь',
+			'weather.conditionStorm' => 'Гроза',
+			'weather.conditionSnow' => 'Снег',
+			'weather.conditionFog' => 'Туман',
+			'auction.title' => 'Аукцион',
+			'auction.subtitle' => 'Лоты техники, урожая и скота',
+			'auction.sales' => 'Аукционы',
+			'auction.saleTitle' => 'Аукцион',
+			'auction.upcomingSale' => 'Ближайший аукцион',
+			'auction.salesEmpty' => 'Запланированных аукционов нет.',
+			'auction.saleStartsIn' => 'До аукциона',
+			'auction.saleEndsIn' => 'До закрытия',
+			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} лот', few: '${n} лота', many: '${n} лотов', other: '${n} лота', ), 
+			'auction.saleLocation' => 'Место',
+			'auction.saleInspection' => 'Осмотр',
+			'auction.saleCatalogue' => 'Каталог',
+			'auction.saleClosed' => 'Аукцион завершён',
+			'auction.saleOpen' => 'Аукцион идёт',
+			'auction.viewSale' => 'Смотреть аукцион',
+			'auction.viewLots' => 'Смотреть лоты',
+			'auction.lotNumber' => ({required Object n}) => 'Лот ${n}',
+			'auction.inSale' => 'В аукционе',
+			'auction.closesInOrder' => 'Лоты закрываются по очереди, с интервалом в несколько минут.',
+			'auction.buyNow' => 'Купить сразу',
+			'auction.buyNowPrice' => 'Цена «купить сразу»',
+			'auction.buyNowHint' => 'Заберите сегодня, не дожидаясь аукциона. Предложение снимается после первой ставки.',
+			'auction.buyNowConfirm' => ({required Object price}) => 'Купить лот за ${price}? Заказ будет создан сразу.',
+			'auction.bought' => 'Куплен сразу',
+			'auction.grade' => 'Состояние лота',
+			'auction.gradeReparable' => 'На ходу / восстановимый',
+			'auction.gradeParts' => 'На запчасти',
+			'auction.gradeScrap' => 'Металлолом',
+			'auction.gradeReparableHint' => 'Работает или заработает после небольшого ремонта.',
+			'auction.gradePartsHint' => 'Не работает, донор для разбора.',
+			'auction.gradeScrapHint' => 'Восстановлению не подлежит, продаётся по весу.',
+			'auction.machine' => 'Данные техники',
+			'auction.make' => 'Марка',
+			'auction.model' => 'Модель',
+			'auction.year' => 'Год выпуска',
+			'auction.hours' => 'Моточасы',
+			'auction.serialNumber' => 'Серийный номер',
+			'auction.maintenance' => 'История обслуживания',
+			'auction.condition' => 'Состояние основных узлов',
+			'auction.conditionHint' => 'Лот прошёл независимый осмотр.',
+			'auction.componentEngine' => 'Двигатель',
+			'auction.componentTransmission' => 'Трансмиссия',
+			'auction.componentHydraulics' => 'Гидравлика',
+			'auction.componentUndercarriage' => 'Ходовая часть',
+			'auction.componentCabElectrics' => 'Кабина и электрика',
+			'auction.componentTyres' => 'Шины',
+			'auction.ratingWorks' => 'Работает',
+			'auction.ratingRepair' => 'Требует ремонта',
+			'auction.ratingBroken' => 'Не работает',
+			'auction.ratingUnknown' => 'Не проверялось',
+			'auction.simaTitle' => 'Подтверждение через SIMA',
+			'auction.simaWhy' => 'Подтвердите личность через SIMA, чтобы делать ставки. Для регистрации и просмотра это не нужно.',
+			'auction.simaStart' => 'Подтвердить через SIMA',
+			'auction.simaWaiting' => 'Подтвердите в приложении SIMA',
+			'auction.simaCode' => ({required Object code}) => 'Код подтверждения: ${code}',
+			'auction.simaConfirm' => 'Я подтвердил',
+			'auction.simaDone' => 'Личность подтверждена',
+			'auction.simaFailed' => 'Подтверждение не прошло. Попробуйте ещё раз.',
+			'auction.simaVerified' => 'Подтверждён через SIMA',
+			'auction.couldNotBuy' => 'Покупка не прошла',
+			'auction.mine' => 'Мои аукционы',
+			'auction.lot' => 'Лот',
+			'auction.tabLive' => 'Идут',
+			'auction.tabScheduled' => 'Начнутся',
+			'auction.tabEnded' => 'Завершённые',
+			'auction.sortEnding' => 'Скоро завершатся',
+			'auction.sortNewest' => 'Новые',
+			'auction.sortPriceAsc' => 'Сначала дешёвые',
+			'auction.sortPriceDesc' => 'Сначала дорогие',
+			'auction.searchPlaceholder' => 'Поиск лотов',
+			'auction.nothingFound' => 'Лоты не найдены',
+			'auction.tryDifferent' => 'Попробуйте другую категорию или запрос.',
+			'auction.currentBid' => 'Текущая ставка',
+			'auction.startingPrice' => 'Начальная цена',
+			'auction.noBidsYet' => 'Ставок пока нет',
+			'auction.bids' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} ставка', few: '${n} ставки', many: '${n} ставок', other: '${n} ставки', ), 
+			'auction.bidders' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} участник', few: '${n} участника', many: '${n} участников', other: '${n} участника', ), 
+			'auction.endsIn' => 'Завершится через',
+			'auction.startsIn' => 'Начнётся через',
+			'auction.ended' => 'Завершён',
+			'auction.extended' => 'Время продлено',
+			'auction.dayShort' => 'д',
+			'auction.hourShort' => 'ч',
+			'auction.minuteShort' => 'м',
+			'auction.reserveMet' => 'Резервная цена достигнута',
+			'auction.reserveNotMet' => 'Резервная цена не достигнута',
+			'auction.reservePrice' => 'Резервная цена',
+			'auction.placeBid' => 'Сделать ставку',
+			'auction.yourMax' => 'Ваш максимум (₼)',
+			'auction.yourMaxHint' => 'Система ставит только минимум, нужный для лидерства.',
+			'auction.minNext' => ({required Object price}) => 'Минимум: ${price}',
+			'auction.youLead' => 'Вы лидируете',
+			'auction.outbid' => 'Вашу ставку перебили',
+			'auction.tieLost' => 'Такая же сумма поставлена раньше',
+			'auction.raised' => 'Ваш максимум повышен',
+			'auction.yourMaxIs' => ({required Object price}) => 'Ваш максимум: ${price}',
+			'auction.bidsFinal' => 'Ставки окончательны и не отзываются.',
+			'auction.bidderAlias' => ({required Object n}) => 'Участник ${n}',
+			'auction.you' => 'Вы',
+			'auction.auto' => 'авто',
+			'auction.history' => 'История ставок',
+			'auction.noHistory' => 'Ставок пока нет.',
+			'auction.showAll' => 'Показать все',
+			'auction.watch' => 'Следить',
+			'auction.watching' => 'Отслеживается',
+			'auction.adminBrowseOnly' => 'Администратор может смотреть, но не делать ставки.',
+			'auction.sellerCannotBid' => 'Нельзя делать ставки на собственный лот.',
+			'auction.seller' => 'Продавец',
+			'auction.hammer' => 'Итоговая цена',
+			'auction.liveCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} активный лот', few: '${n} активных лота', many: '${n} активных лотов', other: '${n} активного лота', ), 
+			'auction.browse' => 'Смотреть аукционы',
+			'auction.won' => 'Вы выиграли аукцион',
+			'auction.lost' => 'Лот продан другому участнику',
+			'auction.soldTitle' => 'Лот продан',
+			'auction.payBy' => ({required Object date}) => 'Оплатить до: ${date}',
+			'auction.goToOrder' => 'Перейти к оплате',
+			'auction.orderFromAuction' => 'Аукционный заказ',
+			'auction.paymentDue' => 'Срок оплаты',
+			'auction.sellerDecision' => 'Принять высшую ставку?',
+			'auction.decisionUntil' => ({required Object date}) => 'Решение до: ${date}',
+			'auction.acceptTopBid' => 'Принять ставку',
+			'auction.acceptConfirm' => 'Принять высшую ставку? Будет создан заказ.',
+			'auction.declineTopBid' => 'Отклонить',
+			'auction.declineConfirm' => 'Отклонить ставку? Лот останется непроданным.',
+			'auction.cancel' => 'Отменить аукцион',
+			'auction.cancelConfirm' => 'Отменить этот аукцион?',
+			'auction.relist' => 'Выставить снова',
+			'auction.attempts' => ({required Object used, required Object allowed}) => 'Попытка ${used} из ${allowed}',
+			'auction.attemptsLeft' => ({required Object n}) => 'Осталось попыток: ${n}',
+			'auction.attemptsNone' => 'Попытки закончились',
+			'auction.relistConfirm' => 'Выставить лот на аукцион снова?',
+			'auction.couldNotBid' => 'Ставка не принята',
+			'auction.statusDraft' => 'Ждёт проверки',
+			'auction.statusScheduled' => 'Запланирован',
+			'auction.statusLive' => 'Идёт',
+			'auction.statusSold' => 'Продан',
+			'auction.statusReserveNotMet' => 'Резерв не достигнут',
+			'auction.statusUnsold' => 'Не продан',
+			'auction.statusCancelled' => 'Отменён',
+			'auction.statusUnpaid' => 'Не оплачен',
+			'auction.mineSelling' => 'Продаю',
+			'auction.mineBidding' => 'Участвую',
+			'auction.mineWatching' => 'Слежу',
+			'auction.mineEmpty' => 'Здесь пока нет лотов.',
+			'auction.saleMode' => 'Способ продажи',
+			'auction.saleFixed' => 'Фиксированная цена',
+			'auction.saleAuction' => 'Аукцион',
+			'auction.saleAuctionHint' => 'Покупатели делают ставки, побеждает наибольшая.',
+			'auction.formStartingPrice' => 'Начальная цена (₼)',
+			'auction.formReservePrice' => 'Резервная цена (₼)',
+			'auction.formReserveHint' => 'Скрытый минимум. Оставьте пустым, если резерва нет.',
+			'auction.formDuration' => 'Длительность',
+			'auction.formDays' => ({required Object n}) => '${n} дн.',
+			'auction.formCommission' => 'Комиссия: 5% от цены продажи, с продавца.',
+			'auction.formStartsAfterApproval' => 'Аукцион начнётся после одобрения администратором.',
+			'auction.formLocked' => 'Объявление нельзя изменить, пока идёт аукцион.',
+			'auction.lotQuantity' => 'Размер лота',
+			'auction.sellByAuction' => 'Продать на аукционе',
+			'auction.formScheduledStart' => 'Время начала',
+			'auction.formAfterApproval' => 'После одобрения',
+			'auction.formPickTime' => 'Выбрать время',
+			'auction.formOwnTiming' => 'Отдельно',
+			'priceUnitOption.per_hour' => 'За час',
+			'priceUnitOption.per_day' => 'За день',
+			'priceUnitOption.per_hectare' => 'За гектар',
+			'priceUnitOption.per_trip' => 'За рейс',
+			'priceUnitOption.per_item' => 'За штуку',
+			'priceUnitOption.per_kg' => 'За кг',
+			'card.order' => 'Заказ',
+			_ => null,
+		} ?? switch (path) {
+			'news.title' => 'Аграрные новости',
+			'news.subtitle' => 'Новости сельского хозяйства',
+			'news.empty' => 'Новостей пока нет.',
+			'news.notFound' => 'Новость не найдена.',
+			'news.source' => 'Источник',
+			'news.more' => 'Другие новости',
+			_ => null,
+		};
+	}
+}

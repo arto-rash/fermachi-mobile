@@ -838,8 +838,12 @@
     "noChatsHint": "Начните новый чат, чтобы задать вопросы о хозяйстве.",
     "untitled": "Новый чат",
     "usage": "Использование",
-    "messageCountOne": "{count} сообщение",
-    "messageCountMany": "{count} сообщений",
+    "messageCount(plural, param=count)": {
+      "one": "{count} сообщение",
+      "few": "{count} сообщения",
+      "many": "{count} сообщений",
+      "other": "{count} сообщения"
+    },
     "placeholder": "Спросите FermachiAI…",
     "send": "Отправить",
     "attachImage": "Прикрепить фото",
@@ -932,7 +936,12 @@
     "salesEmpty": "Запланированных аукционов нет.",
     "saleStartsIn": "До аукциона",
     "saleEndsIn": "До закрытия",
-    "saleLots": "{n} лотов",
+    "saleLots(plural)": {
+      "one": "{n} лот",
+      "few": "{n} лота",
+      "many": "{n} лотов",
+      "other": "{n} лота"
+    },
     "saleLocation": "Место",
     "saleInspection": "Осмотр",
     "saleCatalogue": "Каталог",
@@ -999,8 +1008,18 @@
     "currentBid": "Текущая ставка",
     "startingPrice": "Начальная цена",
     "noBidsYet": "Ставок пока нет",
-    "bids": "{n} ставок",
-    "bidders": "{n} участников",
+    "bids(plural)": {
+      "one": "{n} ставка",
+      "few": "{n} ставки",
+      "many": "{n} ставок",
+      "other": "{n} ставки"
+    },
+    "bidders(plural)": {
+      "one": "{n} участник",
+      "few": "{n} участника",
+      "many": "{n} участников",
+      "other": "{n} участника"
+    },
     "endsIn": "Завершится через",
     "startsIn": "Начнётся через",
     "ended": "Завершён",
@@ -1033,7 +1052,12 @@
     "sellerCannotBid": "Нельзя делать ставки на собственный лот.",
     "seller": "Продавец",
     "hammer": "Итоговая цена",
-    "liveCount": "{n} активных лотов",
+    "liveCount(plural)": {
+      "one": "{n} активный лот",
+      "few": "{n} активных лота",
+      "many": "{n} активных лотов",
+      "other": "{n} активного лота"
+    },
     "browse": "Смотреть аукционы",
     "won": "Вы выиграли аукцион",
     "lost": "Лот продан другому участнику",

@@ -838,8 +838,10 @@
     "noChatsHint": "Start a new chat to ask farming questions.",
     "untitled": "New chat",
     "usage": "Usage",
-    "messageCountOne": "{count} message",
-    "messageCountMany": "{count} messages",
+    "messageCount(plural, param=count)": {
+      "one": "{count} message",
+      "other": "{count} messages"
+    },
     "placeholder": "Ask FermachiAI…",
     "send": "Send",
     "attachImage": "Attach image",
@@ -932,7 +934,10 @@
     "salesEmpty": "No sale is scheduled.",
     "saleStartsIn": "Sale starts in",
     "saleEndsIn": "Closing in",
-    "saleLots": "{n} lots",
+    "saleLots(plural)": {
+      "one": "{n} lot",
+      "other": "{n} lots"
+    },
     "saleLocation": "Location",
     "saleInspection": "Inspection",
     "saleCatalogue": "Catalogue",
@@ -999,8 +1004,14 @@
     "currentBid": "Current bid",
     "startingPrice": "Starting price",
     "noBidsYet": "No bids yet",
-    "bids": "{n} bids",
-    "bidders": "{n} bidders",
+    "bids(plural)": {
+      "one": "{n} bid",
+      "other": "{n} bids"
+    },
+    "bidders(plural)": {
+      "one": "{n} bidder",
+      "other": "{n} bidders"
+    },
     "endsIn": "Ends in",
     "startsIn": "Starts in",
     "ended": "Ended",
@@ -1033,7 +1044,10 @@
     "sellerCannotBid": "You cannot bid on your own lot.",
     "seller": "Seller",
     "hammer": "Final price",
-    "liveCount": "{n} live lots",
+    "liveCount(plural)": {
+      "one": "{n} live lot",
+      "other": "{n} live lots"
+    },
     "browse": "Browse auctions",
     "won": "You won the auction",
     "lost": "The lot sold to another bidder",

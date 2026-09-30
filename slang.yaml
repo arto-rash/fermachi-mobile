@@ -1,0 +1,15 @@
+# i18n: `dart run slang` turns i18n/<locale>.i18n.json into
+# lib/core/i18n/strings.g.dart. Azerbaijani is the base locale.
+base_locale: az
+fallback_strategy: base_locale
+input_directory: i18n
+input_file_pattern: .i18n.json
+output_directory: lib/core/i18n
+output_file_name: strings.g.dart
+string_interpolation: braces
+class_name: Translations
+enum_name: SlangLocale
+translate_var: slangT
+lazy: false
+timestamp: false
+statistics: false

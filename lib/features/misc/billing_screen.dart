@@ -11,7 +11,7 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/ui.dart';
 
-String _chargeLabel(Payment p, Strings t) {
+String _chargeLabel(Payment p, Translations t) {
   if (p.purpose == 'listing_premium') return t.profile.chargePremium;
   if (p.purpose == 'ai_subscription') return t.profile.chargeAi;
   if (p.purpose?.contains('cancel') ?? false) return t.profile.chargeCancel;

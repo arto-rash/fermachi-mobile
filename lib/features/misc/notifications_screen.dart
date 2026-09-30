@@ -44,7 +44,7 @@ const _auctionIcons = {
   'auction_cancelled': Ionicons.closeCircleOutline,
 };
 
-({String title, String body, IconData icon}) _describe(AppNotification n, Strings t) {
+({String title, String body, IconData icon}) _describe(AppNotification n, Translations t) {
   final d = n.data;
   final type = '${d['type'] ?? ''}';
   String s(String k) => d[k] == null ? '' : '${d[k]}';

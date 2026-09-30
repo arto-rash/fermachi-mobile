@@ -45,12 +45,14 @@ Regenerate after changing the sources (Node needed; run `npm install` in `tool/`
 
 ```bash
 node tool/gen_models.cjs tool/wire_types.ts lib/data/models.g.dart   # wire types (edit tool/wire_types.ts)
-node tool/gen_i18n.cjs                                                      # i18n/*.json → strings.g.dart
+dart run slang                                                              # i18n/*.json → lib/core/i18n/strings*.g.dart
 node tool/gen_mdi.cjs <pub-cache>/material_design_icons_flutter-*/lib/icon_map.dart  # MDI codepoints
 ```
 
-`i18n/strings_{az,en,ru}.i18n.json` is now the source of the app's text:
-every key must exist in all three or generation fails.
+`i18n/{az,en,ru}.i18n.json` is the source of the app's text (slang, config in
+`slang.yaml`). Every key must exist in all three (`flutter test` checks). Counts
+use plural forms, e.g. `"bids(plural)": {"one": "{n} ставка", "few": …, "many": …}`;
+Russian needs one/few/many, az and en one/other.
 
 ## Push
 

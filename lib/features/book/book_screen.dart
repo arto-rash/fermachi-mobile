@@ -521,7 +521,7 @@ class _BookListingState extends State<_BookListing> {
                         _error = null;
                         _step--;
                       }) : null,
-                  nextLabel: _step < 3 ? t.common.continue_ : (isGoods ? t.book.placeOrder : t.book.sendRequest),
+                  nextLabel: _step < 3 ? t.common.kContinue : (isGoods ? t.book.placeOrder : t.book.sendRequest),
                   nextIcon: _step < 3 ? Ionicons.chevronForward : (isGoods ? Ionicons.cart : Ionicons.paperPlane),
                   nextDisabled: _step == 1 && listing == null,
                   nextLoading: _saving,
@@ -758,7 +758,7 @@ class _PostRequestState extends State<_PostRequest> {
                     _error = null;
                     _step--;
                   }) : null,
-              nextLabel: _step < 3 ? t.common.continue_ : t.book.postRequest,
+              nextLabel: _step < 3 ? t.common.kContinue : t.book.postRequest,
               nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.megaphone,
               nextDisabled: _step == 1 && _categoryId == null,
               nextLoading: _saving,

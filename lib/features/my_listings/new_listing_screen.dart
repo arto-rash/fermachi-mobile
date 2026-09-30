@@ -301,11 +301,11 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
         if (_categoryId == null) return setState(() => _errors = {'category_id': t.newListing.pickCategory});
         return setState(() => _step = 2);
       case 2:
-        if (_title.text.trim().isEmpty) return setState(() => _errors = {'title': t.common.required_});
+        if (_title.text.trim().isEmpty) return setState(() => _errors = {'title': t.common.required});
         return setState(() => _step = 3);
       case 3:
         final sp = int.tryParse(_startingPrice.text) ?? 0;
-        if (_isAuction && sp == 0) return setState(() => _errors = {'starting_price': t.common.required_});
+        if (_isAuction && sp == 0) return setState(() => _errors = {'starting_price': t.common.required});
         if (_isAuction && _reservePrice.text.isNotEmpty && (int.tryParse(_reservePrice.text) ?? 0) < sp) {
           return setState(() => _errors = {'reserve_price': t.auction.formReserveHint});
         }
@@ -321,7 +321,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
     if (_title.text.trim().isEmpty) {
       return setState(() {
         _step = 2;
-        _errors = {'title': t.common.required_};
+        _errors = {'title': t.common.required};
       });
     }
     if (_city == null) return setState(() => _errors = {'city': t.newListing.cityPick});
@@ -361,7 +361,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                     _errors = {};
                     _step = (_step - 1).clamp(1, 4);
                   }) : null,
-              nextLabel: _step < 4 ? t.common.continue_ : (_isEditing ? t.newListing.saveChanges : t.newListing.createListing),
+              nextLabel: _step < 4 ? t.common.kContinue : (_isEditing ? t.newListing.saveChanges : t.newListing.createListing),
               nextIcon: _step < 4 ? Ionicons.chevronForward : Ionicons.checkmark,
               nextDisabled: (_step == 1 && _categoryId == null) || (_step == 4 && _city == null),
               nextLoading: _saving,

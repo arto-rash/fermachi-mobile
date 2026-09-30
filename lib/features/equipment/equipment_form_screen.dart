@@ -194,7 +194,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
     setState(() => _errors = {});
     if (_step == 1) {
       if (_type == null) return setState(() => _errors = {'type': t.equipment.pickType});
-      if (_type == _other && _typeOther.text.trim().isEmpty) return setState(() => _errors = {'type_other': t.common.required_});
+      if (_type == _other && _typeOther.text.trim().isEmpty) return setState(() => _errors = {'type_other': t.common.required});
       return setState(() => _step = 2);
     }
     if (_step == 2) {
@@ -329,7 +329,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
                   _step--;
                 })
             : null,
-        nextLabel: _step < 3 ? t.common.continue_ : t.equipment.save,
+        nextLabel: _step < 3 ? t.common.kContinue : t.equipment.save,
         nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
         nextDisabled: _step == 1 && _type == null,
         nextLoading: _saving,

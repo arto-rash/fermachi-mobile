@@ -121,7 +121,7 @@ class _FarmFormState extends State<_FarmForm> {
   Map<String, String> _validateLocation() {
     final t = context.t;
     final e = <String, String>{};
-    if (_name.text.trim().isEmpty) e['name'] = t.common.required_;
+    if (_name.text.trim().isEmpty) e['name'] = t.common.required;
     if (_drawing) {
       if (_poly == null && !_keepExistingBoundary) e['boundary'] = t.farms.drawBoundaryFirst;
     } else if (_point == null) {
@@ -320,7 +320,7 @@ class _FarmFormState extends State<_FarmForm> {
               _errors = {};
               _step--;
             }) : null,
-        nextLabel: _step < 3 ? t.common.continue_ : (editing ? t.farms.saveChanges : t.farms.saveFarm),
+        nextLabel: _step < 3 ? t.common.kContinue : (editing ? t.farms.saveChanges : t.farms.saveFarm),
         nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
         nextLoading: _saving,
         onNext: _next,

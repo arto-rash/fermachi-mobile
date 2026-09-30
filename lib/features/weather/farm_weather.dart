@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:ionicons/ionicons.dart';
 import '../../widgets/mdi_icons.g.dart';
 
+import '../../core/i18n/locale.dart' show DynamicKeys;
 import '../../core/i18n/strings.g.dart';
 
 /// The point the member offered when the account knows of no land, plus the
@@ -42,7 +43,7 @@ class WeatherAtController extends Notifier<WeatherAtState> {
 final weatherAtProvider = NotifierProvider<WeatherAtController, WeatherAtState>(WeatherAtController.new);
 
 /// "partly_cloudy" → t.weather.conditionPartlyCloudy.
-String conditionLabel(Strings t, String condition) {
+String conditionLabel(Translations t, String condition) {
   final parts = condition.split('_');
   final key = parts.map((p) => p.isEmpty ? '' : p[0].toUpperCase() + p.substring(1)).join();
   return t.tr('weather.condition$key');

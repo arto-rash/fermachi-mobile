@@ -87,14 +87,14 @@ class ModerationBadge extends StatelessWidget {
   }
 }
 
-String typeLabel(Strings t, String type) => switch (type) {
+String typeLabel(Translations t, String type) => switch (type) {
       'rental' => t.listing.typeRental,
       'service' => t.listing.typeService,
       _ => t.listing.typeGoods,
     };
 
 /// "40 ₼/ha", or "Price on request".
-String priceLabel(Listing l, Strings t) {
+String priceLabel(Listing l, Translations t) {
   final price = l.price;
   if (price == null) return t.listing.priceOnRequest;
   // Imported listings carry what the price buys in `unit` ("0.25 litr").
@@ -544,7 +544,7 @@ class BookingHint {
 
 /// "What to do next" from the current user's side — mirrors the next-step
 /// logic of the booking screen (the server-enforced state machine).
-BookingHint? bookingHint(Booking b, {required bool asCustomer, required Strings t}) {
+BookingHint? bookingHint(Booking b, {required bool asCustomer, required Translations t}) {
   final isOrder = b.kind == 'order';
   final terminal = b.status == 'completed' || b.status == 'cancelled' || b.status == 'declined';
   final agreed = b.agreedPrice != null;

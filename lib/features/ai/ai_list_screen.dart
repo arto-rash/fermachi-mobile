@@ -141,7 +141,7 @@ class _Row extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
               const SizedBox(height: 2),
-              Text(count == 1 ? t.ai.messageCountOne(count: count) : t.ai.messageCountMany(count: count),
+              Text(t.ai.messageCount(count: count),
                   maxLines: 1, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
             ]),
           ),

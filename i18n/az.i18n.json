@@ -838,8 +838,10 @@
     "noChatsHint": "Təsərrüfatçılıq sualları vermək üçün yeni söhbətə başlayın.",
     "untitled": "Yeni söhbət",
     "usage": "İstifadə",
-    "messageCountOne": "{count} mesaj",
-    "messageCountMany": "{count} mesaj",
+    "messageCount(plural, param=count)": {
+      "one": "{count} mesaj",
+      "other": "{count} mesaj"
+    },
     "placeholder": "FermachiAI-dan soruşun…",
     "send": "Göndər",
     "attachImage": "Şəkil əlavə et",
@@ -932,7 +934,10 @@
     "salesEmpty": "Planlaşdırılmış hərrac yoxdur.",
     "saleStartsIn": "Hərraca qalıb",
     "saleEndsIn": "Bağlanmasına qalıb",
-    "saleLots": "{n} lot",
+    "saleLots(plural)": {
+      "one": "{n} lot",
+      "other": "{n} lot"
+    },
     "saleLocation": "Yer",
     "saleInspection": "Baxış",
     "saleCatalogue": "Kataloq",
@@ -999,8 +1004,14 @@
     "currentBid": "Cari təklif",
     "startingPrice": "Başlanğıc qiymət",
     "noBidsYet": "Hələ təklif yoxdur",
-    "bids": "{n} təklif",
-    "bidders": "{n} təklifçi",
+    "bids(plural)": {
+      "one": "{n} təklif",
+      "other": "{n} təklif"
+    },
+    "bidders(plural)": {
+      "one": "{n} təklifçi",
+      "other": "{n} təklifçi"
+    },
     "endsIn": "Bitir",
     "startsIn": "Başlayır",
     "ended": "Bitdi",
@@ -1033,7 +1044,10 @@
     "sellerCannotBid": "Öz lotunuza təklif verə bilməzsiniz.",
     "seller": "Satıcı",
     "hammer": "Son qiymət",
-    "liveCount": "{n} canlı lot",
+    "liveCount(plural)": {
+      "one": "{n} canlı lot",
+      "other": "{n} canlı lot"
+    },
     "browse": "Hərraclara bax",
     "won": "Hərracı qazandınız",
     "lost": "Lot başqa təklifçiyə satıldı",

@@ -111,8 +111,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (_pane == _Pane.phone) ...[
         PhoneField(label: t.auth.phone, value: _phone, onChangeE164: (v) => _phone = v),
         gap,
-        AppButton(t.common.continue_, loading: _busy, full: true, onPressed: () async {
-          if (_phone.isEmpty) return setState(() => _error = t.common.required_);
+        AppButton(t.common.kContinue, loading: _busy, full: true, onPressed: () async {
+          if (_phone.isEmpty) return setState(() => _error = t.common.required);
           if (await _sendCode()) setState(() => _pane = _Pane.code);
         }),
       ],

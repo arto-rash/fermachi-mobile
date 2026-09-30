@@ -144,8 +144,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _validateStep1() {
     final t = context.t;
     final next = <String, String>{};
-    if (_name.text.trim().isEmpty) next['name'] = t.common.required_;
-    if (_phone.trim().isEmpty) next['phone'] = t.common.required_;
+    if (_name.text.trim().isEmpty) next['name'] = t.common.required;
+    if (_phone.trim().isEmpty) next['phone'] = t.common.required;
     if (_password.text.length < 8) next['password'] = t.auth.minPassword;
     if (_password.text != _confirm.text) next['password_confirmation'] = t.auth.passwordsDontMatch;
     if (!_accepted) next['accept'] = t.legal.mustAccept;
@@ -209,7 +209,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         setState(() => _errors.remove('role'));
         _setStep(_step + 1);
       case _Step.seller:
-        if (_businessName.text.trim().isEmpty) return setState(() => _errors['business_name'] = t.common.required_);
+        if (_businessName.text.trim().isEmpty) return setState(() => _errors['business_name'] = t.common.required);
         setState(() => _errors.remove('business_name'));
         _setStep(_step + 1);
       default:
@@ -382,7 +382,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           nextLabel: _key == _Step.otp
               ? t.auth.otpConfirm
               : _step < total
-                  ? t.common.continue_
+                  ? t.common.kContinue
                   : t.auth.createAccount,
           nextIcon: _step < total ? Ionicons.chevronForward : Ionicons.checkmark,
           nextLoading: _submitting || _checking || _verifying,

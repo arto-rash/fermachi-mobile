@@ -543,7 +543,7 @@ IconData _statusIcon(String s) => switch (s) {
       _ => Ionicons.ellipseOutline,
     };
 
-String _statusHeadline(Booking b, Strings t) => switch (b.status) {
+String _statusHeadline(Booking b, Translations t) => switch (b.status) {
       'pending' => t.booking.waitingForProvider,
       'accepted' => t.booking.accepted,
       'scheduled' => t.booking.scheduledStatus,

@@ -29,6 +29,8 @@ dependencies:
   material_design_icons_flutter: ^7.0.7296
   phone_numbers_parser: ^9.0.26
   share_plus: ^13.3.0
+  slang: ^4.19.2
+  slang_flutter: ^4.19.0
   url_launcher: ^6.3.2
   video_player: ^2.14.0
   web_socket_channel: ^3.0.3

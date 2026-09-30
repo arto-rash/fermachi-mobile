@@ -1,0 +1,2514 @@
+///
+/// Generated file. Do not edit.
+///
+// coverage:ignore-file
+// ignore_for_file: type=lint, unused_import
+// dart format off
+
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+import 'package:slang/generated.dart';
+import 'strings.g.dart';
+
+// Path: <root>
+class TranslationsEn extends Translations with BaseTranslations<SlangLocale, Translations> {
+	/// You can call this constructor and build your own translation instance of this locale.
+	/// Constructing via the enum [SlangLocale.build] is preferred.
+	TranslationsEn({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<SlangLocale, Translations>? meta})
+		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
+		  _meta = meta ?? TranslationMetadata(
+		    locale: SlangLocale.en,
+		    overrides: overrides ?? {},
+		    cardinalResolver: cardinalResolver,
+		    ordinalResolver: ordinalResolver,
+		  ),
+		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
+		_meta.setFlatMapFunction(_flatMapFunction);
+	}
+
+	/// Metadata for the translations of <en>.
+	final TranslationMetadata<SlangLocale, Translations> _meta;
+	@override TranslationMetadata<SlangLocale, Translations> get $meta => _meta;
+
+	/// Access flat map
+	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
+
+	late final TranslationsEn _root = this; // ignore: unused_field
+
+	@override 
+	TranslationsEn $copyWith({TranslationMetadata<SlangLocale, Translations>? meta}) => TranslationsEn(meta: meta ?? this.$meta);
+
+	// Translations
+	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
+	@override late final _Translations$tour$en tour = _Translations$tour$en._(_root);
+	@override late final _Translations$listingModeration$en listingModeration = _Translations$listingModeration$en._(_root);
+	@override late final _Translations$admin$en admin = _Translations$admin$en._(_root);
+	@override late final _Translations$support$en support = _Translations$support$en._(_root);
+	@override late final _Translations$common$en common = _Translations$common$en._(_root);
+	@override late final _Translations$brand$en brand = _Translations$brand$en._(_root);
+	@override late final _Translations$legal$en legal = _Translations$legal$en._(_root);
+	@override late final _Translations$map$en map = _Translations$map$en._(_root);
+	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
+	@override late final _Translations$tabs$en tabs = _Translations$tabs$en._(_root);
+	@override late final _Translations$home$en home = _Translations$home$en._(_root);
+	@override late final _Translations$discover$en discover = _Translations$discover$en._(_root);
+	@override late final _Translations$bookings$en bookings = _Translations$bookings$en._(_root);
+	@override late final _Translations$listing$en listing = _Translations$listing$en._(_root);
+	@override late final _Translations$myListings$en myListings = _Translations$myListings$en._(_root);
+	@override late final _Translations$premium$en premium = _Translations$premium$en._(_root);
+	@override late final _Translations$attribute$en attribute = _Translations$attribute$en._(_root);
+	@override late final _Translations$external$en external = _Translations$external$en._(_root);
+	@override late final _Translations$listingStatus$en listingStatus = _Translations$listingStatus$en._(_root);
+	@override late final _Translations$newListing$en newListing = _Translations$newListing$en._(_root);
+	@override late final _Translations$imagePicker$en imagePicker = _Translations$imagePicker$en._(_root);
+	@override late final _Translations$video$en video = _Translations$video$en._(_root);
+	@override late final _Translations$book$en book = _Translations$book$en._(_root);
+	@override late final _Translations$requests$en requests = _Translations$requests$en._(_root);
+	@override late final _Translations$booking$en booking = _Translations$booking$en._(_root);
+	@override late final _Translations$farms$en farms = _Translations$farms$en._(_root);
+	@override late final _Translations$messages$en messages = _Translations$messages$en._(_root);
+	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
+	@override late final _Translations$notifications$en notifications = _Translations$notifications$en._(_root);
+	@override late final _Translations$nav$en nav = _Translations$nav$en._(_root);
+	@override late final _Translations$ai$en ai = _Translations$ai$en._(_root);
+	@override late final _Translations$equipment$en equipment = _Translations$equipment$en._(_root);
+	@override late final _Translations$weather$en weather = _Translations$weather$en._(_root);
+	@override late final _Translations$auction$en auction = _Translations$auction$en._(_root);
+	@override late final _Translations$priceUnitOption$en priceUnitOption = _Translations$priceUnitOption$en._(_root);
+	@override late final _Translations$card$en card = _Translations$card$en._(_root);
+	@override late final _Translations$news$en news = _Translations$news$en._(_root);
+}
+
+// Path: onboarding
+class _Translations$onboarding$en extends Translations$onboarding$az {
+	_Translations$onboarding$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get skip => 'Skip';
+	@override String get next => 'Next';
+	@override String get getStarted => 'Get started';
+	@override String get s1Title => 'One account, one marketplace';
+	@override String get s1Body => 'Find machinery, services and supplies in one place – and sell your own, too.';
+	@override String get s2Title => 'Rent machinery, order services';
+	@override String get s2Body => 'Tractors, drones, agronomy and labour from verified providers near you.';
+	@override String get s3Title => 'Agree, work, pay securely';
+	@override String get s3Body => 'Settle the price together and pay in-app when the job is done. Transparent service fee.';
+	@override String get s4Title => 'Your FermachiAI assistant';
+	@override String get s4Body => 'Ask about your farm and get advice – in your own language.';
+}
+
+// Path: tour
+class _Translations$tour$en extends Translations$tour$az {
+	_Translations$tour$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get welcomeTitle => 'Let\'s get you started';
+	@override String get welcomeBody => 'Let\'s walk through the main parts of the app. Tap Skip anytime to stop.';
+	@override String get aiTitle => 'FermachiAI assistant';
+	@override String get aiBody => 'Ask about your farm and get an instant answer.';
+	@override String get weatherTitle => 'Weather and advice';
+	@override String get weatherBody => 'The forecast for your place, with advice for field work.';
+	@override String get auctionsTitle => 'Auctions';
+	@override String get auctionsBody => 'Browse live lots and place bids.';
+	@override String get searchTitle => 'Search';
+	@override String get searchBody => 'Find machinery, services or supplies by name.';
+	@override String get nearMeTitle => 'Near me';
+	@override String get nearMeBody => 'Turn this on to see the closest listings first.';
+	@override String get shelvesTitle => 'Sections';
+	@override String get shelvesBody => 'Switch between machinery, services and supplies.';
+	@override String get cardTitle => 'Listings';
+	@override String get cardBody => 'Tap a listing for details, price and ordering.';
+	@override String get messagesTitle => 'Messages';
+	@override String get messagesBody => 'Chat directly with buyers and sellers here.';
+	@override String get notificationsTitle => 'Notifications';
+	@override String get notificationsBody => 'Updates on your orders and bids show up here.';
+	@override String get whatsappTitle => 'Write to us';
+	@override String get whatsappBody => 'Questions? Message us directly on WhatsApp.';
+	@override String get createTitle => 'The "+" button';
+	@override String get createBody => 'Opens the menu of everything you can do.';
+	@override String get servicesCreateTitle => 'Order, request, listing';
+	@override String get servicesCreateBody => 'Order machinery, post a request for a job, or share your own listing.';
+	@override String get servicesMoreTitle => 'More services';
+	@override String get servicesMoreBody => 'Auctions, weather, FermachiAI, your farms, your equipment and support.';
+	@override String get listingsTitle => 'My listings';
+	@override String get listingsBody => 'Your own listings live here. Add a new one with this button.';
+	@override String get requestsTitle => 'Nearby requests';
+	@override String get requestsBody => 'See open jobs around you and claim them.';
+	@override String get ordersTitle => 'Your orders';
+	@override String get ordersBody => 'All your orders live here. Filter by status.';
+	@override String get languageTitle => 'Language';
+	@override String get languageBody => 'Switch the app language anytime: Azerbaijani, English, Russian.';
+	@override String get profileLinksTitle => 'Your account';
+	@override String get profileLinksBody => 'Farms, equipment, payments and notification settings.';
+	@override String get supportTitle => 'Support';
+	@override String get supportBody => 'Message us with any question. You can replay this tour here too.';
+	@override String get doneTitle => 'All set';
+	@override String get doneBody => 'That\'s everything. Replay the tour anytime from Profile.';
+	@override String get welcomeStart => 'Let\'s start';
+	@override String get next => 'Next';
+	@override String get skip => 'Skip';
+	@override String get done => 'Finish';
+	@override String get replay => 'Replay the app tour';
+	@override String get demoReplay => 'See the first-run intro';
+	@override String get demoSeeSignup => 'See sign-up';
+	@override String get demoSignupTitle => 'Sign up';
+	@override String get demoSignupNote => 'This is how a new user registers. Preview only.';
+	@override String get demoClose => 'Close';
+	@override String get newsTitle => 'Farming news';
+	@override String get newsBody => 'Ministry and sector news, updated daily.';
+}
+
+// Path: listingModeration
+class _Translations$listingModeration$en extends Translations$listingModeration$az {
+	_Translations$listingModeration$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get pending => 'Pending';
+	@override String get approved => 'Approved';
+	@override String get rejected => 'Rejected';
+}
+
+// Path: admin
+class _Translations$admin$en extends Translations$admin$az {
+	_Translations$admin$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Admin';
+	@override String get panel => 'Admin panel';
+	@override String get moderation => 'Approvals';
+	@override String get pendingListings => 'Pending listings';
+	@override String pendingCount({required Object count}) => '${count} awaiting review';
+	@override String get overview => 'Overview';
+	@override String get users => 'Users';
+	@override String get listingsTotal => 'Listings';
+	@override String get bookings => 'Bookings';
+	@override String get suspended => 'Suspended';
+	@override String get revenue => 'Revenue';
+	@override String get inEscrow => 'In escrow';
+	@override String get approve => 'Approve';
+	@override String get reject => 'Reject';
+	@override String get queueEmptyTitle => 'All clear';
+	@override String get queueEmptyBody => 'No listings awaiting review.';
+	@override String get rejectTitle => 'Reject listing';
+	@override String get rejectReason => 'Reason (optional)';
+	@override String get rejectReasonPlaceholder => 'Explain the reason to the seller';
+	@override String byProvider({required Object name}) => 'By ${name}';
+	@override String get support => 'Support';
+	@override String supportOpenCount({required Object count}) => '${count} open';
+	@override String get conversations => 'User messages';
+	@override String get conversationsSub => 'Oversee chats for safety (read-only)';
+	@override String get conversationsEmpty => 'No conversations yet';
+	@override String get supportEmptyTitle => 'No threads';
+	@override String get supportEmptyBody => 'No open support threads.';
+	@override String get supportThreadTitle => 'Support';
+	@override String get resolve => 'Resolve';
+	@override String get supportResolvedNote => 'This thread is resolved.';
+	@override String get ratingLabel => 'Member rating';
+	@override String get filterPending => 'Pending';
+	@override String get filterApproved => 'Approved';
+	@override String get filterRejected => 'Rejected';
+	@override String get details => 'Details';
+	@override String get seller => 'Seller';
+	@override String get photos => 'Photos';
+	@override String get photosHint => 'Tap a photo to remove it';
+	@override String get removed => 'Will be removed';
+	@override String get message => 'Message (optional)';
+	@override String get messagePlaceholder => 'Add a note for the seller';
+	@override String get photosReason => 'Reason for removing photos';
+	@override String get photosReasonPlaceholder => 'Why are you removing these photos? The seller will see this.';
+	@override String get needPhotosReason => 'Add a reason for removing the photos.';
+	@override String get needRejectMessage => 'Write a reject reason. The seller will see it as a notification.';
+}
+
+// Path: support
+class _Translations$support$en extends Translations$support$az {
+	_Translations$support$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Support';
+	@override String get inputPlaceholder => 'Write a message…';
+	@override String get emptyHint => 'Ask your question and our team will reply.';
+	@override String get faqTab => 'FAQ';
+	@override String get chatTab => 'Live chat';
+	@override String get contactTitle => 'Contact us';
+	@override String get askUs => 'No answer? Write to us';
+	@override String get askUsHint => 'Our team replies in live chat';
+	@override String get rateTitle => 'This support session is closed';
+	@override String get rateSubtitle => 'Rate the session, and leave feedback if you like.';
+	@override String get rateFeedbackPlaceholder => 'Your feedback (optional)';
+	@override String get rateSubmit => 'Send';
+	@override String get rateLater => 'Later';
+	@override String get rateThanks => 'Thanks! Your rating was recorded.';
+	@override String get resolvedBanner => 'This support session is closed.';
+	@override String get faq1q => 'How do I place an order?';
+	@override String get faq1a => 'Tap the \'+\' button on Home and choose \'Place an order\'. Pick a listing, set your farm and time, confirm. Three steps.';
+	@override String get faq2q => 'How does payment work?';
+	@override String get faq2a => 'Once the price is agreed, payment is taken but held safely. The seller gets it only when both sides confirm the work is done. If the job falls through, the money comes back.';
+	@override String get faq3q => 'How much is the commission?';
+	@override String get faq3a => 'Buyers pay no commission. Sellers pay 20% on completed sales. Joining, listing, posting requests, and messaging are free.';
+	@override String get faq4q => 'How do I create a listing?';
+	@override String get faq4a => 'From the \'+\' button choose \'Create a listing\'. Pick the type, add a photo and name, set your price, confirm. It goes live after review.';
+	@override String get faq5q => 'What is an open request?';
+	@override String get faq5a => 'If you don\'t want to pick a listing, describe the job: what, where, when. Providers with matching machinery get notified and send offers.';
+	@override String get faq6q => 'Who sets the price?';
+	@override String get faq6a => 'You do, together. The seller proposes, you accept or counter. Work doesn\'t start until you agree.';
+}
+
+// Path: common
+class _Translations$common$en extends Translations$common$az {
+	_Translations$common$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'All';
+	@override String get tryAgain => 'Try again';
+	@override String get somethingWentWrong => 'Something went wrong';
+	@override String get cancel => 'Cancel';
+	@override String get delete => 'Delete';
+	@override String get save => 'Save';
+	@override String get seeAll => 'See all';
+	@override String get back => 'Back';
+	@override String get kContinue => 'Continue';
+	@override String get optional => '(optional)';
+	@override String get required => 'Required';
+	@override String get error => 'Error';
+	@override String get failed => 'Failed';
+	@override String get notFound => 'Not found';
+	@override String get km => 'km';
+	@override String get ha => 'ha';
+	@override String get location => 'Location';
+	@override String get ok => 'OK';
+	@override String get share => 'Share';
+	@override String get showPassword => 'Show password';
+	@override String get hidePassword => 'Hide password';
+	@override String get close => 'Close';
+	@override String get remove => 'Remove';
+	@override String stars({required Object n}) => 'Rating: ${n}';
+}
+
+// Path: brand
+class _Translations$brand$en extends Translations$brand$az {
+	_Translations$brand$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get tagline => 'Farm marketplace';
+}
+
+// Path: legal
+class _Translations$legal$en extends Translations$legal$az {
+	_Translations$legal$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get privacy => 'Privacy Policy';
+	@override String get terms => 'Terms of Service';
+	@override String get agreePrefix => 'By continuing, you agree to the';
+	@override String get agreeAnd => 'and';
+	@override String get agreeSuffix => '.';
+	@override String get acceptPrefix => 'I accept the';
+	@override String get acceptSuffix => '.';
+	@override String get mustAccept => 'Please accept the terms to continue.';
+}
+
+// Path: map
+class _Translations$map$en extends Translations$map$az {
+	_Translations$map$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get finish => 'Finish';
+	@override String get clear => 'Clear';
+	@override String get undo => 'Undo';
+	@override String get tapToDraw => 'Tap to add the corners of your field';
+	@override String get tapToDrop => 'Tap the map to pick a location';
+	@override String get search => 'Search a place…';
+	@override String get drawYourFarm => 'Draw your farm';
+	@override String get drawHint => 'Tap the corners of your field to trace the boundary. Area is computed automatically.';
+	@override String get pickLocation => 'Pick a location';
+	@override String get pickLocationHint => 'Tap the map to set the location of your request.';
+	@override String get boundary => 'Boundary';
+	@override String get locationSelected => 'Location selected';
+	@override String get noBoundary => 'No boundary drawn';
+}
+
+// Path: auth
+class _Translations$auth$en extends Translations$auth$az {
+	_Translations$auth$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get intro => 'Find equipment, services & supplies across Azerbaijan – or list your own.';
+	@override String get signIn => 'Sign in';
+	@override String get password => 'Password';
+	@override String get enterCredentials => 'Enter your number and password.';
+	@override String get couldNotSignIn => 'Could not sign in. Check your connection.';
+	@override String get newHere => 'New here?';
+	@override String get createAccount => 'Create an account';
+	@override String get forgotPassword => 'Forgot your password?';
+	@override String get demoAccounts => 'Demo accounts – password “password”';
+	@override String get apiHint => 'API: configure EXPO_PUBLIC_API_BASE_URL for your device.';
+	@override String get roleMember => 'Member';
+	@override String get roleSeller => 'Member · seller';
+	@override String get roleBuyer => 'Member · buyer';
+	@override String get countryLabel => 'Country';
+	@override String get sectorsTitle => 'What do you grow?';
+	@override String get sectorsHint => 'Pick any that apply';
+	@override String get roleTitle => 'Who are you?';
+	@override String get roleHint => 'Pick one or both';
+	@override String get roleFarmer => 'Farmer';
+	@override String get roleFarmerDesc => 'I work the land and grow crops';
+	@override String get roleSupplier => 'Supplier';
+	@override String get roleSupplierDesc => 'I sell produce, inputs or supplies';
+	@override String get rolePickOne => 'Pick at least one';
+	@override String get sellerTitle => 'Seller details';
+	@override String get sellerHint => 'So buyers know who you are';
+	@override String get businessName => 'Name / business name';
+	@override String get voen => 'VÖEN';
+	@override String get voenHint => '10 digits. Needed before you sell; you can leave it for now.';
+	@override String get voenNeededToSell => 'A VÖEN is required to sell products.';
+	@override String get productTypes => 'What do you sell?';
+	@override String get locationTitle => 'Where is your farm?';
+	@override String get locationHint => 'We found you. Drag the pin if needed.';
+	@override String get locating => 'Finding your location…';
+	@override String farmNameAuto({required Object name}) => '${name}\'s farm';
+	@override String get roleOperator => 'Operator';
+	@override String get roleAdmin => 'Admin';
+	@override String get createYourAccount => 'Create your account';
+	@override String get registerIntro => 'One account to find equipment, services & supplies – or to list your own.';
+	@override String get fullName => 'Full name';
+	@override String get phone => 'Phone';
+	@override String get phoneHint => 'We\'ll text you a confirmation code.';
+	@override String get phoneCountry => 'Select country';
+	@override String get phoneSearch => 'Search country…';
+	@override String get photoTitle => 'Profile photo';
+	@override String get photoHint => 'Optional. It helps people recognize you.';
+	@override String get confirmPassword => 'Confirm password';
+	@override String get minPassword => 'At least 8 characters';
+	@override String get passwordsDontMatch => 'Passwords don\'t match';
+	@override String get couldNotRegister => 'Could not register.';
+	@override String get alreadyHaveAccount => 'Already have an account?';
+	@override String get otpTitle => 'Confirm your number';
+	@override String otpSentTo({required Object phone}) => 'We sent a code to ${phone}.';
+	@override String get otpConfirm => 'Confirm';
+	@override String get otpResend => 'Send the code again';
+	@override String otpResendIn({required Object seconds}) => 'New code in ${seconds} s';
+	@override String get otpInvalid => 'That code is incorrect.';
+	@override String get otpWrongNumber => 'Change the number';
+	@override String get resetTitle => 'Reset your password';
+	@override String get resetIntro => 'Enter your number and we\'ll text you a code.';
+	@override String get resetNewPassword => 'New password';
+	@override String get resetSubmit => 'Update password';
+	@override String get resetDone => 'Your password is updated. You can sign in now.';
+	@override String get emailOptional => 'Email (optional)';
+	@override String get emailOptionalHint => 'For notices. Not required.';
+}
+
+// Path: tabs
+class _Translations$tabs$en extends Translations$tabs$az {
+	_Translations$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get home => 'Home';
+	@override String get discover => 'Market';
+	@override String get jobs => 'My jobs';
+	@override String get orders => 'My orders';
+	@override String get listings => 'My listings';
+	@override String get messages => 'Messages';
+	@override String get profile => 'Profile';
+	@override String get farms => 'My farms';
+	@override String get create => 'Create';
+}
+
+// Path: home
+class _Translations$home$en extends Translations$home$az {
+	_Translations$home$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get subtitle => 'Your farm marketplace.';
+	@override String get goodMorning => 'Good morning';
+	@override String get goodAfternoon => 'Good afternoon';
+	@override String get goodEvening => 'Good evening';
+	@override String get there => 'there';
+	@override String get services => 'Services';
+	@override String get rentMachinery => 'Rent machinery';
+	@override String get fieldServices => 'Field services';
+	@override String get buySupplies => 'Produce & supplies';
+	@override String get sellAndEarn => 'Sell & earn';
+	@override String get activeOrders => 'Active orders';
+	@override String get ordersHint => 'See your work in progress';
+	@override String get noActiveOrders => 'No active orders yet';
+	@override String get placeAnOrder => 'Place an order';
+	@override String get postRequest => 'Post an open request';
+	@override String get postListing => 'Create a listing';
+	@override String get nearbyRequests => 'Nearby requests';
+	@override String get nearbyRequestsHint => 'See open requests near you and claim work';
+}
+
+// Path: discover
+class _Translations$discover$en extends Translations$discover$az {
+	_Translations$discover$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get locationUnavailable => 'Couldn\'t find your location. Check location permission.';
+	@override String get searchPlaceholder => 'Search equipment, services & supplies';
+	@override String get equipment => 'Equipment';
+	@override String get services => 'Services';
+	@override String get supplies => 'Supplies';
+	@override String get allCategories => 'All categories';
+	@override String wholeCategory({required Object name}) => 'All ${name}';
+	@override String get nothingFound => 'Nothing found';
+	@override String get tryDifferentSearch => 'Try a different category or search term.';
+	@override String get nearMe => 'Near me';
+	@override String get locating => 'Locating…';
+	@override String get nearMeFailed => 'Couldn\'t get your location. Allow location in Settings.';
+}
+
+// Path: bookings
+class _Translations$bookings$en extends Translations$bookings$az {
+	_Translations$bookings$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'Active';
+	@override String get completed => 'Completed';
+	@override String get cancelled => 'Cancelled';
+	@override String get buying => 'Buying';
+	@override String get selling => 'Selling';
+	@override String get nothingHereYet => 'Nothing here yet';
+	@override String get ordersWillAppear => 'Your orders and bookings will appear here.';
+	@override String get noneForFilter => 'No orders match this filter';
+}
+
+// Path: listing
+class _Translations$listing$en extends Translations$listing$az {
+	_Translations$listing$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get orderThis => 'Order this';
+	@override String get requestThis => 'Request this';
+	@override String get adminBrowseOnly => 'As an admin you can browse but not place orders.';
+	@override String get price => 'Price';
+	@override String get details => 'Details';
+	@override String get type => 'Type';
+	@override String get category => 'Category';
+	@override String get available => 'Available';
+	@override String get serviceRadius => 'Service radius';
+	@override String get city => 'Location';
+	@override String get distance => 'Distance';
+	@override String get specs => 'Specs';
+	@override String get about => 'About';
+	@override String get pendingReviewNote => 'This listing is under review and not public until approved.';
+	@override String get rejectedTitle => 'Listing rejected';
+	@override String get rejectedNoReason => 'No reason given.';
+	@override String get provider => 'Provider';
+	@override String get priceOnRequest => 'Price on request';
+	@override String get kmAway => 'km away';
+	@override String get typeRental => 'Rental';
+	@override String get typeService => 'Service';
+	@override String get typeGoods => 'Goods';
+}
+
+// Path: myListings
+class _Translations$myListings$en extends Translations$myListings$az {
+	_Translations$myListings$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get noListingsYet => 'No listings yet';
+	@override String get listSomething => 'List equipment, a service or supplies so others can find and book them.';
+	@override String get status => 'Status';
+	@override String get pricing => 'Pricing';
+	@override String get deleteListing => 'Delete listing';
+	@override String get editListing => 'Edit listing';
+	@override String get deleteListingConfirm => 'This removes it from the marketplace. Continue?';
+	@override String get couldNotDelete => 'Could not delete';
+}
+
+// Path: premium
+class _Translations$premium$en extends Translations$premium$az {
+	_Translations$premium$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get badge => 'Premium';
+	@override String get make => 'Make premium';
+	@override String get extend => 'Extend premium';
+	@override String get subtitle => 'Show your listing at the top';
+	@override String get priceMonthly => '5 ₼ / month';
+	@override String activeUntil({required Object date}) => 'Premium until ${date}';
+	@override String get confirmTitle => 'Make listing premium';
+	@override String get confirmBody => '5 ₼ for 30 days. Your listing shows at the top of discovery.';
+	@override String get confirm => 'Pay and promote';
+	@override String get success => 'Your listing is now premium';
+	@override String get failed => 'Couldn\'t complete that';
+}
+
+// Path: attribute
+class _Translations$attribute$en extends Translations$attribute$az {
+	_Translations$attribute$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get brand => 'Brand';
+	@override String get pack_size => 'Pack size';
+	@override String get production_country => 'Country of origin';
+	@override String get production_year => 'Year made';
+	@override String get horsepower => 'Horsepower';
+	@override String get make => 'Make';
+	@override String get model => 'Model';
+	@override String get year => 'Year';
+	@override String get engine_type => 'Engine';
+	@override String get mileage => 'Mileage';
+	@override String get kNew => 'New';
+	@override String get variety => 'Variety';
+	@override String get grade => 'Grade';
+	@override String get mkt_code => 'MKT code';
+	@override String get barcode => 'Barcode';
+}
+
+// Path: external
+class _Translations$external$en extends Translations$external$az {
+	_Translations$external$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get showContact => 'Show contact';
+	@override String get contactHint => 'Reach the seller directly.';
+	@override String get noContact => 'No contact details for this seller.';
+	@override String get somethingWrong => 'Something went wrong. Try again.';
+}
+
+// Path: listingStatus
+class _Translations$listingStatus$en extends Translations$listingStatus$az {
+	_Translations$listingStatus$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get available => 'Available';
+	@override String get busy => 'Busy';
+	@override String get maintenance => 'Maintenance';
+	@override String get inactive => 'Inactive';
+	@override String get out_of_stock => 'Out of stock';
+}
+
+// Path: newListing
+class _Translations$newListing$en extends Translations$newListing$az {
+	_Translations$newListing$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get rentalLabel => 'Equipment';
+	@override String get rentalHint => 'Rent out machinery';
+	@override String get serviceLabel => 'Service';
+	@override String get serviceHint => 'Offer field work';
+	@override String get goodsLabel => 'Supplies';
+	@override String get goodsHint => 'Sell seed, feed…';
+	@override String get whatAreYouListing => 'What are you listing?';
+	@override String get category => 'Category';
+	@override String get pickCategory => 'Pick a category';
+	@override String get categorySearch => 'Search categories…';
+	@override String categoryAll({required Object name}) => 'All of ${name}';
+	@override String get categoryNoMatch => 'No matching category.';
+	@override String get details => 'Details';
+	@override String get title => 'Title';
+	@override String get titlePlaceholderGoods => 'e.g. Wheat seed (50kg)';
+	@override String get titlePlaceholderEquip => 'e.g. John Deere 6155M';
+	@override String get photo => 'Photo';
+	@override String get photos => 'Photos';
+	@override String get submittedTitle => 'Sent for review';
+	@override String get submittedBody => 'Your listing goes live after an admin approves it.';
+	@override String get description => 'Description';
+	@override String get descriptionPlaceholder => 'Optional details…';
+	@override String get priceAzn => 'Price (AZN)';
+	@override String get price => 'Price';
+	@override String get pricePlaceholder => 'e.g. 40';
+	@override String get unit => 'Unit';
+	@override String get stock => 'Stock';
+	@override String get quantityAvailable => 'Quantity available';
+	@override String get unitPlaceholder => 'kg, bag, item…';
+	@override String get unitOther => 'Other';
+	@override String get specs => 'Specs';
+	@override String get make => 'Make';
+	@override String get model => 'Model';
+	@override String get horsepower => 'Horsepower';
+	@override String get baseLocation => 'Base location';
+	@override String get cityLabel => 'City / district';
+	@override String get goodsCityLabel => 'Where it is';
+	@override String get cityPick => 'Choose a city';
+	@override String get citySearch => 'Search a city or district';
+	@override String get cityUseMine => 'Use my location';
+	@override String get cityLocating => 'Finding you...';
+	@override String get cityNoFix => 'Couldn\'t find your location. Pick from the list.';
+	@override String get cityNone => 'No matches';
+	@override String get cityExact => 'Exact spot';
+	@override String get coordinates => 'Coordinates';
+	@override String get createListing => 'Create listing';
+	@override String get saveChanges => 'Save changes';
+	@override String get editNavTitle => 'Edit listing';
+	@override String get updatedTitle => 'Listing updated';
+	@override String get updatedBody => 'Your changes were sent for re-approval.';
+}
+
+// Path: imagePicker
+class _Translations$imagePicker$en extends Translations$imagePicker$az {
+	_Translations$imagePicker$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get addPhoto => 'Add a photo';
+	@override String get optionalHint => 'Optional, but listings with photos perform better';
+	@override String maxReached({required Object count}) => 'Up to ${count} photos';
+	@override String photosHint({required Object count}) => 'Add up to ${count} photos. The first one is the cover.';
+	@override String get cover => 'Cover';
+	@override String get chooseFromLibrary => 'Choose from library';
+	@override String get takePhoto => 'Take a photo';
+	@override String get cropTitle => 'Adjust the photo';
+	@override String get cropHint => 'Drag and pinch to fit the circle.';
+	@override String get replace => 'Replace';
+	@override String get remove => 'Remove';
+	@override String get removePhoto => 'Remove photo?';
+	@override String get uploadFailed => 'Upload failed';
+	@override String get permissionNeeded => 'Permission needed';
+	@override String get libraryPermission => 'Allow photo library access to pick an image.';
+	@override String get cameraPermission => 'Allow camera access to take a photo.';
+}
+
+// Path: video
+class _Translations$video$en extends Translations$video$az {
+	_Translations$video$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sectionTitle => 'Video';
+	@override String get add => 'Add a video';
+	@override String get uploading => 'Uploading...';
+	@override String get attached => 'Video added';
+	@override String get remove => 'Remove';
+	@override String get uploadFailed => 'Video upload failed';
+	@override String get hint => 'A short product clip, up to 50 MB.';
+}
+
+// Path: book
+class _Translations$book$en extends Translations$book$az {
+	_Translations$book$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get whatDoYouNeed => 'What do you need?';
+	@override String get noListingsAvailable => 'No listings available right now.';
+	@override String get quantity => 'Quantity';
+	@override String get quantityPlaceholder => 'e.g. 10';
+	@override String get available => 'available';
+	@override String get whichFarm => 'Which farm?';
+	@override String get locationSet => 'Location set';
+	@override String get noFarmsYet => 'You don\'t have any farms yet. Add one to request this.';
+	@override String get addAFarm => 'Add a farm';
+	@override String get when => 'When?';
+	@override String get date => 'Date';
+	@override String get time => 'Time';
+	@override String get today => 'Today';
+	@override String get done => 'Done';
+	@override String get estimatedSize => 'Estimated size (hectares)';
+	@override String get estimatedSizePlaceholder => 'e.g. 12';
+	@override String get estimatedSizeHint => 'Used to estimate the quote. The price is agreed before work starts.';
+	@override String get farmSizePrefilled => 'Pre-filled from your farm\'s size – change it if needed.';
+	@override String get notesForProvider => 'Notes for the provider';
+	@override String get notesPlaceholder => 'Anything they should know…';
+	@override String get estimatedTotal => 'Estimated total';
+	@override String get placeOrder => 'Place order';
+	@override String get sendRequest => 'Send request';
+	@override String get ordering => 'Ordering';
+	@override String get requesting => 'Requesting';
+	@override String get couldNotPlaceOrder => 'Could not place this order.';
+	@override String get pickListingFirst => 'Pick a listing first.';
+	@override String get enterQuantity => 'Enter a quantity.';
+	@override String get addFarmFirst => 'Add a farm first, then come back to book.';
+	@override String get tomorrow => 'Tomorrow';
+	@override String inDays({required Object n}) => 'In ${n} days';
+	@override String get nextWeek => 'Next week';
+	@override String get modeBookListing => 'Book a listing';
+	@override String get adminBrowseOnly => 'As an admin you can browse but not place orders.';
+	@override String get modePostRequest => 'Post a request';
+	@override String get stepDetails => 'Details';
+	@override String get stepConfirm => 'Review & confirm';
+	@override String get whereAndWhen => 'Where and when?';
+	@override String get farm => 'Farm';
+	@override String get postRequest => 'Post a request';
+	@override String get postRequestHint => 'Choose a category and post your request for providers to offer on.';
+	@override String get chooseCategory => 'Choose a category';
+	@override String get pickCategoryFirst => 'Pick a category first.';
+	@override String get locationLabel => 'Location';
+	@override String get useMyFarm => 'My farms';
+	@override String get dropPin => 'Pick on map';
+	@override String get pickLocationFirst => 'Pick a location first.';
+	@override String get requestPosted => 'Request posted';
+	@override String get couldNotPostRequest => 'Could not post the request.';
+	@override String get estHours => 'Estimated hours';
+	@override String get enterHours => 'Enter the hours (1–240).';
+}
+
+// Path: requests
+class _Translations$requests$en extends Translations$requests$az {
+	_Translations$requests$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Nearby requests';
+	@override String get subtitle => 'Open requests near you. Claim one, then agree on the price with the customer.';
+	@override String get nearbyRequests => 'Nearby requests';
+	@override String get allRequests => 'All requests';
+	@override String get allRequestsHint => 'All open requests, newest first.';
+	@override String get nearMe => 'Near me';
+	@override String get radius => 'Radius';
+	@override String get noRequests => 'No open requests';
+	@override String get noRequestsHint => 'There are no open requests nearby. Check back later.';
+	@override String get claim => 'Claim';
+	@override String get claimed => 'Claimed';
+	@override String get couldNotClaim => 'Could not claim the request.';
+	@override String get needHomeLocation => 'Set your home location to see nearby requests.';
+	@override String get open => 'Nearby requests';
+}
+
+// Path: booking
+class _Translations$booking$en extends Translations$booking$az {
+	_Translations$booking$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get couldNotLoad => 'Could not load booking.';
+	@override String get cancelOrder => 'Cancel order';
+	@override String get cancelRequest => 'Cancel request';
+	@override String get payNow => 'Pay now';
+	@override String get payIntoEscrow => 'Pay securely';
+	@override String get inEscrow => 'In escrow';
+	@override String get released => 'Released';
+	@override String get markDone => 'Mark done';
+	@override String get confirmDone => 'Confirm done';
+	@override String get confirmDoneCta => 'Confirm & release';
+	@override String get confirmDoneBody => 'Confirm the job is done. The money held in escrow is released to the provider.';
+	@override String get confirmDonePrompt => 'Job done? Confirm to release the payment.';
+	@override String get awaitingCustomerConfirm => 'Waiting for the customer to confirm. The payment is released to you once they do.';
+	@override String get nextWaitingAccept => 'Waiting for the seller to accept your order.';
+	@override String get nextAgreePrice => 'Agree on the price to continue.';
+	@override String get nextFund => 'Pay securely to start. The money is held until the job is done.';
+	@override String get nextConfirm => 'Job done? Confirm to release the payment.';
+	@override String get nextWaitingWork => 'Your payment is held. The seller is doing the work.';
+	@override String get nextReviewRequest => 'Review the order, then accept it or propose a price.';
+	@override String get nextWaitingPayment => 'Waiting for the buyer to pay.';
+	@override String get nextWaitingCustomerConfirm => 'Waiting for the buyer to confirm. Then the payment is yours.';
+	@override String get nextDoWork => 'Do the work, then mark it done.';
+	@override String get couldNotConfirm => 'Could not confirm';
+	@override String get escrowNote => 'Your payment is held safely and only goes to the provider after both sides confirm the job is done.';
+	@override String get escrowHeldTitle => 'Payment held';
+	@override String get escrowHeldBody => 'The money is held in escrow. Confirm when the job is done to release it to the provider.';
+	@override String get leaveReview => 'Leave a review';
+	@override String get accept => 'Accept';
+	@override String get decline => 'Decline';
+	@override String get startJob => 'Start job';
+	@override String get markFulfilled => 'Mark fulfilled';
+	@override String get completeAndInvoice => 'Complete & invoice';
+	@override String get couldNotStart => 'Could not start';
+	@override String get orderDetails => 'Order details';
+	@override String get jobDetails => 'Job details';
+	@override String get category => 'Category';
+	@override String get quantity => 'Quantity';
+	@override String get unitPrice => 'Unit price';
+	@override String get farm => 'Farm';
+	@override String get address => 'Address';
+	@override String get scheduled => 'Scheduled';
+	@override String get estSize => 'Est. size';
+	@override String get actualSize => 'Actual size';
+	@override String get notes => 'Notes';
+	@override String get completionNotes => 'Completion notes';
+	@override String get reason => 'Reason';
+	@override String get finalPrice => 'Final price';
+	@override String get quotedPrice => 'Quoted price';
+	@override String get listing => 'Listing';
+	@override String get provider => 'Provider';
+	@override String get customer => 'Customer';
+	@override String get message => 'Message';
+	@override String get timeline => 'Timeline';
+	@override String get requested => 'Requested';
+	@override String get started => 'Started';
+	@override String get completed => 'Completed';
+	@override String get cancelledAt => 'Cancelled';
+	@override String get order => 'Order';
+	@override String get booking => 'Booking';
+	@override String get acceptOrder => 'Accept order';
+	@override String get acceptRequest => 'Accept request';
+	@override String get setQuoteHint => 'Accept at the current price, or quote your own. A different price needs the customer\'s agreement.';
+	@override String get quotedPriceAzn => 'Quoted price (AZN)';
+	@override String get couldNotAccept => 'Could not accept';
+	@override String get fulfillOrder => 'Fulfill order';
+	@override String get finalPriceAzn => 'Final price (AZN)';
+	@override String get finalPricePlaceholder => 'e.g. 480';
+	@override String get quantitySupplied => 'Quantity supplied';
+	@override String get priceAgreement => 'Price agreement';
+	@override String get agreedPrice => 'Agreed price';
+	@override String get priceAgreedOn => 'Price agreed';
+	@override String get yourProposal => 'Your proposal';
+	@override String get theirProposal => 'Their proposal';
+	@override String get waitingForTheirAgreement => 'Waiting for the other side to agree.';
+	@override String get agreeToPrice => 'Agree to price';
+	@override String get counterOffer => 'Counter-offer';
+	@override String get proposePrice => 'Propose a price';
+	@override String get proposePriceTitle => 'Price proposal';
+	@override String get proposePriceHint => 'Name your price for this job. Once the other side agrees, the price is locked.';
+	@override String get priceAzn => 'Price (AZN)';
+	@override String get noPriceYet => 'No price agreed yet';
+	@override String get negotiationExplainer => 'Both sides must agree on the price before work starts. If you can\'t agree, the customer can cancel up to 6 hours before the scheduled start.';
+	@override String get couldNotPropose => 'Could not send the proposal';
+	@override String get couldNotAgree => 'Could not agree';
+	@override String get priceLockedHint => 'The price was agreed up front – the invoice will be for this amount.';
+	@override String get farmSize => 'Farm size';
+	@override String get cancelDeadline => 'Cancellable until';
+	@override String get cancelTooLate => 'Less than 6 hours to the start – it can no longer be cancelled.';
+	@override String get discussInChat => 'Discuss in chat';
+	@override String get paid => 'Paid';
+	@override String get reviewed => 'Review left';
+	@override String get withdraw => 'Withdraw from job';
+	@override String get withdrawHint => 'You can withdraw before work starts. An open request reopens for other providers.';
+	@override String get couldNotWithdraw => 'Could not withdraw';
+	@override String get proposedNewTime => 'Proposed new time';
+	@override String get changeTimeToo => 'Change the time too';
+	@override String get startWindowHint => 'You can start the job close to its scheduled time (at most 2 hours early).';
+	@override String get expired => 'Expired';
+	@override String get expiredHint => 'The request wasn\'t accepted before its scheduled time. You can post a new one.';
+	@override String get delivery => 'Delivery';
+	@override String get deliveryPickup => 'I\'ll pick it up';
+	@override String get deliverySeller => 'Seller delivers';
+	@override String get deliveryPlatform => 'Fermachi delivers';
+	@override String get comingSoon => 'Coming soon';
+	@override String get deliveryFee => 'Delivery fee';
+	@override String get deliveryFeeAzn => 'Delivery fee (AZN)';
+	@override String get deliveryFreePickup => 'Pickup is free';
+	@override String get totalDue => 'Total due';
+	@override String get lateCancelWarning => 'The free-cancellation window has passed – a cancellation fee of 15% of the agreed price will apply.';
+	@override String get freeCancelUntil => 'Free cancellation until';
+	@override String get cancellationFee => 'Cancellation fee';
+	@override String get payCancellationFee => 'Pay cancellation fee';
+	@override String get commission => 'Platform commission';
+	@override String get youReceive => 'You receive';
+	@override String commissionNote({required Object rate}) => 'After ${rate}% Fermachi commission';
+	@override String serviceFee({required Object rate}) => 'Service fee (${rate}%)';
+	@override String get actualHectares => 'Actual hectares';
+	@override String get markCompleted => 'Mark completed';
+	@override String get couldNotComplete => 'Could not complete';
+	@override String get leaveReviewTitle => 'Leave a review';
+	@override String get comment => 'Comment';
+	@override String get commentPlaceholder => 'How did it go?';
+	@override String get submitReview => 'Submit review';
+	@override String get couldNotSubmitReview => 'Could not submit review';
+	@override String get pay => 'Pay';
+	@override String get choosePaymentMethod => 'Choose a payment method.';
+	@override String get paymentComplete => 'Payment complete';
+	@override String get paymentRecorded => 'Thanks! Your payment has been recorded.';
+	@override String get paymentFailed => 'Payment failed';
+	@override String get completingPayment => 'Completing payment';
+	@override String get completePaymentInBrowser => 'Complete the payment in your browser, then come back here.';
+	@override String get iPaidCheckStatus => 'I\'ve paid, check status';
+	@override String get paymentDeclined => 'Payment declined. Please try again.';
+	@override String get paymentStillProcessing => 'Payment is still processing. Check again shortly.';
+	@override String get methodCash => 'Cash';
+	@override String get methodCard => 'Card';
+	@override String get methodMobile => 'Mobile';
+	@override String get methodBank => 'Bank';
+	@override String get declineRequest => 'Decline request';
+	@override String get cancel => 'Cancel';
+	@override String get declineReasonHint => 'Let the customer know why you\'re declining.';
+	@override String get cancelHint => 'This will release the booking. You can re-order later.';
+	@override String get reasonOptional => 'Reason (optional)';
+	@override String get reasonPlaceholder => 'Reason…';
+	@override String get actionFailed => 'Action failed';
+	@override String get waitingForProvider => 'Waiting for provider';
+	@override String get accepted => 'Accepted';
+	@override String get scheduledStatus => 'Scheduled';
+	@override String get inProgress => 'In progress';
+	@override String get fulfilled => 'Fulfilled';
+	@override String get completedStatus => 'Completed';
+	@override String get cancelledStatus => 'Cancelled';
+	@override String get declined => 'Declined';
+}
+
+// Path: farms
+class _Translations$farms$en extends Translations$farms$az {
+	_Translations$farms$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get noFarmsYet => 'No farms yet';
+	@override String get addPlots => 'Add your plots so you can request services for them.';
+	@override String get addAFarm => 'Add a farm';
+	@override String get farmName => 'Farm name';
+	@override String get farmNamePlaceholder => 'e.g. Şirvan plot';
+	@override String get stepLocationTitle => 'Name & location';
+	@override String get stepDetailsTitle => 'Details';
+	@override String get region => 'Region';
+	@override String get coordinates => 'Coordinates';
+	@override String get sizeHectares => 'Size (hectares)';
+	@override String get sizePlaceholder => 'e.g. 24';
+	@override String get enterSize => 'Enter a size in hectares';
+	@override String get primaryCrop => 'Primary crop';
+	@override String get cropPlaceholder => 'wheat, cotton, grapes…';
+	@override String get soilType => 'Soil type';
+	@override String get soilTypePlaceholder => 'clay, sandy…';
+	@override String get notes => 'Notes';
+	@override String get notesPlaceholder => 'Notes about this farm…';
+	@override String get saveFarm => 'Save farm';
+	@override String get saveChanges => 'Save changes';
+	@override String get editFarm => 'Edit farm';
+	@override String get deleteFarm => 'Delete farm';
+	@override String get deleteFarmConfirm => 'Delete this farm? This can\'t be undone.';
+	@override String get couldNotDelete => 'Could not delete';
+	@override String get boundary => 'Field boundary';
+	@override String get boundaryHint => 'Draw your field on the map. The center and size are set automatically.';
+	@override String get pointHint => 'Tap the map to set your farm\'s location.';
+	@override String get drawFieldBoundary => 'Draw field boundary';
+	@override String get pickLocationFirst => 'Pick a location on the map first.';
+	@override String get locationUnavailable => 'Location unavailable. Tap the map to set it.';
+	@override String get drawnArea => 'Drawn area';
+	@override String get drawBoundaryFirst => 'Draw the field boundary first, or enter a size.';
+}
+
+// Path: messages
+class _Translations$messages$en extends Translations$messages$az {
+	_Translations$messages$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get noConversations => 'No conversations';
+	@override String get chatsOpenUp => 'Chats open up once a booking is accepted.';
+	@override String get conversation => 'Conversation';
+	@override String get messagePlaceholder => 'Message…';
+	@override String get today => 'Today';
+	@override String get yesterday => 'Yesterday';
+	@override String get viewBooking => 'View order';
+}
+
+// Path: profile
+class _Translations$profile$en extends Translations$profile$az {
+	_Translations$profile$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get notifications => 'Notifications';
+	@override String get myListings => 'My offers';
+	@override String get myFarms => 'My farms';
+	@override String get openWebDashboard => 'Open web dashboard';
+	@override String get contact => 'Contact';
+	@override String get contactSaved => 'Saved.';
+	@override String get connection => 'Connection';
+	@override String get apiEndpoint => 'API endpoint';
+	@override String get language => 'Language';
+	@override String get signOut => 'Sign out';
+	@override String get signOutConfirm => 'Are you sure you want to sign out?';
+	@override String get version => 'Fermachi · v1.0.0';
+	@override String get billing => 'Billing';
+	@override String get billingEmpty => 'No charges yet.';
+	@override String get dangerZone => 'Danger zone';
+	@override String get deleteAccount => 'Delete account';
+	@override String get deleteAccountConfirm => 'Your account will be closed and your personal data anonymized. This cannot be undone. Continue?';
+	@override String get deleteAccountFailed => 'Couldn\'t delete the account.';
+	@override String get chargeBooking => 'Order payment';
+	@override String get chargePremium => 'Listing premium';
+	@override String get chargeAi => 'FermachiAI subscription';
+	@override String get chargeCancel => 'Cancellation fee';
+	@override String get chargeOther => 'Payment';
+	@override String get account => 'Account';
+	@override String get name => 'Full name';
+	@override String get namePlaceholder => 'Your name';
+	@override String get nameRequired => 'Enter your name.';
+	@override String get region => 'Region';
+	@override String get regionPlaceholder => 'City / district';
+	@override String get country => 'Country';
+	@override String get memberSince => 'Member since';
+	@override String get roleMember => 'Member';
+	@override String get roleOperator => 'Operator';
+	@override String get roleAdmin => 'Admin';
+}
+
+// Path: notifications
+class _Translations$notifications$en extends Translations$notifications$az {
+	_Translations$notifications$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Notifications';
+	@override String get markAllRead => 'Mark all read';
+	@override String get noNotifications => 'No notifications';
+	@override String get allCaughtUp => 'You\'re all caught up.';
+	@override String bookingRef({required Object ref}) => 'Booking ${ref}';
+	@override String get typeOpenRequestTitle => 'New request nearby';
+	@override String typeOpenRequestBody({required Object category}) => 'New request nearby: ${category}. Take a look and claim the work.';
+	@override String get typeRequestClaimedTitle => 'Your request was accepted';
+	@override String typeRequestClaimedBody({required Object ref}) => 'A provider took your request ${ref}. Agree on the price now.';
+	@override String get typeBookingRequestedTitle => 'New booking request';
+	@override String typeBookingRequestedBody({required Object ref}) => '${ref} – you have a new booking request.';
+	@override String get typeBookingAcceptedTitle => 'Your booking was accepted';
+	@override String typeBookingAcceptedBody({required Object ref}) => '${ref} was accepted.';
+	@override String get typePriceProposedTitle => 'New price proposal';
+	@override String typePriceProposedBody({required Object ref, required Object price, required Object currency}) => 'Proposal for ${ref}: ${price} ${currency}. Agree or counter-offer.';
+	@override String get typePriceAgreedTitle => 'Price agreed';
+	@override String typePriceAgreedBody({required Object ref, required Object price, required Object currency}) => 'Price for ${ref}: ${price} ${currency}.';
+	@override String get typeBookingCancelledTitle => 'Booking cancelled';
+	@override String typeBookingCancelledBody({required Object ref}) => '${ref} was cancelled by the customer.';
+	@override String get typeBookingCompletedTitle => 'Job completed';
+	@override String typeBookingCompletedBody({required Object ref, required Object price, required Object currency}) => '${ref} is complete. Amount due: ${price} ${currency}.';
+	@override String get typeBookingWithdrawnTitle => 'Provider withdrew';
+	@override String typeBookingWithdrawnBody({required Object ref}) => 'The provider withdrew from ${ref}.';
+	@override String get typeBookingExpiredTitle => 'Request expired';
+	@override String typeBookingExpiredBody({required Object ref}) => '${ref} wasn\'t accepted in time and has expired.';
+	@override String get typeListingSubmittedTitle => 'Listing awaiting approval';
+	@override String typeListingSubmittedBody({required Object title}) => '"${title}" is waiting for review.';
+	@override String get typeListingApprovedTitle => 'Listing approved';
+	@override String typeListingApprovedBody({required Object title}) => '"${title}" is now live.';
+	@override String get typeListingRejectedTitle => 'Listing rejected';
+	@override String typeListingRejectedBody({required Object title}) => '"${title}" was rejected. Edit it and resubmit.';
+}
+
+// Path: nav
+class _Translations$nav$en extends Translations$nav$az {
+	_Translations$nav$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get listing => 'Listing';
+	@override String get booking => 'Booking';
+	@override String get placeAnOrder => 'Place an order';
+	@override String get addFarm => 'Add farm';
+	@override String get editFarm => 'Edit farm';
+	@override String get newListing => 'New listing';
+	@override String get conversation => 'Conversation';
+	@override String get notifications => 'Notifications';
+	@override String get requests => 'Nearby requests';
+	@override String get ai => 'FermachiAI';
+	@override String get aiChat => 'FermachiAI';
+}
+
+// Path: ai
+class _Translations$ai$en extends Translations$ai$az {
+	_Translations$ai$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'FermachiAI';
+	@override String get subtitle => 'AI assistant for your farm';
+	@override String get open => 'Open FermachiAI';
+	@override String get newChat => 'New chat';
+	@override String get noChats => 'No chats yet';
+	@override String get noChatsHint => 'Start a new chat to ask farming questions.';
+	@override String get untitled => 'New chat';
+	@override String get usage => 'Usage';
+	@override String messageCount({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count,
+		one: '${count} message',
+		other: '${count} messages',
+	);
+	@override String get placeholder => 'Ask FermachiAI…';
+	@override String get send => 'Send';
+	@override String get attachImage => 'Attach image';
+	@override String get thinking => 'Thinking…';
+	@override String get delete => 'Delete chat';
+	@override String get deleteConfirm => 'Delete this chat?';
+	@override String get sendFailed => 'Couldn\'t get a reply. Please try again.';
+	@override String get retry => 'Try again';
+	@override String get disclaimer => 'FermachiAI can make mistakes. Check important details.';
+	@override String get paywallTitle => 'Monthly limit reached';
+	@override String get paywallBody => '10 free messages a month. Subscribe for 5 AZN/month for unlimited use.';
+	@override String get subscribeCta => 'Subscribe · 5 AZN/mo';
+	@override String get emptyTitle => 'Hi, I\'m FermachiAI';
+	@override String get emptyIntro => 'I\'m your AI assistant and I know about your farms. Ask me about planting, irrigation, fertiliser, pests and equipment.';
+	@override String get examplesTitle => 'Try one of these';
+	@override String get example1 => 'What\'s the best fertiliser for wheat this season?';
+	@override String get example2 => 'How can I manage pests on my tomatoes?';
+}
+
+// Path: equipment
+class _Translations$equipment$en extends Translations$equipment$az {
+	_Translations$equipment$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get navTitle => 'Equipment';
+	@override String get navNew => 'Add equipment';
+	@override String get navEdit => 'Edit equipment';
+	@override String get myEquipment => 'My equipment';
+	@override String get title => 'My equipment';
+	@override String get subtitle => 'Register your machinery to take on jobs';
+	@override String get add => 'Add equipment';
+	@override String get addFirst => 'Add your first machine';
+	@override String get empty => 'No equipment yet';
+	@override String get emptyHint => 'Add your tractor, drone or other machinery – only owners of the matching equipment can take that job.';
+	@override String get typeLabel => 'Equipment type';
+	@override String get pickType => 'Pick a type';
+	@override String get typeStepTitle => 'What kind of machinery?';
+	@override String get detailsStepTitle => 'Machinery details';
+	@override String get typeOther => 'Other';
+	@override String get otherTypeLabel => 'Type name';
+	@override String get otherTypePlaceholder => 'e.g. Plough, Truck';
+	@override String get nameLabel => 'Name / Model';
+	@override String get namePlaceholder => 'e.g. MTZ Belarus 1221.3';
+	@override String get nameRequired => 'Name is required';
+	@override String get serialLabel => 'Serial number';
+	@override String get serialPlaceholder => 'e.g. MTZ-1221-0007';
+	@override String get functionsLabel => 'Functions';
+	@override String get functionsHint => 'The jobs this machine can perform';
+	@override String functionsCount({required Object count}) => '${count} functions';
+	@override String get trackingLabel => 'GPS tracking';
+	@override String get trackingComingSoon => 'Coming soon';
+	@override String get trackingNote => 'Live GPS tracking is in the works. For now location is set manually.';
+	@override String get notesLabel => 'Notes';
+	@override String get notesPlaceholder => 'Optional notes';
+	@override String get save => 'Save';
+	@override String get remove => 'Delete equipment';
+	@override String get deleteConfirm => 'Delete this equipment?';
+	@override String get saveFailed => 'Couldn\'t save equipment';
+	@override String requiresType({required Object type}) => 'Only ${type} owners can take this job';
+	@override String addToClaim({required Object type}) => 'Add ${type}';
+}
+
+// Path: weather
+class _Translations$weather$en extends Translations$weather$az {
+	_Translations$weather$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Weather';
+	@override String forFarm({required Object name}) => 'For ${name}';
+	@override String get nearYou => 'Your area';
+	@override String feelsLike({required Object t}) => 'Feels like ${t}°';
+	@override String wind({required Object kmh}) => 'Wind ${kmh} km/h';
+	@override String humidity({required Object pct}) => 'Humidity ${pct}%';
+	@override String rainChance({required Object pct}) => '${pct}% chance of rain';
+	@override String nightLow({required Object t}) => '${t}° tonight';
+	@override String get outlook => 'The days ahead';
+	@override String get today => 'Today';
+	@override String get tomorrow => 'Tomorrow';
+	@override String get noLocation => 'Add a farm and we will show its forecast.';
+	@override String get askTitle => 'Weather';
+	@override String get askBlurb => 'You have no farm yet. Use this device\'s location?';
+	@override String get askAction => 'Use my location';
+	@override String get askDenied => 'Location was not allowed. You can add a farm instead.';
+	@override String get unavailable => 'The forecast is not available right now.';
+	@override String get attribution => 'Source: OpenWeather';
+	@override String get conditionClear => 'Clear';
+	@override String get conditionPartlyCloudy => 'Partly cloudy';
+	@override String get conditionCloudy => 'Cloudy';
+	@override String get conditionRain => 'Rain';
+	@override String get conditionStorm => 'Storms';
+	@override String get conditionSnow => 'Snow';
+	@override String get conditionFog => 'Fog';
+}
+
+// Path: auction
+class _Translations$auction$en extends Translations$auction$az {
+	_Translations$auction$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Auctions';
+	@override String get subtitle => 'Machinery, produce and livestock lots';
+	@override String get sales => 'Sales';
+	@override String get saleTitle => 'Sale';
+	@override String get upcomingSale => 'Next sale';
+	@override String get salesEmpty => 'No sale is scheduled.';
+	@override String get saleStartsIn => 'Sale starts in';
+	@override String get saleEndsIn => 'Closing in';
+	@override String saleLots({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} lot',
+		other: '${n} lots',
+	);
+	@override String get saleLocation => 'Location';
+	@override String get saleInspection => 'Inspection';
+	@override String get saleCatalogue => 'Catalogue';
+	@override String get saleClosed => 'Sale ended';
+	@override String get saleOpen => 'Sale in progress';
+	@override String get viewSale => 'View the sale';
+	@override String get viewLots => 'View the lots';
+	@override String lotNumber({required Object n}) => 'Lot ${n}';
+	@override String get inSale => 'In the sale';
+	@override String get closesInOrder => 'Lots close in order, a few minutes apart.';
+	@override String get buyNow => 'Buy now';
+	@override String get buyNowPrice => 'Buy now price';
+	@override String get buyNowHint => 'Take it today instead of waiting for the sale. The offer goes once someone bids.';
+	@override String buyNowConfirm({required Object price}) => 'Buy this lot for ${price}? An order is created straight away.';
+	@override String get bought => 'Bought outright';
+	@override String get grade => 'What the lot is';
+	@override String get gradeReparable => 'Working / repairable';
+	@override String get gradeParts => 'For parts';
+	@override String get gradeScrap => 'Scrap';
+	@override String get gradeReparableHint => 'Runs, or will run after light repair.';
+	@override String get gradePartsHint => 'Does not run; a donor unit for disassembly.';
+	@override String get gradeScrapHint => 'Beyond repair, sold by weight.';
+	@override String get machine => 'Machine data';
+	@override String get make => 'Make';
+	@override String get model => 'Model';
+	@override String get year => 'Year';
+	@override String get hours => 'Operating hours';
+	@override String get serialNumber => 'Serial number';
+	@override String get maintenance => 'Maintenance history';
+	@override String get condition => 'Condition of key components';
+	@override String get conditionHint => 'The lot passed an independent inspection.';
+	@override String get componentEngine => 'Engine';
+	@override String get componentTransmission => 'Transmission';
+	@override String get componentHydraulics => 'Hydraulics';
+	@override String get componentUndercarriage => 'Undercarriage';
+	@override String get componentCabElectrics => 'Cab and electrics';
+	@override String get componentTyres => 'Tyres';
+	@override String get ratingWorks => 'Works';
+	@override String get ratingRepair => 'Needs repair';
+	@override String get ratingBroken => 'Not working';
+	@override String get ratingUnknown => 'Not checked';
+	@override String get simaTitle => 'Verify with SIMA';
+	@override String get simaWhy => 'Verify your identity with SIMA before bidding. Signing up and browsing do not need it.';
+	@override String get simaStart => 'Verify with SIMA';
+	@override String get simaWaiting => 'Confirm it in your SIMA app';
+	@override String simaCode({required Object code}) => 'Confirmation code: ${code}';
+	@override String get simaConfirm => 'I have confirmed';
+	@override String get simaDone => 'Identity verified';
+	@override String get simaFailed => 'The confirmation did not go through. Try again.';
+	@override String get simaVerified => 'Verified with SIMA';
+	@override String get couldNotBuy => 'The purchase did not go through';
+	@override String get mine => 'My auctions';
+	@override String get lot => 'Lot';
+	@override String get tabLive => 'Live';
+	@override String get tabScheduled => 'Upcoming';
+	@override String get tabEnded => 'Ended';
+	@override String get sortEnding => 'Ending soon';
+	@override String get sortNewest => 'Newest';
+	@override String get sortPriceAsc => 'Price, low first';
+	@override String get sortPriceDesc => 'Price, high first';
+	@override String get searchPlaceholder => 'Search lots';
+	@override String get nothingFound => 'No lots found';
+	@override String get tryDifferent => 'Try another category or search term.';
+	@override String get currentBid => 'Current bid';
+	@override String get startingPrice => 'Starting price';
+	@override String get noBidsYet => 'No bids yet';
+	@override String bids({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} bid',
+		other: '${n} bids',
+	);
+	@override String bidders({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} bidder',
+		other: '${n} bidders',
+	);
+	@override String get endsIn => 'Ends in';
+	@override String get startsIn => 'Starts in';
+	@override String get ended => 'Ended';
+	@override String get extended => 'Time extended';
+	@override String get dayShort => 'd';
+	@override String get hourShort => 'h';
+	@override String get minuteShort => 'm';
+	@override String get reserveMet => 'Reserve met';
+	@override String get reserveNotMet => 'Reserve not met';
+	@override String get reservePrice => 'Reserve price';
+	@override String get placeBid => 'Place bid';
+	@override String get yourMax => 'Your maximum bid (₼)';
+	@override String get yourMaxHint => 'We bid only the minimum needed to keep you in the lead.';
+	@override String minNext({required Object price}) => 'Minimum: ${price}';
+	@override String get youLead => 'You are leading';
+	@override String get outbid => 'You have been outbid';
+	@override String get tieLost => 'The same amount was bid earlier';
+	@override String get raised => 'Your maximum was raised';
+	@override String yourMaxIs({required Object price}) => 'Your maximum: ${price}';
+	@override String get bidsFinal => 'Bids are final and cannot be withdrawn.';
+	@override String bidderAlias({required Object n}) => 'Bidder ${n}';
+	@override String get you => 'You';
+	@override String get auto => 'auto';
+	@override String get history => 'Bid history';
+	@override String get noHistory => 'No bids yet.';
+	@override String get showAll => 'Show all';
+	@override String get watch => 'Watch';
+	@override String get watching => 'Watching';
+	@override String get adminBrowseOnly => 'As an admin you can browse, but not bid.';
+	@override String get sellerCannotBid => 'You cannot bid on your own lot.';
+	@override String get seller => 'Seller';
+	@override String get hammer => 'Final price';
+	@override String liveCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} live lot',
+		other: '${n} live lots',
+	);
+	@override String get browse => 'Browse auctions';
+	@override String get won => 'You won the auction';
+	@override String get lost => 'The lot sold to another bidder';
+	@override String get soldTitle => 'Lot sold';
+	@override String payBy({required Object date}) => 'Pay by: ${date}';
+	@override String get goToOrder => 'Go to payment';
+	@override String get orderFromAuction => 'Auction order';
+	@override String get paymentDue => 'Payment due';
+	@override String get sellerDecision => 'Accept the highest bid?';
+	@override String decisionUntil({required Object date}) => 'Decide by: ${date}';
+	@override String get acceptTopBid => 'Accept the bid';
+	@override String get acceptConfirm => 'Accept the highest bid? An order will be created.';
+	@override String get declineTopBid => 'Decline';
+	@override String get declineConfirm => 'Decline the bid? The lot stays unsold.';
+	@override String get cancel => 'Cancel auction';
+	@override String get cancelConfirm => 'Cancel this auction?';
+	@override String get relist => 'Relist the lot';
+	@override String attempts({required Object used, required Object allowed}) => 'Attempt ${used} of ${allowed}';
+	@override String attemptsLeft({required Object n}) => '${n} attempts left';
+	@override String get attemptsNone => 'No attempts left';
+	@override String get relistConfirm => 'Put this lot up for auction again?';
+	@override String get couldNotBid => 'The bid was not placed';
+	@override String get statusDraft => 'Awaiting approval';
+	@override String get statusScheduled => 'Scheduled';
+	@override String get statusLive => 'Live';
+	@override String get statusSold => 'Sold';
+	@override String get statusReserveNotMet => 'Reserve not met';
+	@override String get statusUnsold => 'Unsold';
+	@override String get statusCancelled => 'Cancelled';
+	@override String get statusUnpaid => 'Unpaid';
+	@override String get mineSelling => 'Selling';
+	@override String get mineBidding => 'Bidding';
+	@override String get mineWatching => 'Watching';
+	@override String get mineEmpty => 'No lots here yet.';
+	@override String get saleMode => 'How to sell';
+	@override String get saleFixed => 'Fixed price';
+	@override String get saleAuction => 'Auction';
+	@override String get saleAuctionHint => 'Buyers bid; the highest bid wins.';
+	@override String get formStartingPrice => 'Starting price (₼)';
+	@override String get formReservePrice => 'Reserve price (₼)';
+	@override String get formReserveHint => 'A hidden minimum. Leave empty for no reserve.';
+	@override String get formDuration => 'Duration';
+	@override String formDays({required Object n}) => '${n} days';
+	@override String get formCommission => 'Commission: 5% of the sale price, paid by the seller.';
+	@override String get formStartsAfterApproval => 'The auction starts once an admin approves it.';
+	@override String get formLocked => 'A listing cannot be edited while its auction is running.';
+	@override String get lotQuantity => 'Lot size';
+	@override String get sellByAuction => 'Sell by auction';
+	@override String get formScheduledStart => 'Start time';
+	@override String get formAfterApproval => 'After approval';
+	@override String get formPickTime => 'Pick a time';
+	@override String get formOwnTiming => 'On its own';
+}
+
+// Path: priceUnitOption
+class _Translations$priceUnitOption$en extends Translations$priceUnitOption$az {
+	_Translations$priceUnitOption$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get per_hour => 'Per hour';
+	@override String get per_day => 'Per day';
+	@override String get per_hectare => 'Per hectare';
+	@override String get per_trip => 'Per trip';
+	@override String get per_item => 'Per item';
+	@override String get per_kg => 'Per kg';
+}
+
+// Path: card
+class _Translations$card$en extends Translations$card$az {
+	_Translations$card$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get order => 'Order';
+}
+
+// Path: news
+class _Translations$news$en extends Translations$news$az {
+	_Translations$news$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Farming news';
+	@override String get subtitle => 'Agriculture news';
+	@override String get empty => 'No news yet.';
+	@override String get notFound => 'News item not found.';
+	@override String get source => 'Source';
+	@override String get more => 'More news';
+}
+
+/// The flat map containing all translations for locale <en>.
+/// Only for edge cases! For simple maps, use the map function of this library.
+///
+/// The Dart AOT compiler has issues with very large switch statements,
+/// so the map is split into smaller functions (512 entries each).
+extension on TranslationsEn {
+	dynamic _flatMapFunction(String path) {
+		return switch (path) {
+			'onboarding.skip' => 'Skip',
+			'onboarding.next' => 'Next',
+			'onboarding.getStarted' => 'Get started',
+			'onboarding.s1Title' => 'One account, one marketplace',
+			'onboarding.s1Body' => 'Find machinery, services and supplies in one place – and sell your own, too.',
+			'onboarding.s2Title' => 'Rent machinery, order services',
+			'onboarding.s2Body' => 'Tractors, drones, agronomy and labour from verified providers near you.',
+			'onboarding.s3Title' => 'Agree, work, pay securely',
+			'onboarding.s3Body' => 'Settle the price together and pay in-app when the job is done. Transparent service fee.',
+			'onboarding.s4Title' => 'Your FermachiAI assistant',
+			'onboarding.s4Body' => 'Ask about your farm and get advice – in your own language.',
+			'tour.welcomeTitle' => 'Let\'s get you started',
+			'tour.welcomeBody' => 'Let\'s walk through the main parts of the app. Tap Skip anytime to stop.',
+			'tour.aiTitle' => 'FermachiAI assistant',
+			'tour.aiBody' => 'Ask about your farm and get an instant answer.',
+			'tour.weatherTitle' => 'Weather and advice',
+			'tour.weatherBody' => 'The forecast for your place, with advice for field work.',
+			'tour.auctionsTitle' => 'Auctions',
+			'tour.auctionsBody' => 'Browse live lots and place bids.',
+			'tour.searchTitle' => 'Search',
+			'tour.searchBody' => 'Find machinery, services or supplies by name.',
+			'tour.nearMeTitle' => 'Near me',
+			'tour.nearMeBody' => 'Turn this on to see the closest listings first.',
+			'tour.shelvesTitle' => 'Sections',
+			'tour.shelvesBody' => 'Switch between machinery, services and supplies.',
+			'tour.cardTitle' => 'Listings',
+			'tour.cardBody' => 'Tap a listing for details, price and ordering.',
+			'tour.messagesTitle' => 'Messages',
+			'tour.messagesBody' => 'Chat directly with buyers and sellers here.',
+			'tour.notificationsTitle' => 'Notifications',
+			'tour.notificationsBody' => 'Updates on your orders and bids show up here.',
+			'tour.whatsappTitle' => 'Write to us',
+			'tour.whatsappBody' => 'Questions? Message us directly on WhatsApp.',
+			'tour.createTitle' => 'The "+" button',
+			'tour.createBody' => 'Opens the menu of everything you can do.',
+			'tour.servicesCreateTitle' => 'Order, request, listing',
+			'tour.servicesCreateBody' => 'Order machinery, post a request for a job, or share your own listing.',
+			'tour.servicesMoreTitle' => 'More services',
+			'tour.servicesMoreBody' => 'Auctions, weather, FermachiAI, your farms, your equipment and support.',
+			'tour.listingsTitle' => 'My listings',
+			'tour.listingsBody' => 'Your own listings live here. Add a new one with this button.',
+			'tour.requestsTitle' => 'Nearby requests',
+			'tour.requestsBody' => 'See open jobs around you and claim them.',
+			'tour.ordersTitle' => 'Your orders',
+			'tour.ordersBody' => 'All your orders live here. Filter by status.',
+			'tour.languageTitle' => 'Language',
+			'tour.languageBody' => 'Switch the app language anytime: Azerbaijani, English, Russian.',
+			'tour.profileLinksTitle' => 'Your account',
+			'tour.profileLinksBody' => 'Farms, equipment, payments and notification settings.',
+			'tour.supportTitle' => 'Support',
+			'tour.supportBody' => 'Message us with any question. You can replay this tour here too.',
+			'tour.doneTitle' => 'All set',
+			'tour.doneBody' => 'That\'s everything. Replay the tour anytime from Profile.',
+			'tour.welcomeStart' => 'Let\'s start',
+			'tour.next' => 'Next',
+			'tour.skip' => 'Skip',
+			'tour.done' => 'Finish',
+			'tour.replay' => 'Replay the app tour',
+			'tour.demoReplay' => 'See the first-run intro',
+			'tour.demoSeeSignup' => 'See sign-up',
+			'tour.demoSignupTitle' => 'Sign up',
+			'tour.demoSignupNote' => 'This is how a new user registers. Preview only.',
+			'tour.demoClose' => 'Close',
+			'tour.newsTitle' => 'Farming news',
+			'tour.newsBody' => 'Ministry and sector news, updated daily.',
+			'listingModeration.pending' => 'Pending',
+			'listingModeration.approved' => 'Approved',
+			'listingModeration.rejected' => 'Rejected',
+			'admin.title' => 'Admin',
+			'admin.panel' => 'Admin panel',
+			'admin.moderation' => 'Approvals',
+			'admin.pendingListings' => 'Pending listings',
+			'admin.pendingCount' => ({required Object count}) => '${count} awaiting review',
+			'admin.overview' => 'Overview',
+			'admin.users' => 'Users',
+			'admin.listingsTotal' => 'Listings',
+			'admin.bookings' => 'Bookings',
+			'admin.suspended' => 'Suspended',
+			'admin.revenue' => 'Revenue',
+			'admin.inEscrow' => 'In escrow',
+			'admin.approve' => 'Approve',
+			'admin.reject' => 'Reject',
+			'admin.queueEmptyTitle' => 'All clear',
+			'admin.queueEmptyBody' => 'No listings awaiting review.',
+			'admin.rejectTitle' => 'Reject listing',
+			'admin.rejectReason' => 'Reason (optional)',
+			'admin.rejectReasonPlaceholder' => 'Explain the reason to the seller',
+			'admin.byProvider' => ({required Object name}) => 'By ${name}',
+			'admin.support' => 'Support',
+			'admin.supportOpenCount' => ({required Object count}) => '${count} open',
+			'admin.conversations' => 'User messages',
+			'admin.conversationsSub' => 'Oversee chats for safety (read-only)',
+			'admin.conversationsEmpty' => 'No conversations yet',
+			'admin.supportEmptyTitle' => 'No threads',
+			'admin.supportEmptyBody' => 'No open support threads.',
+			'admin.supportThreadTitle' => 'Support',
+			'admin.resolve' => 'Resolve',
+			'admin.supportResolvedNote' => 'This thread is resolved.',
+			'admin.ratingLabel' => 'Member rating',
+			'admin.filterPending' => 'Pending',
+			'admin.filterApproved' => 'Approved',
+			'admin.filterRejected' => 'Rejected',
+			'admin.details' => 'Details',
+			'admin.seller' => 'Seller',
+			'admin.photos' => 'Photos',
+			'admin.photosHint' => 'Tap a photo to remove it',
+			'admin.removed' => 'Will be removed',
+			'admin.message' => 'Message (optional)',
+			'admin.messagePlaceholder' => 'Add a note for the seller',
+			'admin.photosReason' => 'Reason for removing photos',
+			'admin.photosReasonPlaceholder' => 'Why are you removing these photos? The seller will see this.',
+			'admin.needPhotosReason' => 'Add a reason for removing the photos.',
+			'admin.needRejectMessage' => 'Write a reject reason. The seller will see it as a notification.',
+			'support.title' => 'Support',
+			'support.inputPlaceholder' => 'Write a message…',
+			'support.emptyHint' => 'Ask your question and our team will reply.',
+			'support.faqTab' => 'FAQ',
+			'support.chatTab' => 'Live chat',
+			'support.contactTitle' => 'Contact us',
+			'support.askUs' => 'No answer? Write to us',
+			'support.askUsHint' => 'Our team replies in live chat',
+			'support.rateTitle' => 'This support session is closed',
+			'support.rateSubtitle' => 'Rate the session, and leave feedback if you like.',
+			'support.rateFeedbackPlaceholder' => 'Your feedback (optional)',
+			'support.rateSubmit' => 'Send',
+			'support.rateLater' => 'Later',
+			'support.rateThanks' => 'Thanks! Your rating was recorded.',
+			'support.resolvedBanner' => 'This support session is closed.',
+			'support.faq1q' => 'How do I place an order?',
+			'support.faq1a' => 'Tap the \'+\' button on Home and choose \'Place an order\'. Pick a listing, set your farm and time, confirm. Three steps.',
+			'support.faq2q' => 'How does payment work?',
+			'support.faq2a' => 'Once the price is agreed, payment is taken but held safely. The seller gets it only when both sides confirm the work is done. If the job falls through, the money comes back.',
+			'support.faq3q' => 'How much is the commission?',
+			'support.faq3a' => 'Buyers pay no commission. Sellers pay 20% on completed sales. Joining, listing, posting requests, and messaging are free.',
+			'support.faq4q' => 'How do I create a listing?',
+			'support.faq4a' => 'From the \'+\' button choose \'Create a listing\'. Pick the type, add a photo and name, set your price, confirm. It goes live after review.',
+			'support.faq5q' => 'What is an open request?',
+			'support.faq5a' => 'If you don\'t want to pick a listing, describe the job: what, where, when. Providers with matching machinery get notified and send offers.',
+			'support.faq6q' => 'Who sets the price?',
+			'support.faq6a' => 'You do, together. The seller proposes, you accept or counter. Work doesn\'t start until you agree.',
+			'common.all' => 'All',
+			'common.tryAgain' => 'Try again',
+			'common.somethingWentWrong' => 'Something went wrong',
+			'common.cancel' => 'Cancel',
+			'common.delete' => 'Delete',
+			'common.save' => 'Save',
+			'common.seeAll' => 'See all',
+			'common.back' => 'Back',
+			'common.kContinue' => 'Continue',
+			'common.optional' => '(optional)',
+			'common.required' => 'Required',
+			'common.error' => 'Error',
+			'common.failed' => 'Failed',
+			'common.notFound' => 'Not found',
+			'common.km' => 'km',
+			'common.ha' => 'ha',
+			'common.location' => 'Location',
+			'common.ok' => 'OK',
+			'common.share' => 'Share',
+			'common.showPassword' => 'Show password',
+			'common.hidePassword' => 'Hide password',
+			'common.close' => 'Close',
+			'common.remove' => 'Remove',
+			'common.stars' => ({required Object n}) => 'Rating: ${n}',
+			'brand.tagline' => 'Farm marketplace',
+			'legal.privacy' => 'Privacy Policy',
+			'legal.terms' => 'Terms of Service',
+			'legal.agreePrefix' => 'By continuing, you agree to the',
+			'legal.agreeAnd' => 'and',
+			'legal.agreeSuffix' => '.',
+			'legal.acceptPrefix' => 'I accept the',
+			'legal.acceptSuffix' => '.',
+			'legal.mustAccept' => 'Please accept the terms to continue.',
+			'map.finish' => 'Finish',
+			'map.clear' => 'Clear',
+			'map.undo' => 'Undo',
+			'map.tapToDraw' => 'Tap to add the corners of your field',
+			'map.tapToDrop' => 'Tap the map to pick a location',
+			'map.search' => 'Search a place…',
+			'map.drawYourFarm' => 'Draw your farm',
+			'map.drawHint' => 'Tap the corners of your field to trace the boundary. Area is computed automatically.',
+			'map.pickLocation' => 'Pick a location',
+			'map.pickLocationHint' => 'Tap the map to set the location of your request.',
+			'map.boundary' => 'Boundary',
+			'map.locationSelected' => 'Location selected',
+			'map.noBoundary' => 'No boundary drawn',
+			'auth.intro' => 'Find equipment, services & supplies across Azerbaijan – or list your own.',
+			'auth.signIn' => 'Sign in',
+			'auth.password' => 'Password',
+			'auth.enterCredentials' => 'Enter your number and password.',
+			'auth.couldNotSignIn' => 'Could not sign in. Check your connection.',
+			'auth.newHere' => 'New here?',
+			'auth.createAccount' => 'Create an account',
+			'auth.forgotPassword' => 'Forgot your password?',
+			'auth.demoAccounts' => 'Demo accounts – password “password”',
+			'auth.apiHint' => 'API: configure EXPO_PUBLIC_API_BASE_URL for your device.',
+			'auth.roleMember' => 'Member',
+			'auth.roleSeller' => 'Member · seller',
+			'auth.roleBuyer' => 'Member · buyer',
+			'auth.countryLabel' => 'Country',
+			'auth.sectorsTitle' => 'What do you grow?',
+			'auth.sectorsHint' => 'Pick any that apply',
+			'auth.roleTitle' => 'Who are you?',
+			'auth.roleHint' => 'Pick one or both',
+			'auth.roleFarmer' => 'Farmer',
+			'auth.roleFarmerDesc' => 'I work the land and grow crops',
+			'auth.roleSupplier' => 'Supplier',
+			'auth.roleSupplierDesc' => 'I sell produce, inputs or supplies',
+			'auth.rolePickOne' => 'Pick at least one',
+			'auth.sellerTitle' => 'Seller details',
+			'auth.sellerHint' => 'So buyers know who you are',
+			'auth.businessName' => 'Name / business name',
+			'auth.voen' => 'VÖEN',
+			'auth.voenHint' => '10 digits. Needed before you sell; you can leave it for now.',
+			'auth.voenNeededToSell' => 'A VÖEN is required to sell products.',
+			'auth.productTypes' => 'What do you sell?',
+			'auth.locationTitle' => 'Where is your farm?',
+			'auth.locationHint' => 'We found you. Drag the pin if needed.',
+			'auth.locating' => 'Finding your location…',
+			'auth.farmNameAuto' => ({required Object name}) => '${name}\'s farm',
+			'auth.roleOperator' => 'Operator',
+			'auth.roleAdmin' => 'Admin',
+			'auth.createYourAccount' => 'Create your account',
+			'auth.registerIntro' => 'One account to find equipment, services & supplies – or to list your own.',
+			'auth.fullName' => 'Full name',
+			'auth.phone' => 'Phone',
+			'auth.phoneHint' => 'We\'ll text you a confirmation code.',
+			'auth.phoneCountry' => 'Select country',
+			'auth.phoneSearch' => 'Search country…',
+			'auth.photoTitle' => 'Profile photo',
+			'auth.photoHint' => 'Optional. It helps people recognize you.',
+			'auth.confirmPassword' => 'Confirm password',
+			'auth.minPassword' => 'At least 8 characters',
+			'auth.passwordsDontMatch' => 'Passwords don\'t match',
+			'auth.couldNotRegister' => 'Could not register.',
+			'auth.alreadyHaveAccount' => 'Already have an account?',
+			'auth.otpTitle' => 'Confirm your number',
+			'auth.otpSentTo' => ({required Object phone}) => 'We sent a code to ${phone}.',
+			'auth.otpConfirm' => 'Confirm',
+			'auth.otpResend' => 'Send the code again',
+			'auth.otpResendIn' => ({required Object seconds}) => 'New code in ${seconds} s',
+			'auth.otpInvalid' => 'That code is incorrect.',
+			'auth.otpWrongNumber' => 'Change the number',
+			'auth.resetTitle' => 'Reset your password',
+			'auth.resetIntro' => 'Enter your number and we\'ll text you a code.',
+			'auth.resetNewPassword' => 'New password',
+			'auth.resetSubmit' => 'Update password',
+			'auth.resetDone' => 'Your password is updated. You can sign in now.',
+			'auth.emailOptional' => 'Email (optional)',
+			'auth.emailOptionalHint' => 'For notices. Not required.',
+			'tabs.home' => 'Home',
+			'tabs.discover' => 'Market',
+			'tabs.jobs' => 'My jobs',
+			'tabs.orders' => 'My orders',
+			'tabs.listings' => 'My listings',
+			'tabs.messages' => 'Messages',
+			'tabs.profile' => 'Profile',
+			'tabs.farms' => 'My farms',
+			'tabs.create' => 'Create',
+			'home.subtitle' => 'Your farm marketplace.',
+			'home.goodMorning' => 'Good morning',
+			'home.goodAfternoon' => 'Good afternoon',
+			'home.goodEvening' => 'Good evening',
+			'home.there' => 'there',
+			'home.services' => 'Services',
+			'home.rentMachinery' => 'Rent machinery',
+			'home.fieldServices' => 'Field services',
+			'home.buySupplies' => 'Produce & supplies',
+			'home.sellAndEarn' => 'Sell & earn',
+			'home.activeOrders' => 'Active orders',
+			'home.ordersHint' => 'See your work in progress',
+			'home.noActiveOrders' => 'No active orders yet',
+			'home.placeAnOrder' => 'Place an order',
+			'home.postRequest' => 'Post an open request',
+			'home.postListing' => 'Create a listing',
+			'home.nearbyRequests' => 'Nearby requests',
+			'home.nearbyRequestsHint' => 'See open requests near you and claim work',
+			'discover.locationUnavailable' => 'Couldn\'t find your location. Check location permission.',
+			'discover.searchPlaceholder' => 'Search equipment, services & supplies',
+			'discover.equipment' => 'Equipment',
+			'discover.services' => 'Services',
+			'discover.supplies' => 'Supplies',
+			'discover.allCategories' => 'All categories',
+			'discover.wholeCategory' => ({required Object name}) => 'All ${name}',
+			'discover.nothingFound' => 'Nothing found',
+			'discover.tryDifferentSearch' => 'Try a different category or search term.',
+			'discover.nearMe' => 'Near me',
+			'discover.locating' => 'Locating…',
+			'discover.nearMeFailed' => 'Couldn\'t get your location. Allow location in Settings.',
+			'bookings.active' => 'Active',
+			'bookings.completed' => 'Completed',
+			'bookings.cancelled' => 'Cancelled',
+			'bookings.buying' => 'Buying',
+			'bookings.selling' => 'Selling',
+			'bookings.nothingHereYet' => 'Nothing here yet',
+			'bookings.ordersWillAppear' => 'Your orders and bookings will appear here.',
+			'bookings.noneForFilter' => 'No orders match this filter',
+			'listing.orderThis' => 'Order this',
+			'listing.requestThis' => 'Request this',
+			'listing.adminBrowseOnly' => 'As an admin you can browse but not place orders.',
+			'listing.price' => 'Price',
+			'listing.details' => 'Details',
+			'listing.type' => 'Type',
+			'listing.category' => 'Category',
+			'listing.available' => 'Available',
+			'listing.serviceRadius' => 'Service radius',
+			'listing.city' => 'Location',
+			'listing.distance' => 'Distance',
+			'listing.specs' => 'Specs',
+			'listing.about' => 'About',
+			'listing.pendingReviewNote' => 'This listing is under review and not public until approved.',
+			'listing.rejectedTitle' => 'Listing rejected',
+			'listing.rejectedNoReason' => 'No reason given.',
+			'listing.provider' => 'Provider',
+			'listing.priceOnRequest' => 'Price on request',
+			'listing.kmAway' => 'km away',
+			'listing.typeRental' => 'Rental',
+			'listing.typeService' => 'Service',
+			'listing.typeGoods' => 'Goods',
+			'myListings.noListingsYet' => 'No listings yet',
+			'myListings.listSomething' => 'List equipment, a service or supplies so others can find and book them.',
+			'myListings.status' => 'Status',
+			'myListings.pricing' => 'Pricing',
+			'myListings.deleteListing' => 'Delete listing',
+			'myListings.editListing' => 'Edit listing',
+			'myListings.deleteListingConfirm' => 'This removes it from the marketplace. Continue?',
+			'myListings.couldNotDelete' => 'Could not delete',
+			'premium.badge' => 'Premium',
+			'premium.make' => 'Make premium',
+			'premium.extend' => 'Extend premium',
+			'premium.subtitle' => 'Show your listing at the top',
+			'premium.priceMonthly' => '5 ₼ / month',
+			'premium.activeUntil' => ({required Object date}) => 'Premium until ${date}',
+			'premium.confirmTitle' => 'Make listing premium',
+			'premium.confirmBody' => '5 ₼ for 30 days. Your listing shows at the top of discovery.',
+			'premium.confirm' => 'Pay and promote',
+			'premium.success' => 'Your listing is now premium',
+			'premium.failed' => 'Couldn\'t complete that',
+			'attribute.brand' => 'Brand',
+			'attribute.pack_size' => 'Pack size',
+			'attribute.production_country' => 'Country of origin',
+			'attribute.production_year' => 'Year made',
+			'attribute.horsepower' => 'Horsepower',
+			'attribute.make' => 'Make',
+			'attribute.model' => 'Model',
+			'attribute.year' => 'Year',
+			'attribute.engine_type' => 'Engine',
+			'attribute.mileage' => 'Mileage',
+			'attribute.kNew' => 'New',
+			'attribute.variety' => 'Variety',
+			'attribute.grade' => 'Grade',
+			'attribute.mkt_code' => 'MKT code',
+			'attribute.barcode' => 'Barcode',
+			'external.showContact' => 'Show contact',
+			'external.contactHint' => 'Reach the seller directly.',
+			'external.noContact' => 'No contact details for this seller.',
+			'external.somethingWrong' => 'Something went wrong. Try again.',
+			'listingStatus.available' => 'Available',
+			'listingStatus.busy' => 'Busy',
+			'listingStatus.maintenance' => 'Maintenance',
+			'listingStatus.inactive' => 'Inactive',
+			'listingStatus.out_of_stock' => 'Out of stock',
+			'newListing.rentalLabel' => 'Equipment',
+			'newListing.rentalHint' => 'Rent out machinery',
+			'newListing.serviceLabel' => 'Service',
+			'newListing.serviceHint' => 'Offer field work',
+			'newListing.goodsLabel' => 'Supplies',
+			'newListing.goodsHint' => 'Sell seed, feed…',
+			'newListing.whatAreYouListing' => 'What are you listing?',
+			'newListing.category' => 'Category',
+			'newListing.pickCategory' => 'Pick a category',
+			'newListing.categorySearch' => 'Search categories…',
+			'newListing.categoryAll' => ({required Object name}) => 'All of ${name}',
+			'newListing.categoryNoMatch' => 'No matching category.',
+			'newListing.details' => 'Details',
+			'newListing.title' => 'Title',
+			'newListing.titlePlaceholderGoods' => 'e.g. Wheat seed (50kg)',
+			'newListing.titlePlaceholderEquip' => 'e.g. John Deere 6155M',
+			'newListing.photo' => 'Photo',
+			'newListing.photos' => 'Photos',
+			'newListing.submittedTitle' => 'Sent for review',
+			'newListing.submittedBody' => 'Your listing goes live after an admin approves it.',
+			'newListing.description' => 'Description',
+			'newListing.descriptionPlaceholder' => 'Optional details…',
+			'newListing.priceAzn' => 'Price (AZN)',
+			'newListing.price' => 'Price',
+			'newListing.pricePlaceholder' => 'e.g. 40',
+			'newListing.unit' => 'Unit',
+			'newListing.stock' => 'Stock',
+			'newListing.quantityAvailable' => 'Quantity available',
+			'newListing.unitPlaceholder' => 'kg, bag, item…',
+			'newListing.unitOther' => 'Other',
+			'newListing.specs' => 'Specs',
+			'newListing.make' => 'Make',
+			'newListing.model' => 'Model',
+			'newListing.horsepower' => 'Horsepower',
+			'newListing.baseLocation' => 'Base location',
+			'newListing.cityLabel' => 'City / district',
+			'newListing.goodsCityLabel' => 'Where it is',
+			'newListing.cityPick' => 'Choose a city',
+			'newListing.citySearch' => 'Search a city or district',
+			'newListing.cityUseMine' => 'Use my location',
+			'newListing.cityLocating' => 'Finding you...',
+			'newListing.cityNoFix' => 'Couldn\'t find your location. Pick from the list.',
+			'newListing.cityNone' => 'No matches',
+			'newListing.cityExact' => 'Exact spot',
+			'newListing.coordinates' => 'Coordinates',
+			'newListing.createListing' => 'Create listing',
+			'newListing.saveChanges' => 'Save changes',
+			'newListing.editNavTitle' => 'Edit listing',
+			'newListing.updatedTitle' => 'Listing updated',
+			'newListing.updatedBody' => 'Your changes were sent for re-approval.',
+			'imagePicker.addPhoto' => 'Add a photo',
+			'imagePicker.optionalHint' => 'Optional, but listings with photos perform better',
+			'imagePicker.maxReached' => ({required Object count}) => 'Up to ${count} photos',
+			'imagePicker.photosHint' => ({required Object count}) => 'Add up to ${count} photos. The first one is the cover.',
+			'imagePicker.cover' => 'Cover',
+			'imagePicker.chooseFromLibrary' => 'Choose from library',
+			'imagePicker.takePhoto' => 'Take a photo',
+			'imagePicker.cropTitle' => 'Adjust the photo',
+			'imagePicker.cropHint' => 'Drag and pinch to fit the circle.',
+			'imagePicker.replace' => 'Replace',
+			'imagePicker.remove' => 'Remove',
+			'imagePicker.removePhoto' => 'Remove photo?',
+			'imagePicker.uploadFailed' => 'Upload failed',
+			'imagePicker.permissionNeeded' => 'Permission needed',
+			'imagePicker.libraryPermission' => 'Allow photo library access to pick an image.',
+			'imagePicker.cameraPermission' => 'Allow camera access to take a photo.',
+			'video.sectionTitle' => 'Video',
+			'video.add' => 'Add a video',
+			'video.uploading' => 'Uploading...',
+			'video.attached' => 'Video added',
+			'video.remove' => 'Remove',
+			'video.uploadFailed' => 'Video upload failed',
+			'video.hint' => 'A short product clip, up to 50 MB.',
+			'book.whatDoYouNeed' => 'What do you need?',
+			'book.noListingsAvailable' => 'No listings available right now.',
+			'book.quantity' => 'Quantity',
+			'book.quantityPlaceholder' => 'e.g. 10',
+			'book.available' => 'available',
+			'book.whichFarm' => 'Which farm?',
+			'book.locationSet' => 'Location set',
+			'book.noFarmsYet' => 'You don\'t have any farms yet. Add one to request this.',
+			'book.addAFarm' => 'Add a farm',
+			'book.when' => 'When?',
+			'book.date' => 'Date',
+			'book.time' => 'Time',
+			'book.today' => 'Today',
+			'book.done' => 'Done',
+			'book.estimatedSize' => 'Estimated size (hectares)',
+			'book.estimatedSizePlaceholder' => 'e.g. 12',
+			'book.estimatedSizeHint' => 'Used to estimate the quote. The price is agreed before work starts.',
+			'book.farmSizePrefilled' => 'Pre-filled from your farm\'s size – change it if needed.',
+			'book.notesForProvider' => 'Notes for the provider',
+			'book.notesPlaceholder' => 'Anything they should know…',
+			'book.estimatedTotal' => 'Estimated total',
+			'book.placeOrder' => 'Place order',
+			'book.sendRequest' => 'Send request',
+			'book.ordering' => 'Ordering',
+			'book.requesting' => 'Requesting',
+			'book.couldNotPlaceOrder' => 'Could not place this order.',
+			'book.pickListingFirst' => 'Pick a listing first.',
+			'book.enterQuantity' => 'Enter a quantity.',
+			'book.addFarmFirst' => 'Add a farm first, then come back to book.',
+			'book.tomorrow' => 'Tomorrow',
+			'book.inDays' => ({required Object n}) => 'In ${n} days',
+			'book.nextWeek' => 'Next week',
+			'book.modeBookListing' => 'Book a listing',
+			'book.adminBrowseOnly' => 'As an admin you can browse but not place orders.',
+			'book.modePostRequest' => 'Post a request',
+			'book.stepDetails' => 'Details',
+			'book.stepConfirm' => 'Review & confirm',
+			'book.whereAndWhen' => 'Where and when?',
+			'book.farm' => 'Farm',
+			'book.postRequest' => 'Post a request',
+			'book.postRequestHint' => 'Choose a category and post your request for providers to offer on.',
+			'book.chooseCategory' => 'Choose a category',
+			'book.pickCategoryFirst' => 'Pick a category first.',
+			'book.locationLabel' => 'Location',
+			'book.useMyFarm' => 'My farms',
+			'book.dropPin' => 'Pick on map',
+			'book.pickLocationFirst' => 'Pick a location first.',
+			'book.requestPosted' => 'Request posted',
+			'book.couldNotPostRequest' => 'Could not post the request.',
+			'book.estHours' => 'Estimated hours',
+			'book.enterHours' => 'Enter the hours (1–240).',
+			'requests.title' => 'Nearby requests',
+			'requests.subtitle' => 'Open requests near you. Claim one, then agree on the price with the customer.',
+			'requests.nearbyRequests' => 'Nearby requests',
+			'requests.allRequests' => 'All requests',
+			'requests.allRequestsHint' => 'All open requests, newest first.',
+			'requests.nearMe' => 'Near me',
+			'requests.radius' => 'Radius',
+			'requests.noRequests' => 'No open requests',
+			'requests.noRequestsHint' => 'There are no open requests nearby. Check back later.',
+			'requests.claim' => 'Claim',
+			'requests.claimed' => 'Claimed',
+			'requests.couldNotClaim' => 'Could not claim the request.',
+			'requests.needHomeLocation' => 'Set your home location to see nearby requests.',
+			'requests.open' => 'Nearby requests',
+			'booking.couldNotLoad' => 'Could not load booking.',
+			'booking.cancelOrder' => 'Cancel order',
+			'booking.cancelRequest' => 'Cancel request',
+			'booking.payNow' => 'Pay now',
+			'booking.payIntoEscrow' => 'Pay securely',
+			'booking.inEscrow' => 'In escrow',
+			'booking.released' => 'Released',
+			'booking.markDone' => 'Mark done',
+			'booking.confirmDone' => 'Confirm done',
+			'booking.confirmDoneCta' => 'Confirm & release',
+			'booking.confirmDoneBody' => 'Confirm the job is done. The money held in escrow is released to the provider.',
+			'booking.confirmDonePrompt' => 'Job done? Confirm to release the payment.',
+			_ => null,
+		} ?? switch (path) {
+			'booking.awaitingCustomerConfirm' => 'Waiting for the customer to confirm. The payment is released to you once they do.',
+			'booking.nextWaitingAccept' => 'Waiting for the seller to accept your order.',
+			'booking.nextAgreePrice' => 'Agree on the price to continue.',
+			'booking.nextFund' => 'Pay securely to start. The money is held until the job is done.',
+			'booking.nextConfirm' => 'Job done? Confirm to release the payment.',
+			'booking.nextWaitingWork' => 'Your payment is held. The seller is doing the work.',
+			'booking.nextReviewRequest' => 'Review the order, then accept it or propose a price.',
+			'booking.nextWaitingPayment' => 'Waiting for the buyer to pay.',
+			'booking.nextWaitingCustomerConfirm' => 'Waiting for the buyer to confirm. Then the payment is yours.',
+			'booking.nextDoWork' => 'Do the work, then mark it done.',
+			'booking.couldNotConfirm' => 'Could not confirm',
+			'booking.escrowNote' => 'Your payment is held safely and only goes to the provider after both sides confirm the job is done.',
+			'booking.escrowHeldTitle' => 'Payment held',
+			'booking.escrowHeldBody' => 'The money is held in escrow. Confirm when the job is done to release it to the provider.',
+			'booking.leaveReview' => 'Leave a review',
+			'booking.accept' => 'Accept',
+			'booking.decline' => 'Decline',
+			'booking.startJob' => 'Start job',
+			'booking.markFulfilled' => 'Mark fulfilled',
+			'booking.completeAndInvoice' => 'Complete & invoice',
+			'booking.couldNotStart' => 'Could not start',
+			'booking.orderDetails' => 'Order details',
+			'booking.jobDetails' => 'Job details',
+			'booking.category' => 'Category',
+			'booking.quantity' => 'Quantity',
+			'booking.unitPrice' => 'Unit price',
+			'booking.farm' => 'Farm',
+			'booking.address' => 'Address',
+			'booking.scheduled' => 'Scheduled',
+			'booking.estSize' => 'Est. size',
+			'booking.actualSize' => 'Actual size',
+			'booking.notes' => 'Notes',
+			'booking.completionNotes' => 'Completion notes',
+			'booking.reason' => 'Reason',
+			'booking.finalPrice' => 'Final price',
+			'booking.quotedPrice' => 'Quoted price',
+			'booking.listing' => 'Listing',
+			'booking.provider' => 'Provider',
+			'booking.customer' => 'Customer',
+			'booking.message' => 'Message',
+			'booking.timeline' => 'Timeline',
+			'booking.requested' => 'Requested',
+			'booking.started' => 'Started',
+			'booking.completed' => 'Completed',
+			'booking.cancelledAt' => 'Cancelled',
+			'booking.order' => 'Order',
+			'booking.booking' => 'Booking',
+			'booking.acceptOrder' => 'Accept order',
+			'booking.acceptRequest' => 'Accept request',
+			'booking.setQuoteHint' => 'Accept at the current price, or quote your own. A different price needs the customer\'s agreement.',
+			'booking.quotedPriceAzn' => 'Quoted price (AZN)',
+			'booking.couldNotAccept' => 'Could not accept',
+			'booking.fulfillOrder' => 'Fulfill order',
+			'booking.finalPriceAzn' => 'Final price (AZN)',
+			'booking.finalPricePlaceholder' => 'e.g. 480',
+			'booking.quantitySupplied' => 'Quantity supplied',
+			'booking.priceAgreement' => 'Price agreement',
+			'booking.agreedPrice' => 'Agreed price',
+			'booking.priceAgreedOn' => 'Price agreed',
+			'booking.yourProposal' => 'Your proposal',
+			'booking.theirProposal' => 'Their proposal',
+			'booking.waitingForTheirAgreement' => 'Waiting for the other side to agree.',
+			'booking.agreeToPrice' => 'Agree to price',
+			'booking.counterOffer' => 'Counter-offer',
+			'booking.proposePrice' => 'Propose a price',
+			'booking.proposePriceTitle' => 'Price proposal',
+			'booking.proposePriceHint' => 'Name your price for this job. Once the other side agrees, the price is locked.',
+			'booking.priceAzn' => 'Price (AZN)',
+			'booking.noPriceYet' => 'No price agreed yet',
+			'booking.negotiationExplainer' => 'Both sides must agree on the price before work starts. If you can\'t agree, the customer can cancel up to 6 hours before the scheduled start.',
+			'booking.couldNotPropose' => 'Could not send the proposal',
+			'booking.couldNotAgree' => 'Could not agree',
+			'booking.priceLockedHint' => 'The price was agreed up front – the invoice will be for this amount.',
+			'booking.farmSize' => 'Farm size',
+			'booking.cancelDeadline' => 'Cancellable until',
+			'booking.cancelTooLate' => 'Less than 6 hours to the start – it can no longer be cancelled.',
+			'booking.discussInChat' => 'Discuss in chat',
+			'booking.paid' => 'Paid',
+			'booking.reviewed' => 'Review left',
+			'booking.withdraw' => 'Withdraw from job',
+			'booking.withdrawHint' => 'You can withdraw before work starts. An open request reopens for other providers.',
+			'booking.couldNotWithdraw' => 'Could not withdraw',
+			'booking.proposedNewTime' => 'Proposed new time',
+			'booking.changeTimeToo' => 'Change the time too',
+			'booking.startWindowHint' => 'You can start the job close to its scheduled time (at most 2 hours early).',
+			'booking.expired' => 'Expired',
+			'booking.expiredHint' => 'The request wasn\'t accepted before its scheduled time. You can post a new one.',
+			'booking.delivery' => 'Delivery',
+			'booking.deliveryPickup' => 'I\'ll pick it up',
+			'booking.deliverySeller' => 'Seller delivers',
+			'booking.deliveryPlatform' => 'Fermachi delivers',
+			'booking.comingSoon' => 'Coming soon',
+			'booking.deliveryFee' => 'Delivery fee',
+			'booking.deliveryFeeAzn' => 'Delivery fee (AZN)',
+			'booking.deliveryFreePickup' => 'Pickup is free',
+			'booking.totalDue' => 'Total due',
+			'booking.lateCancelWarning' => 'The free-cancellation window has passed – a cancellation fee of 15% of the agreed price will apply.',
+			'booking.freeCancelUntil' => 'Free cancellation until',
+			'booking.cancellationFee' => 'Cancellation fee',
+			'booking.payCancellationFee' => 'Pay cancellation fee',
+			'booking.commission' => 'Platform commission',
+			'booking.youReceive' => 'You receive',
+			'booking.commissionNote' => ({required Object rate}) => 'After ${rate}% Fermachi commission',
+			'booking.serviceFee' => ({required Object rate}) => 'Service fee (${rate}%)',
+			'booking.actualHectares' => 'Actual hectares',
+			'booking.markCompleted' => 'Mark completed',
+			'booking.couldNotComplete' => 'Could not complete',
+			'booking.leaveReviewTitle' => 'Leave a review',
+			'booking.comment' => 'Comment',
+			'booking.commentPlaceholder' => 'How did it go?',
+			'booking.submitReview' => 'Submit review',
+			'booking.couldNotSubmitReview' => 'Could not submit review',
+			'booking.pay' => 'Pay',
+			'booking.choosePaymentMethod' => 'Choose a payment method.',
+			'booking.paymentComplete' => 'Payment complete',
+			'booking.paymentRecorded' => 'Thanks! Your payment has been recorded.',
+			'booking.paymentFailed' => 'Payment failed',
+			'booking.completingPayment' => 'Completing payment',
+			'booking.completePaymentInBrowser' => 'Complete the payment in your browser, then come back here.',
+			'booking.iPaidCheckStatus' => 'I\'ve paid, check status',
+			'booking.paymentDeclined' => 'Payment declined. Please try again.',
+			'booking.paymentStillProcessing' => 'Payment is still processing. Check again shortly.',
+			'booking.methodCash' => 'Cash',
+			'booking.methodCard' => 'Card',
+			'booking.methodMobile' => 'Mobile',
+			'booking.methodBank' => 'Bank',
+			'booking.declineRequest' => 'Decline request',
+			'booking.cancel' => 'Cancel',
+			'booking.declineReasonHint' => 'Let the customer know why you\'re declining.',
+			'booking.cancelHint' => 'This will release the booking. You can re-order later.',
+			'booking.reasonOptional' => 'Reason (optional)',
+			'booking.reasonPlaceholder' => 'Reason…',
+			'booking.actionFailed' => 'Action failed',
+			'booking.waitingForProvider' => 'Waiting for provider',
+			'booking.accepted' => 'Accepted',
+			'booking.scheduledStatus' => 'Scheduled',
+			'booking.inProgress' => 'In progress',
+			'booking.fulfilled' => 'Fulfilled',
+			'booking.completedStatus' => 'Completed',
+			'booking.cancelledStatus' => 'Cancelled',
+			'booking.declined' => 'Declined',
+			'farms.noFarmsYet' => 'No farms yet',
+			'farms.addPlots' => 'Add your plots so you can request services for them.',
+			'farms.addAFarm' => 'Add a farm',
+			'farms.farmName' => 'Farm name',
+			'farms.farmNamePlaceholder' => 'e.g. Şirvan plot',
+			'farms.stepLocationTitle' => 'Name & location',
+			'farms.stepDetailsTitle' => 'Details',
+			'farms.region' => 'Region',
+			'farms.coordinates' => 'Coordinates',
+			'farms.sizeHectares' => 'Size (hectares)',
+			'farms.sizePlaceholder' => 'e.g. 24',
+			'farms.enterSize' => 'Enter a size in hectares',
+			'farms.primaryCrop' => 'Primary crop',
+			'farms.cropPlaceholder' => 'wheat, cotton, grapes…',
+			'farms.soilType' => 'Soil type',
+			'farms.soilTypePlaceholder' => 'clay, sandy…',
+			'farms.notes' => 'Notes',
+			'farms.notesPlaceholder' => 'Notes about this farm…',
+			'farms.saveFarm' => 'Save farm',
+			'farms.saveChanges' => 'Save changes',
+			'farms.editFarm' => 'Edit farm',
+			'farms.deleteFarm' => 'Delete farm',
+			'farms.deleteFarmConfirm' => 'Delete this farm? This can\'t be undone.',
+			'farms.couldNotDelete' => 'Could not delete',
+			'farms.boundary' => 'Field boundary',
+			'farms.boundaryHint' => 'Draw your field on the map. The center and size are set automatically.',
+			'farms.pointHint' => 'Tap the map to set your farm\'s location.',
+			'farms.drawFieldBoundary' => 'Draw field boundary',
+			'farms.pickLocationFirst' => 'Pick a location on the map first.',
+			'farms.locationUnavailable' => 'Location unavailable. Tap the map to set it.',
+			'farms.drawnArea' => 'Drawn area',
+			'farms.drawBoundaryFirst' => 'Draw the field boundary first, or enter a size.',
+			'messages.noConversations' => 'No conversations',
+			'messages.chatsOpenUp' => 'Chats open up once a booking is accepted.',
+			'messages.conversation' => 'Conversation',
+			'messages.messagePlaceholder' => 'Message…',
+			'messages.today' => 'Today',
+			'messages.yesterday' => 'Yesterday',
+			'messages.viewBooking' => 'View order',
+			'profile.notifications' => 'Notifications',
+			'profile.myListings' => 'My offers',
+			'profile.myFarms' => 'My farms',
+			'profile.openWebDashboard' => 'Open web dashboard',
+			'profile.contact' => 'Contact',
+			'profile.contactSaved' => 'Saved.',
+			'profile.connection' => 'Connection',
+			'profile.apiEndpoint' => 'API endpoint',
+			'profile.language' => 'Language',
+			'profile.signOut' => 'Sign out',
+			'profile.signOutConfirm' => 'Are you sure you want to sign out?',
+			'profile.version' => 'Fermachi · v1.0.0',
+			'profile.billing' => 'Billing',
+			'profile.billingEmpty' => 'No charges yet.',
+			'profile.dangerZone' => 'Danger zone',
+			'profile.deleteAccount' => 'Delete account',
+			'profile.deleteAccountConfirm' => 'Your account will be closed and your personal data anonymized. This cannot be undone. Continue?',
+			'profile.deleteAccountFailed' => 'Couldn\'t delete the account.',
+			'profile.chargeBooking' => 'Order payment',
+			'profile.chargePremium' => 'Listing premium',
+			'profile.chargeAi' => 'FermachiAI subscription',
+			'profile.chargeCancel' => 'Cancellation fee',
+			'profile.chargeOther' => 'Payment',
+			'profile.account' => 'Account',
+			'profile.name' => 'Full name',
+			'profile.namePlaceholder' => 'Your name',
+			'profile.nameRequired' => 'Enter your name.',
+			'profile.region' => 'Region',
+			'profile.regionPlaceholder' => 'City / district',
+			'profile.country' => 'Country',
+			'profile.memberSince' => 'Member since',
+			'profile.roleMember' => 'Member',
+			'profile.roleOperator' => 'Operator',
+			'profile.roleAdmin' => 'Admin',
+			'notifications.title' => 'Notifications',
+			'notifications.markAllRead' => 'Mark all read',
+			'notifications.noNotifications' => 'No notifications',
+			'notifications.allCaughtUp' => 'You\'re all caught up.',
+			'notifications.bookingRef' => ({required Object ref}) => 'Booking ${ref}',
+			'notifications.typeOpenRequestTitle' => 'New request nearby',
+			'notifications.typeOpenRequestBody' => ({required Object category}) => 'New request nearby: ${category}. Take a look and claim the work.',
+			'notifications.typeRequestClaimedTitle' => 'Your request was accepted',
+			'notifications.typeRequestClaimedBody' => ({required Object ref}) => 'A provider took your request ${ref}. Agree on the price now.',
+			'notifications.typeBookingRequestedTitle' => 'New booking request',
+			'notifications.typeBookingRequestedBody' => ({required Object ref}) => '${ref} – you have a new booking request.',
+			'notifications.typeBookingAcceptedTitle' => 'Your booking was accepted',
+			'notifications.typeBookingAcceptedBody' => ({required Object ref}) => '${ref} was accepted.',
+			'notifications.typePriceProposedTitle' => 'New price proposal',
+			'notifications.typePriceProposedBody' => ({required Object ref, required Object price, required Object currency}) => 'Proposal for ${ref}: ${price} ${currency}. Agree or counter-offer.',
+			'notifications.typePriceAgreedTitle' => 'Price agreed',
+			'notifications.typePriceAgreedBody' => ({required Object ref, required Object price, required Object currency}) => 'Price for ${ref}: ${price} ${currency}.',
+			'notifications.typeBookingCancelledTitle' => 'Booking cancelled',
+			'notifications.typeBookingCancelledBody' => ({required Object ref}) => '${ref} was cancelled by the customer.',
+			'notifications.typeBookingCompletedTitle' => 'Job completed',
+			'notifications.typeBookingCompletedBody' => ({required Object ref, required Object price, required Object currency}) => '${ref} is complete. Amount due: ${price} ${currency}.',
+			'notifications.typeBookingWithdrawnTitle' => 'Provider withdrew',
+			'notifications.typeBookingWithdrawnBody' => ({required Object ref}) => 'The provider withdrew from ${ref}.',
+			'notifications.typeBookingExpiredTitle' => 'Request expired',
+			'notifications.typeBookingExpiredBody' => ({required Object ref}) => '${ref} wasn\'t accepted in time and has expired.',
+			'notifications.typeListingSubmittedTitle' => 'Listing awaiting approval',
+			'notifications.typeListingSubmittedBody' => ({required Object title}) => '"${title}" is waiting for review.',
+			'notifications.typeListingApprovedTitle' => 'Listing approved',
+			'notifications.typeListingApprovedBody' => ({required Object title}) => '"${title}" is now live.',
+			'notifications.typeListingRejectedTitle' => 'Listing rejected',
+			'notifications.typeListingRejectedBody' => ({required Object title}) => '"${title}" was rejected. Edit it and resubmit.',
+			'nav.listing' => 'Listing',
+			'nav.booking' => 'Booking',
+			'nav.placeAnOrder' => 'Place an order',
+			'nav.addFarm' => 'Add farm',
+			'nav.editFarm' => 'Edit farm',
+			'nav.newListing' => 'New listing',
+			'nav.conversation' => 'Conversation',
+			'nav.notifications' => 'Notifications',
+			'nav.requests' => 'Nearby requests',
+			'nav.ai' => 'FermachiAI',
+			'nav.aiChat' => 'FermachiAI',
+			'ai.title' => 'FermachiAI',
+			'ai.subtitle' => 'AI assistant for your farm',
+			'ai.open' => 'Open FermachiAI',
+			'ai.newChat' => 'New chat',
+			'ai.noChats' => 'No chats yet',
+			'ai.noChatsHint' => 'Start a new chat to ask farming questions.',
+			'ai.untitled' => 'New chat',
+			'ai.usage' => 'Usage',
+			'ai.messageCount' => ({required num count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(count, one: '${count} message', other: '${count} messages', ), 
+			'ai.placeholder' => 'Ask FermachiAI…',
+			'ai.send' => 'Send',
+			'ai.attachImage' => 'Attach image',
+			'ai.thinking' => 'Thinking…',
+			'ai.delete' => 'Delete chat',
+			'ai.deleteConfirm' => 'Delete this chat?',
+			'ai.sendFailed' => 'Couldn\'t get a reply. Please try again.',
+			'ai.retry' => 'Try again',
+			'ai.disclaimer' => 'FermachiAI can make mistakes. Check important details.',
+			'ai.paywallTitle' => 'Monthly limit reached',
+			'ai.paywallBody' => '10 free messages a month. Subscribe for 5 AZN/month for unlimited use.',
+			'ai.subscribeCta' => 'Subscribe · 5 AZN/mo',
+			'ai.emptyTitle' => 'Hi, I\'m FermachiAI',
+			'ai.emptyIntro' => 'I\'m your AI assistant and I know about your farms. Ask me about planting, irrigation, fertiliser, pests and equipment.',
+			'ai.examplesTitle' => 'Try one of these',
+			'ai.example1' => 'What\'s the best fertiliser for wheat this season?',
+			'ai.example2' => 'How can I manage pests on my tomatoes?',
+			'equipment.navTitle' => 'Equipment',
+			'equipment.navNew' => 'Add equipment',
+			'equipment.navEdit' => 'Edit equipment',
+			'equipment.myEquipment' => 'My equipment',
+			'equipment.title' => 'My equipment',
+			'equipment.subtitle' => 'Register your machinery to take on jobs',
+			'equipment.add' => 'Add equipment',
+			'equipment.addFirst' => 'Add your first machine',
+			'equipment.empty' => 'No equipment yet',
+			'equipment.emptyHint' => 'Add your tractor, drone or other machinery – only owners of the matching equipment can take that job.',
+			'equipment.typeLabel' => 'Equipment type',
+			'equipment.pickType' => 'Pick a type',
+			'equipment.typeStepTitle' => 'What kind of machinery?',
+			'equipment.detailsStepTitle' => 'Machinery details',
+			'equipment.typeOther' => 'Other',
+			'equipment.otherTypeLabel' => 'Type name',
+			'equipment.otherTypePlaceholder' => 'e.g. Plough, Truck',
+			'equipment.nameLabel' => 'Name / Model',
+			'equipment.namePlaceholder' => 'e.g. MTZ Belarus 1221.3',
+			'equipment.nameRequired' => 'Name is required',
+			'equipment.serialLabel' => 'Serial number',
+			'equipment.serialPlaceholder' => 'e.g. MTZ-1221-0007',
+			'equipment.functionsLabel' => 'Functions',
+			'equipment.functionsHint' => 'The jobs this machine can perform',
+			'equipment.functionsCount' => ({required Object count}) => '${count} functions',
+			'equipment.trackingLabel' => 'GPS tracking',
+			'equipment.trackingComingSoon' => 'Coming soon',
+			'equipment.trackingNote' => 'Live GPS tracking is in the works. For now location is set manually.',
+			'equipment.notesLabel' => 'Notes',
+			'equipment.notesPlaceholder' => 'Optional notes',
+			'equipment.save' => 'Save',
+			'equipment.remove' => 'Delete equipment',
+			'equipment.deleteConfirm' => 'Delete this equipment?',
+			'equipment.saveFailed' => 'Couldn\'t save equipment',
+			'equipment.requiresType' => ({required Object type}) => 'Only ${type} owners can take this job',
+			'equipment.addToClaim' => ({required Object type}) => 'Add ${type}',
+			'weather.title' => 'Weather',
+			'weather.forFarm' => ({required Object name}) => 'For ${name}',
+			'weather.nearYou' => 'Your area',
+			'weather.feelsLike' => ({required Object t}) => 'Feels like ${t}°',
+			'weather.wind' => ({required Object kmh}) => 'Wind ${kmh} km/h',
+			'weather.humidity' => ({required Object pct}) => 'Humidity ${pct}%',
+			'weather.rainChance' => ({required Object pct}) => '${pct}% chance of rain',
+			'weather.nightLow' => ({required Object t}) => '${t}° tonight',
+			'weather.outlook' => 'The days ahead',
+			'weather.today' => 'Today',
+			'weather.tomorrow' => 'Tomorrow',
+			'weather.noLocation' => 'Add a farm and we will show its forecast.',
+			'weather.askTitle' => 'Weather',
+			'weather.askBlurb' => 'You have no farm yet. Use this device\'s location?',
+			'weather.askAction' => 'Use my location',
+			'weather.askDenied' => 'Location was not allowed. You can add a farm instead.',
+			'weather.unavailable' => 'The forecast is not available right now.',
+			'weather.attribution' => 'Source: OpenWeather',
+			'weather.conditionClear' => 'Clear',
+			'weather.conditionPartlyCloudy' => 'Partly cloudy',
+			'weather.conditionCloudy' => 'Cloudy',
+			'weather.conditionRain' => 'Rain',
+			'weather.conditionStorm' => 'Storms',
+			'weather.conditionSnow' => 'Snow',
+			'weather.conditionFog' => 'Fog',
+			'auction.title' => 'Auctions',
+			'auction.subtitle' => 'Machinery, produce and livestock lots',
+			'auction.sales' => 'Sales',
+			'auction.saleTitle' => 'Sale',
+			'auction.upcomingSale' => 'Next sale',
+			'auction.salesEmpty' => 'No sale is scheduled.',
+			'auction.saleStartsIn' => 'Sale starts in',
+			'auction.saleEndsIn' => 'Closing in',
+			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lot', other: '${n} lots', ), 
+			'auction.saleLocation' => 'Location',
+			'auction.saleInspection' => 'Inspection',
+			'auction.saleCatalogue' => 'Catalogue',
+			'auction.saleClosed' => 'Sale ended',
+			'auction.saleOpen' => 'Sale in progress',
+			'auction.viewSale' => 'View the sale',
+			'auction.viewLots' => 'View the lots',
+			'auction.lotNumber' => ({required Object n}) => 'Lot ${n}',
+			'auction.inSale' => 'In the sale',
+			'auction.closesInOrder' => 'Lots close in order, a few minutes apart.',
+			'auction.buyNow' => 'Buy now',
+			'auction.buyNowPrice' => 'Buy now price',
+			'auction.buyNowHint' => 'Take it today instead of waiting for the sale. The offer goes once someone bids.',
+			'auction.buyNowConfirm' => ({required Object price}) => 'Buy this lot for ${price}? An order is created straight away.',
+			'auction.bought' => 'Bought outright',
+			'auction.grade' => 'What the lot is',
+			'auction.gradeReparable' => 'Working / repairable',
+			'auction.gradeParts' => 'For parts',
+			'auction.gradeScrap' => 'Scrap',
+			'auction.gradeReparableHint' => 'Runs, or will run after light repair.',
+			'auction.gradePartsHint' => 'Does not run; a donor unit for disassembly.',
+			'auction.gradeScrapHint' => 'Beyond repair, sold by weight.',
+			'auction.machine' => 'Machine data',
+			'auction.make' => 'Make',
+			'auction.model' => 'Model',
+			'auction.year' => 'Year',
+			'auction.hours' => 'Operating hours',
+			'auction.serialNumber' => 'Serial number',
+			'auction.maintenance' => 'Maintenance history',
+			'auction.condition' => 'Condition of key components',
+			'auction.conditionHint' => 'The lot passed an independent inspection.',
+			'auction.componentEngine' => 'Engine',
+			'auction.componentTransmission' => 'Transmission',
+			'auction.componentHydraulics' => 'Hydraulics',
+			'auction.componentUndercarriage' => 'Undercarriage',
+			'auction.componentCabElectrics' => 'Cab and electrics',
+			'auction.componentTyres' => 'Tyres',
+			'auction.ratingWorks' => 'Works',
+			'auction.ratingRepair' => 'Needs repair',
+			'auction.ratingBroken' => 'Not working',
+			'auction.ratingUnknown' => 'Not checked',
+			'auction.simaTitle' => 'Verify with SIMA',
+			'auction.simaWhy' => 'Verify your identity with SIMA before bidding. Signing up and browsing do not need it.',
+			'auction.simaStart' => 'Verify with SIMA',
+			'auction.simaWaiting' => 'Confirm it in your SIMA app',
+			'auction.simaCode' => ({required Object code}) => 'Confirmation code: ${code}',
+			'auction.simaConfirm' => 'I have confirmed',
+			'auction.simaDone' => 'Identity verified',
+			'auction.simaFailed' => 'The confirmation did not go through. Try again.',
+			'auction.simaVerified' => 'Verified with SIMA',
+			'auction.couldNotBuy' => 'The purchase did not go through',
+			'auction.mine' => 'My auctions',
+			'auction.lot' => 'Lot',
+			'auction.tabLive' => 'Live',
+			'auction.tabScheduled' => 'Upcoming',
+			'auction.tabEnded' => 'Ended',
+			'auction.sortEnding' => 'Ending soon',
+			'auction.sortNewest' => 'Newest',
+			'auction.sortPriceAsc' => 'Price, low first',
+			'auction.sortPriceDesc' => 'Price, high first',
+			'auction.searchPlaceholder' => 'Search lots',
+			'auction.nothingFound' => 'No lots found',
+			'auction.tryDifferent' => 'Try another category or search term.',
+			'auction.currentBid' => 'Current bid',
+			'auction.startingPrice' => 'Starting price',
+			'auction.noBidsYet' => 'No bids yet',
+			'auction.bids' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} bid', other: '${n} bids', ), 
+			'auction.bidders' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} bidder', other: '${n} bidders', ), 
+			'auction.endsIn' => 'Ends in',
+			'auction.startsIn' => 'Starts in',
+			'auction.ended' => 'Ended',
+			'auction.extended' => 'Time extended',
+			'auction.dayShort' => 'd',
+			'auction.hourShort' => 'h',
+			'auction.minuteShort' => 'm',
+			'auction.reserveMet' => 'Reserve met',
+			'auction.reserveNotMet' => 'Reserve not met',
+			'auction.reservePrice' => 'Reserve price',
+			'auction.placeBid' => 'Place bid',
+			'auction.yourMax' => 'Your maximum bid (₼)',
+			'auction.yourMaxHint' => 'We bid only the minimum needed to keep you in the lead.',
+			'auction.minNext' => ({required Object price}) => 'Minimum: ${price}',
+			'auction.youLead' => 'You are leading',
+			'auction.outbid' => 'You have been outbid',
+			'auction.tieLost' => 'The same amount was bid earlier',
+			'auction.raised' => 'Your maximum was raised',
+			'auction.yourMaxIs' => ({required Object price}) => 'Your maximum: ${price}',
+			'auction.bidsFinal' => 'Bids are final and cannot be withdrawn.',
+			'auction.bidderAlias' => ({required Object n}) => 'Bidder ${n}',
+			'auction.you' => 'You',
+			'auction.auto' => 'auto',
+			'auction.history' => 'Bid history',
+			'auction.noHistory' => 'No bids yet.',
+			'auction.showAll' => 'Show all',
+			'auction.watch' => 'Watch',
+			'auction.watching' => 'Watching',
+			'auction.adminBrowseOnly' => 'As an admin you can browse, but not bid.',
+			'auction.sellerCannotBid' => 'You cannot bid on your own lot.',
+			'auction.seller' => 'Seller',
+			'auction.hammer' => 'Final price',
+			'auction.liveCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} live lot', other: '${n} live lots', ), 
+			'auction.browse' => 'Browse auctions',
+			'auction.won' => 'You won the auction',
+			'auction.lost' => 'The lot sold to another bidder',
+			'auction.soldTitle' => 'Lot sold',
+			'auction.payBy' => ({required Object date}) => 'Pay by: ${date}',
+			'auction.goToOrder' => 'Go to payment',
+			'auction.orderFromAuction' => 'Auction order',
+			'auction.paymentDue' => 'Payment due',
+			'auction.sellerDecision' => 'Accept the highest bid?',
+			'auction.decisionUntil' => ({required Object date}) => 'Decide by: ${date}',
+			'auction.acceptTopBid' => 'Accept the bid',
+			'auction.acceptConfirm' => 'Accept the highest bid? An order will be created.',
+			'auction.declineTopBid' => 'Decline',
+			'auction.declineConfirm' => 'Decline the bid? The lot stays unsold.',
+			'auction.cancel' => 'Cancel auction',
+			'auction.cancelConfirm' => 'Cancel this auction?',
+			'auction.relist' => 'Relist the lot',
+			'auction.attempts' => ({required Object used, required Object allowed}) => 'Attempt ${used} of ${allowed}',
+			'auction.attemptsLeft' => ({required Object n}) => '${n} attempts left',
+			'auction.attemptsNone' => 'No attempts left',
+			'auction.relistConfirm' => 'Put this lot up for auction again?',
+			'auction.couldNotBid' => 'The bid was not placed',
+			'auction.statusDraft' => 'Awaiting approval',
+			'auction.statusScheduled' => 'Scheduled',
+			'auction.statusLive' => 'Live',
+			'auction.statusSold' => 'Sold',
+			'auction.statusReserveNotMet' => 'Reserve not met',
+			'auction.statusUnsold' => 'Unsold',
+			'auction.statusCancelled' => 'Cancelled',
+			'auction.statusUnpaid' => 'Unpaid',
+			'auction.mineSelling' => 'Selling',
+			'auction.mineBidding' => 'Bidding',
+			'auction.mineWatching' => 'Watching',
+			'auction.mineEmpty' => 'No lots here yet.',
+			'auction.saleMode' => 'How to sell',
+			'auction.saleFixed' => 'Fixed price',
+			'auction.saleAuction' => 'Auction',
+			'auction.saleAuctionHint' => 'Buyers bid; the highest bid wins.',
+			'auction.formStartingPrice' => 'Starting price (₼)',
+			'auction.formReservePrice' => 'Reserve price (₼)',
+			'auction.formReserveHint' => 'A hidden minimum. Leave empty for no reserve.',
+			'auction.formDuration' => 'Duration',
+			'auction.formDays' => ({required Object n}) => '${n} days',
+			'auction.formCommission' => 'Commission: 5% of the sale price, paid by the seller.',
+			'auction.formStartsAfterApproval' => 'The auction starts once an admin approves it.',
+			'auction.formLocked' => 'A listing cannot be edited while its auction is running.',
+			'auction.lotQuantity' => 'Lot size',
+			'auction.sellByAuction' => 'Sell by auction',
+			'auction.formScheduledStart' => 'Start time',
+			'auction.formAfterApproval' => 'After approval',
+			'auction.formPickTime' => 'Pick a time',
+			'auction.formOwnTiming' => 'On its own',
+			'priceUnitOption.per_hour' => 'Per hour',
+			'priceUnitOption.per_day' => 'Per day',
+			'priceUnitOption.per_hectare' => 'Per hectare',
+			'priceUnitOption.per_trip' => 'Per trip',
+			'priceUnitOption.per_item' => 'Per item',
+			'priceUnitOption.per_kg' => 'Per kg',
+			'card.order' => 'Order',
+			_ => null,
+		} ?? switch (path) {
+			'news.title' => 'Farming news',
+			'news.subtitle' => 'Agriculture news',
+			'news.empty' => 'No news yet.',
+			'news.notFound' => 'News item not found.',
+			'news.source' => 'Source',
+			'news.more' => 'More news',
+			_ => null,
+		};
+	}
+}

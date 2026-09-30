@@ -5,27 +5,52 @@ import 'package:fermachi/core/ai_links.dart';
 import 'package:fermachi/core/cities.dart';
 import 'package:fermachi/core/deep_links.dart';
 import 'package:fermachi/core/format.dart';
+import 'package:fermachi/core/i18n/i18n_runtime.dart';
+import 'package:fermachi/core/i18n/locale.dart';
 import 'package:fermachi/data/api.dart';
 import 'package:fermachi/data/models.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// Every key path. A plural (`key(plural)`) is one key: its forms differ by
+/// language (Russian has few/many, English doesn't).
 Set<String> _keys(Map<String, dynamic> m, [String p = '']) => {
       for (final e in m.entries)
-        if (e.value is Map) ..._keys(e.value as Map<String, dynamic>, '$p${e.key}.') else '$p${e.key}',
+        if (e.value is Map && !e.key.contains('(plural'))
+          ..._keys(e.value as Map<String, dynamic>, '$p${e.key}.')
+        else
+          '$p${e.key}',
     };
 
 void main() {
   group('i18n', () {
     test('az, en and ru have identical keys', () {
-      Map<String, dynamic> load(String l) => jsonDecode(File('i18n/strings_$l.i18n.json').readAsStringSync()) as Map<String, dynamic>;
+      Map<String, dynamic> load(String l) => jsonDecode(File('i18n/$l.i18n.json').readAsStringSync()) as Map<String, dynamic>;
       final az = _keys(load('az'));
       expect(_keys(load('en')), az);
       expect(_keys(load('ru')), az);
     });
 
+    test('Russian counts use the right plural form', () {
+      final ru = translationsFor(AppLocale.ru);
+      expect(ru.auction.bids(n: 1), '1 ставка');
+      expect(ru.auction.bids(n: 3), '3 ставки');
+      expect(ru.auction.bids(n: 5), '5 ставок');
+      expect(ru.auction.bids(n: 21), '21 ставка');
+      expect(ru.ai.messageCount(count: 12), '12 сообщений');
+      expect(translationsFor(AppLocale.az).auction.bids(n: 5), '5 təklif');
+      expect(translationsFor(AppLocale.en).auction.bids(n: 1), '1 bid');
+    });
+
+    test('dynamic keys resolve, with placeholders', () {
+      final az = translationsFor(AppLocale.az);
+      expect(az.tr('tour.aiTitle'), az.tour.aiTitle);
+      expect(az.tr('auction.lotNumber', {'n': 4}), az.auction.lotNumber(n: 4));
+      expect(az.tr('no.such.key'), 'no.such.key');
+    });
+
     test('no em-dashes in copy', () {
       for (final l in ['az', 'en', 'ru']) {
-        expect(File('i18n/strings_$l.i18n.json').readAsStringSync().contains('—'), isFalse, reason: l);
+        expect(File('i18n/$l.i18n.json').readAsStringSync().contains('—'), isFalse, reason: l);
       }
     });
   });
