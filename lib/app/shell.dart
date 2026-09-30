@@ -26,6 +26,7 @@ class AppShell extends StatelessWidget {
         child: Pressable(
           pressedOpacity: 0.7,
           semanticLabel: label,
+          selected: active,
           onPressed: () => shell.goBranch(branch, initialLocation: branch == shell.currentIndex),
           child: Padding(
             padding: const EdgeInsets.only(top: 7, bottom: 4),
@@ -55,8 +56,9 @@ class AppShell extends StatelessWidget {
           border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
         ),
         padding: EdgeInsets.only(bottom: bottom > 0 ? bottom - 6 : 6),
+        // Grows with the label when system text is large.
         child: SizedBox(
-          height: 52,
+          height: 38 + MediaQuery.textScalerOf(context).scale(14),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -89,7 +91,7 @@ class _CreateButtonState extends State<_CreateButton> {
     child: Transform.translate(
       offset: const Offset(0, -20),
       child: Pressable(
-        semanticLabel: '+',
+        semanticLabel: context.t.tabs.create,
         pressedScale: 0.92,
         pressedOpacity: 1,
         onPressed: () async {

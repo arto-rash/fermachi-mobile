@@ -137,7 +137,7 @@ class _ImagesFieldState extends State<ImagesField> {
               width: 96,
               height: 96,
               child: Stack(children: [
-                Positioned.fill(child: CachedNetworkImage(imageUrl: v[i], fit: BoxFit.cover)),
+                Positioned.fill(child: CachedNetworkImage(imageUrl: v[i], fit: BoxFit.cover, memCacheWidth: cacheW(context, 120))),
                 if (i == 0)
                   Positioned(
                     left: 0,
@@ -155,6 +155,7 @@ class _ImagesFieldState extends State<ImagesField> {
                   right: 4,
                   child: Pressable(
                     onPressed: () => widget.onChange([...v]..removeAt(i)),
+                    semanticLabel: context.t.common.remove,
                     child: Container(
                       width: 22,
                       height: 22,

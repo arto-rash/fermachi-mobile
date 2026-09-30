@@ -61,7 +61,7 @@ class MyListingsScreen extends StatelessWidget {
                               crossAxisCount: 2,
                               mainAxisSpacing: AppSpacing.md,
                               crossAxisSpacing: AppSpacing.md,
-                              mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2),
+                              mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2, MediaQuery.textScalerOf(context)),
                             ),
                             delegate: SliverChildBuilderDelegate(
                               (context, i) => ListingGridCard(

@@ -170,7 +170,10 @@
     "ok": "Oldu",
     "share": "Paylaş",
     "showPassword": "Şifrəni göstər",
-    "hidePassword": "Şifrəni gizlət"
+    "hidePassword": "Şifrəni gizlət",
+    "close": "Bağla",
+    "remove": "Sil",
+    "stars": "Qiymət: {n}"
   },
   "brand": {
     "tagline": "Fermer bazarı"
@@ -274,7 +277,8 @@
     "listings": "Elanlarım",
     "messages": "Mesajlar",
     "profile": "Profil",
-    "farms": "Təsərrüfatlarım"
+    "farms": "Təsərrüfatlarım",
+    "create": "Yarat"
   },
   "home": {
     "subtitle": "Sizin fermer bazarınız.",

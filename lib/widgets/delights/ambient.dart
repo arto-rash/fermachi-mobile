@@ -72,14 +72,16 @@ class _AmbientDelightsState extends State<AmbientDelights> {
   @override
   Widget build(BuildContext context) {
     final s = _spawn;
-    if (s == null) return const SizedBox.shrink();
+    // "Reduce motion": no travellers.
+    if (s == null || MediaQuery.disableAnimationsOf(context)) return const SizedBox.shrink();
     return Transform.translate(
       offset: Offset(0, MediaQuery.sizeOf(context).height * s.$2),
       child: PokeableDelight(
         key: ValueKey(_id),
         kind: s.$1.name == 'TractorDriveBy' ? PokeKind.hop : PokeKind.zipAway,
         onGone: _done,
-        child: s.$1.build(onDone: _done),
+        // Decoration: its own paint layer, hidden from screen readers.
+        child: RepaintBoundary(child: ExcludeSemantics(child: s.$1.build(onDone: _done))),
       ),
     );
   }

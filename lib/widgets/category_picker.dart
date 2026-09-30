@@ -69,6 +69,7 @@ class _CategoryPickerState extends State<CategoryPicker> {
         children
           ..add(Pressable(
             onPressed: () => setState(() => _trail = _trail.sublist(0, _trail.length - 1)),
+            semanticLabel: context.t.common.back,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Row(children: [

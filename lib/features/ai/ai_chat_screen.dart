@@ -292,7 +292,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
                     height: 64,
                     child: Stack(fit: StackFit.expand, children: [
                       Container(color: AppColors.borderSoft),
-                      if (_attachment != null) CachedNetworkImage(imageUrl: _attachment!, fit: BoxFit.cover),
+                      if (_attachment != null) CachedNetworkImage(imageUrl: _attachment!, fit: BoxFit.cover, memCacheWidth: cacheW(context, 72)),
                       if (_uploading)
                         Container(color: Colors.black26, child: const Center(child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: Colors.white)))),
                       if (_attachment != null && !_uploading)
@@ -301,6 +301,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
                           right: 2,
                           child: Pressable(
                             onPressed: () => setState(() => _attachment = null),
+                            semanticLabel: context.t.common.remove,
                             child: Container(
                               width: 20,
                               height: 20,
@@ -400,7 +401,7 @@ class _UserBubble extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: content.isNotEmpty ? 8 : 0),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: CachedNetworkImage(imageUrl: attachment!, width: 200, height: 150, fit: BoxFit.cover),
+                    child: CachedNetworkImage(imageUrl: attachment!, width: 200, height: 150, memCacheWidth: cacheW(context, 200), fit: BoxFit.cover),
                   ),
                 ),
               if (content.isNotEmpty)

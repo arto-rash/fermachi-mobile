@@ -11,25 +11,19 @@ import 'ui.dart';
 /// One tap per row, one destination per tap.
 Future<void> showServicesSheet(BuildContext context) {
   if (_openSheet?.isActive ?? false) return Future.value();
-  return showGeneralDialog<void>(
+  // A standard modal sheet: drag down or tap outside to close, safe-area
+  // aware, scrollable when the rows outgrow the screen.
+  return showModalBottomSheet<void>(
     context: context,
-    barrierDismissible: true,
-    barrierLabel: context.t.common.cancel,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    backgroundColor: AppColors.card,
     barrierColor: const Color(0xFF0C1710).withValues(alpha: 0.45),
-    transitionDuration: const Duration(milliseconds: 260),
-    pageBuilder: (ctx, _, _) {
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    builder: (ctx) {
       _openSheet = ModalRoute.of(ctx);
       return const _ServicesSheet();
-    },
-    transitionBuilder: (ctx, anim, _, child) {
-      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInQuad);
-      return Align(
-        alignment: Alignment.bottomCenter,
-        child: SlideTransition(
-          position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(curved),
-          child: child,
-        ),
-      );
     },
   );
 }
@@ -75,53 +69,35 @@ class _ServicesSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          boxShadow: AppShadow.raised,
-        ),
-        padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, bottom + AppSpacing.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-              ),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(
+              context.t.home.services,
+              style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Text(
-                context.t.home.services,
-                style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
-              ),
+          ),
+          // Two tour targets: the "make something" rows, then the rest.
+          TourTarget(
+            id: 'services.create',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (var i = 0; i < 3; i++) _tile(context, i)],
             ),
-            // Two tour targets: the "make something" rows, then the rest.
-            TourTarget(
-              id: 'services.create',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [for (var i = 0; i < 3; i++) _tile(context, i)],
-              ),
+          ),
+          TourTarget(
+            id: 'services.more',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (var i = 3; i < _rows.length; i++) _tile(context, i)],
             ),
-            TourTarget(
-              id: 'services.more',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [for (var i = 3; i < _rows.length; i++) _tile(context, i)],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

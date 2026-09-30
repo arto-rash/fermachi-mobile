@@ -79,7 +79,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
           TourTarget(
             id: 'bookings.filters',
             child: SizedBox(
-              height: 36 + AppSpacing.md * 2,
+              height: MediaQuery.textScalerOf(context).scale(36) + AppSpacing.md * 2,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),

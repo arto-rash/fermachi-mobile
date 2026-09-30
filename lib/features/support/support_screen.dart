@@ -14,6 +14,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/support_chat.dart';
+import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../auth/auth_hero.dart' show FadeInDown;
 
@@ -47,7 +48,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
 
   void showToastError(Object e) {
     final t = context.t;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e is ApiError ? e.message : t.common.error)));
+    showToast(context, e is ApiError ? e.message : t.common.error);
   }
 
   /// Resolved session → prompt a rating once, then route home.
@@ -292,6 +293,7 @@ class _ContactBlock extends StatelessWidget {
                 for (final s in socials)
                   Pressable(
                     onPressed: () => open(s.url),
+                    semanticLabel: s.platform,
                     child: Container(
                       width: 42,
                       height: 42,

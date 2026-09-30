@@ -35,13 +35,25 @@ class CelebrationLayer extends StatelessWidget {
     builder: (context, current, _) {
       if (current == null) return const SizedBox.shrink();
       final (run, d) = current;
+      // "Reduce motion": skip the show (and let the next win play normally).
+      if (MediaQuery.disableAnimationsOf(context)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_playing.value?.$1 == run) _playing.value = null;
+        });
+        return const SizedBox.shrink();
+      }
+      // Its own layer, invisible to screen readers: decoration only.
       return IgnorePointer(
-        child: KeyedSubtree(
+        child: RepaintBoundary(
+          child: ExcludeSemantics(
+            child: KeyedSubtree(
           key: ValueKey(run),
           child: d.build(
             onDone: () {
               if (_playing.value?.$1 == run) _playing.value = null;
             },
+          ),
+            ),
           ),
         ),
       );

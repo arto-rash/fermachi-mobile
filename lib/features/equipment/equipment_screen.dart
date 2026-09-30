@@ -33,28 +33,35 @@ class EquipmentListScreen extends StatelessWidget {
                     if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) q.loadMore();
                     return false;
                   },
-                  child: ListView(
+                  // Built lazily: row 0 is the header, the last the load-more footer.
+                  child: ListView.builder(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 96),
-                    children: [
-                      MutedText(t.equipment.subtitle),
-                      const SizedBox(height: AppSpacing.md),
-                      if (q.items.isEmpty)
-                        SizedBox(
-                          height: 420,
-                          child: EmptyState(
-                            icon: Ionicons.constructOutline,
-                            title: t.equipment.empty,
-                            message: t.equipment.emptyHint,
-                            action: AppButton(t.equipment.addFirst, icon: Ionicons.add, onPressed: () => context.push('/equipment/new')),
-                          ),
-                        ),
-                      for (final e in q.items) ...[
-                        _EquipmentCard(item: e, onPressed: () => context.push('/equipment/${e.id}')),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                      InfiniteFooter(loading: q.loadingMore),
-                    ],
+                    itemCount: q.items.length + 2,
+                    itemBuilder: (context, i) {
+                      if (i == 0) {
+                        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          MutedText(t.equipment.subtitle),
+                          const SizedBox(height: AppSpacing.md),
+                          if (q.items.isEmpty)
+                            SizedBox(
+                              height: 420,
+                              child: EmptyState(
+                                icon: Ionicons.constructOutline,
+                                title: t.equipment.empty,
+                                message: t.equipment.emptyHint,
+                                action: AppButton(t.equipment.addFirst, icon: Ionicons.add, onPressed: () => context.push('/equipment/new')),
+                              ),
+                            ),
+                        ]);
+                      }
+                      if (i == q.items.length + 1) return InfiniteFooter(loading: q.loadingMore);
+                      final e = q.items[i - 1];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: _EquipmentCard(item: e, onPressed: () => context.push('/equipment/${e.id}')),
+                      );
+                    },
                   ),
                 ),
               );

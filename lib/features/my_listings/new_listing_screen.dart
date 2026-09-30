@@ -49,6 +49,7 @@ class OptionCard extends StatelessWidget {
   Widget build(BuildContext context) => Opacity(
         opacity: enabled ? 1 : 0.5,
         child: Pressable(
+          selected: active,
           onPressed: enabled ? onPressed : null,
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.md),

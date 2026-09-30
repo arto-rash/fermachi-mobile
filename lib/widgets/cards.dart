@@ -13,7 +13,9 @@ import 'icons.dart';
 import 'map_picker.dart';
 import 'ui.dart';
 
-/// Springs down a touch when pressed (the RN Bouncy).
+/// Springs down a touch when pressed: the tap wrapper for whole cards. A
+/// button to screen readers (the card's own text is its label) and reachable
+/// from a keyboard.
 class Bouncy extends StatefulWidget {
   const Bouncy({super.key, required this.child, this.onPressed, this.scaleTo = 0.98});
   final Widget child;
@@ -26,17 +28,29 @@ class Bouncy extends StatefulWidget {
 class _BouncyState extends State<Bouncy> {
   bool _down = false;
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: widget.onPressed == null ? null : (_) => setState(() => _down = true),
-        onTapUp: widget.onPressed == null ? null : (_) => setState(() => _down = false),
-        onTapCancel: () => setState(() => _down = false),
-        onTap: widget.onPressed,
-        child: AnimatedScale(
-          scale: _down ? widget.scaleTo : 1,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOutCubic,
-          child: widget.child,
+  Widget build(BuildContext context) => Semantics(
+        button: widget.onPressed != null,
+        child: FocusableActionDetector(
+          enabled: widget.onPressed != null,
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+              widget.onPressed?.call();
+              return null;
+            }),
+          },
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: widget.onPressed == null ? null : (_) => setState(() => _down = true),
+            onTapUp: widget.onPressed == null ? null : (_) => setState(() => _down = false),
+            onTapCancel: () => setState(() => _down = false),
+            onTap: widget.onPressed,
+            child: AnimatedScale(
+              scale: _down ? widget.scaleTo : 1,
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutCubic,
+              child: widget.child,
+            ),
+          ),
         ),
       );
 }
@@ -111,6 +125,14 @@ class ListingPhoto extends StatelessWidget {
               fit: BoxFit.contain,
               width: double.infinity,
               height: double.infinity,
+              // Decode at display size: a fixed width, half the screen for grid
+              // cells (aspect-ratio mode), else the full width.
+              memCacheWidth: cacheW(
+                context,
+                width != null && width!.isFinite
+                    ? width!
+                    : MediaQuery.sizeOf(context).width / (aspectRatio != null ? 2 : 1),
+              ),
               fadeInDuration: const Duration(milliseconds: 150),
               errorWidget: (_, _, _) => _FieldPlaceholder(tint: _tint(type)),
             ),
@@ -271,7 +293,9 @@ Widget _metaChip(IconData icon, String text) => Row(mainAxisSize: MainAxisSize.m
 /// text row has a fixed height so a grid row lines up.
 /// Grid cell height for a [ListingGridCard] of [width]: the 4:3 photo plus
 /// the fixed text block below it.
-double listingCardExtent(double width) => width * 3 / 4 + 140;
+/// Grid cell height for a card [width] wide: the 4:3 photo plus the text
+/// block, which grows with the system text size.
+double listingCardExtent(double width, [TextScaler scaler = TextScaler.noScaling]) => width * 3 / 4 + scaler.scale(140);
 
 class ListingGridCard extends StatelessWidget {
   const ListingGridCard({super.key, required this.listing, required this.onPressed, this.ownerBadges = false, this.onOrder});
@@ -353,7 +377,7 @@ class ListingGridCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
-                height: 14,
+                height: MediaQuery.textScalerOf(context).scale(14),
                 child: Text(
                   azUpper(categoryName(l.category?.name, l.category?.slug).isNotEmpty
                       ? categoryName(l.category?.name, l.category?.slug)
@@ -371,7 +395,7 @@ class ListingGridCard extends StatelessWidget {
                   style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground, height: 1.3)),
               const SizedBox(height: 3),
               SizedBox(
-                height: 15,
+                height: MediaQuery.textScalerOf(context).scale(15),
                 child: Text(l.provider?.name ?? l.externalStoreName ?? '',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
               ),

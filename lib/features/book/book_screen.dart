@@ -124,6 +124,7 @@ class _SelectRow extends StatelessWidget {
   final VoidCallback? onPressed;
   @override
   Widget build(BuildContext context) => Pressable(
+          selected: active,
         onPressed: onPressed,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -339,7 +340,7 @@ class _BookListingState extends State<_BookListing> {
                   StepTitle(t.book.whatDoYouNeed),
                   TextField(onChanged: (v) => setState(() => _search = v), decoration: fieldDecoration(hint: t.discover.searchPlaceholder)),
                   SizedBox(
-                    height: 36,
+                    height: MediaQuery.textScalerOf(context).scale(36),
                     child: ListView(scrollDirection: Axis.horizontal, children: [
                       Pill(t.common.all, active: _pickCategoryId == null, onPressed: () => setState(() => _pickCategoryId = null)),
                       for (final c in cq.data ?? const <Category>[]) ...[
@@ -781,6 +782,7 @@ class _LocChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Expanded(
         child: Pressable(
+          selected: active,
           onPressed: onPressed,
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),

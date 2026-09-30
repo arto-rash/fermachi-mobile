@@ -138,7 +138,7 @@ class _CountdownState extends State<Countdown> {
 
 /// Grid cell height for an [AuctionCard] of [width]: the 4:3 photo plus the
 /// fixed text block below it.
-double auctionCardExtent(double width) => width * 3 / 4 + 146;
+double auctionCardExtent(double width, [TextScaler scaler = TextScaler.noScaling]) => width * 3 / 4 + scaler.scale(146);
 
 /// A lot in the auction grid: photo, the price that matters, time left.
 class AuctionCard extends StatelessWidget {
@@ -194,7 +194,7 @@ class AuctionCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
-                height: 14,
+                height: MediaQuery.textScalerOf(context).scale(14),
                 child: Text(azUpper(cat.isNotEmpty ? cat : t.auction.title),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -210,7 +210,7 @@ class AuctionCard extends StatelessWidget {
               ),
               const SizedBox(height: 3),
               SizedBox(
-                height: 15,
+                height: MediaQuery.textScalerOf(context).scale(15),
                 child: Text(
                   '${a.lotNumber != null ? '${t.auction.lotNumber(n: a.lotNumber!)} · ' : ''}${a.bidCount > 0 ? t.auction.bids(n: a.bidCount) : t.auction.noBidsYet}',
                   maxLines: 1,

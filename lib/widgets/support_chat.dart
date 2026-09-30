@@ -109,7 +109,7 @@ class _Bubble extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: hasBody ? 6 : 0),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: CachedNetworkImage(imageUrl: m.attachmentUrl!, width: 200, height: 200, fit: BoxFit.cover),
+                    child: CachedNetworkImage(imageUrl: m.attachmentUrl!, width: 200, height: 200, memCacheWidth: cacheW(context, 200), fit: BoxFit.cover),
                   ),
                 ),
               if (hasBody) Text(m.body!, style: TextStyle(color: mine ? Colors.white : AppColors.foreground, fontSize: AppFont.sm)),

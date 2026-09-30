@@ -79,7 +79,7 @@ class ChatBubble extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: (body ?? '').isNotEmpty ? 6 : 0),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: CachedNetworkImage(imageUrl: attachmentUrl!, width: 210, height: 210, fit: BoxFit.cover),
+                    child: CachedNetworkImage(imageUrl: attachmentUrl!, width: 210, height: 210, memCacheWidth: cacheW(context, 210), fit: BoxFit.cover),
                   ),
                 ),
               if ((body ?? '').isNotEmpty)
@@ -165,7 +165,7 @@ class _ChatComposerState extends State<ChatComposer> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: _attachment != null
-                    ? CachedNetworkImage(imageUrl: _attachment!, width: 72, height: 72, fit: BoxFit.cover)
+                    ? CachedNetworkImage(imageUrl: _attachment!, width: 72, height: 72, memCacheWidth: cacheW(context, 72), fit: BoxFit.cover)
                     : Container(width: 72, height: 72, color: AppColors.background, child: const Center(child: AppSpinner(strokeWidth: 2))),
               ),
               if (_attachment != null)
@@ -174,6 +174,7 @@ class _ChatComposerState extends State<ChatComposer> {
                   right: -6,
                   child: Pressable(
                     onPressed: () => setState(() => _attachment = null),
+                    semanticLabel: context.t.common.remove,
                     child: Container(
                       width: 22,
                       height: 22,

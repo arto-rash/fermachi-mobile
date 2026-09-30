@@ -18,6 +18,7 @@ import '../../data/json.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/support_chat.dart';
+import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 
 /// The dark console palette, deliberately unlike the light consumer app.
@@ -601,7 +602,7 @@ class _AdminSupportThreadScreenState extends ConsumerState<AdminSupportThreadScr
       _invalidate();
       return true;
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_err(context, e))));
+      if (mounted) showToast(context, _err(context, e));
       return false;
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -796,7 +797,7 @@ class _AdminBubble extends StatelessWidget {
                   padding: EdgeInsets.only(bottom: hasBody ? 6 : 0),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: CachedNetworkImage(imageUrl: m.attachmentUrl!, width: 200, height: 200, fit: BoxFit.cover),
+                    child: CachedNetworkImage(imageUrl: m.attachmentUrl!, width: 200, height: 200, memCacheWidth: cacheW(context, 200), fit: BoxFit.cover),
                   ),
                 ),
               if (hasBody) Text(m.body, style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground)),

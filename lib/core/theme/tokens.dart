@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// Design tokens — the same values as the RN app's theme/index.ts (which in
@@ -231,14 +230,10 @@ ThemeData buildTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
-    splashFactory: NoSplash.splashFactory,
-    highlightColor: Colors.transparent,
+    // Platform defaults: ink ripples and predictive-back transitions on
+    // Android, Cupertino slides on iOS.
     dividerColor: AppColors.border,
     extensions: const [AppPalette.light],
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-    }),
   );
   final text = _textTheme(base.textTheme);
   final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg));

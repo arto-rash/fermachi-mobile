@@ -14,30 +14,19 @@ Future<({int? id})?> showCategorySheet(BuildContext context, {required List<Cate
   return showModalBottomSheet<({int? id})>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    useSafeArea: true,
+    showDragHandle: true,
     builder: (ctx) {
       final mq = MediaQuery.of(ctx);
       return Padding(
         padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
         child: Container(
           constraints: BoxConstraints(maxHeight: mq.size.height * 0.82),
-          decoration: const BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          ),
-          padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, mq.padding.bottom + AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
@@ -48,6 +37,7 @@ Future<({int? id})?> showCategorySheet(BuildContext context, {required List<Cate
                   ),
                   Pressable(
                     onPressed: () => Navigator.pop(ctx),
+                    semanticLabel: t.common.close,
                     child: const Icon(Ionicons.close, size: 22, color: AppColors.muted),
                   ),
                 ],

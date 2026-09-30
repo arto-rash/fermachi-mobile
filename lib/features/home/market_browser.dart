@@ -214,7 +214,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                             crossAxisCount: 2,
                             mainAxisSpacing: AppSpacing.md,
                             crossAxisSpacing: AppSpacing.md,
-                            mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2),
+                            mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2, MediaQuery.textScalerOf(context)),
                           ),
                           delegate: SliverChildBuilderDelegate((context, i) {
                             final l = q.items[i];
@@ -289,7 +289,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
         TourTarget(
           id: 'home.shelves',
           child: SizedBox(
-          height: 36,
+          height: MediaQuery.textScalerOf(context).scale(36),
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [

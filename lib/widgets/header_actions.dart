@@ -25,10 +25,12 @@ class _IconWithBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
         onPressed: onPressed,
-        semanticLabel: label,
+        // "Notifications, 6": the unread count is read out with the name.
+        semanticLabel: count > 0 && label != null ? '$label, $count' : label,
         pressedOpacity: 0.6,
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          // 48dp target around the 24dp icon.
+          padding: EdgeInsets.all((48 - size) / 2),
           child: Stack(clipBehavior: Clip.none, children: [
             Icon(icon, size: size, color: AppColors.foreground),
             Positioned(top: -4, right: -6, child: CountBadge(count: count)),
@@ -63,6 +65,7 @@ class NotificationBell extends StatelessWidget {
         refetchInterval: kBadgePoll,
         builder: (context, q) => _IconWithBadge(
           icon: Ionicons.notificationsOutline,
+          label: context.t.profile.notifications,
           count: (q.data?.extra['unread_count'] as num?)?.toInt() ?? 0,
           onPressed: () => context.push('/notifications'),
         ),
@@ -90,7 +93,7 @@ class WhatsAppHeaderButton extends StatelessWidget {
               child: Container(
                 width: 32,
                 height: 32,
-                decoration: const BoxDecoration(color: Color(0xFF25D366), shape: BoxShape.circle),
+                decoration: BoxDecoration(color: context.palette.whatsapp, shape: BoxShape.circle),
                 child: const Icon(Ionicons.logoWhatsapp, size: 20, color: Colors.white),
               ),
             ),

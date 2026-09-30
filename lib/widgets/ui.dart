@@ -12,6 +12,10 @@ import 'package:ionicons/ionicons.dart';
 import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
 
+/// Pixel width to decode an image at when it's shown [logical] points wide,
+/// so a thumbnail doesn't hold a full-size photo in memory.
+int cacheW(BuildContext context, double logical) => (logical * MediaQuery.devicePixelRatioOf(context)).round();
+
 // ---------------------------------------------------------------- Text
 class TitleText extends StatelessWidget {
   const TitleText(this.text, {super.key, this.style, this.textAlign});
@@ -106,7 +110,10 @@ class TextLink extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------- Pressable
-/// RN's Pressable: no ripple, just an opacity (and optional nudge) on press.
+/// The app's tap wrapper for custom-drawn controls: an opacity (and optional
+/// nudge) on press, a real button to screen readers (with [selected] for
+/// toggles), and reachable and activatable from a keyboard or switch control.
+/// Stock Material widgets (buttons, chips, cards) get ink ripples instead.
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
@@ -117,6 +124,7 @@ class Pressable extends StatefulWidget {
     this.pressedScale = 1,
     this.pressedOffset = 0,
     this.semanticLabel,
+    this.selected,
   });
   final Widget child;
   final VoidCallback? onPressed;
@@ -126,12 +134,16 @@ class Pressable extends StatefulWidget {
   final double pressedOffset;
   final String? semanticLabel;
 
+  /// For toggle-like controls (tabs, option cards): announced as selected.
+  final bool? selected;
+
   @override
   State<Pressable> createState() => _PressableState();
 }
 
 class _PressableState extends State<Pressable> {
   bool _down = false;
+  bool _focused = false;
   void _set(bool v) {
     if (_down != v) setState(() => _down = v);
   }
@@ -146,17 +158,28 @@ class _PressableState extends State<Pressable> {
       button: true,
       label: widget.semanticLabel,
       enabled: enabled,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: enabled ? (_) => _set(true) : null,
-        onTapUp: enabled ? (_) => _set(false) : null,
-        onTapCancel: enabled ? () => _set(false) : null,
-        onTap: widget.onPressed,
-        onLongPress: widget.onLongPress,
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 90),
-          opacity: _down ? widget.pressedOpacity : 1,
-          child: child,
+      selected: widget.selected,
+      child: FocusableActionDetector(
+        enabled: widget.onPressed != null,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+            widget.onPressed?.call();
+            return null;
+          }),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: enabled ? (_) => _set(true) : null,
+          onTapUp: enabled ? (_) => _set(false) : null,
+          onTapCancel: enabled ? () => _set(false) : null,
+          onTap: widget.onPressed,
+          onLongPress: widget.onLongPress,
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 90),
+            opacity: _down || _focused ? widget.pressedOpacity : 1,
+            child: child,
+          ),
         ),
       ),
     );
@@ -428,6 +451,7 @@ class Avatar extends StatelessWidget {
           imageUrl: uri!,
           width: size,
           height: size,
+          memCacheWidth: cacheW(context, size),
           fit: BoxFit.cover,
           placeholder: (_, _) => Container(color: AppColors.primarySoft),
           errorWidget: (_, _, _) => Container(color: AppColors.primarySoft),

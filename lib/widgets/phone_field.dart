@@ -238,6 +238,7 @@ class _CountrySheetState extends State<_CountrySheet> {
               ),
               Pressable(
                 onPressed: () => Navigator.pop(context),
+                semanticLabel: context.t.common.close,
                 child: const Icon(Ionicons.close, size: 24, color: AppColors.muted),
               ),
             ]),

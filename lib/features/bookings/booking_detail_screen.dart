@@ -62,22 +62,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      useSafeArea: true,
+      showDragHandle: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: Container(
-          decoration: const BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-          padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, MediaQuery.paddingOf(ctx).bottom + AppSpacing.xl),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
           child: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                  decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-                ),
-              ),
               switch (p) {
                 _Panel.accept => _AcceptPanel(booking: b, onDone: _refresh),
                 _Panel.propose => _ProposePanel(booking: b, onDone: _refresh),
@@ -771,6 +763,8 @@ class _ReviewPanelState extends State<_ReviewPanel> with _PanelRunner {
         for (var i = 1; i <= 5; i++)
           Pressable(
             onPressed: () => setState(() => _rating = i),
+            semanticLabel: context.t.common.stars(n: i),
+            selected: i <= _rating,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Icon(i <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: AppColors.star),

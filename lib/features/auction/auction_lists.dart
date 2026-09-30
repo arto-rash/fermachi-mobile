@@ -45,7 +45,7 @@ class AuctionGrid extends StatelessWidget {
           crossAxisCount: 2,
           mainAxisSpacing: AppSpacing.md,
           crossAxisSpacing: AppSpacing.md,
-          mainAxisExtent: auctionCardExtent(cell),
+          mainAxisExtent: auctionCardExtent(cell, MediaQuery.textScalerOf(context)),
         ),
         delegate: SliverChildBuilderDelegate(
           (context, i) {

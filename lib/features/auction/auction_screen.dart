@@ -481,9 +481,8 @@ Future<void> showBidSheet(BuildContext context, Auction auction) => showModalBot
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.background,
+      showDragHandle: true,
       barrierColor: Colors.black.withValues(alpha: 0.35),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => _BidSheet(auction: auction),
     );
 
@@ -553,16 +552,8 @@ class _BidSheetState extends State<_BidSheet> {
     final t = context.t;
     final quick = [0, 1, 4].map((n) => _a.minNextBid + _a.increment * n).toList();
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xxl),
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xxl),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(
-          child: Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: AppSpacing.md),
-            decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
-          ),
-        ),
         Text(t.auction.placeBid, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
         const SizedBox(height: AppSpacing.sm),
         MutedText(t.auction.minNext(price: fmtMoney(_a.minNextBid, _a.currency))),

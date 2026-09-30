@@ -348,6 +348,7 @@ class _TypeCard extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => Pressable(
+          selected: active,
         onPressed: onPressed,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),

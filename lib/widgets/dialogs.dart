@@ -95,5 +95,5 @@ Widget adaptiveAction(BuildContext context, {required String label, required Voi
 
 /// A small transient message (RN used Alert for most of these).
 void showToast(BuildContext context, String message) {
-  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+  ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(message)));
 }

@@ -165,6 +165,9 @@ const Map<String, String> _az = {
   'common.share': 'Paylaş',
   'common.showPassword': 'Şifrəni göstər',
   'common.hidePassword': 'Şifrəni gizlət',
+  'common.close': 'Bağla',
+  'common.remove': 'Sil',
+  'common.stars': 'Qiymət: {n}',
   'brand.tagline': 'Fermer bazarı',
   'legal.privacy': 'Məxfilik siyasəti',
   'legal.terms': 'İstifadə şərtləri',
@@ -259,6 +262,7 @@ const Map<String, String> _az = {
   'tabs.messages': 'Mesajlar',
   'tabs.profile': 'Profil',
   'tabs.farms': 'Təsərrüfatlarım',
+  'tabs.create': 'Yarat',
   'home.subtitle': 'Sizin fermer bazarınız.',
   'home.goodMorning': 'Sabahınız xeyir',
   'home.goodAfternoon': 'Günortanız xeyir',
@@ -1195,6 +1199,9 @@ const Map<String, String> _en = {
   'common.share': 'Share',
   'common.showPassword': 'Show password',
   'common.hidePassword': 'Hide password',
+  'common.close': 'Close',
+  'common.remove': 'Remove',
+  'common.stars': 'Rating: {n}',
   'brand.tagline': 'Farm marketplace',
   'legal.privacy': 'Privacy Policy',
   'legal.terms': 'Terms of Service',
@@ -1289,6 +1296,7 @@ const Map<String, String> _en = {
   'tabs.messages': 'Messages',
   'tabs.profile': 'Profile',
   'tabs.farms': 'My farms',
+  'tabs.create': 'Create',
   'home.subtitle': 'Your farm marketplace.',
   'home.goodMorning': 'Good morning',
   'home.goodAfternoon': 'Good afternoon',
@@ -2225,6 +2233,9 @@ const Map<String, String> _ru = {
   'common.share': 'Поделиться',
   'common.showPassword': 'Показать пароль',
   'common.hidePassword': 'Скрыть пароль',
+  'common.close': 'Закрыть',
+  'common.remove': 'Убрать',
+  'common.stars': 'Оценка: {n}',
   'brand.tagline': 'Аграрный маркетплейс',
   'legal.privacy': 'Политика конфиденциальности',
   'legal.terms': 'Условия использования',
@@ -2319,6 +2330,7 @@ const Map<String, String> _ru = {
   'tabs.messages': 'Сообщения',
   'tabs.profile': 'Профиль',
   'tabs.farms': 'Мои хозяйства',
+  'tabs.create': 'Создать',
   'home.subtitle': 'Ваш аграрный маркетплейс.',
   'home.goodMorning': 'Доброе утро',
   'home.goodAfternoon': 'Добрый день',
@@ -3348,6 +3360,10 @@ class CommonStrings {
   String get share => _t['common.share']!;
   String get showPassword => _t['common.showPassword']!;
   String get hidePassword => _t['common.hidePassword']!;
+  String get close => _t['common.close']!;
+  String get remove => _t['common.remove']!;
+  String stars({required Object n}) =>
+      interpolate(_t['common.stars']!, {'n': n});
 }
 
 class BrandStrings {
@@ -3475,6 +3491,7 @@ class TabsStrings {
   String get messages => _t['tabs.messages']!;
   String get profile => _t['tabs.profile']!;
   String get farms => _t['tabs.farms']!;
+  String get create => _t['tabs.create']!;
 }
 
 class HomeStrings {

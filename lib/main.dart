@@ -18,7 +18,10 @@ import 'widgets/delights/celebrate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Phones stay portrait; tablets may rotate.
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final shortest = view.physicalSize.shortestSide / view.devicePixelRatio;
+  if (shortest < 600) await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
   final container = ProviderContainer();
@@ -47,21 +50,26 @@ class FermachiApp extends ConsumerWidget {
       locale: Locale(locale.name),
       supportedLocales: [for (final l in AppLocale.values) Locale(l.name)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => L10nScope(
-        strings: strings,
-        locale: locale,
-        child: SessionEffects(
-          router: router,
-          child: Stack(
-            children: [
-              child!,
-              // Background life for members (never intercepts touches).
-              // Paused while the tour runs, so nothing crosses the spotlight.
-              if (ref.watch(authProvider).signedIn && !ref.watch(tourProvider.select((s) => s.running))) const AmbientDelights(),
-              const CelebrationLayer(),
-              const WelcomeIntro(),
-              const TourOverlay(),
-            ],
+      // Large system text is honoured up to 1.4×, past which fixed layouts
+      // (cards, the tab bar) can't grow further without breaking.
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.4,
+        child: L10nScope(
+          strings: strings,
+          locale: locale,
+          child: SessionEffects(
+            router: router,
+            child: Stack(
+              children: [
+                child!,
+                // Background life for members (never intercepts touches).
+                // Paused while the tour runs, so nothing crosses the spotlight.
+                if (ref.watch(authProvider).signedIn && !ref.watch(tourProvider.select((s) => s.running))) const AmbientDelights(),
+                const CelebrationLayer(),
+                const WelcomeIntro(),
+                const TourOverlay(),
+              ],
+            ),
           ),
         ),
       ),

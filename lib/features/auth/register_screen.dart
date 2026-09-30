@@ -4,6 +4,7 @@
 // in the background (all non-fatal).
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
@@ -333,8 +334,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(children: [
-        // Green header: back + skip + step title.
-        Container(
+        // Green header: back + skip + step title (light status-bar icons).
+        AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Container(
           width: double.infinity,
           padding: EdgeInsets.fromLTRB(AppSpacing.xl, top + AppSpacing.md, AppSpacing.xl, AppSpacing.lg),
           decoration: const BoxDecoration(
@@ -345,6 +348,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Pressable(
                 onPressed: _back,
+                semanticLabel: t.common.back,
                 child: Row(children: [
                   Icon(Ionicons.chevronBack, size: 20, color: Colors.white.withValues(alpha: 0.9)),
                   const SizedBox(width: 4),
@@ -364,6 +368,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             const SizedBox(height: 4),
             Text(subtitle, style: TextStyle(fontSize: AppFont.sm, color: Colors.white.withValues(alpha: 0.85))),
           ]),
+        ),
         ),
         StepDots(step: _step, total: total),
         Expanded(
@@ -406,13 +411,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       case _Step.credentials:
         return StepPane(children: [
           _card([
-            AppField(label: t.auth.fullName, placeholder: 'Aysel Məmmədova', controller: _name, error: _errors['name'], required: true, textCapitalization: TextCapitalization.words),
+            AppField(label: t.auth.fullName, placeholder: 'Aysel Məmmədova', controller: _name, error: _errors['name'], required: true, textCapitalization: TextCapitalization.words, autofillHints: const [AutofillHints.name], textInputAction: TextInputAction.next),
             PhoneField(label: t.auth.phone, value: _phone, onChangeE164: (v) => _phone = v, error: _errors['phone']),
             MutedText(t.auth.phoneHint, style: const TextStyle(fontSize: AppFont.xs)),
-            AppField(label: t.auth.password, placeholder: '••••••••', obscure: true, controller: _password, error: _errors['password'], required: true),
-            AppField(label: t.auth.confirmPassword, placeholder: '••••••••', obscure: true, controller: _confirm, error: _errors['password_confirmation'], required: true),
+            AppField(label: t.auth.password, placeholder: '••••••••', obscure: true, controller: _password, error: _errors['password'], required: true, autofillHints: const [AutofillHints.newPassword], textInputAction: TextInputAction.next),
+            AppField(label: t.auth.confirmPassword, placeholder: '••••••••', obscure: true, controller: _confirm, error: _errors['password_confirmation'], required: true, autofillHints: const [AutofillHints.newPassword], textInputAction: TextInputAction.done),
             // Explicit, required consent; the links open the documents.
-            Pressable(
+            // Announced as a checkbox with its state.
+            Semantics(
+              checked: _accepted,
+              child: Pressable(
               onPressed: () => setState(() => _accepted = !_accepted),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(
@@ -424,6 +432,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(child: _consentText(context)),
               ]),
+            ),
             ),
             if (_errors['accept'] != null) Text(_errors['accept']!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs)),
             if (_topError != null) Text(_topError!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
@@ -563,13 +572,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
-          child: GestureDetector(onTap: () => context.push('/legal/terms'), child: Text(t.legal.terms, style: link.copyWith(fontSize: AppFont.xs))),
+          child: Semantics(link: true, child: GestureDetector(onTap: () => context.push('/legal/terms'), child: Text(t.legal.terms, style: link.copyWith(fontSize: AppFont.xs)))),
         ),
         TextSpan(text: ' ${t.legal.agreeAnd} '),
         WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
-          child: GestureDetector(onTap: () => context.push('/legal/privacy'), child: Text(t.legal.privacy, style: link.copyWith(fontSize: AppFont.xs))),
+          child: Semantics(link: true, child: GestureDetector(onTap: () => context.push('/legal/privacy'), child: Text(t.legal.privacy, style: link.copyWith(fontSize: AppFont.xs)))),
         ),
         TextSpan(text: t.legal.acceptSuffix),
       ]),
@@ -586,6 +595,7 @@ class _RoleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Pressable(
         onPressed: onPressed,
+        selected: on,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(

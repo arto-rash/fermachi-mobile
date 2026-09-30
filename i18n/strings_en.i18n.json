@@ -170,7 +170,10 @@
     "ok": "OK",
     "share": "Share",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "close": "Close",
+    "remove": "Remove",
+    "stars": "Rating: {n}"
   },
   "brand": {
     "tagline": "Farm marketplace"
@@ -274,7 +277,8 @@
     "listings": "My listings",
     "messages": "Messages",
     "profile": "Profile",
-    "farms": "My farms"
+    "farms": "My farms",
+    "create": "Create"
   },
   "home": {
     "subtitle": "Your farm marketplace.",
