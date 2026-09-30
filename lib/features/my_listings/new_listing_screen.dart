@@ -24,6 +24,7 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/media_fields.dart';
 import '../../widgets/stepper.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/delights/celebrate.dart';
 
 const _priceUnits = ['per_hour', 'per_day', 'per_hectare', 'per_trip', 'per_item', 'per_kg'];
 const _presetUnits = ['kq', 'ton', 'litr', 'ədəd', 'kisə'];
@@ -282,6 +283,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
         await ProviderApi.update(widget.editingId!, body);
       } else {
         await ProviderApi.create(body);
+        celebrate(Wins.listingPublished);
       }
       queryClient.invalidate(Qk.providerListings);
       if (_isEditing) queryClient.invalidate(Qk.providerListing(widget.editingId!));

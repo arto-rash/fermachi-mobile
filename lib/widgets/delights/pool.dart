@@ -20,8 +20,8 @@ class DelightEntry {
 }
 
 final List<DelightEntry> kCoreDelights = [
-  DelightEntry('TractorDriveBy', ({onDone}) => TractorDriveBy(onDone: onDone), shotsAt: const [700, 1300]),
-  DelightEntry('Bee', ({onDone}) => Bee(onDone: onDone), shotsAt: const [700, 1300]),
+  DelightEntry('TractorDriveBy', ({onDone}) => TractorDriveBy(onDone: onDone), shotsAt: const [250, 900, 1450, 1650, 2400]),
+  DelightEntry('Bee', ({onDone}) => Bee(onDone: onDone), shotsAt: const [600, 1200, 1450, 1700, 2300]),
   DelightEntry('Sun', ({onDone}) => Sun(onDone: onDone), shotsAt: const [200, 1200]),
 ];
 

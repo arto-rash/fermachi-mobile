@@ -23,6 +23,7 @@ import '../../widgets/map_picker.dart';
 import '../../widgets/stepper.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/when_picker.dart';
+import '../../widgets/delights/celebrate.dart';
 
 /// Tomorrow at 08:00.
 DateTime _defaultWhen() {
@@ -276,6 +277,7 @@ class _BookListingState extends State<_BookListing> {
                     'notes': _notes.text.isEmpty ? null : _notes.text,
                   });
                   queryClient.invalidate(const ['bookings']);
+                  celebrate(Wins.orderPlaced);
                   if (context.mounted) context.pushReplacement('/booking/${b.id}');
                 } on ApiError catch (e) {
                   setState(() => _error = _firstError(e));
@@ -594,6 +596,7 @@ class _PostRequestState extends State<_PostRequest> {
               });
               queryClient.invalidate(const ['bookings']);
               queryClient.invalidate(const ['open-requests']);
+              celebrate(Wins.orderPlaced);
               if (context.mounted) context.pushReplacement('/booking/${b.id}');
             } on ApiError catch (e) {
               setState(() => _error = _firstError(e));

@@ -25,6 +25,7 @@ import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/when_picker.dart';
+import '../../widgets/delights/celebrate.dart';
 
 enum _Panel { accept, complete, review, pay, cancel, propose, withdraw }
 
@@ -828,6 +829,7 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
 
   Future<void> _done() async {
     final t = context.t;
+    celebrate(Wins.paymentDone);
     widget.onDone();
     final nav = Navigator.of(context);
     nav.pop();

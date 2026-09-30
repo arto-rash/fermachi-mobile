@@ -24,6 +24,7 @@ import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import 'auction_widgets.dart';
+import '../../widgets/delights/celebrate.dart';
 
 void _invalidateAll(int id) {
   queryClient.invalidate(Qk.auction(id));
@@ -31,6 +32,9 @@ void _invalidateAll(int id) {
   queryClient.invalidate(const ['auctions']);
   queryClient.invalidate(const ['my-auctions']);
 }
+
+/// Lots whose win was already celebrated this session.
+final _celebratedWins = <int>{};
 
 class AuctionScreen extends ConsumerStatefulWidget {
   const AuctionScreen({super.key, required this.id});
@@ -138,6 +142,10 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
         }
         final live = a.status == 'live';
         if (live != _live) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? setState(() => _live = live) : null);
+        // You won this lot: celebrate once per lot per session.
+        if (a.status == 'sold' && a.iWon == true && _celebratedWins.add(a.id)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => celebrate(Wins.auctionWon));
+        }
 
         return Scaffold(
           appBar: AppBar(

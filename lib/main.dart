@@ -11,6 +11,7 @@ import 'core/onboarding.dart';
 import 'core/theme/tokens.dart';
 import 'widgets/delights/ambient.dart';
 import 'widgets/tour_overlay.dart';
+import 'widgets/delights/celebrate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +50,7 @@ class FermachiApp extends ConsumerWidget {
               child!,
               // Background life for members (never intercepts touches).
               if (ref.watch(authProvider).signedIn) const AmbientDelights(),
+              const CelebrationLayer(),
               const WelcomeIntro(),
               const TourOverlay(),
             ],
