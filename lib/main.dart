@@ -9,6 +9,8 @@ import 'core/auth.dart';
 import 'core/i18n/locale.dart';
 import 'core/onboarding.dart';
 import 'core/theme/tokens.dart';
+import 'widgets/delights/ambient.dart';
+import 'widgets/tour_overlay.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,7 +42,18 @@ class FermachiApp extends ConsumerWidget {
       builder: (context, child) => L10nScope(
         strings: strings,
         locale: locale,
-        child: SessionEffects(router: router, child: Stack(children: [child!, const WelcomeIntro()])),
+        child: SessionEffects(
+          router: router,
+          child: Stack(
+            children: [
+              child!,
+              // Background life for members (never intercepts touches).
+              if (ref.watch(authProvider).signedIn) const AmbientDelights(),
+              const WelcomeIntro(),
+              const TourOverlay(),
+            ],
+          ),
+        ),
       ),
     );
   }

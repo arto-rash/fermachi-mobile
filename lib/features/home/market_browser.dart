@@ -22,15 +22,16 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/category_picker.dart';
 import '../../widgets/ui.dart';
+import '../../core/tour.dart';
 
 const double _nearMeKm = 50;
 
 Segment? segmentFromParam(String? type) => switch (type) {
-      'rental' || 'machinery' => Segment.machinery,
-      'service' || 'services' => Segment.services,
-      'goods' || 'supplies' => Segment.supplies,
-      _ => null,
-    };
+  'rental' || 'machinery' => Segment.machinery,
+  'service' || 'services' => Segment.services,
+  'goods' || 'supplies' => Segment.supplies,
+  _ => null,
+};
 
 class MarketBrowser extends ConsumerStatefulWidget {
   const MarketBrowser({super.key, this.headerTop, this.initialSegment});
@@ -132,14 +133,14 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   }
 
   Map<String, Object?> get _params => {
-        'segment': _segment?.name,
-        'category_id': _categoryId,
-        'q': _q.trim().isEmpty ? null : _q.trim(),
-        'lat': _nearMe ? _lat : null,
-        'lng': _nearMe ? _lng : null,
-        'radius_km': _nearMe && _lat != null ? _nearMeKm : null,
-        'per_page': 50,
-      };
+    'segment': _segment?.name,
+    'category_id': _categoryId,
+    'q': _q.trim().isEmpty ? null : _q.trim(),
+    'lat': _nearMe ? _lat : null,
+    'lng': _nearMe ? _lng : null,
+    'radius_km': _nearMe && _lat != null ? _nearMeKm : null,
+    'per_page': 50,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +179,12 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                     if (q.loading)
                       const SliverToBoxAdapter(child: SizedBox(height: 300, child: LoadingView()))
                     else if (q.error != null)
-                      SliverToBoxAdapter(child: SizedBox(height: 360, child: ErrorView(message: q.errorMessage, onRetry: q.refetch)))
+                      SliverToBoxAdapter(
+                        child: SizedBox(
+                          height: 360,
+                          child: ErrorView(message: q.errorMessage, onRetry: q.refetch),
+                        ),
+                      )
                     else if (q.items.isEmpty)
                       SliverToBoxAdapter(
                         child: SizedBox(
@@ -196,13 +202,10 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                             crossAxisSpacing: AppSpacing.md,
                             mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2),
                           ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, i) {
-                              final l = q.items[i];
-                              return ListingGridCard(listing: l, onPressed: () => context.push('/listing/${l.id}'));
-                            },
-                            childCount: q.items.length,
-                          ),
+                          delegate: SliverChildBuilderDelegate((context, i) {
+                            final l = q.items[i];
+                            return ListingGridCard(listing: l, onPressed: () => context.push('/listing/${l.id}'));
+                          }, childCount: q.items.length),
                         ),
                       ),
                     SliverToBoxAdapter(child: InfiniteFooter(loading: q.loadingMore)),
@@ -225,85 +228,102 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
       (Segment.supplies, t.discover.supplies),
     ];
     final picked = _categoryId != null;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (widget.headerTop != null) ...[widget.headerTop!, const SizedBox(height: AppSpacing.md)],
-      TextField(
-        controller: _search,
-        onChanged: (v) => setState(() => _q = v),
-        style: const TextStyle(fontSize: AppFont.base),
-        decoration: fieldDecoration(hint: t.discover.searchPlaceholder),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      // One rail that scrolls, instead of chips wrapping onto a second line.
-      SizedBox(
-        height: 36,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            for (final s in shelves) ...[
-              _Chip(
-                label: s.$2,
-                active: _segment == s.$1,
-                onPressed: () => setState(() {
-                  _segment = s.$1;
-                  _categoryId = null;
-                }),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            _Chip(label: '📍 ${t.requests.nearMe}', active: _nearMe, loading: _locating, onPressed: _toggleNearMe),
-            const SizedBox(width: AppSpacing.lg),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.headerTop != null) ...[widget.headerTop!, const SizedBox(height: AppSpacing.md)],
+        TourTarget(
+          id: 'discover.search',
+          child: TextField(
+            controller: _search,
+            onChanged: (v) => setState(() => _q = v),
+            style: const TextStyle(fontSize: AppFont.base),
+            decoration: fieldDecoration(hint: t.discover.searchPlaceholder),
+          ),
         ),
-      ),
-      if (_locateNote) ...[
-        const SizedBox(height: AppSpacing.sm),
-        Text(t.discover.locationUnavailable, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
-      ],
-      if (_segment != null) ...[
         const SizedBox(height: AppSpacing.md),
-        Row(children: [
-          Expanded(
-            child: Pressable(
-              onPressed: () => _openCategories(shelf),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  border: Border.all(color: picked ? AppColors.primary : AppColors.border),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+        // One rail that scrolls, instead of chips wrapping onto a second line.
+        SizedBox(
+          height: 36,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final s in shelves) ...[
+                _Chip(
+                  label: s.$2,
+                  active: _segment == s.$1,
+                  onPressed: () => setState(() {
+                    _segment = s.$1;
+                    _categoryId = null;
+                  }),
                 ),
-                child: Row(children: [
-                  Icon(Ionicons.funnelOutline, size: 15, color: picked ? AppColors.primary : AppColors.muted),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      path.isNotEmpty ? path.map((c) => categoryName(c.name, c.slug)).join(' › ') : t.discover.allCategories,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: picked ? AppColors.primary : AppColors.muted),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              _Chip(label: '📍 ${t.requests.nearMe}', active: _nearMe, loading: _locating, onPressed: _toggleNearMe),
+              const SizedBox(width: AppSpacing.lg),
+            ],
+          ),
+        ),
+        if (_locateNote) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            t.discover.locationUnavailable,
+            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+          ),
+        ],
+        if (_segment != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: Pressable(
+                  onPressed: () => _openCategories(shelf),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      border: Border.all(color: picked ? AppColors.primary : AppColors.border),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Ionicons.funnelOutline, size: 15, color: picked ? AppColors.primary : AppColors.muted),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            path.isNotEmpty ? path.map((c) => categoryName(c.name, c.slug)).join(' › ') : t.discover.allCategories,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: picked ? AppColors.primary : AppColors.muted),
+                          ),
+                        ),
+                        const Icon(Ionicons.chevronDown, size: 16, color: AppColors.muted),
+                      ],
                     ),
                   ),
-                  const Icon(Ionicons.chevronDown, size: 16, color: AppColors.muted),
-                ]),
+                ),
               ),
-            ),
+              if (picked) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Pressable(
+                  onPressed: () => setState(() => _categoryId = null),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Icon(Ionicons.close, size: 18, color: AppColors.muted),
+                  ),
+                ),
+              ],
+            ],
           ),
-          if (picked) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Pressable(
-              onPressed: () => setState(() => _categoryId = null),
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: AppColors.card, shape: BoxShape.circle, border: Border.all(color: AppColors.border)),
-                child: const Icon(Ionicons.close, size: 18, color: AppColors.muted),
-              ),
-            ),
-          ],
-        ]),
+        ],
       ],
-    ]);
+    );
   }
 
   Future<void> _openCategories(List<Category> shelf) async {
@@ -318,49 +338,77 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
           padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
           child: Container(
             constraints: BoxConstraints(maxHeight: mq.size.height * 0.82),
-            decoration: const BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+            decoration: const BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            ),
             padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, mq.padding.bottom + AppSpacing.lg),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Center(
-                child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2))),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(children: [
-                Expanded(child: Text(t.newListing.category, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800))),
-                Pressable(onPressed: () => Navigator.pop(ctx), child: const Icon(Ionicons.close, size: 22, color: AppColors.muted)),
-              ]),
-              const SizedBox(height: AppSpacing.md),
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Pressable(
-                      onPressed: () => Navigator.pop(ctx, (id: null)),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: AppSpacing.md),
-                        margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        decoration: BoxDecoration(
-                          color: _categoryId == null ? AppColors.primarySoft : AppColors.card,
-                          border: Border.all(color: _categoryId == null ? AppColors.primary : AppColors.border, width: 1.5),
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
-                        ),
-                        child: Row(children: [
-                          Expanded(
-                            child: Text(t.discover.allCategories,
-                                style: TextStyle(
-                                  fontSize: AppFont.base,
-                                  fontWeight: FontWeight.w700,
-                                  color: _categoryId == null ? AppColors.primary : AppColors.foreground,
-                                )),
-                          ),
-                          if (_categoryId == null) const Icon(Ionicons.checkmarkCircle, size: 20, color: AppColors.primary),
-                        ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(color: AppColors.border, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        t.newListing.category,
+                        style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800),
                       ),
                     ),
-                    CategoryPicker(categories: shelf, selectedId: _categoryId, onPick: (c, _) => Navigator.pop(ctx, (id: c.id))),
-                  ]),
+                    Pressable(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Icon(Ionicons.close, size: 22, color: AppColors.muted),
+                    ),
+                  ],
                 ),
-              ),
-            ]),
+                const SizedBox(height: AppSpacing.md),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Pressable(
+                          onPressed: () => Navigator.pop(ctx, (id: null)),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: AppSpacing.md),
+                            margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                            decoration: BoxDecoration(
+                              color: _categoryId == null ? AppColors.primarySoft : AppColors.card,
+                              border: Border.all(color: _categoryId == null ? AppColors.primary : AppColors.border, width: 1.5),
+                              borderRadius: BorderRadius.circular(AppRadius.lg),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    t.discover.allCategories,
+                                    style: TextStyle(
+                                      fontSize: AppFont.base,
+                                      fontWeight: FontWeight.w700,
+                                      color: _categoryId == null ? AppColors.primary : AppColors.foreground,
+                                    ),
+                                  ),
+                                ),
+                                if (_categoryId == null) const Icon(Ionicons.checkmarkCircle, size: 20, color: AppColors.primary),
+                              ],
+                            ),
+                          ),
+                        ),
+                        CategoryPicker(categories: shelf, selectedId: _categoryId, onPick: (c, _) => Navigator.pop(ctx, (id: c.id))),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -376,21 +424,27 @@ class _Chip extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => Pressable(
-        onPressed: onPressed,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-          decoration: BoxDecoration(
-            color: active ? AppColors.primary : AppColors.card,
-            border: Border.all(color: active ? AppColors.primary : AppColors.border),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
+    onPressed: onPressed,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      decoration: BoxDecoration(
+        color: active ? AppColors.primary : AppColors.card,
+        border: Border.all(color: active ? AppColors.primary : AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (loading) ...[
+            SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: active ? Colors.white : AppColors.primary)),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (loading) ...[
-              SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: active ? Colors.white : AppColors.primary)),
-              const SizedBox(width: 6),
-            ],
-            Text(label, style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
-          ]),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }

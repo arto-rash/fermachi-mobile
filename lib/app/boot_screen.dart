@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/tokens.dart';
+import '../widgets/delights/ambient.dart';
 
-/// Shown while the stored token and onboarding flag load. The RN app plays a
-/// farm "delight" animation here (ported in phase 3); the wordmark sits low.
+/// Shown while the stored token and onboarding flag load: a farm delight plays
+/// (another follows if loading takes longer) and the wordmark sits low.
 class BootScreen extends StatelessWidget {
   const BootScreen({super.key});
   @override
   Widget build(BuildContext context) => const Scaffold(
         backgroundColor: AppColors.background,
         body: Stack(children: [
-          Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.6))),
+          LoadingDelight(),
           Positioned(
             left: 0,
             right: 0,

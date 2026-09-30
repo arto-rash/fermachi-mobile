@@ -34,5 +34,9 @@ Known RN bug not carried over: RN calls `t("common.ok")`, which no locale define
 The Flutter dictionaries add `common.ok` (az "Oldu", en "OK", ru "ОК").
 
 ## Phase 3 — delight & polish
-- ⬜ ~30 animations (`Delights.tsx` etc.), coach-mark tour overlay, boot animation
+- ✅ all 24 pool delights (`widgets/delights/`: kit + core + groups A/B/C), boot loader, ambient travelers, admin demo panel
+- ✅ coach-mark tour overlay (`widgets/tour_overlay.dart`, targets via `TourTarget`), replay from Profile
+- ✅ Android debug APK builds (core library desugaring on)
 - ⬜ app icon / splash, tester builds
+
+`flutter test test/delight_shots_test.dart` renders every delight to `build/delight_shots/` for visual checks.

@@ -7,6 +7,7 @@ import '../core/theme/tokens.dart';
 import '../widgets/header_actions.dart';
 import '../widgets/services_sheet.dart';
 import '../widgets/ui.dart';
+import '../core/tour.dart';
 
 /// The tab layout: Home, Listings, the raised "+", Orders, Profile.
 /// Port of app/(tabs)/_layout.tsx.
@@ -54,7 +55,7 @@ class AppShell extends StatelessWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             item(0, Ionicons.homeOutline, t.tabs.home),
             item(1, Ionicons.pricetagsOutline, t.tabs.listings),
-            const Expanded(child: _CreateButton()),
+            const Expanded(child: TourTarget(id: 'create', child: _CreateButton())),
             item(2, Ionicons.receiptOutline, t.tabs.orders),
             item(3, Ionicons.personCircleOutline, t.tabs.profile),
           ]),
