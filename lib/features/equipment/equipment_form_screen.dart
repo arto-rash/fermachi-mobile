@@ -16,8 +16,8 @@ import '../../data/models.g.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/icons.dart';
 import '../../widgets/stepper.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
-import '../my_listings/new_listing_screen.dart' show Pill;
 
 /// Which service functions each equipment type can perform (by category slug).
 /// Types absent here (and "Other") accept any service. Kept in sync with the

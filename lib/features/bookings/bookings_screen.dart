@@ -12,6 +12,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import '../../core/tour.dart';
 
@@ -86,25 +87,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                   for (final f in _filters)
                     Padding(
                       padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: Pressable(
-                        onPressed: () => setState(() => _status = f.$1),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: _status == f.$1 ? AppColors.primary : AppColors.card,
-                            border: Border.all(color: _status == f.$1 ? AppColors.primary : AppColors.border),
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Text(
-                            label(f.$1),
-                            style: TextStyle(
-                              color: _status == f.$1 ? Colors.white : AppColors.foreground,
-                              fontWeight: FontWeight.w600,
-                              fontSize: AppFont.sm,
-                            ),
-                          ),
-                        ),
-                      ),
+                      child: Pill(label(f.$1), active: _status == f.$1, onPressed: () => setState(() => _status = f.$1)),
                     ),
                 ],
               ),

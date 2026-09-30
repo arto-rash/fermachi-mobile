@@ -168,7 +168,9 @@
     "ha": "ha",
     "location": "Location",
     "ok": "OK",
-    "share": "Share"
+    "share": "Share",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "brand": {
     "tagline": "Farm marketplace"

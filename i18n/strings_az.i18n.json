@@ -168,7 +168,9 @@
     "ha": "ha",
     "location": "Məkan",
     "ok": "Oldu",
-    "share": "Paylaş"
+    "share": "Paylaş",
+    "showPassword": "Şifrəni göstər",
+    "hidePassword": "Şifrəni gizlət"
   },
   "brand": {
     "tagline": "Fermer bazarı"

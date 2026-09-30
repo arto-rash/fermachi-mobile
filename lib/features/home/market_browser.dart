@@ -23,6 +23,7 @@ import '../../data/catalog.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/category_sheet.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import '../../core/tour.dart';
 
@@ -293,8 +294,8 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
             scrollDirection: Axis.horizontal,
             children: [
               for (final s in shelves) ...[
-                _Chip(
-                  label: s.$2,
+                Pill(
+                  s.$2,
                   active: _segment == s.$1,
                   onPressed: () => setState(() {
                     _segment = s.$1;
@@ -376,33 +377,6 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.active, required this.onPressed});
-  final String label;
-  final bool active;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Pressable(
-    onPressed: onPressed,
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-      decoration: BoxDecoration(
-        color: active ? AppColors.primary : AppColors.card,
-        border: Border.all(color: active ? AppColors.primary : AppColors.border),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm),
-          ),
-        ],
-      ),
-    ),
-  );
-}
 
 
 /// The near-me toggle inside the search field. Deliberately quiet: off it is

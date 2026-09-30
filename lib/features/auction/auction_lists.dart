@@ -17,8 +17,8 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/category_sheet.dart';
 import '../../widgets/share_button.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
-import '../my_listings/new_listing_screen.dart' show Pill;
 import 'auction_widgets.dart';
 
 /// Header + 2-column lot grid with pull-to-refresh and infinite scroll.

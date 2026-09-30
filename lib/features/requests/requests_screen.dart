@@ -16,8 +16,8 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
-import '../my_listings/new_listing_screen.dart' show Pill;
 
 const _radii = [25, 50, 100, 200];
 

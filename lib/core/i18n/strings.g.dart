@@ -163,6 +163,8 @@ const Map<String, String> _az = {
   'common.location': 'Məkan',
   'common.ok': 'Oldu',
   'common.share': 'Paylaş',
+  'common.showPassword': 'Şifrəni göstər',
+  'common.hidePassword': 'Şifrəni gizlət',
   'brand.tagline': 'Fermer bazarı',
   'legal.privacy': 'Məxfilik siyasəti',
   'legal.terms': 'İstifadə şərtləri',
@@ -1191,6 +1193,8 @@ const Map<String, String> _en = {
   'common.location': 'Location',
   'common.ok': 'OK',
   'common.share': 'Share',
+  'common.showPassword': 'Show password',
+  'common.hidePassword': 'Hide password',
   'brand.tagline': 'Farm marketplace',
   'legal.privacy': 'Privacy Policy',
   'legal.terms': 'Terms of Service',
@@ -2219,6 +2223,8 @@ const Map<String, String> _ru = {
   'common.location': 'Местоположение',
   'common.ok': 'ОК',
   'common.share': 'Поделиться',
+  'common.showPassword': 'Показать пароль',
+  'common.hidePassword': 'Скрыть пароль',
   'brand.tagline': 'Аграрный маркетплейс',
   'legal.privacy': 'Политика конфиденциальности',
   'legal.terms': 'Условия использования',
@@ -3340,6 +3346,8 @@ class CommonStrings {
   String get location => _t['common.location']!;
   String get ok => _t['common.ok']!;
   String get share => _t['common.share']!;
+  String get showPassword => _t['common.showPassword']!;
+  String get hidePassword => _t['common.hidePassword']!;
 }
 
 class BrandStrings {

@@ -19,6 +19,7 @@ import '../../data/api.dart';
 import '../../data/catalog.dart';
 import '../../data/models.g.dart';
 import '../../widgets/category_picker.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/city_picker.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/media_fields.dart';
@@ -37,37 +38,6 @@ const _ratings = ['works', 'repair', 'broken', 'unknown'];
 String _digits(String v) => v.replaceAll(RegExp(r'[^0-9]'), '');
 
 /// A selectable pill (active = solid primary).
-class Pill extends StatelessWidget {
-  const Pill(this.label, {super.key, required this.active, required this.onPressed, this.small = false, this.icon});
-  final String label;
-  final bool active;
-  final VoidCallback? onPressed;
-  final bool small;
-
-  /// Optional leading icon (e.g. a filter pill).
-  final IconData? icon;
-  @override
-  Widget build(BuildContext context) => Pressable(
-        onPressed: onPressed,
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: small ? 6 : 8, horizontal: small ? 12 : 16),
-          decoration: BoxDecoration(
-            color: active ? AppColors.primary : AppColors.card,
-            border: Border.all(color: active ? AppColors.primary : AppColors.border),
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[
-              Icon(icon, size: small ? 13 : 15, color: active ? Colors.white : AppColors.muted),
-              const SizedBox(width: 5),
-            ],
-            Text(label,
-                style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: small ? AppFont.xs : AppFont.sm)),
-          ]),
-        ),
-      );
-}
-
 /// A tappable option card (radio-like), used for type / sale mode / grade.
 class OptionCard extends StatelessWidget {
   const OptionCard({super.key, required this.title, this.hint, required this.active, required this.onPressed, this.radio = false, this.enabled = true});

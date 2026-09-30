@@ -21,6 +21,7 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/stepper.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/when_picker.dart';
 import '../../widgets/delights/celebrate.dart';
@@ -340,9 +341,11 @@ class _BookListingState extends State<_BookListing> {
                   SizedBox(
                     height: 36,
                     child: ListView(scrollDirection: Axis.horizontal, children: [
-                      _Chip(t.common.all, active: _pickCategoryId == null, onPressed: () => setState(() => _pickCategoryId = null)),
-                      for (final c in cq.data ?? const <Category>[])
-                        _Chip(categoryName(c.name, c.slug), active: _pickCategoryId == c.id, onPressed: () => setState(() => _pickCategoryId = c.id)),
+                      Pill(t.common.all, active: _pickCategoryId == null, onPressed: () => setState(() => _pickCategoryId = null)),
+                      for (final c in cq.data ?? const <Category>[]) ...[
+                        const SizedBox(width: AppSpacing.sm),
+                        Pill(categoryName(c.name, c.slug), active: _pickCategoryId == c.id, onPressed: () => setState(() => _pickCategoryId = c.id)),
+                      ],
                     ]),
                   ),
                   if (bq.loading)
@@ -530,29 +533,6 @@ class _BookListingState extends State<_BookListing> {
       ),
     );
   }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip(this.label, {required this.active, required this.onPressed});
-  final String label;
-  final bool active;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: AppSpacing.sm),
-        child: Pressable(
-          onPressed: onPressed,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 14),
-            decoration: BoxDecoration(
-              color: active ? AppColors.primary : AppColors.card,
-              border: Border.all(color: active ? AppColors.primary : AppColors.border),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: Text(label, style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
-          ),
-        ),
-      );
 }
 
 class _SelectedListing extends StatelessWidget {

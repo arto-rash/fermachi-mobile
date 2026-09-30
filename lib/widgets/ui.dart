@@ -21,7 +21,7 @@ class TitleText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(text,
       textAlign: textAlign,
-      style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w700, color: AppColors.foreground).merge(style));
+      style: context.tt.titleLarge!.merge(style));
 }
 
 class SubtitleText extends StatelessWidget {
@@ -30,7 +30,7 @@ class SubtitleText extends StatelessWidget {
   final TextStyle? style;
   @override
   Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w600, color: AppColors.foreground).merge(style));
+      style: context.tt.titleMedium!.merge(style));
 }
 
 class BodyText extends StatelessWidget {
@@ -41,7 +41,7 @@ class BodyText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(text,
       textAlign: textAlign,
-      style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground, height: 21 / 15).merge(style));
+      style: context.tt.bodyLarge!.merge(style));
 }
 
 class MutedText extends StatelessWidget {
@@ -55,7 +55,7 @@ class MutedText extends StatelessWidget {
       textAlign: textAlign,
       maxLines: maxLines,
       overflow: maxLines != null ? TextOverflow.ellipsis : null,
-      style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted).merge(style));
+      style: context.tt.bodySmall!.copyWith(color: context.palette.muted).merge(style));
 }
 
 class SectionHeader extends StatelessWidget {
@@ -67,8 +67,7 @@ class SectionHeader extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: AppSpacing.sm),
         child: Row(children: [
           Expanded(
-              child: Text(title,
-                  style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground))),
+              child: Text(title, style: context.tt.titleSmall)),
           ?action,
         ]),
       );
@@ -165,6 +164,8 @@ class _PressableState extends State<Pressable> {
 }
 
 // ---------------------------------------------------------------- Card
+/// The outlined, softly lifted surface every section sits on. A Material Card
+/// (shape and colour from the theme); tappable cards get ink.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(AppSpacing.lg), this.margin, this.onPressed, this.color});
   final Widget child;
@@ -174,24 +175,26 @@ class AppCard extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final box = Container(
+    final inner = Padding(padding: padding, child: child);
+    final shape = Theme.of(context).cardTheme.shape as RoundedRectangleBorder?;
+    return Container(
       margin: margin,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? AppColors.card,
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: AppShadow.card,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
+      child: Card(
+        color: color,
+        clipBehavior: onPressed == null ? Clip.none : Clip.antiAlias,
+        shape: shape,
+        child: onPressed == null ? inner : InkWell(onTap: onPressed, child: inner),
       ),
-      child: child,
     );
-    return onPressed == null ? box : Pressable(onPressed: onPressed, child: box);
   }
 }
 
 // ---------------------------------------------------------------- Button
 enum ButtonVariant { primary, outline, ghost, danger }
 
+/// The app's button: FilledButton / OutlinedButton / TextButton styled by the
+/// theme, keeping the brand's glow on the primary action.
 class AppButton extends StatelessWidget {
   const AppButton(
     this.title, {
@@ -213,41 +216,56 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, border) = switch (variant) {
-      ButtonVariant.primary => (AppColors.primary, AppColors.primaryForeground, AppColors.primary),
-      ButtonVariant.outline => (Colors.transparent, AppColors.foreground, AppColors.border),
-      ButtonVariant.ghost => (Colors.transparent, AppColors.foreground, Colors.transparent),
-      ButtonVariant.danger => (AppColors.danger, Colors.white, AppColors.danger),
-    };
+    final cs = context.cs;
     final disabled = onPressed == null || loading;
+    final fg = switch (variant) {
+      ButtonVariant.primary => cs.onPrimary,
+      ButtonVariant.danger => cs.onError,
+      _ => cs.onSurface,
+    };
     final label = Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (icon != null) ...[Icon(icon, size: small ? 15 : 17, color: fg), const SizedBox(width: AppSpacing.sm)],
-            Flexible(
-              child: Text(title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: small ? AppFont.sm : AppFont.base, color: fg)),
-            ),
-          ]);
+      if (icon != null) ...[Icon(icon, size: small ? 15 : 17), const SizedBox(width: AppSpacing.sm)],
+      Flexible(child: Text(title, textAlign: TextAlign.center)),
+    ]);
     // A quick request never flashes a spinner: the label stays until the wait
     // passes AppSpinner's delay, then cross-fades to it.
-    final content = loading ? _DelayedSwap(delay: AppSpinner.defaultDelay, before: label, after: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero))) : label;
-    return Opacity(
-      opacity: disabled ? 0.5 : 1,
-      child: Pressable(
-        onPressed: disabled ? null : onPressed,
-        pressedOffset: 1,
-        child: Container(
-          width: full ? double.infinity : null,
-          padding: EdgeInsets.symmetric(vertical: small ? 7 : 12, horizontal: small ? 12 : 16),
-          decoration: BoxDecoration(
-            color: bg,
-            border: Border.all(color: border),
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            boxShadow: variant == ButtonVariant.primary && !disabled ? AppShadow.primary : null,
-          ),
+    final content = loading
+        ? _DelayedSwap(
+            delay: AppSpinner.defaultDelay,
+            before: label,
+            after: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero)),
+          )
+        : label;
+    final size = ButtonStyle(
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: small ? 7 : 12, horizontal: small ? 12 : 16)),
+      minimumSize: WidgetStatePropertyAll(Size(full ? double.infinity : 0, small ? 34 : 44)),
+      textStyle: WidgetStatePropertyAll(small ? context.tt.labelMedium : context.tt.labelLarge),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    );
+    // While loading the button keeps its colours (it's busy, not disabled).
+    final onTap = disabled ? (loading ? () {} : null) : onPressed;
+    final Widget button = switch (variant) {
+      ButtonVariant.primary => FilledButton(onPressed: onTap, style: size, child: content),
+      ButtonVariant.danger => FilledButton(
+          onPressed: onTap,
+          style: size.merge(FilledButton.styleFrom(
+            backgroundColor: cs.error,
+            foregroundColor: cs.onError,
+            disabledBackgroundColor: cs.error.withValues(alpha: 0.5),
+          )),
           child: content,
         ),
-      ),
+      ButtonVariant.outline => OutlinedButton(onPressed: onTap, style: size, child: content),
+      ButtonVariant.ghost => TextButton(
+          onPressed: onTap,
+          style: size.merge(TextButton.styleFrom(foregroundColor: cs.onSurface)),
+          child: content,
+        ),
+    };
+    if (variant != ButtonVariant.primary || disabled) return button;
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppShadow.primary),
+      child: button,
     );
   }
 }
@@ -261,26 +279,21 @@ class AppBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
         decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-        child: Text(label,
-            style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.2, color: tone.fg)),
+        child: Text(label, style: context.tt.labelSmall!.copyWith(color: tone.fg)),
       );
 }
 
 // ---------------------------------------------------------------- Input
-/// Shared text-field decoration: white fill, 1px border, radius 10.
+/// Text-field decoration. The look (white fill, 1px border, radius 10) comes
+/// from the theme's inputDecorationTheme; this only adds the per-field bits.
 InputDecoration fieldDecoration({String? hint, bool error = false, Widget? suffix, Widget? prefix}) {
   OutlineInputBorder b(Color c) =>
       OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: c));
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(color: AppColors.mutedSoft, fontSize: AppFont.base),
-    filled: true,
-    fillColor: Colors.white,
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
-    enabledBorder: b(error ? AppColors.danger : AppColors.border),
-    focusedBorder: b(error ? AppColors.danger : AppColors.primary),
-    border: b(AppColors.border),
+    // Error colouring without an error text (AppField shows the message).
+    enabledBorder: error ? b(AppColors.danger) : null,
+    focusedBorder: error ? b(AppColors.danger) : null,
     suffixIcon: suffix,
     prefixIcon: prefix,
   );
@@ -361,26 +374,23 @@ class _AppFieldState extends State<AppField> {
         autofillHints: widget.autofillHints,
         textCapitalization: widget.textCapitalization,
         inputFormatters: widget.inputFormatters,
-        style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground),
-        decoration: fieldDecoration(
-          hint: widget.placeholder,
-          error: widget.error != null,
-          suffix: pw
+        style: context.tt.bodyLarge,
+        // Hint and error live in the decoration, so screen readers announce
+        // them with the field.
+        decoration: InputDecoration(
+          hintText: widget.placeholder,
+          helperText: widget.hint,
+          errorText: widget.error,
+          counterText: '',
+          suffixIcon: pw
               ? IconButton(
+                  tooltip: _reveal ? context.t.common.hidePassword : context.t.common.showPassword,
                   onPressed: () => setState(() => _reveal = !_reveal),
-                  icon: Icon(_reveal ? Ionicons.eyeOffOutline : Ionicons.eyeOutline, size: 20, color: AppColors.muted),
+                  icon: Icon(_reveal ? Ionicons.eyeOffOutline : Ionicons.eyeOutline, size: 20, color: context.palette.muted),
                 )
               : null,
-        ).copyWith(counterText: ''),
+        ),
       ),
-      if (widget.hint != null && widget.error == null) ...[
-        const SizedBox(height: 6),
-        Text(widget.hint!, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
-      ],
-      if (widget.error != null) ...[
-        const SizedBox(height: 6),
-        Text(widget.error!, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger)),
-      ],
     ]);
   }
 }
@@ -495,8 +505,7 @@ class InfoRow extends StatelessWidget {
 class AppDivider extends StatelessWidget {
   const AppDivider({super.key});
   @override
-  Widget build(BuildContext context) =>
-      Container(height: 1, color: AppColors.border, margin: const EdgeInsets.symmetric(vertical: AppSpacing.md));
+  Widget build(BuildContext context) => const Divider(height: AppSpacing.md * 2 + 1);
 }
 
 // ---------------------------------------------------------------- States
@@ -632,15 +641,7 @@ class CountBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (count <= 0) return const SizedBox.shrink();
-    return Container(
-      constraints: const BoxConstraints(minWidth: 16),
-      height: 16,
-      padding: const EdgeInsets.symmetric(horizontal: 3),
-      decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(8)),
-      alignment: Alignment.center,
-      child: Text(count > 9 ? '9+' : '$count',
-          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
-    );
+    return Badge(label: Text(count > 9 ? '9+' : '$count'));
   }
 }
 
