@@ -22,6 +22,7 @@ import '../../data/api.dart';
 import '../../data/catalog.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
+import '../../app/layout.dart';
 import '../../widgets/category_sheet.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
@@ -210,27 +211,26 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                     else
                       SliverPadding(
                         padding: const EdgeInsets.all(AppSpacing.lg),
-                        sliver: SliverGrid(
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            mainAxisSpacing: AppSpacing.md,
-                            crossAxisSpacing: AppSpacing.md,
-                            mainAxisExtent: listingCardExtent(
-                              (MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2,
-                              MediaQuery.textScalerOf(context),
+                        // Two columns on a phone; as many ~240px cards as fit on a tablet.
+                        sliver: SliverLayoutBuilder(
+                          builder: (context, box) => SliverGrid(
+                            gridDelegate: cardGrid(
+                              box.crossAxisExtent,
+                              spacing: AppSpacing.md,
+                              extentFor: (double w) => listingCardExtent(w, MediaQuery.textScalerOf(context)),
                             ),
+                            delegate: SliverChildBuilderDelegate((context, i) {
+                              final l = q.items[i];
+                              final card = ListingGridCard(
+                                listing: l,
+                                onPressed: () => context.push(Routes.listing(l.id)),
+                                // Straight to ordering, as on web; imported listings are
+                                // contact-only and admins don't order.
+                                onOrder: l.isExternal == true || isAdmin ? null : () => context.push(Routes.book(listingId: l.id)),
+                              );
+                              return i == 0 ? TourTarget(id: 'home.firstCard', child: card) : card;
+                            }, childCount: q.items.length),
                           ),
-                          delegate: SliverChildBuilderDelegate((context, i) {
-                            final l = q.items[i];
-                            final card = ListingGridCard(
-                              listing: l,
-                              onPressed: () => context.push(Routes.listing(l.id)),
-                              // Straight to ordering, as on web; imported listings are
-                              // contact-only and admins don't order.
-                              onOrder: l.isExternal == true || isAdmin ? null : () => context.push(Routes.book(listingId: l.id)),
-                            );
-                            return i == 0 ? TourTarget(id: 'home.firstCard', child: card) : card;
-                          }, childCount: q.items.length),
                         ),
                       ),
                     SliverToBoxAdapter(child: InfiniteFooter(loading: q.loadingMore)),

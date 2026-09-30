@@ -200,6 +200,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return TabScaffold(
       title: t.tabs.profile,
+      readingWidth: true,
       body: Stack(
         children: [
           ListView(

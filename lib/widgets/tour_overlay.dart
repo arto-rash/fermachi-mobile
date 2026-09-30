@@ -271,10 +271,22 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
           ),
         if (centred)
           Positioned.fill(
-            child: Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg), child: card)),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                // On a tablet the card stays phone-sized, centred.
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: card),
+              ),
+            ),
           )
         else
-          Positioned(left: AppSpacing.lg, right: AppSpacing.lg, top: cardTop, bottom: cardBottom, child: card),
+          Positioned(
+            left: AppSpacing.lg,
+            right: AppSpacing.lg,
+            top: cardTop,
+            bottom: cardBottom,
+            child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: card)),
+          ),
       ]),
     );
   }

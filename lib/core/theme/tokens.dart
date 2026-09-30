@@ -514,6 +514,8 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       modalBackgroundColor: k.background,
       surfaceTintColor: Colors.transparent,
       showDragHandle: false, // per sheet, once each stops drawing its own
+      // On tablets a sheet stays a comfortable width, centred.
+      constraints: const BoxConstraints(maxWidth: 640),
       dragHandleColor: k.border,
       dragHandleSize: Size(40, 4),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),

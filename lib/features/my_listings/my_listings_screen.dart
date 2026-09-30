@@ -13,6 +13,7 @@ import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/ui.dart';
 import '../../app/routes.dart';
+import '../../app/layout.dart';
 
 /// The member's own listings, laid out exactly like the marketplace grid,
 /// plus owner-only status/moderation badges.
@@ -23,7 +24,10 @@ class MyListingsScreen extends StatelessWidget {
     final t = context.t;
     return TabScaffold(
       title: t.tabs.listings,
-      floating: TourTarget(id: 'listings.add', child: Fab(onPressed: () => context.push(Routes.newListing()), semanticLabel: t.home.postListing)),
+      floating: TourTarget(
+        id: 'listings.add',
+        child: Fab(onPressed: () => context.push(Routes.newListing()), semanticLabel: t.home.postListing),
+      ),
       body: InfiniteQueryBuilder<Listing>(
         queryKey: [...Qk.providerListings, 'feed'],
         fetchPage: ProviderApi.list,
@@ -35,17 +39,19 @@ class MyListingsScreen extends StatelessWidget {
             color: context.c.primary,
             onRefresh: q.refetch,
             child: items.isEmpty
-                ? ListView(children: [
-                    SizedBox(
-                      height: 420,
-                      child: EmptyState(
-                        icon: Ionicons.pricetagsOutline,
-                        title: t.myListings.noListingsYet,
-                        message: t.myListings.listSomething,
-                        action: AppButton(t.home.postListing, icon: Ionicons.add, onPressed: () => context.push(Routes.newListing())),
+                ? ListView(
+                    children: [
+                      SizedBox(
+                        height: 420,
+                        child: EmptyState(
+                          icon: Ionicons.pricetagsOutline,
+                          title: t.myListings.noListingsYet,
+                          message: t.myListings.listSomething,
+                          action: AppButton(t.home.postListing, icon: Ionicons.add, onPressed: () => context.push(Routes.newListing())),
+                        ),
                       ),
-                    ),
-                  ])
+                    ],
+                  )
                 // Paged like the marketplace: the next 20 load near the end.
                 : NotificationListener<ScrollNotification>(
                     onNotification: (n) {
@@ -57,17 +63,19 @@ class MyListingsScreen extends StatelessWidget {
                       slivers: [
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, 0),
-                          sliver: SliverGrid(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: AppSpacing.md,
-                              crossAxisSpacing: AppSpacing.md,
-                              mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2, MediaQuery.textScalerOf(context)),
-                            ),
-                            delegate: SliverChildBuilderDelegate(
-                              (context, i) => ListingGridCard(
-                                  listing: items[i], ownerBadges: true, onPressed: () => context.push(Routes.myListing(items[i].id))),
-                              childCount: items.length,
+                          sliver: SliverLayoutBuilder(
+                            // Two columns on a phone; as many ~240px cards as fit on a tablet.
+                            builder: (context, box) => SliverGrid(
+                              gridDelegate: cardGrid(
+                                box.crossAxisExtent,
+                                spacing: AppSpacing.md,
+                                extentFor: (double w) => listingCardExtent(w, MediaQuery.textScalerOf(context)),
+                              ),
+                              delegate: SliverChildBuilderDelegate(
+                                (context, i) =>
+                                    ListingGridCard(listing: items[i], ownerBadges: true, onPressed: () => context.push(Routes.myListing(items[i].id))),
+                                childCount: items.length,
+                              ),
                             ),
                           ),
                         ),

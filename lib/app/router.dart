@@ -1,3 +1,5 @@
+import '../core/theme/tokens.dart';
+import 'layout.dart';
 import 'not_found.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -46,12 +48,7 @@ const _authPaths = {'/login', '/register', '/forgot-password'};
 /// Where the app may be: boot until auth and onboarding are known, onboarding
 /// once, the auth screens only signed out, admin screens only for admins,
 /// and admins' Home is their console (unless `?browse=1`). Null = stay.
-String? gateRedirect({
-  required AuthState auth,
-  required bool? onboarded,
-  required String location,
-  Map<String, String> query = const {},
-}) {
+String? gateRedirect({required AuthState auth, required bool? onboarded, required String location, Map<String, String> query = const {}}) {
   final loc = location;
   if (auth.loading || onboarded == null) return loc == '/boot' ? null : '/boot';
 
@@ -81,8 +78,32 @@ final _rootKey = GlobalKey<NavigatorState>();
 /// A modal route (RN `presentation: "modal"`): slides up full-screen.
 Page<void> _modal(GoRouterState s, Widget child) => MaterialPage(key: s.pageKey, fullscreenDialog: true, child: child);
 
-GoRoute _screen(String path, Widget Function(GoRouterState s) build, {bool modal = false}) =>
-    GoRoute(path: path, parentNavigatorKey: _rootKey, pageBuilder: modal ? (c, s) => _modal(s, build(s)) : null, builder: modal ? null : (c, s) => build(s));
+/// A stack screen. On tablets it's centred at a reading width unless it's a
+/// [wide] one (card grids that use the whole screen).
+GoRoute _screen(String path, Widget Function(GoRouterState s) build, {bool modal = false, bool wide = false}) {
+  Widget page(GoRouterState s) => wide ? build(s) : _Readable(child: build(s));
+  return GoRoute(
+    path: path,
+    parentNavigatorKey: _rootKey,
+    pageBuilder: modal ? (c, s) => _modal(s, page(s)) : null,
+    builder: modal ? null : (c, s) => page(s),
+  );
+}
+
+/// Phone: the screen as is. Tablet: centred at a reading width.
+class _Readable extends StatelessWidget {
+  const _Readable({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.isWide) return child;
+    return ColoredBox(
+      color: context.c.background,
+      child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: kMaxContentWidth + 40), child: child)),
+    );
+  }
+}
 
 /// Builds a screen for a numeric `:id`, or the not-found screen for a
 /// malformed one (a hand-typed or stale link) instead of fetching id 0.
@@ -100,19 +121,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: refresh,
     // The gate from the RN app/_layout.tsx.
-    redirect: (context, state) => gateRedirect(
-      auth: ref.read(authProvider),
-      onboarded: ref.read(onboardingProvider),
-      location: state.matchedLocation,
-      query: state.uri.queryParameters,
-    ),
+    redirect: (context, state) =>
+        gateRedirect(auth: ref.read(authProvider), onboarded: ref.read(onboardingProvider), location: state.matchedLocation, query: state.uri.queryParameters),
     errorBuilder: (c, s) => const NotFoundScreen(),
     routes: [
       GoRoute(path: '/boot', builder: (c, s) => const BootScreen()),
-      GoRoute(path: '/onboarding', builder: (c, s) => const OnboardingScreen()),
-      GoRoute(path: '/login', builder: (c, s) => const LoginScreen()),
-      GoRoute(path: '/register', builder: (c, s) => const RegisterScreen()),
-      GoRoute(path: '/forgot-password', builder: (c, s) => const ForgotPasswordScreen()),
+      GoRoute(path: '/onboarding', builder: (c, s) => const _Readable(child: OnboardingScreen())),
+      GoRoute(path: '/login', builder: (c, s) => const _Readable(child: LoginScreen())),
+      GoRoute(path: '/register', builder: (c, s) => const _Readable(child: RegisterScreen())),
+      GoRoute(path: '/forgot-password', builder: (c, s) => const _Readable(child: ForgotPasswordScreen())),
 
       StatefulShellRoute.indexedStack(
         builder: (c, s, shell) => AppShell(shell: shell),
@@ -162,11 +179,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         modal: true,
       ),
       _screen('/listings/:id', (s) => _withId(s, (id) => ManageListingScreen(id: id))),
-      _screen('/auctions', (s) => const AuctionsScreen()),
+      _screen('/auctions', (s) => const AuctionsScreen(), wide: true),
       _screen('/news', (s) => const NewsScreen()),
       _screen('/news/:slug', (s) => NewsArticleScreen(slug: s.pathParameters['slug']!)),
-      _screen('/auctions/mine', (s) => const MyAuctionsScreen()),
-      _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? '')),
+      _screen('/auctions/mine', (s) => const MyAuctionsScreen(), wide: true),
+      _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? ''), wide: true),
       _screen('/auction/:id', (s) => _withId(s, (id) => AuctionScreen(id: id))),
       _screen('/weather', (s) => const WeatherScreen()),
       _screen('/conversation/:id', (s) => _withId(s, (id) => ConversationScreen(id: id))),

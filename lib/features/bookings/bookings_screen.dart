@@ -47,6 +47,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
     };
     return TabScaffold(
       title: t.tabs.orders,
+      readingWidth: true,
       floating: Fab(onPressed: () => context.push(Routes.book()), semanticLabel: t.home.placeAnOrder),
       body: Column(
         children: [

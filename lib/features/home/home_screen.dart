@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/shell.dart';
 import '../../core/i18n/locale.dart';
+import '../../app/layout.dart';
 import '../../core/theme/tokens.dart';
 import '../weather/weather_banner.dart';
 import 'banners.dart';
@@ -26,16 +27,42 @@ class HomeScreen extends ConsumerWidget {
       whatsapp: true,
       body: MarketBrowser(
         initialSegment: segmentFromParam(type),
-        headerTop: Column(children: [
-          const BannerCarousel(),
-          TourTarget(id: 'home.ai', child: AiBanner(onPressed: () => context.push(Routes.newAiChat))),
-          const SizedBox(height: AppSpacing.md),
-          TourTarget(id: 'home.weather', child: WeatherBanner(onPressed: () => context.push(Routes.weather))),
-          const SizedBox(height: AppSpacing.md),
-          TourTarget(id: 'home.auctions', child: AuctionBanner(onPressed: () => context.push(Routes.auctions))),
-          const SizedBox(height: AppSpacing.md),
-          TourTarget(id: 'home.news', child: NewsBanner(onPressed: () => context.push(Routes.news))),
-        ]),
+        headerTop: Builder(
+          builder: (context) {
+            final ai = TourTarget(
+              id: 'home.ai',
+              child: AiBanner(onPressed: () => context.push(Routes.newAiChat)),
+            );
+            final weather = TourTarget(
+              id: 'home.weather',
+              child: WeatherBanner(onPressed: () => context.push(Routes.weather)),
+            );
+            final auctions = TourTarget(
+              id: 'home.auctions',
+              child: AuctionBanner(onPressed: () => context.push(Routes.auctions)),
+            );
+            final news = TourTarget(
+              id: 'home.news',
+              child: NewsBanner(onPressed: () => context.push(Routes.news)),
+            );
+            const gap = SizedBox(height: AppSpacing.md);
+            // Tablets: the four cards two by two.
+            if (context.isWide) {
+              Widget pair(Widget a, Widget b) => IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: a),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: b),
+                  ],
+                ),
+              );
+              return Column(children: [const BannerCarousel(), pair(ai, weather), gap, pair(auctions, news)]);
+            }
+            return Column(children: [const BannerCarousel(), ai, gap, weather, gap, auctions, gap, news]);
+          },
+        ),
       ),
     );
   }

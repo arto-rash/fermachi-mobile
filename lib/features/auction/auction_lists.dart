@@ -21,6 +21,7 @@ import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import 'auction_widgets.dart';
 import '../../app/routes.dart';
+import '../../app/layout.dart';
 
 /// Header + 2-column lot grid with pull-to-refresh and infinite scroll.
 class AuctionGrid extends StatelessWidget {
@@ -36,24 +37,23 @@ class AuctionGrid extends StatelessWidget {
     if (q.loading && q.items.isEmpty) {
       body = const SliverToBoxAdapter(child: SizedBox(height: 240, child: LoadingView()));
     } else if (q.error != null && q.items.isEmpty) {
-      body = SliverToBoxAdapter(child: SizedBox(height: 300, child: ErrorView(message: q.errorMessage, onRetry: q.refetch)));
+      body = SliverToBoxAdapter(
+        child: SizedBox(
+          height: 300,
+          child: ErrorView(message: q.errorMessage, onRetry: q.refetch),
+        ),
+      );
     } else if (q.items.isEmpty) {
       body = SliverToBoxAdapter(child: empty);
     } else {
-      final cell = (MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2;
-      body = SliverGrid(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          mainAxisSpacing: AppSpacing.md,
-          crossAxisSpacing: AppSpacing.md,
-          mainAxisExtent: auctionCardExtent(cell, MediaQuery.textScalerOf(context)),
-        ),
-        delegate: SliverChildBuilderDelegate(
-          (context, i) {
+      body = SliverLayoutBuilder(
+        // Two columns on a phone; as many ~240px cards as fit on a tablet.
+        builder: (context, box) => SliverGrid(
+          gridDelegate: cardGrid(box.crossAxisExtent, spacing: AppSpacing.md, extentFor: (double w) => auctionCardExtent(w, MediaQuery.textScalerOf(context))),
+          delegate: SliverChildBuilderDelegate((context, i) {
             final a = q.items[i];
             return AuctionCard(auction: a, onPressed: () => context.push(Routes.auction(a.id)));
-          },
-          childCount: q.items.length,
+          }, childCount: q.items.length),
         ),
       );
     }
@@ -83,11 +83,13 @@ class AuctionGrid extends StatelessWidget {
 }
 
 Widget _chipRow(List<Widget> chips) => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(children: [
-        for (final c in chips) ...[c, const SizedBox(width: AppSpacing.sm)],
-      ]),
-    );
+  scrollDirection: Axis.horizontal,
+  child: Row(
+    children: [
+      for (final c in chips) ...[c, const SizedBox(width: AppSpacing.sm)],
+    ],
+  ),
+);
 
 // ---------------------------------------------------------------- Catalogue
 
@@ -141,55 +143,51 @@ class _AuctionsScreenState extends State<AuctionsScreen> {
         refetchInterval: _shelf == 'live' ? const Duration(seconds: 30) : null,
         builder: (context, q) => AuctionGrid(
           q: q,
-          header: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // The dated sales lead: "when is the auction" is the first question.
-            QueryBuilder<ApiPage<AuctionEvent>>(
-              queryKey: Qk.auctionEvents(salesParams),
-              fetch: () => AuctionEventApi.list(salesParams),
-              staleTime: const Duration(minutes: 1),
-              builder: (context, sales) => Column(children: [
-                for (final s in sales.data?.data ?? const <AuctionEvent>[]) ...[
-                  _SaleCard(sale: s),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-              ]),
-            ),
-            AppField(
-              placeholder: t.auction.searchPlaceholder,
-              controller: _search,
-              onChanged: (v) => setState(() => _q = v),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _chipRow([
-              for (final s in _shelves) Pill(shelfLabels[s]!, active: _shelf == s, onPressed: () => setState(() => _shelf = s)),
-            ]),
-            const SizedBox(height: AppSpacing.md),
-            _chipRow([
-              // Lots are goods: the category filter offers the goods tree.
-              QueryBuilder<List<Category>>(
-                queryKey: Qk.categories('goods'),
-                fetch: () => CatalogApi.categories('goods'),
-                staleTime: const Duration(minutes: 10),
-                builder: (context, cq) {
-                  final cats = cq.data ?? const <Category>[];
-                  final picked = flattenCategories(cats).where((e) => e.node.id == _categoryId).firstOrNull?.node;
-                  return Pill(
-                    picked != null ? categoryName(picked.name, picked.slug) : t.newListing.category,
-                    small: true,
-                    active: picked != null,
-                    icon: Ionicons.optionsOutline,
-                    onPressed: cats.isEmpty
-                        ? null
-                        : () async {
-                            final r = await showCategorySheet(context, categories: cats, selectedId: _categoryId);
-                            if (r != null && mounted) setState(() => _categoryId = r.id);
-                          },
-                  );
-                },
+          header: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The dated sales lead: "when is the auction" is the first question.
+              QueryBuilder<ApiPage<AuctionEvent>>(
+                queryKey: Qk.auctionEvents(salesParams),
+                fetch: () => AuctionEventApi.list(salesParams),
+                staleTime: const Duration(minutes: 1),
+                builder: (context, sales) => Column(
+                  children: [
+                    for (final s in sales.data?.data ?? const <AuctionEvent>[]) ...[_SaleCard(sale: s), const SizedBox(height: AppSpacing.md)],
+                  ],
+                ),
               ),
-              for (final s in _sorts) Pill(sortLabels[s]!, small: true, active: _sort == s, onPressed: () => setState(() => _sort = s)),
-            ]),
-          ]),
+              AppField(placeholder: t.auction.searchPlaceholder, controller: _search, onChanged: (v) => setState(() => _q = v)),
+              const SizedBox(height: AppSpacing.md),
+              _chipRow([for (final s in _shelves) Pill(shelfLabels[s]!, active: _shelf == s, onPressed: () => setState(() => _shelf = s))]),
+              const SizedBox(height: AppSpacing.md),
+              _chipRow([
+                // Lots are goods: the category filter offers the goods tree.
+                QueryBuilder<List<Category>>(
+                  queryKey: Qk.categories('goods'),
+                  fetch: () => CatalogApi.categories('goods'),
+                  staleTime: const Duration(minutes: 10),
+                  builder: (context, cq) {
+                    final cats = cq.data ?? const <Category>[];
+                    final picked = flattenCategories(cats).where((e) => e.node.id == _categoryId).firstOrNull?.node;
+                    return Pill(
+                      picked != null ? categoryName(picked.name, picked.slug) : t.newListing.category,
+                      small: true,
+                      active: picked != null,
+                      icon: Ionicons.optionsOutline,
+                      onPressed: cats.isEmpty
+                          ? null
+                          : () async {
+                              final r = await showCategorySheet(context, categories: cats, selectedId: _categoryId);
+                              if (r != null && mounted) setState(() => _categoryId = r.id);
+                            },
+                    );
+                  },
+                ),
+                for (final s in _sorts) Pill(sortLabels[s]!, small: true, active: _sort == s, onPressed: () => setState(() => _sort = s)),
+              ]),
+            ],
+          ),
           empty: SizedBox(
             height: 360,
             child: EmptyState(icon: Icons.gavel_outlined, title: t.auction.nothingFound, message: t.auction.tryDifferent),
@@ -210,39 +208,59 @@ class _SaleCard extends StatelessWidget {
     return Bouncy(
       onPressed: () => context.push(Routes.sale(s.slug)),
       child: AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.gavel, size: 16, color: context.c.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(azUpper(s.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale),
-                  style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: context.c.primary)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.gavel, size: 16, color: context.c.primary),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    azUpper(s.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale),
+                    style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: context.c.primary),
+                  ),
+                ),
+                Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
+              ],
             ),
-            Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
-          ]),
-          const SizedBox(height: 4),
-          Text(s.title,
+            const SizedBox(height: 4),
+            Text(
+              s.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground)),
-          if (s.location != null && s.location!.isNotEmpty) ...[const SizedBox(height: 4), MutedText(s.location!)],
-          const SizedBox(height: 4),
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.status == 'scheduled' ? t.auction.saleStartsIn : t.auction.saleEndsIn,
-                    style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
-                Countdown(
-                  to: s.status == 'scheduled' ? s.startsAt : s.endsAt,
-                  serverNow: s.serverTime,
-                  style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
-                ),
-              ]),
+              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground),
             ),
-            if (s.lotCount != null)
-              Text(t.auction.saleLots(n: s.lotCount!), style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary)),
-          ]),
-        ]),
+            if (s.location != null && s.location!.isNotEmpty) ...[const SizedBox(height: 4), MutedText(s.location!)],
+            const SizedBox(height: 4),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        s.status == 'scheduled' ? t.auction.saleStartsIn : t.auction.saleEndsIn,
+                        style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
+                      ),
+                      Countdown(
+                        to: s.status == 'scheduled' ? s.startsAt : s.endsAt,
+                        serverNow: s.serverTime,
+                        style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
+                      ),
+                    ],
+                  ),
+                ),
+                if (s.lotCount != null)
+                  Text(
+                    t.auction.saleLots(n: s.lotCount!),
+                    style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -270,9 +288,7 @@ class _MyAuctionsScreenState extends State<MyAuctionsScreen> {
         fetchPage: (page) => AuctionApi.mine(_role, page),
         builder: (context, q) => AuctionGrid(
           q: q,
-          header: _chipRow([
-            for (final r in roles.entries) Pill(r.value, active: _role == r.key, onPressed: () => setState(() => _role = r.key)),
-          ]),
+          header: _chipRow([for (final r in roles.entries) Pill(r.value, active: _role == r.key, onPressed: () => setState(() => _role = r.key))]),
           empty: SizedBox(
             height: 320,
             child: EmptyState(
@@ -320,7 +336,10 @@ class SaleScreen extends StatelessWidget {
                       await Future.wait([sale.refetch(), lots.refetch()]);
                     },
                     header: _saleHeader(context, e),
-                    empty: SizedBox(height: 240, child: EmptyState(icon: Icons.gavel_outlined, title: t.auction.nothingFound)),
+                    empty: SizedBox(
+                      height: 240,
+                      child: EmptyState(icon: Icons.gavel_outlined, title: t.auction.nothingFound),
+                    ),
                   ),
                 ),
         );
@@ -332,49 +351,69 @@ class SaleScreen extends StatelessWidget {
     final t = context.t;
     final open = e.status == 'scheduled' || e.status == 'live';
     final counting = e.status == 'scheduled' ? e.startsAt : e.endsAt;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // The countdown is the point of the screen.
-      AppCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.gavel, size: 18, color: context.c.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(open ? (e.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale) : t.auction.saleClosed,
-                  style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: context.c.foreground)),
-            ),
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          if (open) ...[
-            MutedText(e.status == 'scheduled' ? t.auction.saleStartsIn : t.auction.saleEndsIn),
-            Countdown(to: counting, serverNow: e.serverTime, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: context.c.foreground)),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          MutedText(fmtDateTime(counting)),
-          if (e.location != null && e.location!.isNotEmpty) MutedText(e.location!),
-          if (e.lotCount != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(t.auction.saleLots(n: e.lotCount!), style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary)),
-          ],
-        ]),
-      ),
-      if (e.description != null && e.description!.isNotEmpty) ...[
-        const SizedBox(height: AppSpacing.md),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The countdown is the point of the screen.
         AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            BodyText(e.description!, style: TextStyle(color: context.c.muted)),
-            if (e.inspectionNote != null && e.inspectionNote!.isNotEmpty) ...[
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.gavel, size: 18, color: context.c.primary),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      open ? (e.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale) : t.auction.saleClosed,
+                      style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: context.c.foreground),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: AppSpacing.sm),
-              SectionHeader(t.auction.saleInspection),
-              BodyText(e.inspectionNote!, style: TextStyle(color: context.c.muted)),
+              if (open) ...[
+                MutedText(e.status == 'scheduled' ? t.auction.saleStartsIn : t.auction.saleEndsIn),
+                Countdown(
+                  to: counting,
+                  serverNow: e.serverTime,
+                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: context.c.foreground),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              MutedText(fmtDateTime(counting)),
+              if (e.location != null && e.location!.isNotEmpty) MutedText(e.location!),
+              if (e.lotCount != null) ...[
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  t.auction.saleLots(n: e.lotCount!),
+                  style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary),
+                ),
+              ],
             ],
-            const SizedBox(height: AppSpacing.sm),
-            MutedText(t.auction.closesInOrder),
-          ]),
+          ),
         ),
+        if (e.description != null && e.description!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BodyText(e.description!, style: TextStyle(color: context.c.muted)),
+                if (e.inspectionNote != null && e.inspectionNote!.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  SectionHeader(t.auction.saleInspection),
+                  BodyText(e.inspectionNote!, style: TextStyle(color: context.c.muted)),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                MutedText(t.auction.closesInOrder),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.md),
+        SectionHeader(t.auction.saleCatalogue),
       ],
-      const SizedBox(height: AppSpacing.md),
-      SectionHeader(t.auction.saleCatalogue),
-    ]);
+    );
   }
 }
