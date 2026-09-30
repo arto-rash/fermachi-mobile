@@ -25,7 +25,6 @@ final List<DelightEntry> kCoreDelights = [
   DelightEntry('Bee', ({onDone}) => Bee(onDone: onDone), shotsAt: const [600, 1200, 1450, 1700, 2300]),
   DelightEntry('Sun', ({onDone}) => Sun(onDone: onDone), shotsAt: const [200, 1200]),
   DelightEntry('WateringCan', ({onDone}) => WateringCan(onDone: onDone), shotsAt: const [1000, 1800, 2200, 2600]),
-  DelightEntry('Ladybug', ({onDone}) => Ladybug(onDone: onDone), shotsAt: const [1000, 1800, 2200, 2600]),
   DelightEntry('SunflowerGrow', ({onDone}) => SunflowerGrow(onDone: onDone), shotsAt: const [1000, 1800, 2200, 2600]),
 ];
 

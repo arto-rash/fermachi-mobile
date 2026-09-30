@@ -27,7 +27,6 @@ class _AmbientDelightsState extends State<AmbientDelights> {
     ('Bee', 0.3),
     ('Butterfly', 0.26),
     ('Dragonfly', 0.3),
-    ('Ladybug', 0.22),
     ('Drone', 0.36),
   ];
   // First appearance ~12s in (so a fresh session sees one), then one every 1.5–3 minutes.
