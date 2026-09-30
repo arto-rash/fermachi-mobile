@@ -505,8 +505,14 @@ abstract final class NotificationApi {
   static Future<void> markAllRead() => call(() => http.patch('/notifications/read-all', data: {}));
 
   /// platform: ios | android | web.
-  static Future<void> registerDevice(String token, String platform, [String? deviceName]) => call(() =>
-      http.post('/device-tokens', data: {'token': token, 'platform': platform, 'device_name': deviceName}));
+  /// Registers this device for push; returns the row id (to remove it on sign-out).
+  static Future<int?> registerDevice(String token, String platform, [String? deviceName]) => call(() async {
+        final res = await http.post('/device-tokens', data: {'token': token, 'platform': platform, 'device_name': deviceName});
+        final id = (res.data is Map ? res.data['data'] : null)?['id'];
+        return id is num ? id.toInt() : null;
+      });
+
+  static Future<void> removeDevice(int id) => call(() => http.delete('/device-tokens/$id'));
 }
 
 // ---------------------------------------------------------------- Site settings

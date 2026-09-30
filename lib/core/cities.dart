@@ -11,11 +11,9 @@ import 'i18n/i18n_runtime.dart';
 /// How far from a town centre a point may be and still count as in it.
 const double kNearestMaxKm = 60;
 
-/// The list changes only with a backend deploy: fetched once, kept alive.
-final citiesProvider = FutureProvider<List<City>>((ref) {
-  ref.keepAlive();
-  return CitiesApi.list();
-});
+/// The list changes only with a backend deploy: fetched once (a plain
+/// FutureProvider already stays alive).
+final citiesProvider = FutureProvider<List<City>>((ref) => CitiesApi.list());
 
 String cityName(City c, AppLocale l) => switch (l) {
       AppLocale.az => c.name.az,

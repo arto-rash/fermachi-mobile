@@ -4,6 +4,7 @@ import '../data/api.dart';
 import '../data/models.g.dart';
 import 'api/api_client.dart';
 import 'api/api_error.dart';
+import 'push.dart';
 import 'storage.dart';
 
 /// Signed-in state: [loading] while the stored token is being validated at
@@ -94,6 +95,7 @@ class AuthController extends Notifier<AuthState> {
     _signingOut = true;
     try {
       if (state.token != null) {
+        await Push.instance.unregister();
         try {
           await AuthApi.logout();
         } catch (_) {}

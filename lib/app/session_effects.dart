@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/weather/farm_weather.dart' show weatherAtProvider;
 import '../core/deep_links.dart';
 import '../core/auth.dart';
 import '../core/i18n/locale.dart';
@@ -32,14 +33,15 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
     super.initState();
     Visits.instance.start();
     // Tapping a push deep-links to the right screen.
+    // Held until signed in, like links: a cold-start tap arrives mid-boot.
     Push.instance.init(onTap: (data) {
-      if (data['type'] == 'open_request') {
-        widget.router.push('/requests');
-      } else if (data['booking_id'] != null) {
-        widget.router.push('/booking/${data['booking_id']}');
-      } else if (data['auction_id'] != null) {
-        widget.router.push('/auction/${data['auction_id']}');
-      }
+      final path = switch (data) {
+        {'type': 'open_request'} => '/requests',
+        {'booking_id': final id?} => '/booking/$id',
+        {'auction_id': final id?} => '/auction/$id',
+        _ => null,
+      };
+      if (path != null) DeepLinks.instance.openPath(path);
     });
     // fermachi.com links open the matching screen (held until signed in).
     DeepLinks.instance.start((path) => widget.router.push(path));
@@ -54,6 +56,11 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
     final user = auth.user;
     final token = auth.token;
     DeepLinks.instance.setReady(user != null && token != null);
+    // A different account (or none): nothing cached for the last one may show.
+    if (user?.id != _userId) {
+      queryClient.clear();
+      ref.invalidate(weatherAtProvider);
+    }
     if (user == null || token == null) {
       for (final u in _unlisten) {
         u();

@@ -86,6 +86,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       final inAuth = _authPaths.contains(loc);
       if (!auth.signedIn && !inAuth) return '/login';
       if (auth.signedIn && inAuth) return '/';
+      // Role gates live here, not in screens: nothing renders and then bounces.
+      final isAdmin = auth.hasRole('admin');
+      if (loc.startsWith('/admin') && !isAdmin) return '/';
+      // Admins land on their console; ?browse=1 lets them shop.
+      if (isAdmin && loc == '/' && state.uri.queryParameters['browse'] != '1') return '/admin';
       return null;
     },
     routes: [
@@ -101,7 +106,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
                 path: '/',
-                builder: (c, s) => HomeScreen(type: s.uri.queryParameters['type'], browse: s.uri.queryParameters['browse'] == '1'),
+                builder: (c, s) => HomeScreen(type: s.uri.queryParameters['type']),
                 routes: [
               // Home is the marketplace. Old "/discover?type=…" links (banners,
               // AI answers) land on Home with that shelf picked.

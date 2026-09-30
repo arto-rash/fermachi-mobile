@@ -44,13 +44,7 @@ class _AdminScaffold extends ConsumerWidget {
   final bool dark;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(authProvider);
-    if (!auth.loading && !auth.hasRole('admin')) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) context.go('/');
-      });
-      return const Scaffold(body: LoadingView());
-    }
+    // Non-admins never get here: the router's redirect gates /admin.
     return Scaffold(
       backgroundColor: dark ? _A.bg : _A.content,
       appBar: AppBar(

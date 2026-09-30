@@ -4,6 +4,7 @@
 // files (GoogleService-Info.plist / google-services.json) it is a no-op and
 // the app still gets live updates over the WebSocket + polling.
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -23,6 +24,11 @@ class Push {
   bool _ready = false;
   final _local = FlutterLocalNotificationsPlugin();
   PushTap? _onTap;
+  StreamSubscription<String>? _refreshSub;
+  int? _deviceId;
+
+  static String get _platform => Platform.isIOS ? 'ios' : 'android';
+  static String get _deviceName => '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
 
   /// Initialise Firebase + the foreground banner channel. Safe to call once
   /// at start; failures (no config) leave push disabled.
@@ -78,10 +84,28 @@ class Push {
       if (perm.authorizationStatus == AuthorizationStatus.denied) return;
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null) return;
-      await NotificationApi.registerDevice(token, Platform.isIOS ? 'ios' : 'android', Platform.localHostname);
-      FirebaseMessaging.instance.onTokenRefresh.listen(
-        (t) => NotificationApi.registerDevice(t, Platform.isIOS ? 'ios' : 'android', Platform.localHostname).catchError((_) {}),
-      );
+      _deviceId = await NotificationApi.registerDevice(token, _platform, _deviceName);
+      // One listener for the app's life, not one per sign-in.
+      _refreshSub ??= FirebaseMessaging.instance.onTokenRefresh.listen((t) async {
+        try {
+          _deviceId = await NotificationApi.registerDevice(t, _platform, _deviceName);
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
+  /// Signing out: stop this device getting the account's pushes. Call while
+  /// the session is still valid. The server also moves a token to whoever
+  /// registers it next, which covers expired sessions.
+  Future<void> unregister() async {
+    if (!_ready) return;
+    final id = _deviceId;
+    _deviceId = null;
+    try {
+      if (id != null) await NotificationApi.removeDevice(id);
+    } catch (_) {}
+    try {
+      await FirebaseMessaging.instance.deleteToken();
     } catch (_) {}
   }
 }

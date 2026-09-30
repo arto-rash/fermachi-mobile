@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
@@ -7,6 +8,7 @@ import 'app/session_effects.dart';
 import 'app/welcome_intro.dart';
 import 'core/tour.dart';
 import 'core/auth.dart';
+import 'core/i18n/i18n_runtime.dart' show AppLocale;
 import 'core/i18n/locale.dart';
 import 'core/onboarding.dart';
 import 'core/theme/tokens.dart';
@@ -41,6 +43,10 @@ class FermachiApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: router,
+      // Flutter's own strings (Copy/Paste, tooltips, pickers) in the app language.
+      locale: Locale(locale.name),
+      supportedLocales: [for (final l in AppLocale.values) Locale(l.name)],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => L10nScope(
         strings: strings,
         locale: locale,

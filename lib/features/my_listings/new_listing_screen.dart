@@ -315,6 +315,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
           _isEditing ? t.newListing.updatedBody : t.newListing.submittedBody);
       if (mounted) context.pop();
     } on ApiError catch (e) {
+      if (!mounted) return;
       setState(() => _errors = e.errors != null ? {for (final en in e.errors!.entries) en.key: en.value.first} : {'title': e.message});
     } finally {
       if (mounted) setState(() => _saving = false);

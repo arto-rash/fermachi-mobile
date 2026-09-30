@@ -75,7 +75,11 @@ class DeepLinks {
 
   void _handle(Uri uri) {
     final path = appPathForWebUri(uri);
-    if (path == null) return;
+    if (path != null) openPath(path);
+  }
+
+  /// Opens an app path now, or once a signed-in session is ready.
+  void openPath(String path) {
     if (_ready) {
       _open?.call(path);
     } else {
