@@ -346,6 +346,8 @@ class _Translations$map$en extends Translations$map$az {
 	@override String get boundary => 'Boundary';
 	@override String get locationSelected => 'Location selected';
 	@override String get noBoundary => 'No boundary drawn';
+	@override String get zoomIn => 'Zoom in';
+	@override String get zoomOut => 'Zoom out';
 }
 
 // Path: auth
@@ -1664,6 +1666,8 @@ extension on TranslationsEn {
 			'map.boundary' => 'Boundary',
 			'map.locationSelected' => 'Location selected',
 			'map.noBoundary' => 'No boundary drawn',
+			'map.zoomIn' => 'Zoom in',
+			'map.zoomOut' => 'Zoom out',
 			'auth.intro' => 'Find equipment, services & supplies across Azerbaijan – or list your own.',
 			'auth.signIn' => 'Sign in',
 			'auth.password' => 'Password',
@@ -1986,10 +1990,10 @@ extension on TranslationsEn {
 			'booking.inEscrow' => 'In escrow',
 			'booking.released' => 'Released',
 			'booking.markDone' => 'Mark done',
-			'booking.confirmDone' => 'Confirm done',
-			'booking.confirmDoneCta' => 'Confirm & release',
 			_ => null,
 		} ?? switch (path) {
+			'booking.confirmDone' => 'Confirm done',
+			'booking.confirmDoneCta' => 'Confirm & release',
 			'booking.confirmDoneBody' => 'Confirm the job is done. The money held in escrow is released to the provider.',
 			'booking.confirmDonePrompt' => 'Job done? Confirm to release the payment.',
 			'booking.awaitingCustomerConfirm' => 'Waiting for the customer to confirm. The payment is released to you once they do.',
@@ -2500,10 +2504,10 @@ extension on TranslationsEn {
 			'priceUnitOption.per_hour' => 'Per hour',
 			'priceUnitOption.per_day' => 'Per day',
 			'priceUnitOption.per_hectare' => 'Per hectare',
-			'priceUnitOption.per_trip' => 'Per trip',
-			'priceUnitOption.per_item' => 'Per item',
 			_ => null,
 		} ?? switch (path) {
+			'priceUnitOption.per_trip' => 'Per trip',
+			'priceUnitOption.per_item' => 'Per item',
 			'priceUnitOption.per_kg' => 'Per kg',
 			'card.order' => 'Order',
 			'news.title' => 'Farming news',

@@ -203,7 +203,9 @@
     "pickLocationHint": "Sorğunuzun yerini seçmək üçün xəritəyə toxunun.",
     "boundary": "Sərhəd",
     "locationSelected": "Məkan seçildi",
-    "noBoundary": "Sərhəd çəkilməyib"
+    "noBoundary": "Sərhəd çəkilməyib",
+    "zoomIn": "Yaxınlaşdır",
+    "zoomOut": "Uzaqlaşdır"
   },
   "auth": {
     "intro": "Azərbaycan boyu texnika, xidmət və ləvazimat tapın – və ya öz elanınızı yerləşdirin.",

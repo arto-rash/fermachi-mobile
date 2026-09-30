@@ -724,6 +724,12 @@ class Translations$map$az {
 
 	/// az: 'Sərhəd çəkilməyib'
 	String get noBoundary => 'Sərhəd çəkilməyib';
+
+	/// az: 'Yaxınlaşdır'
+	String get zoomIn => 'Yaxınlaşdır';
+
+	/// az: 'Uzaqlaşdır'
+	String get zoomOut => 'Uzaqlaşdır';
 }
 
 // Path: auth
@@ -3730,6 +3736,8 @@ extension on Translations {
 			'map.boundary' => 'Sərhəd',
 			'map.locationSelected' => 'Məkan seçildi',
 			'map.noBoundary' => 'Sərhəd çəkilməyib',
+			'map.zoomIn' => 'Yaxınlaşdır',
+			'map.zoomOut' => 'Uzaqlaşdır',
 			'auth.intro' => 'Azərbaycan boyu texnika, xidmət və ləvazimat tapın – və ya öz elanınızı yerləşdirin.',
 			'auth.signIn' => 'Daxil ol',
 			'auth.password' => 'Şifrə',
@@ -4052,10 +4060,10 @@ extension on Translations {
 			'booking.inEscrow' => 'Saxlanılır',
 			'booking.released' => 'Ödənilib',
 			'booking.markDone' => 'Tamamlandı kimi işarələ',
-			'booking.confirmDone' => 'İşi təsdiqlə',
-			'booking.confirmDoneCta' => 'Təsdiqlə və ödə',
 			_ => null,
 		} ?? switch (path) {
+			'booking.confirmDone' => 'İşi təsdiqlə',
+			'booking.confirmDoneCta' => 'Təsdiqlə və ödə',
 			'booking.confirmDoneBody' => 'İş tamamlandısa təsdiqləyin. Saxlanılan ödəniş təchizatçıya köçürüləcək.',
 			'booking.confirmDonePrompt' => 'İş bitdi? Təsdiqləyin və ödənişi buraxın.',
 			'booking.awaitingCustomerConfirm' => 'Müştərinin təsdiqi gözlənilir. Təsdiqdən sonra ödəniş sizə köçürüləcək.',
@@ -4566,10 +4574,10 @@ extension on Translations {
 			'priceUnitOption.per_hour' => 'Saatlıq',
 			'priceUnitOption.per_day' => 'Günlük',
 			'priceUnitOption.per_hectare' => 'Hektara görə',
-			'priceUnitOption.per_trip' => 'Reysə görə',
-			'priceUnitOption.per_item' => 'Ədədə görə',
 			_ => null,
 		} ?? switch (path) {
+			'priceUnitOption.per_trip' => 'Reysə görə',
+			'priceUnitOption.per_item' => 'Ədədə görə',
 			'priceUnitOption.per_kg' => 'Kiloqrama görə',
 			'card.order' => 'Sifariş',
 			'news.title' => 'Aqrar xəbərlər',

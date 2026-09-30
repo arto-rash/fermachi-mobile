@@ -346,6 +346,8 @@ class _Translations$map$ru extends Translations$map$az {
 	@override String get boundary => 'Граница';
 	@override String get locationSelected => 'Место выбрано';
 	@override String get noBoundary => 'Граница не обведена';
+	@override String get zoomIn => 'Приблизить';
+	@override String get zoomOut => 'Отдалить';
 }
 
 // Path: auth
@@ -1674,6 +1676,8 @@ extension on TranslationsRu {
 			'map.boundary' => 'Граница',
 			'map.locationSelected' => 'Место выбрано',
 			'map.noBoundary' => 'Граница не обведена',
+			'map.zoomIn' => 'Приблизить',
+			'map.zoomOut' => 'Отдалить',
 			'auth.intro' => 'Найдите технику, услуги и товары по всему Азербайджану – или разместите своё объявление.',
 			'auth.signIn' => 'Войти',
 			'auth.password' => 'Пароль',
@@ -1996,10 +2000,10 @@ extension on TranslationsRu {
 			'booking.inEscrow' => 'На удержании',
 			'booking.released' => 'Выплачено',
 			'booking.markDone' => 'Отметить выполненным',
-			'booking.confirmDone' => 'Подтвердить',
-			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
 			_ => null,
 		} ?? switch (path) {
+			'booking.confirmDone' => 'Подтвердить',
+			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
 			'booking.confirmDoneBody' => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.',
 			'booking.confirmDonePrompt' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
 			'booking.awaitingCustomerConfirm' => 'Ожидается подтверждение клиента. После него оплата поступит вам.',
@@ -2510,10 +2514,10 @@ extension on TranslationsRu {
 			'priceUnitOption.per_hour' => 'За час',
 			'priceUnitOption.per_day' => 'За день',
 			'priceUnitOption.per_hectare' => 'За гектар',
-			'priceUnitOption.per_trip' => 'За рейс',
-			'priceUnitOption.per_item' => 'За штуку',
 			_ => null,
 		} ?? switch (path) {
+			'priceUnitOption.per_trip' => 'За рейс',
+			'priceUnitOption.per_item' => 'За штуку',
 			'priceUnitOption.per_kg' => 'За кг',
 			'card.order' => 'Заказ',
 			'news.title' => 'Аграрные новости',

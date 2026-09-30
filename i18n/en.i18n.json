@@ -203,7 +203,9 @@
     "pickLocationHint": "Tap the map to set the location of your request.",
     "boundary": "Boundary",
     "locationSelected": "Location selected",
-    "noBoundary": "No boundary drawn"
+    "noBoundary": "No boundary drawn",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "auth": {
     "intro": "Find equipment, services & supplies across Azerbaijan – or list your own.",

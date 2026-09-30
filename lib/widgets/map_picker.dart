@@ -1,15 +1,17 @@
-// The MapLibre map: the RN app's own HTML page (assets/map/map.html, built
-// from components/mapShared.ts) inside a WebView. The page posts to
-// `window.ReactNativeWebView.postMessage`, which is exactly the API a
-// webview_flutter JavaScript channel of that name provides.
+// The map: a native flutter_map view (no WebView, no CDN script). Point mode
+// drops a pin; polygon mode traces a field boundary with undo / clear /
+// finish and shows its area. MapTiler hybrid tiles when a key is configured,
+// OpenStreetMap otherwise. Place search via MapTiler or Nominatim.
 
-import 'dart:convert';
+import 'dart:async';
+import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:webview_flutter/webview_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:ionicons/ionicons.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../core/env.dart';
 import '../core/i18n/locale.dart';
@@ -31,9 +33,31 @@ class PolygonResult {
 
 enum MapMode { point, polygon }
 
-String? _template;
+/// Spherical polygon area (the same formula the web map used), in hectares.
+double polygonAreaHa(List<LatLng> ring) {
+  if (ring.length < 3) return 0;
+  const r = 6378137.0;
+  var sum = 0.0;
+  for (var i = 0; i < ring.length; i++) {
+    final p1 = ring[i], p2 = ring[(i + 1) % ring.length];
+    final lng1 = p1.longitude * math.pi / 180, lat1 = p1.latitude * math.pi / 180;
+    final lng2 = p2.longitude * math.pi / 180, lat2 = p2.latitude * math.pi / 180;
+    sum += (lng2 - lng1) * (2 + math.sin(lat1) + math.sin(lat2));
+  }
+  return (sum * r * r / 2).abs() / 10000;
+}
 
-Future<String> _loadTemplate() async => _template ??= await rootBundle.loadString('assets/map/map.html');
+/// The vertices of a GeoJSON Polygon's outer ring, without the closing repeat.
+List<LatLng> ringOf(Map<String, dynamic>? geo) {
+  final coords = geo?['coordinates'];
+  if (geo?['type'] != 'Polygon' || coords is! List || coords.isEmpty || coords.first is! List) return [];
+  final ring = [
+    for (final p in coords.first as List)
+      if (p is List && p.length >= 2) LatLng((p[1] as num).toDouble(), (p[0] as num).toDouble()),
+  ];
+  if (ring.length > 1 && ring.first == ring.last) ring.removeLast();
+  return ring;
+}
 
 class MapPicker extends StatefulWidget {
   const MapPicker({
@@ -71,115 +95,421 @@ class MapPicker extends StatefulWidget {
 }
 
 class _MapPickerState extends State<MapPicker> {
-  late final WebViewController _web;
-  String? _builtFor;
+  final _map = MapController();
+  late LatLng? _point = widget.initialPoint == null ? null : LatLng(widget.initialPoint!.lat, widget.initialPoint!.lng);
+  late List<LatLng> _pts = ringOf(widget.initialBoundary);
 
-  @override
-  void initState() {
-    super.initState();
-    _web = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(AppColors.borderSoft)
-      ..addJavaScriptChannel('ReactNativeWebView', onMessageReceived: (m) => _onMessage(m.message));
+  bool get _editable => !widget.readOnly;
+
+  void _tap(LatLng at) {
+    if (!_editable) return;
+    if (widget.mode == MapMode.point) {
+      setState(() => _point = at);
+      widget.onPoint?.call(PointResult(at.latitude, at.longitude));
+    } else {
+      setState(() => _pts = [..._pts, at]);
+    }
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _maybeLoad();
-  }
-
-  @override
-  void didUpdateWidget(covariant MapPicker old) {
-    super.didUpdateWidget(old);
-    _maybeLoad();
-  }
-
-  /// Rebuild only on structural changes. Point mode deliberately ignores
-  /// initialPoint changes: the page owns its marker and camera, and a rebuild
-  /// re-centred on the stale centre and lost a searched pin (RN issue #19).
-  String _structureKey(BuildContext context) => jsonEncode([
-        widget.mode.name,
-        widget.centerLat,
-        widget.centerLng,
-        widget.zoom,
-        widget.readOnly,
-        context.locale.name,
-        if (widget.mode == MapMode.polygon) widget.initialBoundary,
-      ]);
-
-  Future<void> _maybeLoad() async {
-    final key = _structureKey(context);
-    if (key == _builtFor) return;
-    _builtFor = key;
-    final t = context.t;
-    final cfg = {
-      'mode': widget.mode.name,
-      'center': [widget.centerLng, widget.centerLat],
-      'zoom': widget.zoom ?? (widget.mode == MapMode.polygon ? 15 : 13),
-      'readOnly': widget.readOnly,
-      'maptilerKey': Env.mapTilerKey.isEmpty ? null : Env.mapTilerKey,
-      'initial': widget.mode == MapMode.polygon
-          ? widget.initialBoundary
-          : (widget.initialPoint == null ? null : {'lat': widget.initialPoint!.lat, 'lng': widget.initialPoint!.lng}),
-      'labels': {
-        'finish': t.map.finish,
-        'clear': t.map.clear,
-        'undo': t.map.undo,
-        'tapToDraw': t.map.tapToDraw,
-        'tapToDrop': t.map.tapToDrop,
-        'area': t.common.ha,
-        'search': t.map.search,
-      },
-      'lang': context.locale.name,
-      'primary': '#1f6b3a',
-    };
-    final html = (await _loadTemplate()).replaceFirst('__CFG__', jsonEncode(cfg));
-    await _web.loadHtmlString(html, baseUrl: 'https://fermachi.local/');
-  }
-
-  void _onMessage(String data) {
-    Object? msg;
-    try {
-      msg = jsonDecode(data);
-    } catch (_) {
+  void _emitPolygon() {
+    if (_pts.length < 3) {
+      widget.onPolygon?.call(null);
       return;
     }
-    if (msg is! Map) return;
-    switch (msg['type']) {
-      case 'cleared':
-        widget.mode == MapMode.point ? widget.onPoint?.call(null) : widget.onPolygon?.call(null);
-      case 'point':
-        final lat = msg['lat'], lng = msg['lng'];
-        if (widget.mode == MapMode.point && lat is num && lng is num) widget.onPoint?.call(PointResult(lat.toDouble(), lng.toDouble()));
-      case 'polygon':
-        final c = msg['centroid'];
-        if (widget.mode == MapMode.polygon && msg['boundary'] is Map && c is List && c.length == 2) {
-          widget.onPolygon?.call(PolygonResult(
-            boundary: Map<String, dynamic>.from(msg['boundary'] as Map),
-            centroidLng: (c[0] as num).toDouble(),
-            centroidLat: (c[1] as num).toDouble(),
-            areaHectares: (msg['areaHectares'] as num?)?.toDouble() ?? 0,
-          ));
-        }
-      // 'grab' / 'release' told the RN host to pause its ScrollView; here the
-      // eager gesture recognizer below gives the map every touch that starts
-      // on it, so they are not needed.
+    final ring = [for (final p in _pts) [p.longitude, p.latitude], [_pts.first.longitude, _pts.first.latitude]];
+    final lat = _pts.map((p) => p.latitude).reduce((a, b) => a + b) / _pts.length;
+    final lng = _pts.map((p) => p.longitude).reduce((a, b) => a + b) / _pts.length;
+    widget.onPolygon?.call(PolygonResult(
+      boundary: {'type': 'Polygon', 'coordinates': [ring]},
+      centroidLng: lng,
+      centroidLat: lat,
+      areaHectares: polygonAreaHa(_pts),
+    ));
+  }
+
+  void _zoomBy(double d) {
+    final c = _map.camera;
+    _map.move(c.center, (c.zoom + d).clamp(3, 19));
+  }
+
+  void _flyTo(LatLng at) {
+    _map.move(at, 14);
+    if (widget.mode == MapMode.point) _tap(at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final cs = context.cs;
+    final key = Env.mapTilerKey;
+    final fit = widget.mode == MapMode.polygon && _pts.length >= 2
+        ? CameraFit.coordinates(coordinates: _pts, padding: const EdgeInsets.all(40), maxZoom: 17)
+        : null;
+    final ha = polygonAreaHa(_pts);
+
+    return Container(
+      height: widget.height,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.borderSoft,
+        borderRadius: BorderRadius.circular(widget.borderRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Stack(children: [
+        _MapGestures(
+          controller: _map,
+          onTap: _tap,
+          child: FlutterMap(
+            mapController: _map,
+            options: MapOptions(
+              initialCenter: _point ?? LatLng(widget.centerLat, widget.centerLng),
+              initialZoom: widget.zoom ?? (widget.mode == MapMode.polygon ? 15 : 13),
+              initialCameraFit: fit,
+              minZoom: 3,
+              maxZoom: 19,
+              // Gestures are handled by _MapGestures (see why there).
+              interactionOptions: const InteractionOptions(flags: InteractiveFlag.none),
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: key.isNotEmpty
+                    ? 'https://api.maptiler.com/maps/hybrid/256/{z}/{x}/{y}.jpg?key=$key'
+                    : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.fermachi.mobile',
+              ),
+              if (widget.mode == MapMode.polygon && _pts.length >= 3)
+                PolygonLayer(polygons: [
+                  Polygon(points: _pts, color: cs.primary.withValues(alpha: 0.25), borderColor: cs.primary, borderStrokeWidth: 3),
+                ]),
+              if (widget.mode == MapMode.polygon && _pts.length == 2)
+                PolylineLayer(polylines: [Polyline(points: _pts, color: cs.primary, strokeWidth: 3)]),
+              if (widget.mode == MapMode.polygon && _editable)
+                CircleLayer(circles: [
+                  for (final p in _pts)
+                    CircleMarker(point: p, radius: 6, color: Colors.white, borderColor: cs.primary, borderStrokeWidth: 3),
+                ]),
+              if (widget.mode == MapMode.point && _point != null)
+                MarkerLayer(markers: [
+                  Marker(
+                    point: _point!,
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.topCenter,
+                    child: Icon(Ionicons.location, size: 40, color: cs.primary),
+                  ),
+                ]),
+              // Tile credit, as the providers require.
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: Container(
+                  margin: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                  color: Colors.white.withValues(alpha: 0.75),
+                  child: Text(key.isNotEmpty ? '© MapTiler © OpenStreetMap' : '© OpenStreetMap',
+                      style: const TextStyle(fontSize: 10, color: AppColors.foreground)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_editable)
+          Positioned(top: 12, left: 12, right: 60, child: _PlaceSearch(onPick: _flyTo)),
+        // Zoom buttons (pinch works too).
+        Positioned(
+          top: 12,
+          right: 12,
+          child: Column(children: [
+            _MapButton(icon: Ionicons.add, label: t.map.zoomIn, onPressed: () => _zoomBy(1)),
+            const SizedBox(height: 6),
+            _MapButton(icon: Ionicons.remove, label: t.map.zoomOut, onPressed: () => _zoomBy(-1)),
+          ]),
+        ),
+        if (_editable)
+          Positioned(
+            top: 64,
+            left: 12,
+            right: 60,
+            child: IgnorePointer(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(color: const Color(0xC70F1A14), borderRadius: BorderRadius.circular(10)),
+                child: Text(
+                  widget.mode == MapMode.point ? t.map.tapToDrop : t.map.tapToDraw,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: AppFont.sm),
+                ),
+              ),
+            ),
+          ),
+        if (widget.mode == MapMode.polygon && _pts.length >= 3)
+          Positioned(
+            right: 12,
+            bottom: _editable ? 64 : 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(AppRadius.pill)),
+              child: Text('${ha.toStringAsFixed(2)} ${t.common.ha}',
+                  style: const TextStyle(color: Colors.white, fontSize: AppFont.sm, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        if (widget.mode == MapMode.polygon && _editable)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 12,
+            child: Row(children: [
+              Expanded(
+                child: _BarButton(t.map.undo, onPressed: () {
+                  if (_pts.isEmpty) return;
+                  setState(() => _pts = [..._pts]..removeLast());
+                  _emitPolygon();
+                }),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _BarButton(t.map.clear, onPressed: () {
+                  setState(() => _pts = []);
+                  widget.onPolygon?.call(null);
+                }),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: _BarButton(t.map.finish, primary: true, onPressed: _emitPolygon)),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+/// One recognizer for the whole map: it claims a touch as soon as it starts
+/// on the map, so a scrolling page around it never steals the drag (the map
+/// sits inside scrollable forms). It pans, pinch-zooms around the fingers and
+/// reports taps.
+class _MapGestures extends StatefulWidget {
+  const _MapGestures({required this.controller, required this.onTap, required this.child});
+  final MapController controller;
+  final ValueChanged<LatLng> onTap;
+  final Widget child;
+
+  @override
+  State<_MapGestures> createState() => _MapGesturesState();
+}
+
+class _MapGesturesState extends State<_MapGestures> {
+  LatLng? _anchor;
+  double _startZoom = 0;
+  Offset _startFocal = Offset.zero;
+  Duration? _startAt;
+  bool _moved = false;
+  int _pointers = 0;
+
+  MapCamera get _cam => widget.controller.camera;
+
+  void _start(ScaleStartDetails d) {
+    _anchor = _cam.screenOffsetToLatLng(d.localFocalPoint);
+    _startZoom = _cam.zoom;
+    _startFocal = d.localFocalPoint;
+    _startAt = d.sourceTimeStamp;
+    _moved = false;
+    _pointers = d.pointerCount;
+  }
+
+  void _update(ScaleUpdateDetails d) {
+    _pointers = math.max(_pointers, d.pointerCount);
+    if (!_moved && (d.localFocalPoint - _startFocal).distance < 6 && (d.scale - 1).abs() < 0.02) return;
+    _moved = true;
+    final anchor = _anchor;
+    if (anchor == null) return;
+    final zoom = (_startZoom + math.log(d.scale) / math.ln2).clamp(3.0, 19.0);
+    widget.controller.move(_cam.center, zoom);
+    // Keep the point under the fingers under the fingers.
+    final drift = _cam.latLngToScreenOffset(anchor) - d.localFocalPoint;
+    final centre = _cam.screenOffsetToLatLng(_cam.size.center(Offset.zero) + drift);
+    widget.controller.move(centre, zoom);
+  }
+
+  void _end(ScaleEndDetails d) {
+    if (!_moved && _pointers == 1) {
+      final quick = _startAt == null || d.velocity.pixelsPerSecond.distance < 50;
+      if (quick) widget.onTap(_cam.screenOffsetToLatLng(_startFocal));
+    }
+    _anchor = null;
+  }
+
+  @override
+  Widget build(BuildContext context) => RawGestureDetector(
+        gestures: {
+          _EagerScaleGestureRecognizer: GestureRecognizerFactoryWithHandlers<_EagerScaleGestureRecognizer>(
+            _EagerScaleGestureRecognizer.new,
+            (r) => r
+              ..onStart = _start
+              ..onUpdate = _update
+              ..onEnd = _end,
+          ),
+        },
+        child: widget.child,
+      );
+}
+
+/// A scale recognizer that wins its gesture arena at once.
+class _EagerScaleGestureRecognizer extends ScaleGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
+  }
+}
+
+class _MapButton extends StatelessWidget {
+  const _MapButton({required this.icon, required this.label, required this.onPressed});
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: AppColors.border)),
+        elevation: 2,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onPressed,
+          child: Tooltip(
+            message: label,
+            child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 20, color: AppColors.foreground)),
+          ),
+        ),
+      );
+}
+
+class _BarButton extends StatelessWidget {
+  const _BarButton(this.label, {required this.onPressed, this.primary = false});
+  final String label;
+  final VoidCallback onPressed;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) => primary
+      ? FilledButton(onPressed: onPressed, child: Text(label, maxLines: 1))
+      : OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+          child: Text(label, maxLines: 1),
+        );
+}
+
+/// Type a place, pick a result: the map flies there. MapTiler geocoding when
+/// a key is set, else OpenStreetMap's Nominatim (debounced, identified, a few
+/// results, as its usage policy asks).
+class _PlaceSearch extends StatefulWidget {
+  const _PlaceSearch({required this.onPick});
+  final ValueChanged<LatLng> onPick;
+
+  @override
+  State<_PlaceSearch> createState() => _PlaceSearchState();
+}
+
+class _PlaceSearchState extends State<_PlaceSearch> {
+  static final _http = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 8),
+    receiveTimeout: const Duration(seconds: 10),
+    headers: {'User-Agent': 'Fermachi/1.0 (com.fermachi.mobile)', 'Accept': 'application/json'},
+  ));
+  final _q = TextEditingController();
+  Timer? _debounce;
+  List<({String name, LatLng at})> _results = const [];
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _q.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String v) {
+    _debounce?.cancel();
+    final query = v.trim();
+    if (query.length < 3) {
+      setState(() => _results = const []);
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 600), () => _run(query));
+  }
+
+  Future<void> _run(String query) async {
+    final lang = context.locale.name;
+    try {
+      final key = Env.mapTilerKey;
+      final List<({String name, LatLng at})> found;
+      if (key.isNotEmpty) {
+        final r = await _http.get<Map<String, dynamic>>(
+          'https://api.maptiler.com/geocoding/${Uri.encodeComponent(query)}.json',
+          queryParameters: {'key': key, 'language': lang, 'limit': 6},
+        );
+        found = [
+          for (final f in (r.data?['features'] as List? ?? const []))
+            if (f is Map && f['center'] is List)
+              (
+                name: '${f['place_name'] ?? f['text'] ?? ''}',
+                at: LatLng(((f['center'] as List)[1] as num).toDouble(), ((f['center'] as List)[0] as num).toDouble()),
+              ),
+        ];
+      } else {
+        final r = await _http.get<List<dynamic>>(
+          'https://nominatim.openstreetmap.org/search',
+          queryParameters: {'format': 'jsonv2', 'limit': 6, 'accept-language': lang, 'q': query},
+        );
+        found = [
+          for (final f in r.data ?? const [])
+            if (f is Map && double.tryParse('${f['lat']}') != null && double.tryParse('${f['lon']}') != null)
+              (name: '${f['display_name']}', at: LatLng(double.parse('${f['lat']}'), double.parse('${f['lon']}'))),
+        ];
+      }
+      if (mounted && _q.text.trim() == query) setState(() => _results = found);
+    } catch (_) {
+      if (mounted) setState(() => _results = const []);
     }
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-        height: widget.height,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppColors.borderSoft,
-          borderRadius: BorderRadius.circular(widget.borderRadius),
-          border: Border.all(color: AppColors.border),
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Material(
+          elevation: 2,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: TextField(
+            controller: _q,
+            onChanged: _onChanged,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(hintText: context.t.map.search, prefixIcon: const Icon(Ionicons.searchOutline, size: 18)),
+          ),
         ),
-        child: WebViewWidget(
-          controller: _web,
-          gestureRecognizers: {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
-        ),
-      );
+        if (_results.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            constraints: const BoxConstraints(maxHeight: 188),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: AppColors.border),
+              boxShadow: AppShadow.raised,
+            ),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              children: [
+                for (final r in _results)
+                  ListTile(
+                    dense: true,
+                    title: Text(r.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.sm)),
+                    onTap: () {
+                      FocusScope.of(context).unfocus();
+                      _q.text = r.name.split(',').first;
+                      setState(() => _results = const []);
+                      widget.onPick(r.at);
+                    },
+                  ),
+              ],
+            ),
+          ),
+      ]);
 }
