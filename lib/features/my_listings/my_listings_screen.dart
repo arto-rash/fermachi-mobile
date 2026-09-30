@@ -12,6 +12,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 /// The member's own listings, laid out exactly like the marketplace grid,
 /// plus owner-only status/moderation badges.
@@ -22,7 +23,7 @@ class MyListingsScreen extends StatelessWidget {
     final t = context.t;
     return TabScaffold(
       title: t.tabs.listings,
-      floating: TourTarget(id: 'listings.add', child: Fab(onPressed: () => context.push('/listings/new'), semanticLabel: t.home.postListing)),
+      floating: TourTarget(id: 'listings.add', child: Fab(onPressed: () => context.push(Routes.newListing()), semanticLabel: t.home.postListing)),
       body: InfiniteQueryBuilder<Listing>(
         queryKey: [...Qk.providerListings, 'feed'],
         fetchPage: ProviderApi.list,
@@ -41,7 +42,7 @@ class MyListingsScreen extends StatelessWidget {
                         icon: Ionicons.pricetagsOutline,
                         title: t.myListings.noListingsYet,
                         message: t.myListings.listSomething,
-                        action: AppButton(t.home.postListing, icon: Ionicons.add, onPressed: () => context.push('/listings/new')),
+                        action: AppButton(t.home.postListing, icon: Ionicons.add, onPressed: () => context.push(Routes.newListing())),
                       ),
                     ),
                   ])
@@ -65,7 +66,7 @@ class MyListingsScreen extends StatelessWidget {
                             ),
                             delegate: SliverChildBuilderDelegate(
                               (context, i) => ListingGridCard(
-                                  listing: items[i], ownerBadges: true, onPressed: () => context.push('/listings/${items[i].id}')),
+                                  listing: items[i], ownerBadges: true, onPressed: () => context.push(Routes.myListing(items[i].id))),
                               childCount: items.length,
                             ),
                           ),

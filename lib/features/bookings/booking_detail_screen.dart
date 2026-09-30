@@ -27,6 +27,7 @@ import '../../widgets/ui.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/when_picker.dart';
 import '../../widgets/delights/celebrate.dart';
+import '../../app/routes.dart';
 
 enum _Panel { accept, complete, review, pay, cancel, propose, withdraw }
 
@@ -299,7 +300,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                           Text(t.auction.payBy(date: fmtDateTime(b.auctionPaymentDueAt)), style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
                       ]),
                     ),
-                    TextLink(t.auction.lot, onPressed: () => context.push('/auction/${b.auctionId}')),
+                    if (b.auctionId case final auctionId?) TextLink(t.auction.lot, onPressed: () => context.push(Routes.auction(auctionId))),
                   ]),
                 ),
               ],
@@ -435,7 +436,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
               if (b.listing != null) ...[
                 gap,
                 AppCard(
-                  onPressed: () => context.push('/listing/${b.listing!.id}'),
+                  onPressed: () => context.push(Routes.listing(b.listing!.id)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionHeader(t.booking.listing),
                     Row(children: [
@@ -476,7 +477,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     ]),
                     if (convoId != null) ...[
                       const SizedBox(height: AppSpacing.md),
-                      AppButton(t.booking.message, icon: Ionicons.chatbubbleOutline, variant: ButtonVariant.outline, onPressed: () => context.push('/conversation/$convoId')),
+                      AppButton(t.booking.message, icon: Ionicons.chatbubbleOutline, variant: ButtonVariant.outline, onPressed: () => context.push(Routes.conversation(convoId))),
                     ],
                   ]),
                 ),

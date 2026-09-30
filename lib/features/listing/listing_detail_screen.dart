@@ -16,6 +16,7 @@ import '../../widgets/listing_video.dart';
 import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 import 'contact_reveal.dart';
+import '../../app/routes.dart';
 
 String _num(num n) => n == n.roundToDouble() ? n.round().toString() : n.toString();
 
@@ -43,7 +44,7 @@ class ListingDetailScreen extends ConsumerWidget {
         // A lot is bid on, not ordered: its home is the auction screen.
         if (l.saleMode == 'auction' && l.auction != null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) context.pushReplacement('/auction/${l.auction!.id}');
+            if (context.mounted) context.pushReplacement(Routes.auction(l.auction!.id));
           });
           return const Scaffold(body: LoadingView());
         }
@@ -176,7 +177,7 @@ class ListingDetailScreen extends ConsumerWidget {
                               l.type == 'goods' ? t.listing.orderThis : t.listing.requestThis,
                               icon: l.type == 'goods' ? Ionicons.cart : Ionicons.calendar,
                               full: true,
-                              onPressed: () => context.push('/book?listing_id=${l.id}'),
+                              onPressed: () => context.push(Routes.book(listingId: l.id)),
                             ),
                 ),
               ),

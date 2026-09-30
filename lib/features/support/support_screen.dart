@@ -17,6 +17,7 @@ import '../../widgets/support_chat.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../auth/auth_hero.dart' show FadeInDown;
+import '../../app/routes.dart';
 
 const _faqKeys = ['faq1', 'faq2', 'faq3', 'faq4', 'faq5', 'faq6'];
 const _threadKey = ['support', 'thread'];
@@ -62,7 +63,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
       try {
         await SupportApi.rate(r.rating, r.feedback.isEmpty ? null : r.feedback);
         queryClient.invalidate(_threadKey);
-        if (mounted) context.go('/');
+        if (mounted) context.go(Routes.home);
       } catch (e) {
         if (mounted) showToastError(e);
       }

@@ -25,6 +25,7 @@ import '../../widgets/avatar_picker.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/delights/pool.dart';
+import '../../app/routes.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -389,29 +390,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               if (isAdmin) ...[
                 gap,
-                linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.push('/admin'))]),
+                linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.push(Routes.admin))]),
               ],
               gap,
               TourTarget(id: 'profile.links', child: linkCard([
-                _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, onPressed: () => context.go('/listings')),
-                _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push('/farms')),
-                _LinkRow(icon: Ionicons.construct, label: t.equipment.myEquipment, onPressed: () => context.push('/equipment')),
-                _LinkRow(icon: Ionicons.card, label: t.profile.billing, onPressed: () => context.push('/billing')),
-                _LinkRow(icon: Ionicons.notifications, label: t.profile.notifications, onPressed: () => context.push('/notifications')),
+                _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, onPressed: () => context.go(Routes.myListings)),
+                _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push(Routes.farms)),
+                _LinkRow(icon: Ionicons.construct, label: t.equipment.myEquipment, onPressed: () => context.push(Routes.equipment)),
+                _LinkRow(icon: Ionicons.card, label: t.profile.billing, onPressed: () => context.push(Routes.billing)),
+                _LinkRow(icon: Ionicons.notifications, label: t.profile.notifications, onPressed: () => context.push(Routes.notifications)),
               ])),
               gap,
               TourTarget(id: 'profile.support', child: linkCard([
-                _LinkRow(icon: Ionicons.chatbubbleEllipses, label: t.support.title, onPressed: () => context.push('/support')),
+                _LinkRow(icon: Ionicons.chatbubbleEllipses, label: t.support.title, onPressed: () => context.push(Routes.support)),
                 _LinkRow(
                   icon: Ionicons.compass,
                   label: t.tour.replay,
                   onPressed: () {
-                    context.go('/');
+                    context.go(Routes.home);
                     ref.read(tourProvider.notifier).start();
                   },
                 ),
-                _LinkRow(icon: Ionicons.documentText, label: t.legal.terms, onPressed: () => context.push('/legal/terms')),
-                _LinkRow(icon: Ionicons.shieldCheckmark, label: t.legal.privacy, onPressed: () => context.push('/legal/privacy')),
+                _LinkRow(icon: Ionicons.documentText, label: t.legal.terms, onPressed: () => context.push(Routes.legalTerms)),
+                _LinkRow(icon: Ionicons.shieldCheckmark, label: t.legal.privacy, onPressed: () => context.push(Routes.legalPrivacy)),
               ])),
               if (isAdmin) ...[
                 gap,
@@ -421,7 +422,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     label: t.profile.openWebDashboard,
                     onPressed: () => launchUrl(Uri.parse(Env.webBase), mode: LaunchMode.externalApplication),
                   ),
-                  _LinkRow(icon: Ionicons.playCircle, label: t.tour.demoReplay, onPressed: () => context.push('/demo-walkthrough')),
+                  _LinkRow(icon: Ionicons.playCircle, label: t.tour.demoReplay, onPressed: () => context.push(Routes.demoWalkthrough)),
                 ]),
                 gap,
                 // Admin-only: play any delight on demand (same as the RN demo block).

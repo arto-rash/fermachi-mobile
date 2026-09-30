@@ -12,6 +12,7 @@ import '../core/query_keys.dart';
 import '../core/realtime.dart';
 import '../core/visits.dart';
 import '../data/api.dart';
+import 'routes.dart';
 
 /// The RN RealtimeProvider + visit tracking: while signed in, keep one
 /// realtime connection, listen on the user's private channel, register for
@@ -36,9 +37,9 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
     // Held until signed in, like links: a cold-start tap arrives mid-boot.
     Push.instance.init(onTap: (data) {
       final path = switch (data) {
-        {'type': 'open_request'} => '/requests',
-        {'booking_id': final id?} => '/booking/$id',
-        {'auction_id': final id?} => '/auction/$id',
+        {'type': 'open_request'} => Routes.requests,
+        {'booking_id': final id?} when int.tryParse('$id') != null => Routes.booking(int.parse('$id')),
+        {'auction_id': final id?} when int.tryParse('$id') != null => Routes.auction(int.parse('$id')),
         _ => null,
       };
       if (path != null) DeepLinks.instance.openPath(path);

@@ -11,6 +11,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 class FarmsScreen extends StatelessWidget {
   const FarmsScreen({super.key});
@@ -19,7 +20,7 @@ class FarmsScreen extends StatelessWidget {
     final t = context.t;
     return TabScaffold(
       title: t.tabs.farms,
-      floating: Fab(onPressed: () => context.push('/farm/new'), semanticLabel: t.farms.addAFarm),
+      floating: Fab(onPressed: () => context.push(Routes.newFarm), semanticLabel: t.farms.addAFarm),
       body: InfiniteQueryBuilder<Farm>(
         queryKey: [...Qk.farms, 'feed'],
         fetchPage: FarmApi.page,
@@ -37,7 +38,7 @@ class FarmsScreen extends StatelessWidget {
                         icon: Ionicons.mapOutline,
                         title: t.farms.noFarmsYet,
                         message: t.farms.addPlots,
-                        action: AppButton(t.farms.addAFarm, icon: Ionicons.add, onPressed: () => context.push('/farm/new')),
+                        action: AppButton(t.farms.addAFarm, icon: Ionicons.add, onPressed: () => context.push(Routes.newFarm)),
                       ),
                     ),
                   ])
@@ -54,7 +55,7 @@ class FarmsScreen extends StatelessWidget {
                       itemBuilder: (context, i) {
                         if (i == q.items.length) return InfiniteFooter(loading: q.loadingMore);
                         final f = q.items[i];
-                        return FarmCard(farm: f, onPressed: () => context.push('/farm/${f.id}'), onEdit: () => context.push('/farm/${f.id}'));
+                        return FarmCard(farm: f, onPressed: () => context.push(Routes.farm(f.id)), onEdit: () => context.push(Routes.farm(f.id)));
                       },
                     ),
                   ),

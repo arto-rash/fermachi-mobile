@@ -25,6 +25,7 @@ import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/when_picker.dart';
 import '../../widgets/delights/celebrate.dart';
+import '../../app/routes.dart';
 
 /// Tomorrow at 08:00.
 DateTime _defaultWhen() {
@@ -163,7 +164,7 @@ Widget _farmList(BuildContext context, List<Farm> farms, int? selected, ValueCha
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         BodyText(t.book.noFarmsYet, style: const TextStyle(color: AppColors.muted)),
         const SizedBox(height: AppSpacing.md),
-        AppButton(t.book.addAFarm, icon: Ionicons.add, variant: ButtonVariant.outline, onPressed: () => context.push('/farm/new')),
+        AppButton(t.book.addAFarm, icon: Ionicons.add, variant: ButtonVariant.outline, onPressed: () => context.push(Routes.newFarm)),
       ]),
     );
   }
@@ -298,7 +299,7 @@ class _BookListingState extends State<_BookListing> {
                   });
                   queryClient.invalidate(const ['bookings']);
                   celebrate(Wins.orderPlaced);
-                  if (context.mounted) context.pushReplacement('/booking/${b.id}');
+                  if (context.mounted) context.pushReplacement(Routes.booking(b.id));
                 } on ApiError catch (e) {
                   setState(() => _error = _firstError(e));
                 } catch (_) {
@@ -630,7 +631,7 @@ class _PostRequestState extends State<_PostRequest> {
               queryClient.invalidate(const ['bookings']);
               queryClient.invalidate(const ['open-requests']);
               celebrate(Wins.orderPlaced);
-              if (context.mounted) context.pushReplacement('/booking/${b.id}');
+              if (context.mounted) context.pushReplacement(Routes.booking(b.id));
             } on ApiError catch (e) {
               setState(() => _error = _firstError(e));
             } catch (_) {

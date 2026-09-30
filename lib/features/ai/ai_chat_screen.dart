@@ -28,6 +28,7 @@ import '../../data/models.g.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 const _replyFallback = Duration(seconds: 40);
 
@@ -45,7 +46,7 @@ class AiChatScreen extends ConsumerWidget {
         return Scaffold(
           appBar: AppBar(title: Text(title, overflow: TextOverflow.ellipsis), actions: [
             // Reach the list of all AI chats.
-            IconButton(onPressed: () => context.push('/ai'), icon: const Icon(Ionicons.chatbubblesOutline, size: 22, color: AppColors.primary)),
+            IconButton(onPressed: () => context.push(Routes.aiList), icon: const Icon(Ionicons.chatbubblesOutline, size: 22, color: AppColors.primary)),
           ]),
           body: q.loading && q.data == null
               ? const LoadingView()

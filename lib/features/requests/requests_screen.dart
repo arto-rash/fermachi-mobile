@@ -18,6 +18,7 @@ import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 const _radii = [25, 50, 100, 200];
 
@@ -170,7 +171,7 @@ class _RequestCardState extends State<_RequestCard> {
       queryClient.invalidate(const ['open-requests']);
       queryClient.invalidate(const ['bookings']);
       queryClient.invalidate(const ['conversations']);
-      if (mounted) context.push('/booking/${booking.id}');
+      if (mounted) context.push(Routes.booking(booking.id));
     } catch (e) {
       if (mounted) showAlert(context, t.requests.couldNotClaim, e is ApiError ? e.message : t.common.error);
     } finally {
@@ -238,7 +239,7 @@ class _RequestCardState extends State<_RequestCard> {
             icon: Ionicons.constructOutline,
             variant: ButtonVariant.outline,
             full: true,
-            onPressed: () => context.push('/equipment/new'),
+            onPressed: () => context.push(Routes.newEquipment),
           ),
         ],
       ]),

@@ -29,6 +29,7 @@ import '../../widgets/otp_field.dart';
 import '../../widgets/phone_field.dart';
 import '../../widgets/stepper.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 /// A glyph per top-level Goods category (they carry none of their own).
 const _goodsIcon = {
@@ -224,7 +225,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void _back() {
     setState(() => _topError = null);
     if (_step == 1) {
-      context.canPop() ? context.pop() : context.go('/login');
+      context.canPop() ? context.pop() : context.go(Routes.login);
     } else if (_key == _Step.otp) {
       // Editing the number voids the code sent to the old one.
       setState(() {
@@ -440,7 +441,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             MutedText(t.auth.alreadyHaveAccount),
             const SizedBox(width: 4),
-            TextLink(t.auth.signIn, onPressed: () => context.go('/login')),
+            TextLink(t.auth.signIn, onPressed: () => context.go(Routes.login)),
           ]),
         ]);
       case _Step.otp:
@@ -572,13 +573,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
-          child: Semantics(link: true, child: GestureDetector(onTap: () => context.push('/legal/terms'), child: Text(t.legal.terms, style: link.copyWith(fontSize: AppFont.xs)))),
+          child: Semantics(link: true, child: GestureDetector(onTap: () => context.push(Routes.legalTerms), child: Text(t.legal.terms, style: link.copyWith(fontSize: AppFont.xs)))),
         ),
         TextSpan(text: ' ${t.legal.agreeAnd} '),
         WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
-          child: Semantics(link: true, child: GestureDetector(onTap: () => context.push('/legal/privacy'), child: Text(t.legal.privacy, style: link.copyWith(fontSize: AppFont.xs)))),
+          child: Semantics(link: true, child: GestureDetector(onTap: () => context.push(Routes.legalPrivacy), child: Text(t.legal.privacy, style: link.copyWith(fontSize: AppFont.xs)))),
         ),
         TextSpan(text: t.legal.acceptSuffix),
       ]),

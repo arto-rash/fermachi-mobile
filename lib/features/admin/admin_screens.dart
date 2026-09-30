@@ -20,6 +20,7 @@ import '../../widgets/cards.dart';
 import '../../widgets/support_chat.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 /// The dark console palette, deliberately unlike the light consumer app.
 abstract final class _A {
@@ -96,7 +97,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 ]),
                 const SizedBox(height: AppSpacing.md),
                 Bouncy(
-                  onPressed: () => context.push('/admin/listings'),
+                  onPressed: () => context.push(Routes.adminListings),
                   child: _ActionRow(
                     icon: Ionicons.shieldCheckmarkOutline,
                     title: t.admin.pendingListings,
@@ -107,7 +108,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Bouncy(
-                  onPressed: () => context.push('/admin/support'),
+                  onPressed: () => context.push(Routes.adminSupport),
                   child: _ActionRow(
                     icon: Ionicons.chatbubblesOutline,
                     title: t.admin.support,
@@ -118,7 +119,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Bouncy(
-                  onPressed: () => context.push('/admin/conversations'),
+                  onPressed: () => context.push(Routes.adminConversations),
                   child: _ActionRow(icon: Ionicons.eyeOutline, title: t.admin.conversations, subtitle: t.admin.conversationsSub, count: 0, tone: _A.muted),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -142,9 +143,9 @@ class AdminDashboardScreen extends StatelessWidget {
                 // Admins are unified accounts: let them dip into the marketplace
                 // or open their profile (sign out lives there).
                 Row(children: [
-                  Expanded(child: Bouncy(onPressed: () => context.go('/?browse=1'), child: _NavLink(icon: Ionicons.storefrontOutline, label: t.tabs.discover))),
+                  Expanded(child: Bouncy(onPressed: () => context.go(Routes.browse), child: _NavLink(icon: Ionicons.storefrontOutline, label: t.tabs.discover))),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(child: Bouncy(onPressed: () => context.go('/profile'), child: _NavLink(icon: Ionicons.personCircleOutline, label: t.tabs.profile))),
+                  Expanded(child: Bouncy(onPressed: () => context.go(Routes.profile), child: _NavLink(icon: Ionicons.personCircleOutline, label: t.tabs.profile))),
                 ]),
               ]);
             },
@@ -318,7 +319,7 @@ class _AdminListingsScreenState extends State<AdminListingsScreen> {
                 q,
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
                 (l) => Pressable(
-                  onPressed: () => context.push('/admin/listings/${l.id}'),
+                  onPressed: () => context.push(Routes.adminListing(l.id)),
                   child: AppCard(
                     child: Row(children: [
                       ClipRRect(
@@ -557,7 +558,7 @@ class AdminSupportInboxScreen extends StatelessWidget {
           return _infiniteList<SupportThread>(
             q,
             (th) => Pressable(
-              onPressed: () => context.push('/admin/support/${th.id}'),
+              onPressed: () => context.push(Routes.adminSupportThread(th.id)),
               child: AppCard(
                 child: Row(children: [
                   Avatar(name: th.user?.name ?? '?', uri: th.user?.avatarUrl),
@@ -700,7 +701,7 @@ class AdminConversationsScreen extends StatelessWidget {
             (c) {
               final first = (c.participants ?? const <User>[]).firstOrNull;
               return Pressable(
-                onPressed: () => context.push('/admin/conversation/${c.id}'),
+                onPressed: () => context.push(Routes.adminConversation(c.id)),
                 child: AppCard(
                   child: Row(children: [
                     Avatar(name: first?.name ?? '?', uri: first?.avatarUrl),

@@ -9,6 +9,7 @@ import '../../widgets/otp_field.dart';
 import '../../widgets/phone_field.dart';
 import '../../widgets/ui.dart';
 import 'auth_hero.dart';
+import '../../app/routes.dart';
 
 enum _Pane { phone, code, password }
 
@@ -93,7 +94,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         'password_confirmation': _confirm.text,
       });
       // Every session was revoked server-side: sign in with the new password.
-      if (mounted) context.go('/login');
+      if (mounted) context.go(Routes.login);
     } on ApiError catch (e) {
       setState(() => _error = e.message);
     } finally {

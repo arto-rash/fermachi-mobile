@@ -6,6 +6,7 @@ import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
 import '../core/tour.dart';
 import 'ui.dart';
+import '../app/routes.dart';
 
 /// Everything you can do in the app, opened by the big "+" in the tab bar.
 /// One tap per row, one destination per tap.
@@ -51,17 +52,17 @@ class _Row {
 }
 
 final _rows = <_Row>[
-  _Row((c) => c.t.home.placeAnOrder, Ionicons.cart, '/book'),
-  _Row((c) => c.t.home.postRequest, Ionicons.megaphone, '/book?mode=request'),
-  _Row((c) => c.t.home.postListing, Ionicons.pricetag, '/listings/new'),
-  _Row((c) => c.t.auction.title, Icons.gavel, '/auctions'),
-  _Row((c) => c.t.weather.title, Ionicons.partlySunny, '/weather'),
-  _Row((c) => c.t.news.title, Ionicons.newspaper, '/news'),
-  _Row((c) => c.t.auction.mine, Ionicons.ribbon, '/auctions/mine'),
-  _Row((c) => c.t.ai.title, Ionicons.sparkles, '/ai?new=1'),
-  _Row((c) => c.t.tabs.farms, Ionicons.map, '/farms'),
-  _Row((c) => c.t.equipment.myEquipment, Ionicons.construct, '/equipment'),
-  _Row((c) => c.t.support.title, Ionicons.chatbubbles, '/support'),
+  _Row((c) => c.t.home.placeAnOrder, Ionicons.cart, Routes.book()),
+  _Row((c) => c.t.home.postRequest, Ionicons.megaphone, Routes.postRequest),
+  _Row((c) => c.t.home.postListing, Ionicons.pricetag, Routes.newListing()),
+  _Row((c) => c.t.auction.title, Icons.gavel, Routes.auctions),
+  _Row((c) => c.t.weather.title, Ionicons.partlySunny, Routes.weather),
+  _Row((c) => c.t.news.title, Ionicons.newspaper, Routes.news),
+  _Row((c) => c.t.auction.mine, Ionicons.ribbon, Routes.myAuctions),
+  _Row((c) => c.t.ai.title, Ionicons.sparkles, Routes.newAiChat),
+  _Row((c) => c.t.tabs.farms, Ionicons.map, Routes.farms),
+  _Row((c) => c.t.equipment.myEquipment, Ionicons.construct, Routes.equipment),
+  _Row((c) => c.t.support.title, Ionicons.chatbubbles, Routes.support),
 ];
 
 class _ServicesSheet extends StatelessWidget {

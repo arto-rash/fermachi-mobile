@@ -12,6 +12,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 class AiListScreen extends StatefulWidget {
   const AiListScreen({super.key, this.startNew = false});
@@ -32,7 +33,7 @@ class _AiListScreenState extends State<AiListScreen> {
     if (widget.startNew) {
       AiApi.create().then((conv) {
         queryClient.invalidate(Qk.aiConversations);
-        if (mounted) context.pushReplacement('/ai/${conv.id}');
+        if (mounted) context.pushReplacement(Routes.aiChat(conv.id));
       }).catchError((_) {}); // fall back to the visible list
     }
   }
@@ -42,7 +43,7 @@ class _AiListScreenState extends State<AiListScreen> {
     try {
       final conv = await AiApi.create();
       queryClient.invalidate(Qk.aiConversations);
-      if (mounted) context.push('/ai/${conv.id}');
+      if (mounted) context.push(Routes.aiChat(conv.id));
     } catch (e) {
       if (mounted) showAlert(context, context.t.common.error, e is ApiError ? e.message : '$e');
     } finally {
@@ -99,7 +100,7 @@ class _AiListScreenState extends State<AiListScreen> {
                 itemBuilder: (context, i) {
                   if (i == q.items.length) return InfiniteFooter(loading: q.loadingMore);
                   final c = q.items[i];
-                  return _Row(conversation: c, onPressed: () => context.push('/ai/${c.id}'), onDelete: () => _delete(c));
+                  return _Row(conversation: c, onPressed: () => context.push(Routes.aiChat(c.id)), onDelete: () => _delete(c));
                 },
               ),
             ),

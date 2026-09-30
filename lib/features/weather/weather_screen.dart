@@ -13,6 +13,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/ui.dart';
 import 'farm_weather.dart';
+import '../../app/routes.dart';
 
 String _deg(double v) => '${v.round()}°';
 
@@ -40,7 +41,7 @@ class WeatherScreen extends ConsumerWidget {
               message: at.denied ? t.weather.askDenied : t.weather.askBlurb,
               action: needsLocation && !at.denied
                   ? AppButton(t.weather.askAction, icon: Ionicons.navigateOutline, loading: at.asking, onPressed: () => ref.read(weatherAtProvider.notifier).ask())
-                  : AppButton(t.profile.myFarms, icon: Ionicons.mapOutline, onPressed: () => context.push('/farms')),
+                  : AppButton(t.profile.myFarms, icon: Ionicons.mapOutline, onPressed: () => context.push(Routes.farms)),
             );
           }
           String dayName(String iso, int i) {

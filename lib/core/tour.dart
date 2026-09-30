@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'storage.dart';
+import '../app/routes.dart';
 
 /// Something the tour does on a step besides navigating.
 enum TourAction { none, servicesSheet }
@@ -29,7 +30,7 @@ class TourStep {
 }
 
 // Home steps carry ?browse=1 so an admin isn't bounced to the console.
-const _home = '/?browse=1';
+const _home = Routes.browse;
 
 TourStep _s(String id, String route, String? target, String key, {bool optional = false, TourAction action = TourAction.none}) =>
     TourStep(id, route, target, 'tour.${key}Title', 'tour.${key}Body', optional: optional, action: action);
@@ -52,12 +53,12 @@ final kTourSteps = <TourStep>[
   _s('create', _home, 'create', 'create'),
   _s('servicesCreate', _home, 'services.create', 'servicesCreate', action: TourAction.servicesSheet),
   _s('servicesMore', _home, 'services.more', 'servicesMore', action: TourAction.servicesSheet),
-  _s('listings', '/listings', 'listings.add', 'listings'),
-  _s('requests', '/bookings', 'bookings.requests', 'requests'),
-  _s('orders', '/bookings', 'bookings.filters', 'orders'),
-  _s('language', '/profile', 'profile.language', 'language'),
-  _s('profileLinks', '/profile', 'profile.links', 'profileLinks'),
-  _s('support', '/profile', 'profile.support', 'support'),
+  _s('listings', Routes.myListings, 'listings.add', 'listings'),
+  _s('requests', Routes.bookings, 'bookings.requests', 'requests'),
+  _s('orders', Routes.bookings, 'bookings.filters', 'orders'),
+  _s('language', Routes.profile, 'profile.language', 'language'),
+  _s('profileLinks', Routes.profile, 'profile.links', 'profileLinks'),
+  _s('support', Routes.profile, 'profile.support', 'support'),
   _s('done', _home, null, 'done'),
 ];
 

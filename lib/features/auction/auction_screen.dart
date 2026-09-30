@@ -25,6 +25,7 @@ import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 import 'auction_widgets.dart';
 import '../../widgets/delights/celebrate.dart';
+import '../../app/routes.dart';
 
 void _invalidateAll(int id) {
   queryClient.invalidate(Qk.auction(id));
@@ -225,7 +226,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
             // The sale this lot belongs to, and its turn in the closing order.
             if (a.event != null) ...[
               Pressable(
-                onPressed: () => context.push('/auctions/sale/${a.event!.slug}'),
+                onPressed: () => context.push(Routes.sale(a.event!.slug)),
                 child: AppCard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     MutedText(a.lotNumber != null ? t.auction.lotNumber(n: a.lotNumber!) : t.auction.inSale),
@@ -327,7 +328,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                   if (a.iWon != true && a.isSeller != true && a.myMaxBid != null) MutedText(t.auction.lost),
                   if (a.order != null) ...[
                     const SizedBox(height: AppSpacing.sm),
-                    AppButton(t.auction.goToOrder, icon: Ionicons.card, full: true, onPressed: () => context.push('/booking/${a.order!.id}')),
+                    AppButton(t.auction.goToOrder, icon: Ionicons.card, full: true, onPressed: () => context.push(Routes.booking(a.order!.id))),
                   ],
                 ]),
               ),

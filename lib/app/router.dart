@@ -1,3 +1,4 @@
+import 'not_found.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -53,17 +54,17 @@ class _GateRefresh extends ChangeNotifier {
 final _rootKey = GlobalKey<NavigatorState>();
 
 /// A modal route (RN `presentation: "modal"`): slides up full-screen.
-Page<void> _modal(GoRouterState s, Widget child) =>
-    MaterialPage(key: s.pageKey, fullscreenDialog: true, child: child);
+Page<void> _modal(GoRouterState s, Widget child) => MaterialPage(key: s.pageKey, fullscreenDialog: true, child: child);
 
-GoRoute _screen(String path, Widget Function(GoRouterState s) build, {bool modal = false}) => GoRoute(
-      path: path,
-      parentNavigatorKey: _rootKey,
-      pageBuilder: modal ? (c, s) => _modal(s, build(s)) : null,
-      builder: modal ? null : (c, s) => build(s),
-    );
+GoRoute _screen(String path, Widget Function(GoRouterState s) build, {bool modal = false}) =>
+    GoRoute(path: path, parentNavigatorKey: _rootKey, pageBuilder: modal ? (c, s) => _modal(s, build(s)) : null, builder: modal ? null : (c, s) => build(s));
 
-int _id(GoRouterState s) => int.tryParse(s.pathParameters['id'] ?? '') ?? 0;
+/// Builds a screen for a numeric `:id`, or the not-found screen for a
+/// malformed one (a hand-typed or stale link) instead of fetching id 0.
+Widget _withId(GoRouterState s, Widget Function(int id) build) {
+  final id = int.tryParse(s.pathParameters['id'] ?? '');
+  return id == null ? const NotFoundScreen() : build(id);
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _GateRefresh(ref);
@@ -93,6 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isAdmin && loc == '/' && state.uri.queryParameters['browse'] != '1') return '/admin';
       return null;
     },
+    errorBuilder: (c, s) => const NotFoundScreen(),
     routes: [
       GoRoute(path: '/boot', builder: (c, s) => const BootScreen()),
       GoRoute(path: '/onboarding', builder: (c, s) => const OnboardingScreen()),
@@ -103,54 +105,61 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (c, s, shell) => AppShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/',
                 builder: (c, s) => HomeScreen(type: s.uri.queryParameters['type']),
                 routes: [
-              // Home is the marketplace. Old "/discover?type=…" links (banners,
-              // AI answers) land on Home with that shelf picked.
-              GoRoute(
-                path: 'discover',
-                redirect: (c, s) => Uri(path: '/', queryParameters: {'type': ?s.uri.queryParameters['type']}).toString(),
+                  // Home is the marketplace. Old "/discover?type=…" links (banners,
+                  // AI answers) land on Home with that shelf picked.
+                  GoRoute(
+                    path: 'discover',
+                    redirect: (c, s) => Uri(path: '/', queryParameters: {'type': ?s.uri.queryParameters['type']}).toString(),
+                  ),
+                  GoRoute(path: 'messages', builder: (c, s) => const MessagesScreen()),
+                  GoRoute(path: 'farms', builder: (c, s) => const FarmsScreen()),
+                ],
               ),
-              GoRoute(path: 'messages', builder: (c, s) => const MessagesScreen()),
-              GoRoute(path: 'farms', builder: (c, s) => const FarmsScreen()),
-            ]),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/listings', builder: (c, s) => const MyListingsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/bookings', builder: (c, s) => const BookingsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen()),
-          ]),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/listings', builder: (c, s) => const MyListingsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/bookings', builder: (c, s) => const BookingsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen())],
+          ),
         ],
       ),
 
       // Stack screens (root navigator, above the tab bar).
-      _screen('/listing/:id', (s) => ListingDetailScreen(id: _id(s))),
-      _screen('/booking/:id', (s) => BookingDetailScreen(id: _id(s))),
+      _screen('/listing/:id', (s) => _withId(s, (id) => ListingDetailScreen(id: id))),
+      _screen('/booking/:id', (s) => _withId(s, (id) => BookingDetailScreen(id: id))),
       _screen('/book', (s) => BookScreen(listingId: int.tryParse(s.uri.queryParameters['listing_id'] ?? ''), mode: s.uri.queryParameters['mode']), modal: true),
       _screen('/farm/new', (s) => const FarmFormScreen(), modal: true),
-      _screen('/farm/:id', (s) => FarmFormScreen(id: _id(s)), modal: true),
+      _screen('/farm/:id', (s) => _withId(s, (id) => FarmFormScreen(id: id)), modal: true),
       _screen('/equipment', (s) => const EquipmentListScreen()),
       _screen('/equipment/new', (s) => const EquipmentFormScreen(), modal: true),
-      _screen('/equipment/:id', (s) => EquipmentFormScreen(id: _id(s)), modal: true),
-      _screen('/listings/new', (s) => NewListingScreen(editingId: int.tryParse(s.uri.queryParameters['id'] ?? ''), mode: s.uri.queryParameters['mode']), modal: true),
-      _screen('/listings/:id', (s) => ManageListingScreen(id: _id(s))),
+      _screen('/equipment/:id', (s) => _withId(s, (id) => EquipmentFormScreen(id: id)), modal: true),
+      _screen(
+        '/listings/new',
+        (s) => NewListingScreen(editingId: int.tryParse(s.uri.queryParameters['id'] ?? ''), mode: s.uri.queryParameters['mode']),
+        modal: true,
+      ),
+      _screen('/listings/:id', (s) => _withId(s, (id) => ManageListingScreen(id: id))),
       _screen('/auctions', (s) => const AuctionsScreen()),
       _screen('/news', (s) => const NewsScreen()),
       _screen('/news/:slug', (s) => NewsArticleScreen(slug: s.pathParameters['slug']!)),
       _screen('/auctions/mine', (s) => const MyAuctionsScreen()),
       _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? '')),
-      _screen('/auction/:id', (s) => AuctionScreen(id: _id(s))),
+      _screen('/auction/:id', (s) => _withId(s, (id) => AuctionScreen(id: id))),
       _screen('/weather', (s) => const WeatherScreen()),
-      _screen('/conversation/:id', (s) => ConversationScreen(id: _id(s))),
+      _screen('/conversation/:id', (s) => _withId(s, (id) => ConversationScreen(id: id))),
       _screen('/ai', (s) => AiListScreen(startNew: s.uri.queryParameters['new'] == '1')),
-      _screen('/ai/:id', (s) => AiChatScreen(id: _id(s))),
+      _screen('/ai/:id', (s) => _withId(s, (id) => AiChatScreen(id: id))),
       _screen('/notifications', (s) => const NotificationsScreen()),
       _screen('/support', (s) => const SupportScreen()),
       _screen('/requests', (s) => const RequestsScreen()),
@@ -159,11 +168,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/demo-walkthrough', (s) => const DemoWalkthroughScreen(), modal: true),
       _screen('/admin', (s) => const AdminDashboardScreen()),
       _screen('/admin/listings', (s) => const AdminListingsScreen()),
-      _screen('/admin/listings/:id', (s) => AdminListingReviewScreen(id: _id(s))),
+      _screen('/admin/listings/:id', (s) => _withId(s, (id) => AdminListingReviewScreen(id: id))),
       _screen('/admin/support', (s) => const AdminSupportInboxScreen()),
-      _screen('/admin/support/:id', (s) => AdminSupportThreadScreen(id: _id(s))),
+      _screen('/admin/support/:id', (s) => _withId(s, (id) => AdminSupportThreadScreen(id: id))),
       _screen('/admin/conversations', (s) => const AdminConversationsScreen()),
-      _screen('/admin/conversation/:id', (s) => AdminConversationScreen(id: _id(s))),
+      _screen('/admin/conversation/:id', (s) => _withId(s, (id) => AdminConversationScreen(id: id))),
     ],
   );
 });

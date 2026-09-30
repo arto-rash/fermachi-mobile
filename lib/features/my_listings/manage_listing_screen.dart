@@ -15,6 +15,7 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/media_fields.dart';
 import '../../widgets/ui.dart';
 import '../auction/auction_widgets.dart';
+import '../../app/routes.dart';
 
 const _statuses = ['available', 'busy', 'maintenance', 'inactive', 'out_of_stock'];
 
@@ -223,7 +224,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                   if (l.auction!.endsAt != null) InfoRow(icon: Ionicons.timeOutline, label: t.auction.endsIn, value: fmtDateTime(l.auction!.endsAt)),
                   const SizedBox(height: AppSpacing.sm),
                   AppButton(t.auction.browse, icon: Icons.gavel, variant: ButtonVariant.outline, full: true,
-                      onPressed: () => context.push('/auction/${l.auction!.id}')),
+                      onPressed: () => context.push(Routes.auction(l.auction!.id))),
                 ]),
               )
             else
@@ -251,7 +252,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
               ),
             gap,
             AppButton(t.myListings.editListing, icon: Ionicons.createOutline, variant: ButtonVariant.outline, full: true,
-                onPressed: () => context.push('/listings/new?id=${l.id}')),
+                onPressed: () => context.push(Routes.newListing(editId: l.id))),
             gap,
             AppButton(t.myListings.deleteListing, icon: Ionicons.trashOutline, variant: ButtonVariant.danger, full: true, loading: _deleting, onPressed: _delete),
           ]),

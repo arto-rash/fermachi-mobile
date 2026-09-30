@@ -11,6 +11,7 @@ import '../core/theme/tokens.dart';
 import '../data/api.dart';
 import '../data/models.g.dart';
 import 'ui.dart';
+import '../app/routes.dart';
 
 /// Realtime pushes badge updates instantly; this poll is only the fallback.
 const Duration kBadgePoll = Duration(seconds: 25);
@@ -51,7 +52,7 @@ class MessagesButton extends StatelessWidget {
           size: 23,
           label: context.t.tabs.messages,
           count: (q.data ?? const []).fold(0, (s, c) => s + (c.unreadCount ?? 0)),
-          onPressed: () => context.push('/messages'),
+          onPressed: () => context.push(Routes.messages),
         ),
       );
 }
@@ -67,7 +68,7 @@ class NotificationBell extends StatelessWidget {
           icon: Ionicons.notificationsOutline,
           label: context.t.profile.notifications,
           count: (q.data?.extra['unread_count'] as num?)?.toInt() ?? 0,
-          onPressed: () => context.push('/notifications'),
+          onPressed: () => context.push(Routes.notifications),
         ),
       );
 }

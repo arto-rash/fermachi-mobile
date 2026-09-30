@@ -26,6 +26,7 @@ import '../../widgets/category_sheet.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import '../../core/tour.dart';
+import '../../app/routes.dart';
 
 const double _nearMeKm = 50;
 
@@ -220,10 +221,10 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                             final l = q.items[i];
                             final card = ListingGridCard(
                               listing: l,
-                              onPressed: () => context.push('/listing/${l.id}'),
+                              onPressed: () => context.push(Routes.listing(l.id)),
                               // Straight to ordering, as on web; imported listings are
                               // contact-only and admins don't order.
-                              onOrder: l.isExternal == true || isAdmin ? null : () => context.push('/book?listing_id=${l.id}'),
+                              onOrder: l.isExternal == true || isAdmin ? null : () => context.push(Routes.book(listingId: l.id)),
                             );
                             return i == 0 ? TourTarget(id: 'home.firstCard', child: card) : card;
                           }, childCount: q.items.length),

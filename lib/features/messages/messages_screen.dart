@@ -13,6 +13,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 class MessagesScreen extends ConsumerWidget {
   const MessagesScreen({super.key});
@@ -49,7 +50,7 @@ class MessagesScreen extends ConsumerWidget {
                       itemBuilder: (context, i) {
                         if (i == q.items.length) return InfiniteFooter(loading: q.loadingMore);
                         final c = q.items[i];
-                        return ConversationRow(conversation: c, meId: me, onPressed: () => context.push('/conversation/${c.id}'));
+                        return ConversationRow(conversation: c, meId: me, onPressed: () => context.push(Routes.conversation(c.id)));
                       },
                     ),
                   ),

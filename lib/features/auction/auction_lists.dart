@@ -20,6 +20,7 @@ import '../../widgets/share_button.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import 'auction_widgets.dart';
+import '../../app/routes.dart';
 
 /// Header + 2-column lot grid with pull-to-refresh and infinite scroll.
 class AuctionGrid extends StatelessWidget {
@@ -50,7 +51,7 @@ class AuctionGrid extends StatelessWidget {
         delegate: SliverChildBuilderDelegate(
           (context, i) {
             final a = q.items[i];
-            return AuctionCard(auction: a, onPressed: () => context.push('/auction/${a.id}'));
+            return AuctionCard(auction: a, onPressed: () => context.push(Routes.auction(a.id)));
           },
           childCount: q.items.length,
         ),
@@ -207,7 +208,7 @@ class _SaleCard extends StatelessWidget {
     final t = context.t;
     final s = sale;
     return Bouncy(
-      onPressed: () => context.push('/auctions/sale/${s.slug}'),
+      onPressed: () => context.push(Routes.sale(s.slug)),
       child: AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -278,8 +279,8 @@ class _MyAuctionsScreenState extends State<MyAuctionsScreen> {
               icon: Icons.gavel_outlined,
               title: t.auction.mineEmpty,
               action: _role == 'selling'
-                  ? TextLink(t.auction.sellByAuction, onPressed: () => context.push('/listings/new?mode=auction'))
-                  : TextLink(t.auction.browse, onPressed: () => context.push('/auctions')),
+                  ? TextLink(t.auction.sellByAuction, onPressed: () => context.push(Routes.newListing(mode: 'auction')))
+                  : TextLink(t.auction.browse, onPressed: () => context.push(Routes.auctions)),
             ),
           ),
         ),

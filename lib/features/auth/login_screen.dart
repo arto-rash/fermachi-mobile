@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../widgets/phone_field.dart';
 import '../../widgets/ui.dart';
 import 'auth_hero.dart';
+import '../../app/routes.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -94,11 +95,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: AppSpacing.lg),
                       AppButton(t.auth.signIn, onPressed: _submit, loading: _submitting, full: true),
                       const SizedBox(height: AppSpacing.sm),
-                      TextLink(t.auth.forgotPassword, bold: false, onPressed: () => context.push('/forgot-password')),
+                      TextLink(t.auth.forgotPassword, bold: false, onPressed: () => context.push(Routes.forgotPassword)),
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         MutedText(t.auth.newHere),
                         const SizedBox(width: 4),
-                        TextLink(t.auth.createAccount, onPressed: () => context.go('/register')),
+                        TextLink(t.auth.createAccount, onPressed: () => context.go(Routes.register)),
                       ]),
                     ]),
                   ),

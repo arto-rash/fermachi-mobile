@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/onboarding.dart';
 import '../../core/theme/tokens.dart';
 import '../../widgets/intro_slides.dart';
+import '../../app/routes.dart';
 
 class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
@@ -15,7 +16,7 @@ class OnboardingScreen extends ConsumerWidget {
       introSeenThisSession = true;
       await ref.read(onboardingProvider.notifier).complete();
       // New users go to sign-up; it links to sign-in for returners.
-      if (context.mounted) context.go('/register');
+      if (context.mounted) context.go(Routes.register);
     }
 
     return Scaffold(

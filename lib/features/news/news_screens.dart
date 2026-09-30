@@ -17,6 +17,7 @@ import '../../data/news.dart';
 import '../../widgets/cards.dart' show Bouncy;
 import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 /// Shared query: the list screen, the article and the Home card all read it.
 Widget newsQuery({required Widget Function(BuildContext, QueryState<List<NewsItem>>) builder}) =>
@@ -124,7 +125,7 @@ class _LeadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Bouncy(
-        onPressed: () => context.push('/news/${item.slug}'),
+        onPressed: () => context.push(Routes.newsArticle(item.slug)),
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
@@ -160,7 +161,7 @@ class _NewsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Bouncy(
-        onPressed: () => replace ? context.pushReplacement('/news/${item.slug}') : context.push('/news/${item.slug}'),
+        onPressed: () => replace ? context.pushReplacement(Routes.newsArticle(item.slug)) : context.push(Routes.newsArticle(item.slug)),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(

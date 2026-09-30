@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 class EquipmentListScreen extends StatelessWidget {
   const EquipmentListScreen({super.key});
@@ -50,7 +51,7 @@ class EquipmentListScreen extends StatelessWidget {
                                 icon: Ionicons.constructOutline,
                                 title: t.equipment.empty,
                                 message: t.equipment.emptyHint,
-                                action: AppButton(t.equipment.addFirst, icon: Ionicons.add, onPressed: () => context.push('/equipment/new')),
+                                action: AppButton(t.equipment.addFirst, icon: Ionicons.add, onPressed: () => context.push(Routes.newEquipment)),
                               ),
                             ),
                         ]);
@@ -59,7 +60,7 @@ class EquipmentListScreen extends StatelessWidget {
                       final e = q.items[i - 1];
                       return Padding(
                         padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                        child: _EquipmentCard(item: e, onPressed: () => context.push('/equipment/${e.id}')),
+                        child: _EquipmentCard(item: e, onPressed: () => context.push(Routes.equipmentItem(e.id))),
                       );
                     },
                   ),
@@ -67,7 +68,7 @@ class EquipmentListScreen extends StatelessWidget {
               );
             },
           ),
-          Fab(onPressed: () => context.push('/equipment/new'), semanticLabel: t.equipment.addFirst),
+          Fab(onPressed: () => context.push(Routes.newEquipment), semanticLabel: t.equipment.addFirst),
         ],
       ),
     );

@@ -15,6 +15,7 @@ import '../../widgets/cards.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
 import '../../core/tour.dart';
+import '../../app/routes.dart';
 
 const _filters = <(String, List<String>?)>[
   ('active', ['pending', 'accepted', 'in_progress', 'scheduled']),
@@ -46,7 +47,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
     };
     return TabScaffold(
       title: t.tabs.orders,
-      floating: Fab(onPressed: () => context.push('/book'), semanticLabel: t.home.placeAnOrder),
+      floating: Fab(onPressed: () => context.push(Routes.book()), semanticLabel: t.home.placeAnOrder),
       body: Column(
         children: [
           // Open requests near you: the work feed one tap away.
@@ -55,7 +56,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
             child: TourTarget(
               id: 'bookings.requests',
               child: Pressable(
-              onPressed: () => context.push('/requests'),
+              onPressed: () => context.push(Routes.requests),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: AppSpacing.md),
                 decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -130,7 +131,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                                         icon: Ionicons.receiptOutline,
                                         title: t.bookings.nothingHereYet,
                                         message: t.bookings.ordersWillAppear,
-                                        action: AppButton(t.home.placeAnOrder, icon: Ionicons.add, onPressed: () => context.push('/book')),
+                                        action: AppButton(t.home.placeAnOrder, icon: Ionicons.add, onPressed: () => context.push(Routes.book())),
                                       )
                                     : EmptyState(icon: Ionicons.funnelOutline, title: t.bookings.noneForFilter),
                               ),
@@ -144,7 +145,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                             itemBuilder: (context, i) {
                               if (i == items.length) return InfiniteFooter(loading: q.loadingMore);
                               final b = items[i].b;
-                              return BookingCard(booking: b, asCustomer: asCustomer(b), onPressed: () => context.push('/booking/${b.id}'));
+                              return BookingCard(booking: b, asCustomer: asCustomer(b), onPressed: () => context.push(Routes.booking(b.id)));
                             },
                           ),
                   ),

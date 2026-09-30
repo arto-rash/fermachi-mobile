@@ -13,6 +13,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/ui.dart';
+import '../../app/routes.dart';
 
 /// A user-to-user thread.
 class ConversationScreen extends ConsumerStatefulWidget {
@@ -82,7 +83,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
               if (meta.data?.bookingId case final bookingId?)
                 Padding(
                   padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: TextLink(t.messages.viewBooking, onPressed: () => context.push('/booking/$bookingId')),
+                  child: TextLink(t.messages.viewBooking, onPressed: () => context.push(Routes.booking(bookingId))),
                 ),
             ],
           ),

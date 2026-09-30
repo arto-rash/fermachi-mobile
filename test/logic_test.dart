@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fermachi/app/routes.dart';
 import 'package:fermachi/core/ai_links.dart';
 import 'package:fermachi/core/cities.dart';
 import 'package:fermachi/core/deep_links.dart';
@@ -135,6 +136,20 @@ void main() {
       expect(p('https://fermachi.com/marketplace/abc'), '/');
       expect(p('https://example.com/marketplace/1'), null);
       expect(p('fermachi://marketplace/1'), null);
+    });
+  });
+
+  group('Routes', () {
+    test('build the paths the router declares', () {
+      expect(Routes.listing(5), '/listing/5');
+      expect(Routes.book(), '/book');
+      expect(Routes.book(listingId: 5), '/book?listing_id=5');
+      expect(Routes.postRequest, '/book?mode=request');
+      expect(Routes.newListing(editId: 9), '/listings/new?id=9');
+      expect(Routes.newListing(mode: 'auction'), '/listings/new?mode=auction');
+      expect(Routes.homeShelf('rental'), '/?type=rental');
+      expect(Routes.homeShelf(null), '/');
+      expect(Routes.sale('ganja sept'), '/auctions/sale/ganja%20sept');
     });
   });
 }
