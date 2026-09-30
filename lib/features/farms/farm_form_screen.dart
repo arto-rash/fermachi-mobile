@@ -143,7 +143,7 @@ class _FarmFormState extends State<_FarmForm> {
     } else if (_keepExistingBoundary) {
       lat = farm!.latitude;
       lng = farm!.longitude;
-      boundary = farm!.boundary!.raw;
+      boundary = farm!.boundary!.toJson();
       size = farm!.sizeHectares;
     } else {
       lat = _point!.lat;
@@ -244,7 +244,7 @@ class _FarmFormState extends State<_FarmForm> {
               mode: MapMode.polygon,
               centerLat: _centerLat,
               centerLng: _centerLng,
-              initialBoundary: farm?.boundary?.raw,
+              initialBoundary: farm?.boundary?.toJson(),
               height: 340,
               onPolygon: (p) {
                 setState(() => _poly = p);

@@ -1,0 +1,92 @@
+{
+ "id": 6,
+ "type": "rental",
+ "sale_mode": "fixed",
+ "lot_grade": null,
+ "category_id": 5,
+ "category": {
+  "id": 5,
+  "parent_id": null,
+  "type": "rental",
+  "name": "Demo",
+  "slug": "tractor",
+  "default_price_unit": "per_hour",
+  "icon": null,
+  "description": "Sürücü ilə və ya sürücüsüz traktor icarəsi.",
+  "is_active": true
+ },
+ "category_path": [
+  {
+   "id": 5,
+   "name": "Demo",
+   "slug": "tractor"
+  }
+ ],
+ "title": "Massey Ferguson gi-7596",
+ "description": "Et error a eaque illo commodi consequuntur autem.",
+ "status": "available",
+ "price": 81.04,
+ "price_unit": "per_hour",
+ "currency": "AZN",
+ "unit": null,
+ "quantity_available": null,
+ "location": {
+  "city": "jalilabad",
+  "city_name": "Jalilabad",
+  "lat": 39.205019,
+  "lng": 48.169772,
+  "service_radius_km": 100
+ },
+ "distance_km": null,
+ "attributes": {
+  "make": "Massey Ferguson",
+  "year": 2022,
+  "model": "ug-8181",
+  "horsepower": 55,
+  "registration_number": "66-KN-468"
+ },
+ "rating_avg": 0,
+ "rating_count": 0,
+ "photo_url": "https://api.fermachi.com/seed/harvester-1.jpg",
+ "photos": [
+  "https://api.fermachi.com/seed/harvester-1.jpg"
+ ],
+ "photos_original": [],
+ "video_url": null,
+ "approval_status": "approved",
+ "approved_at": null,
+ "rejection_reason": null,
+ "deleted_at": null,
+ "is_premium": false,
+ "premium_until": null,
+ "source": "fermachi",
+ "is_external": false,
+ "external_url": null,
+ "external_store_name": null,
+ "provider": {
+  "id": 6,
+  "name": "Demo",
+  "email": "demo@fermachi.test",
+  "phone": "+994500000000",
+  "avatar_url": null,
+  "roles": [
+   "member"
+  ],
+  "country": "AZ",
+  "region": "Qazax",
+  "locale": "az",
+  "home_lat": "41.6713710",
+  "home_lng": "48.2685030",
+  "phone_verified": true,
+  "sima_verified": false,
+  "rating_avg": 0,
+  "rating_count": 0,
+  "is_active": true,
+  "is_farmer": true,
+  "is_seller": true,
+  "can_sell_goods": false,
+  "seller_profile": null,
+  "created_at": "2026-07-17T06:09:25+00:00",
+  "deleted_at": null
+ }
+}

@@ -745,7 +745,7 @@ class FarmCard extends StatelessWidget {
               readOnly: true,
               centerLat: farm.latitude,
               centerLng: farm.longitude,
-              initialBoundary: farm.boundary!.raw,
+              initialBoundary: farm.boundary!.toJson(),
               height: 160,
             ),
           ],

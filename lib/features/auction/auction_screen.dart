@@ -60,7 +60,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
           queryClient.setData(
             Qk.auction(widget.id),
             Auction.fromJson({
-              ...prev.raw,
+              ...prev.toJson(),
               for (final k in const [
                 'status',
                 'current_price',

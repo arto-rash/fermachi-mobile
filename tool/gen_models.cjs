@@ -16,6 +16,7 @@ sf.forEachChild((n) => {
 const INT_HINT = /(^id$|_id$|^count$|_count$|^alias_no$|_no$|^sort_order$|^lot_number$|seconds|^extension_count$|^bid_count$|^bidder_count$|^duration_days$|^humidity$|^rain_chance$|^rating$|^runs_|^run_no$|^current_page$|^last_page$|^per_page$|^total$|^image_width$|^image_height$|^lot_interval_seconds$|^watchers_count$|^message_count$|^unread_count$|_remaining$|_by$|_ids$)/;
 
 const extraClasses = [];
+const extraNames = { has: (n) => extraClasses.some(([x]) => x === n) };
 
 function pascal(s) {
   return s.replace(/(^|_)(\w)/g, (_, __, c) => c.toUpperCase());
@@ -92,25 +93,51 @@ function emitClass(name, members) {
     const doc = ts.getJSDocCommentsAndTags(m).map((j) => j.getText()).join("\n").replace(/^\s*\/\*\*?|\*\/\s*$/g, "").split("\n").map((l) => l.replace(/^\s*\*\s?/, "").trim()).filter(Boolean);
     fields.push({ key, prop: camel(key), d, doc });
   }
-  let s = `class ${name} {\n`;
-  s += `  const ${name}({\n${fields.map((f) => `    ${f.d.t.endsWith("?") || f.d.t === "dynamic" ? "" : "required "}this.${f.prop},`).join("\n")}\n    this.raw = const {},\n  });\n\n`;
+  const nullable = (f) => f.d.t.endsWith("?") || f.d.t === "dynamic";
+  const base = (t) => t.replace(/\?$/, "");
+  // Collections and untyped values compare deeply; the rest with ==.
+  const deep = (f) => /^(List|Map)</.test(base(f.d.t)) || f.d.t === "dynamic";
+
+  let s = `@immutable\nclass ${name} {\n`;
+  s += `  const ${name}({\n${fields.map((f) => `    ${nullable(f) ? "" : "required "}this.${f.prop},`).join("\n")}\n  });\n\n`;
   for (const f of fields) {
     for (const l of f.doc) s += `  /// ${l}\n`;
     s += `  final ${f.d.t} ${f.prop};\n`;
   }
-  s += `\n  /// The JSON this was parsed from; re-parse with a patch to "copy with".\n  final Map<String, dynamic> raw;\n\n`;
-  s += `  factory ${name}.fromJson(Map<String, dynamic> j) => ${name}(\n`;
+
+  // fromJson: lenient readers, so a harmless shape difference never throws.
+  s += `\n  factory ${name}.fromJson(Map<String, dynamic> j) => ${name}(\n`;
   for (const f of fields) {
     const e = `j['${f.key}']`;
-    let expr;
-    if (f.d.t === "dynamic") expr = e;
-    else if (f.d.t.endsWith("?")) expr = `${e} == null ? null : ${f.d.parse(e)}`;
-    else if (f.d.t.startsWith("List<")) expr = f.d.parse(e);
-    else if (f.d.model) expr = f.d.parse(e);
-    else expr = f.d.parse(e);
+    const expr = f.d.t === "dynamic" ? e : f.d.t.endsWith("?") ? `${e} == null ? null : ${f.d.parse(e)}` : f.d.parse(e);
     s += `        ${f.prop}: ${expr},\n`;
   }
-  s += `        raw: j,\n      );\n\n  Map<String, dynamic> toJson() => raw;\n}\n`;
+  s += `      );\n\n`;
+
+  // toJson: the wire shape back (used to patch a model with realtime fields).
+  const jsonOf = (f) => {
+    const t = base(f.d.t);
+    const q = f.d.t.endsWith("?") ? "?" : "";
+    if (f.d.model) return `${f.prop}${q}.toJson()`;
+    const listOf = t.match(/^List<(\w+)>$/);
+    if (listOf && (interfaces.has(listOf[1]) || extraNames.has(listOf[1]) || listOf[1] === "PromoBanner"))
+      return `${f.prop}${q}.map((e) => e.toJson()).toList()`;
+    return f.prop;
+  };
+  s += `  Map<String, dynamic> toJson() => {\n${fields.map((f) => `        '${f.key}': ${jsonOf(f)},`).join("\n")}\n      };\n\n`;
+
+  // copyWith: an omitted argument keeps the value; passing null clears it.
+  if (fields.length) {
+    s += `  ${name} copyWith({\n${fields.map((f) => `    Object? ${f.prop} = _unset,`).join("\n")}\n  }) =>\n      ${name}(\n`;
+    s += fields.map((f) => `        ${f.prop}: identical(${f.prop}, _unset) ? this.${f.prop} : ${f.prop} as ${f.d.t},`).join("\n");
+    s += `\n      );\n\n`;
+  }
+
+  // Value equality, so providers and widgets can tell "same data" apart.
+  s += `  @override\n  bool operator ==(Object other) =>\n      identical(this, other) ||\n      other is ${name}`;
+  for (const f of fields) s += deep(f) ? ` &&\n          _deep.equals(${f.prop}, other.${f.prop})` : ` &&\n          ${f.prop} == other.${f.prop}`;
+  s += `;\n\n`;
+  s += `  @override\n  int get hashCode => Object.hashAll([\n${fields.map((f) => `        ${deep(f) ? `_deep.hash(${f.prop})` : f.prop},`).join("\n")}\n      ]);\n}\n`;
   return s;
 }
 
@@ -125,7 +152,13 @@ for (let i = 0; i < extraClasses.length; i++) body += emitClass(extraClasses[i][
 const header = `// GENERATED from tool/wire_types.ts by tool/gen_models.cjs. Do not edit by hand.
 // ignore_for_file: prefer_const_constructors, lines_longer_than_80_chars
 
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show immutable;
+
 import 'json.dart';
+
+const _deep = DeepCollectionEquality();
+const Object _unset = Object();
 
 `;
 // Wire types whose names clash with Flutter widgets get a prefix.

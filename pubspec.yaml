@@ -10,6 +10,7 @@ dependencies:
   app_links: ^7.2.1
   cached_network_image: ^4.0.2
   chewie: ^1.17.2
+  collection: ^1.19.1
   dio: ^5.11.1
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0

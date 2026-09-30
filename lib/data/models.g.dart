@@ -1,8 +1,15 @@
 // GENERATED from tool/wire_types.ts by tool/gen_models.cjs. Do not edit by hand.
 // ignore_for_file: prefer_const_constructors, lines_longer_than_80_chars
 
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart' show immutable;
+
 import 'json.dart';
 
+const _deep = DeepCollectionEquality();
+const Object _unset = Object();
+
+@immutable
 class User {
   const User({
     required this.id,
@@ -29,7 +36,6 @@ class User {
     this.aiPremiumActive,
     this.aiFreeRemaining,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -67,9 +73,6 @@ class User {
   final int? aiFreeRemaining;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory User.fromJson(Map<String, dynamic> j) => User(
         id: J.int_(j['id']),
         name: J.str(j['name']),
@@ -95,19 +98,153 @@ class User {
         aiPremiumActive: j['ai_premium_active'] == null ? null : J.boolean(j['ai_premium_active']),
         aiFreeRemaining: j['ai_free_remaining'] == null ? null : J.int_(j['ai_free_remaining']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'avatar_url': avatarUrl,
+        'roles': roles,
+        'country': country,
+        'region': region,
+        'locale': locale,
+        'home_lat': homeLat,
+        'home_lng': homeLng,
+        'rating_avg': ratingAvg,
+        'rating_count': ratingCount,
+        'is_active': isActive,
+        'phone_verified': phoneVerified,
+        'sima_verified': simaVerified,
+        'sima_name': simaName,
+        'is_farmer': isFarmer,
+        'is_seller': isSeller,
+        'can_sell_goods': canSellGoods,
+        'seller_profile': sellerProfile?.toJson(),
+        'ai_premium_active': aiPremiumActive,
+        'ai_free_remaining': aiFreeRemaining,
+        'created_at': createdAt,
+      };
+
+  User copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? email = _unset,
+    Object? phone = _unset,
+    Object? avatarUrl = _unset,
+    Object? roles = _unset,
+    Object? country = _unset,
+    Object? region = _unset,
+    Object? locale = _unset,
+    Object? homeLat = _unset,
+    Object? homeLng = _unset,
+    Object? ratingAvg = _unset,
+    Object? ratingCount = _unset,
+    Object? isActive = _unset,
+    Object? phoneVerified = _unset,
+    Object? simaVerified = _unset,
+    Object? simaName = _unset,
+    Object? isFarmer = _unset,
+    Object? isSeller = _unset,
+    Object? canSellGoods = _unset,
+    Object? sellerProfile = _unset,
+    Object? aiPremiumActive = _unset,
+    Object? aiFreeRemaining = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      User(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        email: identical(email, _unset) ? this.email : email as String?,
+        phone: identical(phone, _unset) ? this.phone : phone as String?,
+        avatarUrl: identical(avatarUrl, _unset) ? this.avatarUrl : avatarUrl as String?,
+        roles: identical(roles, _unset) ? this.roles : roles as List<String>,
+        country: identical(country, _unset) ? this.country : country as String?,
+        region: identical(region, _unset) ? this.region : region as String?,
+        locale: identical(locale, _unset) ? this.locale : locale as String?,
+        homeLat: identical(homeLat, _unset) ? this.homeLat : homeLat as double?,
+        homeLng: identical(homeLng, _unset) ? this.homeLng : homeLng as double?,
+        ratingAvg: identical(ratingAvg, _unset) ? this.ratingAvg : ratingAvg as double,
+        ratingCount: identical(ratingCount, _unset) ? this.ratingCount : ratingCount as int?,
+        isActive: identical(isActive, _unset) ? this.isActive : isActive as bool?,
+        phoneVerified: identical(phoneVerified, _unset) ? this.phoneVerified : phoneVerified as bool?,
+        simaVerified: identical(simaVerified, _unset) ? this.simaVerified : simaVerified as bool?,
+        simaName: identical(simaName, _unset) ? this.simaName : simaName as String?,
+        isFarmer: identical(isFarmer, _unset) ? this.isFarmer : isFarmer as bool?,
+        isSeller: identical(isSeller, _unset) ? this.isSeller : isSeller as bool?,
+        canSellGoods: identical(canSellGoods, _unset) ? this.canSellGoods : canSellGoods as bool?,
+        sellerProfile: identical(sellerProfile, _unset) ? this.sellerProfile : sellerProfile as SellerProfile?,
+        aiPremiumActive: identical(aiPremiumActive, _unset) ? this.aiPremiumActive : aiPremiumActive as bool?,
+        aiFreeRemaining: identical(aiFreeRemaining, _unset) ? this.aiFreeRemaining : aiFreeRemaining as int?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is User &&
+          id == other.id &&
+          name == other.name &&
+          email == other.email &&
+          phone == other.phone &&
+          avatarUrl == other.avatarUrl &&
+          _deep.equals(roles, other.roles) &&
+          country == other.country &&
+          region == other.region &&
+          locale == other.locale &&
+          homeLat == other.homeLat &&
+          homeLng == other.homeLng &&
+          ratingAvg == other.ratingAvg &&
+          ratingCount == other.ratingCount &&
+          isActive == other.isActive &&
+          phoneVerified == other.phoneVerified &&
+          simaVerified == other.simaVerified &&
+          simaName == other.simaName &&
+          isFarmer == other.isFarmer &&
+          isSeller == other.isSeller &&
+          canSellGoods == other.canSellGoods &&
+          sellerProfile == other.sellerProfile &&
+          aiPremiumActive == other.aiPremiumActive &&
+          aiFreeRemaining == other.aiFreeRemaining &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        email,
+        phone,
+        avatarUrl,
+        _deep.hash(roles),
+        country,
+        region,
+        locale,
+        homeLat,
+        homeLng,
+        ratingAvg,
+        ratingCount,
+        isActive,
+        phoneVerified,
+        simaVerified,
+        simaName,
+        isFarmer,
+        isSeller,
+        canSellGoods,
+        sellerProfile,
+        aiPremiumActive,
+        aiFreeRemaining,
+        createdAt,
+      ]);
 }
 
+@immutable
 class SellerProfile {
   const SellerProfile({
     required this.businessName,
     this.voen,
     required this.hasVoen,
     required this.categories,
-    this.raw = const {},
   });
 
   final String businessName;
@@ -116,20 +253,52 @@ class SellerProfile {
   /// Top-level Goods categories they sell in.
   final List<SellerProfileCategories> categories;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory SellerProfile.fromJson(Map<String, dynamic> j) => SellerProfile(
         businessName: J.str(j['business_name']),
         voen: j['voen'] == null ? null : J.str(j['voen']),
         hasVoen: J.boolean(j['has_voen']),
         categories: J.list(j['categories'], (x) => SellerProfileCategories.fromJson(J.map(x))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'business_name': businessName,
+        'voen': voen,
+        'has_voen': hasVoen,
+        'categories': categories.map((e) => e.toJson()).toList(),
+      };
+
+  SellerProfile copyWith({
+    Object? businessName = _unset,
+    Object? voen = _unset,
+    Object? hasVoen = _unset,
+    Object? categories = _unset,
+  }) =>
+      SellerProfile(
+        businessName: identical(businessName, _unset) ? this.businessName : businessName as String,
+        voen: identical(voen, _unset) ? this.voen : voen as String?,
+        hasVoen: identical(hasVoen, _unset) ? this.hasVoen : hasVoen as bool,
+        categories: identical(categories, _unset) ? this.categories : categories as List<SellerProfileCategories>,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SellerProfile &&
+          businessName == other.businessName &&
+          voen == other.voen &&
+          hasVoen == other.hasVoen &&
+          _deep.equals(categories, other.categories);
+
+  @override
+  int get hashCode => Object.hashAll([
+        businessName,
+        voen,
+        hasVoen,
+        _deep.hash(categories),
+      ]);
 }
 
+@immutable
 class ListingContact {
   const ListingContact({
     this.seller,
@@ -138,7 +307,6 @@ class ListingContact {
     this.website,
     this.address,
     required this.deliveryCities,
-    this.raw = const {},
   });
 
   final String? seller;
@@ -148,9 +316,6 @@ class ListingContact {
   final String? address;
   final List<String> deliveryCities;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory ListingContact.fromJson(Map<String, dynamic> j) => ListingContact(
         seller: j['seller'] == null ? null : J.str(j['seller']),
         phones: J.list(j['phones'], (x) => ListingContactPhones.fromJson(J.map(x))),
@@ -158,12 +323,57 @@ class ListingContact {
         website: j['website'] == null ? null : J.str(j['website']),
         address: j['address'] == null ? null : J.str(j['address']),
         deliveryCities: J.list(j['delivery_cities'], (x) => J.str(x)),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'seller': seller,
+        'phones': phones.map((e) => e.toJson()).toList(),
+        'email': email,
+        'website': website,
+        'address': address,
+        'delivery_cities': deliveryCities,
+      };
+
+  ListingContact copyWith({
+    Object? seller = _unset,
+    Object? phones = _unset,
+    Object? email = _unset,
+    Object? website = _unset,
+    Object? address = _unset,
+    Object? deliveryCities = _unset,
+  }) =>
+      ListingContact(
+        seller: identical(seller, _unset) ? this.seller : seller as String?,
+        phones: identical(phones, _unset) ? this.phones : phones as List<ListingContactPhones>,
+        email: identical(email, _unset) ? this.email : email as String?,
+        website: identical(website, _unset) ? this.website : website as String?,
+        address: identical(address, _unset) ? this.address : address as String?,
+        deliveryCities: identical(deliveryCities, _unset) ? this.deliveryCities : deliveryCities as List<String>,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListingContact &&
+          seller == other.seller &&
+          _deep.equals(phones, other.phones) &&
+          email == other.email &&
+          website == other.website &&
+          address == other.address &&
+          _deep.equals(deliveryCities, other.deliveryCities);
+
+  @override
+  int get hashCode => Object.hashAll([
+        seller,
+        _deep.hash(phones),
+        email,
+        website,
+        address,
+        _deep.hash(deliveryCities),
+      ]);
 }
 
+@immutable
 class Category {
   const Category({
     required this.id,
@@ -176,7 +386,6 @@ class Category {
     this.description,
     required this.isActive,
     this.children,
-    this.raw = const {},
   });
 
   final int id;
@@ -191,9 +400,6 @@ class Category {
   /// Nested subtree (three levels max); present on the categories index.
   final List<Category>? children;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Category.fromJson(Map<String, dynamic> j) => Category(
         id: J.int_(j['id']),
         parentId: j['parent_id'] == null ? null : J.int_(j['parent_id']),
@@ -205,37 +411,128 @@ class Category {
         description: j['description'] == null ? null : J.str(j['description']),
         isActive: J.boolean(j['is_active']),
         children: j['children'] == null ? null : J.list(j['children'], (x) => Category.fromJson(J.map(x))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'parent_id': parentId,
+        'type': type,
+        'name': name,
+        'slug': slug,
+        'default_price_unit': defaultPriceUnit,
+        'icon': icon,
+        'description': description,
+        'is_active': isActive,
+        'children': children?.map((e) => e.toJson()).toList(),
+      };
+
+  Category copyWith({
+    Object? id = _unset,
+    Object? parentId = _unset,
+    Object? type = _unset,
+    Object? name = _unset,
+    Object? slug = _unset,
+    Object? defaultPriceUnit = _unset,
+    Object? icon = _unset,
+    Object? description = _unset,
+    Object? isActive = _unset,
+    Object? children = _unset,
+  }) =>
+      Category(
+        id: identical(id, _unset) ? this.id : id as int,
+        parentId: identical(parentId, _unset) ? this.parentId : parentId as int?,
+        type: identical(type, _unset) ? this.type : type as String,
+        name: identical(name, _unset) ? this.name : name as String,
+        slug: identical(slug, _unset) ? this.slug : slug as String,
+        defaultPriceUnit: identical(defaultPriceUnit, _unset) ? this.defaultPriceUnit : defaultPriceUnit as String?,
+        icon: identical(icon, _unset) ? this.icon : icon as String?,
+        description: identical(description, _unset) ? this.description : description as String?,
+        isActive: identical(isActive, _unset) ? this.isActive : isActive as bool,
+        children: identical(children, _unset) ? this.children : children as List<Category>?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Category &&
+          id == other.id &&
+          parentId == other.parentId &&
+          type == other.type &&
+          name == other.name &&
+          slug == other.slug &&
+          defaultPriceUnit == other.defaultPriceUnit &&
+          icon == other.icon &&
+          description == other.description &&
+          isActive == other.isActive &&
+          _deep.equals(children, other.children);
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        parentId,
+        type,
+        name,
+        slug,
+        defaultPriceUnit,
+        icon,
+        description,
+        isActive,
+        _deep.hash(children),
+      ]);
 }
 
+@immutable
 class CategoryPathNode {
   const CategoryPathNode({
     required this.id,
     required this.name,
     required this.slug,
-    this.raw = const {},
   });
 
   final int id;
   final String name;
   final String slug;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory CategoryPathNode.fromJson(Map<String, dynamic> j) => CategoryPathNode(
         id: J.int_(j['id']),
         name: J.str(j['name']),
         slug: J.str(j['slug']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'slug': slug,
+      };
+
+  CategoryPathNode copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? slug = _unset,
+  }) =>
+      CategoryPathNode(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        slug: identical(slug, _unset) ? this.slug : slug as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CategoryPathNode &&
+          id == other.id &&
+          name == other.name &&
+          slug == other.slug;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        slug,
+      ]);
 }
 
+@immutable
 class Equipment {
   const Equipment({
     required this.id,
@@ -255,7 +552,6 @@ class Equipment {
     required this.isActive,
     this.notes,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -278,9 +574,6 @@ class Equipment {
   final String? notes;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Equipment.fromJson(Map<String, dynamic> j) => Equipment(
         id: J.int_(j['id']),
         name: J.str(j['name']),
@@ -299,34 +592,155 @@ class Equipment {
         isActive: J.boolean(j['is_active']),
         notes: j['notes'] == null ? null : J.str(j['notes']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'serial_number': serialNumber,
+        'category_id': categoryId,
+        'type_other': typeOther,
+        'type_slug': typeSlug,
+        'type_name': typeName,
+        'category': category?.toJson(),
+        'functions': functions.map((e) => e.toJson()).toList(),
+        'function_ids': functionIds,
+        'tracking_status': trackingStatus,
+        'last_lat': lastLat,
+        'last_lng': lastLng,
+        'last_location_at': lastLocationAt,
+        'is_active': isActive,
+        'notes': notes,
+        'created_at': createdAt,
+      };
+
+  Equipment copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? serialNumber = _unset,
+    Object? categoryId = _unset,
+    Object? typeOther = _unset,
+    Object? typeSlug = _unset,
+    Object? typeName = _unset,
+    Object? category = _unset,
+    Object? functions = _unset,
+    Object? functionIds = _unset,
+    Object? trackingStatus = _unset,
+    Object? lastLat = _unset,
+    Object? lastLng = _unset,
+    Object? lastLocationAt = _unset,
+    Object? isActive = _unset,
+    Object? notes = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      Equipment(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        serialNumber: identical(serialNumber, _unset) ? this.serialNumber : serialNumber as String?,
+        categoryId: identical(categoryId, _unset) ? this.categoryId : categoryId as int?,
+        typeOther: identical(typeOther, _unset) ? this.typeOther : typeOther as String?,
+        typeSlug: identical(typeSlug, _unset) ? this.typeSlug : typeSlug as String,
+        typeName: identical(typeName, _unset) ? this.typeName : typeName as String,
+        category: identical(category, _unset) ? this.category : category as Category?,
+        functions: identical(functions, _unset) ? this.functions : functions as List<Category>,
+        functionIds: identical(functionIds, _unset) ? this.functionIds : functionIds as List<int>,
+        trackingStatus: identical(trackingStatus, _unset) ? this.trackingStatus : trackingStatus as String,
+        lastLat: identical(lastLat, _unset) ? this.lastLat : lastLat as double?,
+        lastLng: identical(lastLng, _unset) ? this.lastLng : lastLng as double?,
+        lastLocationAt: identical(lastLocationAt, _unset) ? this.lastLocationAt : lastLocationAt as String?,
+        isActive: identical(isActive, _unset) ? this.isActive : isActive as bool,
+        notes: identical(notes, _unset) ? this.notes : notes as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Equipment &&
+          id == other.id &&
+          name == other.name &&
+          serialNumber == other.serialNumber &&
+          categoryId == other.categoryId &&
+          typeOther == other.typeOther &&
+          typeSlug == other.typeSlug &&
+          typeName == other.typeName &&
+          category == other.category &&
+          _deep.equals(functions, other.functions) &&
+          _deep.equals(functionIds, other.functionIds) &&
+          trackingStatus == other.trackingStatus &&
+          lastLat == other.lastLat &&
+          lastLng == other.lastLng &&
+          lastLocationAt == other.lastLocationAt &&
+          isActive == other.isActive &&
+          notes == other.notes &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        serialNumber,
+        categoryId,
+        typeOther,
+        typeSlug,
+        typeName,
+        category,
+        _deep.hash(functions),
+        _deep.hash(functionIds),
+        trackingStatus,
+        lastLat,
+        lastLng,
+        lastLocationAt,
+        isActive,
+        notes,
+        createdAt,
+      ]);
 }
 
+@immutable
 class GeoJsonPolygon {
   const GeoJsonPolygon({
     required this.type,
     required this.coordinates,
-    this.raw = const {},
   });
 
   final String type;
   final List<List<List<double>>> coordinates;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory GeoJsonPolygon.fromJson(Map<String, dynamic> j) => GeoJsonPolygon(
         type: J.str(j['type']),
         coordinates: J.list(j['coordinates'], (x) => J.list(x, (x) => J.list(x, (x) => J.dbl(x)))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'coordinates': coordinates,
+      };
+
+  GeoJsonPolygon copyWith({
+    Object? type = _unset,
+    Object? coordinates = _unset,
+  }) =>
+      GeoJsonPolygon(
+        type: identical(type, _unset) ? this.type : type as String,
+        coordinates: identical(coordinates, _unset) ? this.coordinates : coordinates as List<List<List<double>>>,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GeoJsonPolygon &&
+          type == other.type &&
+          _deep.equals(coordinates, other.coordinates);
+
+  @override
+  int get hashCode => Object.hashAll([
+        type,
+        _deep.hash(coordinates),
+      ]);
 }
 
+@immutable
 class Farm {
   const Farm({
     required this.id,
@@ -343,7 +757,6 @@ class Farm {
     this.boundary,
     this.sectors,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -361,9 +774,6 @@ class Farm {
   final List<Sector>? sectors;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Farm.fromJson(Map<String, dynamic> j) => Farm(
         id: J.int_(j['id']),
         name: J.str(j['name']),
@@ -379,19 +789,103 @@ class Farm {
         boundary: j['boundary'] == null ? null : GeoJsonPolygon.fromJson(J.map(j['boundary'])),
         sectors: j['sectors'] == null ? null : J.list(j['sectors'], (x) => Sector.fromJson(J.map(x))),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'address': address,
+        'region': region,
+        'country': country,
+        'latitude': latitude,
+        'longitude': longitude,
+        'size_hectares': sizeHectares,
+        'primary_crop': primaryCrop,
+        'soil_type': soilType,
+        'notes': notes,
+        'boundary': boundary?.toJson(),
+        'sectors': sectors?.map((e) => e.toJson()).toList(),
+        'created_at': createdAt,
+      };
+
+  Farm copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? address = _unset,
+    Object? region = _unset,
+    Object? country = _unset,
+    Object? latitude = _unset,
+    Object? longitude = _unset,
+    Object? sizeHectares = _unset,
+    Object? primaryCrop = _unset,
+    Object? soilType = _unset,
+    Object? notes = _unset,
+    Object? boundary = _unset,
+    Object? sectors = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      Farm(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        address: identical(address, _unset) ? this.address : address as String?,
+        region: identical(region, _unset) ? this.region : region as String?,
+        country: identical(country, _unset) ? this.country : country as String?,
+        latitude: identical(latitude, _unset) ? this.latitude : latitude as double,
+        longitude: identical(longitude, _unset) ? this.longitude : longitude as double,
+        sizeHectares: identical(sizeHectares, _unset) ? this.sizeHectares : sizeHectares as double?,
+        primaryCrop: identical(primaryCrop, _unset) ? this.primaryCrop : primaryCrop as String?,
+        soilType: identical(soilType, _unset) ? this.soilType : soilType as String?,
+        notes: identical(notes, _unset) ? this.notes : notes as String?,
+        boundary: identical(boundary, _unset) ? this.boundary : boundary as GeoJsonPolygon?,
+        sectors: identical(sectors, _unset) ? this.sectors : sectors as List<Sector>?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Farm &&
+          id == other.id &&
+          name == other.name &&
+          address == other.address &&
+          region == other.region &&
+          country == other.country &&
+          latitude == other.latitude &&
+          longitude == other.longitude &&
+          sizeHectares == other.sizeHectares &&
+          primaryCrop == other.primaryCrop &&
+          soilType == other.soilType &&
+          notes == other.notes &&
+          boundary == other.boundary &&
+          _deep.equals(sectors, other.sectors) &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        address,
+        region,
+        country,
+        latitude,
+        longitude,
+        sizeHectares,
+        primaryCrop,
+        soilType,
+        notes,
+        boundary,
+        _deep.hash(sectors),
+        createdAt,
+      ]);
 }
 
+@immutable
 class Sector {
   const Sector({
     required this.id,
     required this.slug,
     required this.name,
     this.icon,
-    this.raw = const {},
   });
 
   final int id;
@@ -399,20 +893,52 @@ class Sector {
   final String name;
   final String? icon;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Sector.fromJson(Map<String, dynamic> j) => Sector(
         id: J.int_(j['id']),
         slug: J.str(j['slug']),
         name: J.str(j['name']),
         icon: j['icon'] == null ? null : J.str(j['icon']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'slug': slug,
+        'name': name,
+        'icon': icon,
+      };
+
+  Sector copyWith({
+    Object? id = _unset,
+    Object? slug = _unset,
+    Object? name = _unset,
+    Object? icon = _unset,
+  }) =>
+      Sector(
+        id: identical(id, _unset) ? this.id : id as int,
+        slug: identical(slug, _unset) ? this.slug : slug as String,
+        name: identical(name, _unset) ? this.name : name as String,
+        icon: identical(icon, _unset) ? this.icon : icon as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Sector &&
+          id == other.id &&
+          slug == other.slug &&
+          name == other.name &&
+          icon == other.icon;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        slug,
+        name,
+        icon,
+      ]);
 }
 
+@immutable
 class Listing {
   const Listing({
     required this.id,
@@ -449,7 +975,6 @@ class Listing {
     this.externalUrl,
     this.externalStoreName,
     this.provider,
-    this.raw = const {},
   });
 
   final int id;
@@ -503,9 +1028,6 @@ class Listing {
   /// Null on imported listings: no Fermachi member stands behind them.
   final User? provider;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Listing.fromJson(Map<String, dynamic> j) => Listing(
         id: J.int_(j['id']),
         type: J.str(j['type']),
@@ -541,12 +1063,197 @@ class Listing {
         externalUrl: j['external_url'] == null ? null : J.str(j['external_url']),
         externalStoreName: j['external_store_name'] == null ? null : J.str(j['external_store_name']),
         provider: j['provider'] == null ? null : User.fromJson(J.map(j['provider'])),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type,
+        'category_id': categoryId,
+        'category': category?.toJson(),
+        'category_path': categoryPath?.map((e) => e.toJson()).toList(),
+        'title': title,
+        'description': description,
+        'status': status,
+        'price': price,
+        'price_unit': priceUnit,
+        'currency': currency,
+        'unit': unit,
+        'quantity_available': quantityAvailable,
+        'location': location.toJson(),
+        'distance_km': distanceKm,
+        'attributes': attributes,
+        'rating_avg': ratingAvg,
+        'rating_count': ratingCount,
+        'photo_url': photoUrl,
+        'photos': photos,
+        'video_url': videoUrl,
+        'approval_status': approvalStatus,
+        'approved_at': approvedAt,
+        'rejection_reason': rejectionReason,
+        'is_premium': isPremium,
+        'premium_until': premiumUntil,
+        'sale_mode': saleMode,
+        'lot_grade': lotGrade,
+        'auction': auction?.toJson(),
+        'source': source,
+        'is_external': isExternal,
+        'external_url': externalUrl,
+        'external_store_name': externalStoreName,
+        'provider': provider?.toJson(),
+      };
+
+  Listing copyWith({
+    Object? id = _unset,
+    Object? type = _unset,
+    Object? categoryId = _unset,
+    Object? category = _unset,
+    Object? categoryPath = _unset,
+    Object? title = _unset,
+    Object? description = _unset,
+    Object? status = _unset,
+    Object? price = _unset,
+    Object? priceUnit = _unset,
+    Object? currency = _unset,
+    Object? unit = _unset,
+    Object? quantityAvailable = _unset,
+    Object? location = _unset,
+    Object? distanceKm = _unset,
+    Object? attributes = _unset,
+    Object? ratingAvg = _unset,
+    Object? ratingCount = _unset,
+    Object? photoUrl = _unset,
+    Object? photos = _unset,
+    Object? videoUrl = _unset,
+    Object? approvalStatus = _unset,
+    Object? approvedAt = _unset,
+    Object? rejectionReason = _unset,
+    Object? isPremium = _unset,
+    Object? premiumUntil = _unset,
+    Object? saleMode = _unset,
+    Object? lotGrade = _unset,
+    Object? auction = _unset,
+    Object? source = _unset,
+    Object? isExternal = _unset,
+    Object? externalUrl = _unset,
+    Object? externalStoreName = _unset,
+    Object? provider = _unset,
+  }) =>
+      Listing(
+        id: identical(id, _unset) ? this.id : id as int,
+        type: identical(type, _unset) ? this.type : type as String,
+        categoryId: identical(categoryId, _unset) ? this.categoryId : categoryId as int,
+        category: identical(category, _unset) ? this.category : category as Category?,
+        categoryPath: identical(categoryPath, _unset) ? this.categoryPath : categoryPath as List<CategoryPathNode>?,
+        title: identical(title, _unset) ? this.title : title as String,
+        description: identical(description, _unset) ? this.description : description as String?,
+        status: identical(status, _unset) ? this.status : status as String,
+        price: identical(price, _unset) ? this.price : price as double?,
+        priceUnit: identical(priceUnit, _unset) ? this.priceUnit : priceUnit as String?,
+        currency: identical(currency, _unset) ? this.currency : currency as String,
+        unit: identical(unit, _unset) ? this.unit : unit as String?,
+        quantityAvailable: identical(quantityAvailable, _unset) ? this.quantityAvailable : quantityAvailable as double?,
+        location: identical(location, _unset) ? this.location : location as ListingLocation,
+        distanceKm: identical(distanceKm, _unset) ? this.distanceKm : distanceKm as double?,
+        attributes: identical(attributes, _unset) ? this.attributes : attributes as Map<String, dynamic>,
+        ratingAvg: identical(ratingAvg, _unset) ? this.ratingAvg : ratingAvg as double,
+        ratingCount: identical(ratingCount, _unset) ? this.ratingCount : ratingCount as int,
+        photoUrl: identical(photoUrl, _unset) ? this.photoUrl : photoUrl as String?,
+        photos: identical(photos, _unset) ? this.photos : photos as List<String>,
+        videoUrl: identical(videoUrl, _unset) ? this.videoUrl : videoUrl as String?,
+        approvalStatus: identical(approvalStatus, _unset) ? this.approvalStatus : approvalStatus as String?,
+        approvedAt: identical(approvedAt, _unset) ? this.approvedAt : approvedAt as String?,
+        rejectionReason: identical(rejectionReason, _unset) ? this.rejectionReason : rejectionReason as String?,
+        isPremium: identical(isPremium, _unset) ? this.isPremium : isPremium as bool?,
+        premiumUntil: identical(premiumUntil, _unset) ? this.premiumUntil : premiumUntil as String?,
+        saleMode: identical(saleMode, _unset) ? this.saleMode : saleMode as String?,
+        lotGrade: identical(lotGrade, _unset) ? this.lotGrade : lotGrade as String?,
+        auction: identical(auction, _unset) ? this.auction : auction as AuctionSummary?,
+        source: identical(source, _unset) ? this.source : source as String?,
+        isExternal: identical(isExternal, _unset) ? this.isExternal : isExternal as bool?,
+        externalUrl: identical(externalUrl, _unset) ? this.externalUrl : externalUrl as String?,
+        externalStoreName: identical(externalStoreName, _unset) ? this.externalStoreName : externalStoreName as String?,
+        provider: identical(provider, _unset) ? this.provider : provider as User?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Listing &&
+          id == other.id &&
+          type == other.type &&
+          categoryId == other.categoryId &&
+          category == other.category &&
+          _deep.equals(categoryPath, other.categoryPath) &&
+          title == other.title &&
+          description == other.description &&
+          status == other.status &&
+          price == other.price &&
+          priceUnit == other.priceUnit &&
+          currency == other.currency &&
+          unit == other.unit &&
+          quantityAvailable == other.quantityAvailable &&
+          location == other.location &&
+          distanceKm == other.distanceKm &&
+          _deep.equals(attributes, other.attributes) &&
+          ratingAvg == other.ratingAvg &&
+          ratingCount == other.ratingCount &&
+          photoUrl == other.photoUrl &&
+          _deep.equals(photos, other.photos) &&
+          videoUrl == other.videoUrl &&
+          approvalStatus == other.approvalStatus &&
+          approvedAt == other.approvedAt &&
+          rejectionReason == other.rejectionReason &&
+          isPremium == other.isPremium &&
+          premiumUntil == other.premiumUntil &&
+          saleMode == other.saleMode &&
+          lotGrade == other.lotGrade &&
+          auction == other.auction &&
+          source == other.source &&
+          isExternal == other.isExternal &&
+          externalUrl == other.externalUrl &&
+          externalStoreName == other.externalStoreName &&
+          provider == other.provider;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        type,
+        categoryId,
+        category,
+        _deep.hash(categoryPath),
+        title,
+        description,
+        status,
+        price,
+        priceUnit,
+        currency,
+        unit,
+        quantityAvailable,
+        location,
+        distanceKm,
+        _deep.hash(attributes),
+        ratingAvg,
+        ratingCount,
+        photoUrl,
+        _deep.hash(photos),
+        videoUrl,
+        approvalStatus,
+        approvedAt,
+        rejectionReason,
+        isPremium,
+        premiumUntil,
+        saleMode,
+        lotGrade,
+        auction,
+        source,
+        isExternal,
+        externalUrl,
+        externalStoreName,
+        provider,
+      ]);
 }
 
+@immutable
 class AuctionEvent {
   const AuctionEvent({
     required this.id,
@@ -567,7 +1274,6 @@ class AuctionEvent {
     this.lotCount,
     this.lots,
     required this.serverTime,
-    this.raw = const {},
   });
 
   final int id;
@@ -589,9 +1295,6 @@ class AuctionEvent {
   final List<Auction>? lots;
   final String serverTime;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AuctionEvent.fromJson(Map<String, dynamic> j) => AuctionEvent(
         id: J.int_(j['id']),
         slug: J.str(j['slug']),
@@ -611,12 +1314,117 @@ class AuctionEvent {
         lotCount: j['lot_count'] == null ? null : J.int_(j['lot_count']),
         lots: j['lots'] == null ? null : J.list(j['lots'], (x) => Auction.fromJson(J.map(x))),
         serverTime: J.str(j['server_time']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'slug': slug,
+        'title': title,
+        'description': description,
+        'location': location,
+        'lat': lat,
+        'lng': lng,
+        'photo_url': photoUrl,
+        'status': status,
+        'starts_at': startsAt,
+        'ends_at': endsAt,
+        'seconds_until_start': secondsUntilStart,
+        'seconds_until_end': secondsUntilEnd,
+        'lot_interval_seconds': lotIntervalSeconds,
+        'inspection_note': inspectionNote,
+        'lot_count': lotCount,
+        'lots': lots?.map((e) => e.toJson()).toList(),
+        'server_time': serverTime,
+      };
+
+  AuctionEvent copyWith({
+    Object? id = _unset,
+    Object? slug = _unset,
+    Object? title = _unset,
+    Object? description = _unset,
+    Object? location = _unset,
+    Object? lat = _unset,
+    Object? lng = _unset,
+    Object? photoUrl = _unset,
+    Object? status = _unset,
+    Object? startsAt = _unset,
+    Object? endsAt = _unset,
+    Object? secondsUntilStart = _unset,
+    Object? secondsUntilEnd = _unset,
+    Object? lotIntervalSeconds = _unset,
+    Object? inspectionNote = _unset,
+    Object? lotCount = _unset,
+    Object? lots = _unset,
+    Object? serverTime = _unset,
+  }) =>
+      AuctionEvent(
+        id: identical(id, _unset) ? this.id : id as int,
+        slug: identical(slug, _unset) ? this.slug : slug as String,
+        title: identical(title, _unset) ? this.title : title as String,
+        description: identical(description, _unset) ? this.description : description as String?,
+        location: identical(location, _unset) ? this.location : location as String?,
+        lat: identical(lat, _unset) ? this.lat : lat as double?,
+        lng: identical(lng, _unset) ? this.lng : lng as double?,
+        photoUrl: identical(photoUrl, _unset) ? this.photoUrl : photoUrl as String?,
+        status: identical(status, _unset) ? this.status : status as String,
+        startsAt: identical(startsAt, _unset) ? this.startsAt : startsAt as String?,
+        endsAt: identical(endsAt, _unset) ? this.endsAt : endsAt as String?,
+        secondsUntilStart: identical(secondsUntilStart, _unset) ? this.secondsUntilStart : secondsUntilStart as int,
+        secondsUntilEnd: identical(secondsUntilEnd, _unset) ? this.secondsUntilEnd : secondsUntilEnd as int,
+        lotIntervalSeconds: identical(lotIntervalSeconds, _unset) ? this.lotIntervalSeconds : lotIntervalSeconds as int,
+        inspectionNote: identical(inspectionNote, _unset) ? this.inspectionNote : inspectionNote as String?,
+        lotCount: identical(lotCount, _unset) ? this.lotCount : lotCount as int?,
+        lots: identical(lots, _unset) ? this.lots : lots as List<Auction>?,
+        serverTime: identical(serverTime, _unset) ? this.serverTime : serverTime as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuctionEvent &&
+          id == other.id &&
+          slug == other.slug &&
+          title == other.title &&
+          description == other.description &&
+          location == other.location &&
+          lat == other.lat &&
+          lng == other.lng &&
+          photoUrl == other.photoUrl &&
+          status == other.status &&
+          startsAt == other.startsAt &&
+          endsAt == other.endsAt &&
+          secondsUntilStart == other.secondsUntilStart &&
+          secondsUntilEnd == other.secondsUntilEnd &&
+          lotIntervalSeconds == other.lotIntervalSeconds &&
+          inspectionNote == other.inspectionNote &&
+          lotCount == other.lotCount &&
+          _deep.equals(lots, other.lots) &&
+          serverTime == other.serverTime;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        slug,
+        title,
+        description,
+        location,
+        lat,
+        lng,
+        photoUrl,
+        status,
+        startsAt,
+        endsAt,
+        secondsUntilStart,
+        secondsUntilEnd,
+        lotIntervalSeconds,
+        inspectionNote,
+        lotCount,
+        _deep.hash(lots),
+        serverTime,
+      ]);
 }
 
+@immutable
 class AuctionSummary {
   const AuctionSummary({
     required this.id,
@@ -633,7 +1441,6 @@ class AuctionSummary {
     required this.durationDays,
     this.scheduledStartAt,
     this.reservePrice,
-    this.raw = const {},
   });
 
   final int id;
@@ -652,9 +1459,6 @@ class AuctionSummary {
   /// Only the seller and admins receive the reserve itself.
   final double? reservePrice;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AuctionSummary.fromJson(Map<String, dynamic> j) => AuctionSummary(
         id: J.int_(j['id']),
         status: J.str(j['status']),
@@ -670,12 +1474,97 @@ class AuctionSummary {
         durationDays: J.int_(j['duration_days']),
         scheduledStartAt: j['scheduled_start_at'] == null ? null : J.str(j['scheduled_start_at']),
         reservePrice: j['reserve_price'] == null ? null : J.dbl(j['reserve_price']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'status': status,
+        'starting_price': startingPrice,
+        'current_price': currentPrice,
+        'min_next_bid': minNextBid,
+        'buy_now_price': buyNowPrice,
+        'can_buy_now': canBuyNow,
+        'bid_count': bidCount,
+        'ends_at': endsAt,
+        'reserve_met': reserveMet,
+        'has_reserve': hasReserve,
+        'duration_days': durationDays,
+        'scheduled_start_at': scheduledStartAt,
+        'reserve_price': reservePrice,
+      };
+
+  AuctionSummary copyWith({
+    Object? id = _unset,
+    Object? status = _unset,
+    Object? startingPrice = _unset,
+    Object? currentPrice = _unset,
+    Object? minNextBid = _unset,
+    Object? buyNowPrice = _unset,
+    Object? canBuyNow = _unset,
+    Object? bidCount = _unset,
+    Object? endsAt = _unset,
+    Object? reserveMet = _unset,
+    Object? hasReserve = _unset,
+    Object? durationDays = _unset,
+    Object? scheduledStartAt = _unset,
+    Object? reservePrice = _unset,
+  }) =>
+      AuctionSummary(
+        id: identical(id, _unset) ? this.id : id as int,
+        status: identical(status, _unset) ? this.status : status as String,
+        startingPrice: identical(startingPrice, _unset) ? this.startingPrice : startingPrice as double,
+        currentPrice: identical(currentPrice, _unset) ? this.currentPrice : currentPrice as double?,
+        minNextBid: identical(minNextBid, _unset) ? this.minNextBid : minNextBid as double,
+        buyNowPrice: identical(buyNowPrice, _unset) ? this.buyNowPrice : buyNowPrice as double?,
+        canBuyNow: identical(canBuyNow, _unset) ? this.canBuyNow : canBuyNow as bool,
+        bidCount: identical(bidCount, _unset) ? this.bidCount : bidCount as int,
+        endsAt: identical(endsAt, _unset) ? this.endsAt : endsAt as String?,
+        reserveMet: identical(reserveMet, _unset) ? this.reserveMet : reserveMet as bool?,
+        hasReserve: identical(hasReserve, _unset) ? this.hasReserve : hasReserve as bool,
+        durationDays: identical(durationDays, _unset) ? this.durationDays : durationDays as int,
+        scheduledStartAt: identical(scheduledStartAt, _unset) ? this.scheduledStartAt : scheduledStartAt as String?,
+        reservePrice: identical(reservePrice, _unset) ? this.reservePrice : reservePrice as double?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuctionSummary &&
+          id == other.id &&
+          status == other.status &&
+          startingPrice == other.startingPrice &&
+          currentPrice == other.currentPrice &&
+          minNextBid == other.minNextBid &&
+          buyNowPrice == other.buyNowPrice &&
+          canBuyNow == other.canBuyNow &&
+          bidCount == other.bidCount &&
+          endsAt == other.endsAt &&
+          reserveMet == other.reserveMet &&
+          hasReserve == other.hasReserve &&
+          durationDays == other.durationDays &&
+          scheduledStartAt == other.scheduledStartAt &&
+          reservePrice == other.reservePrice;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        status,
+        startingPrice,
+        currentPrice,
+        minNextBid,
+        buyNowPrice,
+        canBuyNow,
+        bidCount,
+        endsAt,
+        reserveMet,
+        hasReserve,
+        durationDays,
+        scheduledStartAt,
+        reservePrice,
+      ]);
 }
 
+@immutable
 class AuctionBid {
   const AuctionBid({
     required this.id,
@@ -684,7 +1573,6 @@ class AuctionBid {
     required this.kind,
     required this.createdAt,
     required this.isMe,
-    this.raw = const {},
   });
 
   final int id;
@@ -694,9 +1582,6 @@ class AuctionBid {
   final String createdAt;
   final bool isMe;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AuctionBid.fromJson(Map<String, dynamic> j) => AuctionBid(
         id: J.int_(j['id']),
         aliasNo: J.int_(j['alias_no']),
@@ -704,12 +1589,57 @@ class AuctionBid {
         kind: J.str(j['kind']),
         createdAt: J.str(j['created_at']),
         isMe: J.boolean(j['is_me']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'alias_no': aliasNo,
+        'amount': amount,
+        'kind': kind,
+        'created_at': createdAt,
+        'is_me': isMe,
+      };
+
+  AuctionBid copyWith({
+    Object? id = _unset,
+    Object? aliasNo = _unset,
+    Object? amount = _unset,
+    Object? kind = _unset,
+    Object? createdAt = _unset,
+    Object? isMe = _unset,
+  }) =>
+      AuctionBid(
+        id: identical(id, _unset) ? this.id : id as int,
+        aliasNo: identical(aliasNo, _unset) ? this.aliasNo : aliasNo as int,
+        amount: identical(amount, _unset) ? this.amount : amount as double,
+        kind: identical(kind, _unset) ? this.kind : kind as String,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+        isMe: identical(isMe, _unset) ? this.isMe : isMe as bool,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuctionBid &&
+          id == other.id &&
+          aliasNo == other.aliasNo &&
+          amount == other.amount &&
+          kind == other.kind &&
+          createdAt == other.createdAt &&
+          isMe == other.isMe;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        aliasNo,
+        amount,
+        kind,
+        createdAt,
+        isMe,
+      ]);
 }
 
+@immutable
 class Auction {
   const Auction({
     required this.id,
@@ -765,7 +1695,6 @@ class Auction {
     this.runsUsed,
     this.runsAllowed,
     this.order,
-    this.raw = const {},
   });
 
   final int id;
@@ -827,9 +1756,6 @@ class Auction {
   final int? runsAllowed;
   final AuctionOrder? order;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Auction.fromJson(Map<String, dynamic> j) => Auction(
         id: J.int_(j['id']),
         status: J.str(j['status']),
@@ -884,37 +1810,343 @@ class Auction {
         runsUsed: j['runs_used'] == null ? null : J.int_(j['runs_used']),
         runsAllowed: j['runs_allowed'] == null ? null : J.int_(j['runs_allowed']),
         order: j['order'] == null ? null : AuctionOrder.fromJson(J.map(j['order'])),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'status': status,
+        'currency': currency,
+        'listing_id': listingId,
+        'listing': listing?.toJson(),
+        'seller_id': sellerId,
+        'event_id': eventId,
+        'event': event?.toJson(),
+        'lot_number': lotNumber,
+        'starting_price': startingPrice,
+        'current_price': currentPrice,
+        'min_next_bid': minNextBid,
+        'increment': increment,
+        'bid_count': bidCount,
+        'bidder_count': bidderCount,
+        'buy_now_price': buyNowPrice,
+        'can_buy_now': canBuyNow,
+        'bought_now_at': boughtNowAt,
+        'has_reserve': hasReserve,
+        'reserve_met': reserveMet,
+        'duration_days': durationDays,
+        'scheduled_start_at': scheduledStartAt,
+        'starts_at': startsAt,
+        'ends_at': endsAt,
+        'original_ends_at': originalEndsAt,
+        'extension_count': extensionCount,
+        'is_extended': isExtended,
+        'seconds_left': secondsLeft,
+        'closed_at': closedAt,
+        'reserve_decision_due_at': reserveDecisionDueAt,
+        'payment_due_at': paymentDueAt,
+        'leading_alias_no': leadingAliasNo,
+        'winner_alias_no': winnerAliasNo,
+        'hammer_price': hammerPrice,
+        'watchers_count': watchersCount,
+        'server_time': serverTime,
+        'my_alias_no': myAliasNo,
+        'my_max_bid': myMaxBid,
+        'am_leading': amLeading,
+        'i_won': iWon,
+        'is_watching': isWatching,
+        'is_seller': isSeller,
+        'can_bid': canBid,
+        'needs_sima': needsSima,
+        'can_buy_now_now': canBuyNowNow,
+        'can_cancel': canCancel,
+        'can_accept_reserve': canAcceptReserve,
+        'can_relist': canRelist,
+        'reserve_price': reservePrice,
+        'run_no': runNo,
+        'runs_used': runsUsed,
+        'runs_allowed': runsAllowed,
+        'order': order?.toJson(),
+      };
+
+  Auction copyWith({
+    Object? id = _unset,
+    Object? status = _unset,
+    Object? currency = _unset,
+    Object? listingId = _unset,
+    Object? listing = _unset,
+    Object? sellerId = _unset,
+    Object? eventId = _unset,
+    Object? event = _unset,
+    Object? lotNumber = _unset,
+    Object? startingPrice = _unset,
+    Object? currentPrice = _unset,
+    Object? minNextBid = _unset,
+    Object? increment = _unset,
+    Object? bidCount = _unset,
+    Object? bidderCount = _unset,
+    Object? buyNowPrice = _unset,
+    Object? canBuyNow = _unset,
+    Object? boughtNowAt = _unset,
+    Object? hasReserve = _unset,
+    Object? reserveMet = _unset,
+    Object? durationDays = _unset,
+    Object? scheduledStartAt = _unset,
+    Object? startsAt = _unset,
+    Object? endsAt = _unset,
+    Object? originalEndsAt = _unset,
+    Object? extensionCount = _unset,
+    Object? isExtended = _unset,
+    Object? secondsLeft = _unset,
+    Object? closedAt = _unset,
+    Object? reserveDecisionDueAt = _unset,
+    Object? paymentDueAt = _unset,
+    Object? leadingAliasNo = _unset,
+    Object? winnerAliasNo = _unset,
+    Object? hammerPrice = _unset,
+    Object? watchersCount = _unset,
+    Object? serverTime = _unset,
+    Object? myAliasNo = _unset,
+    Object? myMaxBid = _unset,
+    Object? amLeading = _unset,
+    Object? iWon = _unset,
+    Object? isWatching = _unset,
+    Object? isSeller = _unset,
+    Object? canBid = _unset,
+    Object? needsSima = _unset,
+    Object? canBuyNowNow = _unset,
+    Object? canCancel = _unset,
+    Object? canAcceptReserve = _unset,
+    Object? canRelist = _unset,
+    Object? reservePrice = _unset,
+    Object? runNo = _unset,
+    Object? runsUsed = _unset,
+    Object? runsAllowed = _unset,
+    Object? order = _unset,
+  }) =>
+      Auction(
+        id: identical(id, _unset) ? this.id : id as int,
+        status: identical(status, _unset) ? this.status : status as String,
+        currency: identical(currency, _unset) ? this.currency : currency as String,
+        listingId: identical(listingId, _unset) ? this.listingId : listingId as int,
+        listing: identical(listing, _unset) ? this.listing : listing as Listing?,
+        sellerId: identical(sellerId, _unset) ? this.sellerId : sellerId as int,
+        eventId: identical(eventId, _unset) ? this.eventId : eventId as int?,
+        event: identical(event, _unset) ? this.event : event as AuctionEvent?,
+        lotNumber: identical(lotNumber, _unset) ? this.lotNumber : lotNumber as int?,
+        startingPrice: identical(startingPrice, _unset) ? this.startingPrice : startingPrice as double,
+        currentPrice: identical(currentPrice, _unset) ? this.currentPrice : currentPrice as double?,
+        minNextBid: identical(minNextBid, _unset) ? this.minNextBid : minNextBid as double,
+        increment: identical(increment, _unset) ? this.increment : increment as double,
+        bidCount: identical(bidCount, _unset) ? this.bidCount : bidCount as int,
+        bidderCount: identical(bidderCount, _unset) ? this.bidderCount : bidderCount as int,
+        buyNowPrice: identical(buyNowPrice, _unset) ? this.buyNowPrice : buyNowPrice as double?,
+        canBuyNow: identical(canBuyNow, _unset) ? this.canBuyNow : canBuyNow as bool,
+        boughtNowAt: identical(boughtNowAt, _unset) ? this.boughtNowAt : boughtNowAt as String?,
+        hasReserve: identical(hasReserve, _unset) ? this.hasReserve : hasReserve as bool,
+        reserveMet: identical(reserveMet, _unset) ? this.reserveMet : reserveMet as bool?,
+        durationDays: identical(durationDays, _unset) ? this.durationDays : durationDays as int?,
+        scheduledStartAt: identical(scheduledStartAt, _unset) ? this.scheduledStartAt : scheduledStartAt as String?,
+        startsAt: identical(startsAt, _unset) ? this.startsAt : startsAt as String?,
+        endsAt: identical(endsAt, _unset) ? this.endsAt : endsAt as String?,
+        originalEndsAt: identical(originalEndsAt, _unset) ? this.originalEndsAt : originalEndsAt as String?,
+        extensionCount: identical(extensionCount, _unset) ? this.extensionCount : extensionCount as int,
+        isExtended: identical(isExtended, _unset) ? this.isExtended : isExtended as bool,
+        secondsLeft: identical(secondsLeft, _unset) ? this.secondsLeft : secondsLeft as int,
+        closedAt: identical(closedAt, _unset) ? this.closedAt : closedAt as String?,
+        reserveDecisionDueAt: identical(reserveDecisionDueAt, _unset) ? this.reserveDecisionDueAt : reserveDecisionDueAt as String?,
+        paymentDueAt: identical(paymentDueAt, _unset) ? this.paymentDueAt : paymentDueAt as String?,
+        leadingAliasNo: identical(leadingAliasNo, _unset) ? this.leadingAliasNo : leadingAliasNo as int?,
+        winnerAliasNo: identical(winnerAliasNo, _unset) ? this.winnerAliasNo : winnerAliasNo as int?,
+        hammerPrice: identical(hammerPrice, _unset) ? this.hammerPrice : hammerPrice as double?,
+        watchersCount: identical(watchersCount, _unset) ? this.watchersCount : watchersCount as int?,
+        serverTime: identical(serverTime, _unset) ? this.serverTime : serverTime as String,
+        myAliasNo: identical(myAliasNo, _unset) ? this.myAliasNo : myAliasNo as int?,
+        myMaxBid: identical(myMaxBid, _unset) ? this.myMaxBid : myMaxBid as double?,
+        amLeading: identical(amLeading, _unset) ? this.amLeading : amLeading as bool?,
+        iWon: identical(iWon, _unset) ? this.iWon : iWon as bool?,
+        isWatching: identical(isWatching, _unset) ? this.isWatching : isWatching as bool?,
+        isSeller: identical(isSeller, _unset) ? this.isSeller : isSeller as bool?,
+        canBid: identical(canBid, _unset) ? this.canBid : canBid as bool?,
+        needsSima: identical(needsSima, _unset) ? this.needsSima : needsSima as bool?,
+        canBuyNowNow: identical(canBuyNowNow, _unset) ? this.canBuyNowNow : canBuyNowNow as bool?,
+        canCancel: identical(canCancel, _unset) ? this.canCancel : canCancel as bool?,
+        canAcceptReserve: identical(canAcceptReserve, _unset) ? this.canAcceptReserve : canAcceptReserve as bool?,
+        canRelist: identical(canRelist, _unset) ? this.canRelist : canRelist as bool?,
+        reservePrice: identical(reservePrice, _unset) ? this.reservePrice : reservePrice as double?,
+        runNo: identical(runNo, _unset) ? this.runNo : runNo as int?,
+        runsUsed: identical(runsUsed, _unset) ? this.runsUsed : runsUsed as int?,
+        runsAllowed: identical(runsAllowed, _unset) ? this.runsAllowed : runsAllowed as int?,
+        order: identical(order, _unset) ? this.order : order as AuctionOrder?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Auction &&
+          id == other.id &&
+          status == other.status &&
+          currency == other.currency &&
+          listingId == other.listingId &&
+          listing == other.listing &&
+          sellerId == other.sellerId &&
+          eventId == other.eventId &&
+          event == other.event &&
+          lotNumber == other.lotNumber &&
+          startingPrice == other.startingPrice &&
+          currentPrice == other.currentPrice &&
+          minNextBid == other.minNextBid &&
+          increment == other.increment &&
+          bidCount == other.bidCount &&
+          bidderCount == other.bidderCount &&
+          buyNowPrice == other.buyNowPrice &&
+          canBuyNow == other.canBuyNow &&
+          boughtNowAt == other.boughtNowAt &&
+          hasReserve == other.hasReserve &&
+          reserveMet == other.reserveMet &&
+          durationDays == other.durationDays &&
+          scheduledStartAt == other.scheduledStartAt &&
+          startsAt == other.startsAt &&
+          endsAt == other.endsAt &&
+          originalEndsAt == other.originalEndsAt &&
+          extensionCount == other.extensionCount &&
+          isExtended == other.isExtended &&
+          secondsLeft == other.secondsLeft &&
+          closedAt == other.closedAt &&
+          reserveDecisionDueAt == other.reserveDecisionDueAt &&
+          paymentDueAt == other.paymentDueAt &&
+          leadingAliasNo == other.leadingAliasNo &&
+          winnerAliasNo == other.winnerAliasNo &&
+          hammerPrice == other.hammerPrice &&
+          watchersCount == other.watchersCount &&
+          serverTime == other.serverTime &&
+          myAliasNo == other.myAliasNo &&
+          myMaxBid == other.myMaxBid &&
+          amLeading == other.amLeading &&
+          iWon == other.iWon &&
+          isWatching == other.isWatching &&
+          isSeller == other.isSeller &&
+          canBid == other.canBid &&
+          needsSima == other.needsSima &&
+          canBuyNowNow == other.canBuyNowNow &&
+          canCancel == other.canCancel &&
+          canAcceptReserve == other.canAcceptReserve &&
+          canRelist == other.canRelist &&
+          reservePrice == other.reservePrice &&
+          runNo == other.runNo &&
+          runsUsed == other.runsUsed &&
+          runsAllowed == other.runsAllowed &&
+          order == other.order;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        status,
+        currency,
+        listingId,
+        listing,
+        sellerId,
+        eventId,
+        event,
+        lotNumber,
+        startingPrice,
+        currentPrice,
+        minNextBid,
+        increment,
+        bidCount,
+        bidderCount,
+        buyNowPrice,
+        canBuyNow,
+        boughtNowAt,
+        hasReserve,
+        reserveMet,
+        durationDays,
+        scheduledStartAt,
+        startsAt,
+        endsAt,
+        originalEndsAt,
+        extensionCount,
+        isExtended,
+        secondsLeft,
+        closedAt,
+        reserveDecisionDueAt,
+        paymentDueAt,
+        leadingAliasNo,
+        winnerAliasNo,
+        hammerPrice,
+        watchersCount,
+        serverTime,
+        myAliasNo,
+        myMaxBid,
+        amLeading,
+        iWon,
+        isWatching,
+        isSeller,
+        canBid,
+        needsSima,
+        canBuyNowNow,
+        canCancel,
+        canAcceptReserve,
+        canRelist,
+        reservePrice,
+        runNo,
+        runsUsed,
+        runsAllowed,
+        order,
+      ]);
 }
 
+@immutable
 class BidOutcome {
   const BidOutcome({
     required this.amLeading,
     required this.reason,
     required this.extended,
-    this.raw = const {},
   });
 
   final bool amLeading;
   final String reason;
   final bool extended;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory BidOutcome.fromJson(Map<String, dynamic> j) => BidOutcome(
         amLeading: J.boolean(j['am_leading']),
         reason: J.str(j['reason']),
         extended: J.boolean(j['extended']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'am_leading': amLeading,
+        'reason': reason,
+        'extended': extended,
+      };
+
+  BidOutcome copyWith({
+    Object? amLeading = _unset,
+    Object? reason = _unset,
+    Object? extended = _unset,
+  }) =>
+      BidOutcome(
+        amLeading: identical(amLeading, _unset) ? this.amLeading : amLeading as bool,
+        reason: identical(reason, _unset) ? this.reason : reason as String,
+        extended: identical(extended, _unset) ? this.extended : extended as bool,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BidOutcome &&
+          amLeading == other.amLeading &&
+          reason == other.reason &&
+          extended == other.extended;
+
+  @override
+  int get hashCode => Object.hashAll([
+        amLeading,
+        reason,
+        extended,
+      ]);
 }
 
+@immutable
 class BidPlacedPayload {
   const BidPlacedPayload({
     required this.auctionId,
@@ -931,7 +2163,6 @@ class BidPlacedPayload {
     this.leadingAliasNo,
     required this.serverTime,
     required this.lastBid,
-    this.raw = const {},
   });
 
   final int auctionId;
@@ -949,9 +2180,6 @@ class BidPlacedPayload {
   final String serverTime;
   final AuctionBid lastBid;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory BidPlacedPayload.fromJson(Map<String, dynamic> j) => BidPlacedPayload(
         auctionId: J.int_(j['auction_id']),
         status: J.str(j['status']),
@@ -967,12 +2195,97 @@ class BidPlacedPayload {
         leadingAliasNo: j['leading_alias_no'] == null ? null : J.int_(j['leading_alias_no']),
         serverTime: J.str(j['server_time']),
         lastBid: AuctionBid.fromJson(J.map(j['last_bid'])),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'auction_id': auctionId,
+        'status': status,
+        'current_price': currentPrice,
+        'min_next_bid': minNextBid,
+        'increment': increment,
+        'bid_count': bidCount,
+        'bidder_count': bidderCount,
+        'ends_at': endsAt,
+        'extension_count': extensionCount,
+        'extended': extended,
+        'reserve_met': reserveMet,
+        'leading_alias_no': leadingAliasNo,
+        'server_time': serverTime,
+        'last_bid': lastBid.toJson(),
+      };
+
+  BidPlacedPayload copyWith({
+    Object? auctionId = _unset,
+    Object? status = _unset,
+    Object? currentPrice = _unset,
+    Object? minNextBid = _unset,
+    Object? increment = _unset,
+    Object? bidCount = _unset,
+    Object? bidderCount = _unset,
+    Object? endsAt = _unset,
+    Object? extensionCount = _unset,
+    Object? extended = _unset,
+    Object? reserveMet = _unset,
+    Object? leadingAliasNo = _unset,
+    Object? serverTime = _unset,
+    Object? lastBid = _unset,
+  }) =>
+      BidPlacedPayload(
+        auctionId: identical(auctionId, _unset) ? this.auctionId : auctionId as int,
+        status: identical(status, _unset) ? this.status : status as String,
+        currentPrice: identical(currentPrice, _unset) ? this.currentPrice : currentPrice as double?,
+        minNextBid: identical(minNextBid, _unset) ? this.minNextBid : minNextBid as double,
+        increment: identical(increment, _unset) ? this.increment : increment as double,
+        bidCount: identical(bidCount, _unset) ? this.bidCount : bidCount as int,
+        bidderCount: identical(bidderCount, _unset) ? this.bidderCount : bidderCount as int,
+        endsAt: identical(endsAt, _unset) ? this.endsAt : endsAt as String?,
+        extensionCount: identical(extensionCount, _unset) ? this.extensionCount : extensionCount as int,
+        extended: identical(extended, _unset) ? this.extended : extended as bool,
+        reserveMet: identical(reserveMet, _unset) ? this.reserveMet : reserveMet as bool?,
+        leadingAliasNo: identical(leadingAliasNo, _unset) ? this.leadingAliasNo : leadingAliasNo as int?,
+        serverTime: identical(serverTime, _unset) ? this.serverTime : serverTime as String,
+        lastBid: identical(lastBid, _unset) ? this.lastBid : lastBid as AuctionBid,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BidPlacedPayload &&
+          auctionId == other.auctionId &&
+          status == other.status &&
+          currentPrice == other.currentPrice &&
+          minNextBid == other.minNextBid &&
+          increment == other.increment &&
+          bidCount == other.bidCount &&
+          bidderCount == other.bidderCount &&
+          endsAt == other.endsAt &&
+          extensionCount == other.extensionCount &&
+          extended == other.extended &&
+          reserveMet == other.reserveMet &&
+          leadingAliasNo == other.leadingAliasNo &&
+          serverTime == other.serverTime &&
+          lastBid == other.lastBid;
+
+  @override
+  int get hashCode => Object.hashAll([
+        auctionId,
+        status,
+        currentPrice,
+        minNextBid,
+        increment,
+        bidCount,
+        bidderCount,
+        endsAt,
+        extensionCount,
+        extended,
+        reserveMet,
+        leadingAliasNo,
+        serverTime,
+        lastBid,
+      ]);
 }
 
+@immutable
 class WeatherDay {
   const WeatherDay({
     required this.date,
@@ -981,7 +2294,6 @@ class WeatherDay {
     required this.windKmh,
     required this.rainChance,
     required this.condition,
-    this.raw = const {},
   });
 
   /// ISO date; the client formats it in its own locale.
@@ -992,9 +2304,6 @@ class WeatherDay {
   final int rainChance;
   final String condition;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory WeatherDay.fromJson(Map<String, dynamic> j) => WeatherDay(
         date: J.str(j['date']),
         minC: J.dbl(j['min_c']),
@@ -1002,12 +2311,57 @@ class WeatherDay {
         windKmh: J.dbl(j['wind_kmh']),
         rainChance: J.int_(j['rain_chance']),
         condition: J.str(j['condition']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'date': date,
+        'min_c': minC,
+        'max_c': maxC,
+        'wind_kmh': windKmh,
+        'rain_chance': rainChance,
+        'condition': condition,
+      };
+
+  WeatherDay copyWith({
+    Object? date = _unset,
+    Object? minC = _unset,
+    Object? maxC = _unset,
+    Object? windKmh = _unset,
+    Object? rainChance = _unset,
+    Object? condition = _unset,
+  }) =>
+      WeatherDay(
+        date: identical(date, _unset) ? this.date : date as String,
+        minC: identical(minC, _unset) ? this.minC : minC as double,
+        maxC: identical(maxC, _unset) ? this.maxC : maxC as double,
+        windKmh: identical(windKmh, _unset) ? this.windKmh : windKmh as double,
+        rainChance: identical(rainChance, _unset) ? this.rainChance : rainChance as int,
+        condition: identical(condition, _unset) ? this.condition : condition as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WeatherDay &&
+          date == other.date &&
+          minC == other.minC &&
+          maxC == other.maxC &&
+          windKmh == other.windKmh &&
+          rainChance == other.rainChance &&
+          condition == other.condition;
+
+  @override
+  int get hashCode => Object.hashAll([
+        date,
+        minC,
+        maxC,
+        windKmh,
+        rainChance,
+        condition,
+      ]);
 }
 
+@immutable
 class Weather {
   const Weather({
     this.place,
@@ -1021,7 +2375,6 @@ class Weather {
     required this.condition,
     required this.advice,
     required this.days,
-    this.raw = const {},
   });
 
   /// The farm's name when there is one, else the nearest settlement.
@@ -1038,9 +2391,6 @@ class Weather {
   final WeatherAdvice advice;
   final List<WeatherDay> days;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Weather.fromJson(Map<String, dynamic> j) => Weather(
         place: j['place'] == null ? null : J.str(j['place']),
         source: J.str(j['source']),
@@ -1053,12 +2403,82 @@ class Weather {
         condition: J.str(j['condition']),
         advice: WeatherAdvice.fromJson(J.map(j['advice'])),
         days: J.list(j['days'], (x) => WeatherDay.fromJson(J.map(x))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'place': place,
+        'source': source,
+        'lat': lat,
+        'lng': lng,
+        'temperature_c': temperatureC,
+        'feels_like_c': feelsLikeC,
+        'wind_kmh': windKmh,
+        'humidity': humidity,
+        'condition': condition,
+        'advice': advice.toJson(),
+        'days': days.map((e) => e.toJson()).toList(),
+      };
+
+  Weather copyWith({
+    Object? place = _unset,
+    Object? source = _unset,
+    Object? lat = _unset,
+    Object? lng = _unset,
+    Object? temperatureC = _unset,
+    Object? feelsLikeC = _unset,
+    Object? windKmh = _unset,
+    Object? humidity = _unset,
+    Object? condition = _unset,
+    Object? advice = _unset,
+    Object? days = _unset,
+  }) =>
+      Weather(
+        place: identical(place, _unset) ? this.place : place as String?,
+        source: identical(source, _unset) ? this.source : source as String,
+        lat: identical(lat, _unset) ? this.lat : lat as double,
+        lng: identical(lng, _unset) ? this.lng : lng as double,
+        temperatureC: identical(temperatureC, _unset) ? this.temperatureC : temperatureC as double,
+        feelsLikeC: identical(feelsLikeC, _unset) ? this.feelsLikeC : feelsLikeC as double,
+        windKmh: identical(windKmh, _unset) ? this.windKmh : windKmh as double,
+        humidity: identical(humidity, _unset) ? this.humidity : humidity as int,
+        condition: identical(condition, _unset) ? this.condition : condition as String,
+        advice: identical(advice, _unset) ? this.advice : advice as WeatherAdvice,
+        days: identical(days, _unset) ? this.days : days as List<WeatherDay>,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Weather &&
+          place == other.place &&
+          source == other.source &&
+          lat == other.lat &&
+          lng == other.lng &&
+          temperatureC == other.temperatureC &&
+          feelsLikeC == other.feelsLikeC &&
+          windKmh == other.windKmh &&
+          humidity == other.humidity &&
+          condition == other.condition &&
+          advice == other.advice &&
+          _deep.equals(days, other.days);
+
+  @override
+  int get hashCode => Object.hashAll([
+        place,
+        source,
+        lat,
+        lng,
+        temperatureC,
+        feelsLikeC,
+        windKmh,
+        humidity,
+        condition,
+        advice,
+        _deep.hash(days),
+      ]);
 }
 
+@immutable
 class PromoBanner {
   const PromoBanner({
     required this.id,
@@ -1072,7 +2492,6 @@ class PromoBanner {
     required this.isActive,
     required this.sortOrder,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -1091,9 +2510,6 @@ class PromoBanner {
   final int sortOrder;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory PromoBanner.fromJson(Map<String, dynamic> j) => PromoBanner(
         id: J.int_(j['id']),
         title: j['title'] == null ? null : J.str(j['title']),
@@ -1106,12 +2522,82 @@ class PromoBanner {
         isActive: J.boolean(j['is_active']),
         sortOrder: J.int_(j['sort_order']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'show_title': showTitle,
+        'image_url': imageUrl,
+        'image_width': imageWidth,
+        'image_height': imageHeight,
+        'crop': crop?.toJson(),
+        'link_url': linkUrl,
+        'is_active': isActive,
+        'sort_order': sortOrder,
+        'created_at': createdAt,
+      };
+
+  PromoBanner copyWith({
+    Object? id = _unset,
+    Object? title = _unset,
+    Object? showTitle = _unset,
+    Object? imageUrl = _unset,
+    Object? imageWidth = _unset,
+    Object? imageHeight = _unset,
+    Object? crop = _unset,
+    Object? linkUrl = _unset,
+    Object? isActive = _unset,
+    Object? sortOrder = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      PromoBanner(
+        id: identical(id, _unset) ? this.id : id as int,
+        title: identical(title, _unset) ? this.title : title as String?,
+        showTitle: identical(showTitle, _unset) ? this.showTitle : showTitle as bool,
+        imageUrl: identical(imageUrl, _unset) ? this.imageUrl : imageUrl as String,
+        imageWidth: identical(imageWidth, _unset) ? this.imageWidth : imageWidth as int?,
+        imageHeight: identical(imageHeight, _unset) ? this.imageHeight : imageHeight as int?,
+        crop: identical(crop, _unset) ? this.crop : crop as BannerCrop?,
+        linkUrl: identical(linkUrl, _unset) ? this.linkUrl : linkUrl as String?,
+        isActive: identical(isActive, _unset) ? this.isActive : isActive as bool,
+        sortOrder: identical(sortOrder, _unset) ? this.sortOrder : sortOrder as int,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PromoBanner &&
+          id == other.id &&
+          title == other.title &&
+          showTitle == other.showTitle &&
+          imageUrl == other.imageUrl &&
+          imageWidth == other.imageWidth &&
+          imageHeight == other.imageHeight &&
+          crop == other.crop &&
+          linkUrl == other.linkUrl &&
+          isActive == other.isActive &&
+          sortOrder == other.sortOrder &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        title,
+        showTitle,
+        imageUrl,
+        imageWidth,
+        imageHeight,
+        crop,
+        linkUrl,
+        isActive,
+        sortOrder,
+        createdAt,
+      ]);
 }
 
+@immutable
 class Booking {
   const Booking({
     required this.id,
@@ -1165,7 +2651,6 @@ class Booking {
     this.farm,
     this.category,
     this.listing,
-    this.raw = const {},
   });
 
   final int id;
@@ -1239,9 +2724,6 @@ class Booking {
   final Category? category;
   final Listing? listing;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Booking.fromJson(Map<String, dynamic> j) => Booking(
         id: J.int_(j['id']),
         reference: J.str(j['reference']),
@@ -1294,12 +2776,282 @@ class Booking {
         farm: j['farm'] == null ? null : Farm.fromJson(J.map(j['farm'])),
         category: j['category'] == null ? null : Category.fromJson(J.map(j['category'])),
         listing: j['listing'] == null ? null : Listing.fromJson(J.map(j['listing'])),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'reference': reference,
+        'conversation_id': conversationId,
+        'kind': kind,
+        'status': status,
+        'auction_id': auctionId,
+        'auction_payment_due_at': auctionPaymentDueAt,
+        'is_open': isOpen,
+        'distance_km': distanceKm,
+        'currency': currency,
+        'quantity': quantity,
+        'unit_price': unitPrice,
+        'estimated_hectares': estimatedHectares,
+        'actual_hectares': actualHectares,
+        'estimated_hours': estimatedHours,
+        'actual_hours': actualHours,
+        'quoted_price': quotedPrice,
+        'agreed_price': agreedPrice,
+        'price_proposed_by': priceProposedBy,
+        'price_agreed_at': priceAgreedAt,
+        'final_price': finalPrice,
+        'cancellation_fee': cancellationFee,
+        'delivery_method': deliveryMethod,
+        'delivery_fee': deliveryFee,
+        'total_due': totalDue,
+        'buyer_commission_rate': buyerCommissionRate,
+        'buyer_fee': buyerFee,
+        'commission_rate': commissionRate,
+        'provider_net': providerNet,
+        'cancellable_until': cancellableUntil,
+        'is_paid': isPaid,
+        'is_funded': isFunded,
+        'provider_done_at': providerDoneAt,
+        'customer_done_at': customerDoneAt,
+        'has_my_review': hasMyReview,
+        'notes': notes,
+        'completion_notes': completionNotes,
+        'cancellation_reason': cancellationReason,
+        'requested_at': requestedAt,
+        'scheduled_for': scheduledFor,
+        'proposed_scheduled_for': proposedScheduledFor,
+        'is_expired': isExpired,
+        'started_at': startedAt,
+        'completed_at': completedAt,
+        'cancelled_at': cancelledAt,
+        'location': location?.toJson(),
+        'customer': customer?.toJson(),
+        'provider': provider?.toJson(),
+        'farm': farm?.toJson(),
+        'category': category?.toJson(),
+        'listing': listing?.toJson(),
+      };
+
+  Booking copyWith({
+    Object? id = _unset,
+    Object? reference = _unset,
+    Object? conversationId = _unset,
+    Object? kind = _unset,
+    Object? status = _unset,
+    Object? auctionId = _unset,
+    Object? auctionPaymentDueAt = _unset,
+    Object? isOpen = _unset,
+    Object? distanceKm = _unset,
+    Object? currency = _unset,
+    Object? quantity = _unset,
+    Object? unitPrice = _unset,
+    Object? estimatedHectares = _unset,
+    Object? actualHectares = _unset,
+    Object? estimatedHours = _unset,
+    Object? actualHours = _unset,
+    Object? quotedPrice = _unset,
+    Object? agreedPrice = _unset,
+    Object? priceProposedBy = _unset,
+    Object? priceAgreedAt = _unset,
+    Object? finalPrice = _unset,
+    Object? cancellationFee = _unset,
+    Object? deliveryMethod = _unset,
+    Object? deliveryFee = _unset,
+    Object? totalDue = _unset,
+    Object? buyerCommissionRate = _unset,
+    Object? buyerFee = _unset,
+    Object? commissionRate = _unset,
+    Object? providerNet = _unset,
+    Object? cancellableUntil = _unset,
+    Object? isPaid = _unset,
+    Object? isFunded = _unset,
+    Object? providerDoneAt = _unset,
+    Object? customerDoneAt = _unset,
+    Object? hasMyReview = _unset,
+    Object? notes = _unset,
+    Object? completionNotes = _unset,
+    Object? cancellationReason = _unset,
+    Object? requestedAt = _unset,
+    Object? scheduledFor = _unset,
+    Object? proposedScheduledFor = _unset,
+    Object? isExpired = _unset,
+    Object? startedAt = _unset,
+    Object? completedAt = _unset,
+    Object? cancelledAt = _unset,
+    Object? location = _unset,
+    Object? customer = _unset,
+    Object? provider = _unset,
+    Object? farm = _unset,
+    Object? category = _unset,
+    Object? listing = _unset,
+  }) =>
+      Booking(
+        id: identical(id, _unset) ? this.id : id as int,
+        reference: identical(reference, _unset) ? this.reference : reference as String,
+        conversationId: identical(conversationId, _unset) ? this.conversationId : conversationId as int?,
+        kind: identical(kind, _unset) ? this.kind : kind as String,
+        status: identical(status, _unset) ? this.status : status as String,
+        auctionId: identical(auctionId, _unset) ? this.auctionId : auctionId as int?,
+        auctionPaymentDueAt: identical(auctionPaymentDueAt, _unset) ? this.auctionPaymentDueAt : auctionPaymentDueAt as String?,
+        isOpen: identical(isOpen, _unset) ? this.isOpen : isOpen as bool?,
+        distanceKm: identical(distanceKm, _unset) ? this.distanceKm : distanceKm as double?,
+        currency: identical(currency, _unset) ? this.currency : currency as String?,
+        quantity: identical(quantity, _unset) ? this.quantity : quantity as double?,
+        unitPrice: identical(unitPrice, _unset) ? this.unitPrice : unitPrice as double?,
+        estimatedHectares: identical(estimatedHectares, _unset) ? this.estimatedHectares : estimatedHectares as double?,
+        actualHectares: identical(actualHectares, _unset) ? this.actualHectares : actualHectares as double?,
+        estimatedHours: identical(estimatedHours, _unset) ? this.estimatedHours : estimatedHours as double?,
+        actualHours: identical(actualHours, _unset) ? this.actualHours : actualHours as double?,
+        quotedPrice: identical(quotedPrice, _unset) ? this.quotedPrice : quotedPrice as double?,
+        agreedPrice: identical(agreedPrice, _unset) ? this.agreedPrice : agreedPrice as double?,
+        priceProposedBy: identical(priceProposedBy, _unset) ? this.priceProposedBy : priceProposedBy as int?,
+        priceAgreedAt: identical(priceAgreedAt, _unset) ? this.priceAgreedAt : priceAgreedAt as String?,
+        finalPrice: identical(finalPrice, _unset) ? this.finalPrice : finalPrice as double?,
+        cancellationFee: identical(cancellationFee, _unset) ? this.cancellationFee : cancellationFee as double?,
+        deliveryMethod: identical(deliveryMethod, _unset) ? this.deliveryMethod : deliveryMethod as String?,
+        deliveryFee: identical(deliveryFee, _unset) ? this.deliveryFee : deliveryFee as double?,
+        totalDue: identical(totalDue, _unset) ? this.totalDue : totalDue as double?,
+        buyerCommissionRate: identical(buyerCommissionRate, _unset) ? this.buyerCommissionRate : buyerCommissionRate as double?,
+        buyerFee: identical(buyerFee, _unset) ? this.buyerFee : buyerFee as double?,
+        commissionRate: identical(commissionRate, _unset) ? this.commissionRate : commissionRate as double?,
+        providerNet: identical(providerNet, _unset) ? this.providerNet : providerNet as double?,
+        cancellableUntil: identical(cancellableUntil, _unset) ? this.cancellableUntil : cancellableUntil as String?,
+        isPaid: identical(isPaid, _unset) ? this.isPaid : isPaid as bool?,
+        isFunded: identical(isFunded, _unset) ? this.isFunded : isFunded as bool?,
+        providerDoneAt: identical(providerDoneAt, _unset) ? this.providerDoneAt : providerDoneAt as String?,
+        customerDoneAt: identical(customerDoneAt, _unset) ? this.customerDoneAt : customerDoneAt as String?,
+        hasMyReview: identical(hasMyReview, _unset) ? this.hasMyReview : hasMyReview as bool?,
+        notes: identical(notes, _unset) ? this.notes : notes as String?,
+        completionNotes: identical(completionNotes, _unset) ? this.completionNotes : completionNotes as String?,
+        cancellationReason: identical(cancellationReason, _unset) ? this.cancellationReason : cancellationReason as String?,
+        requestedAt: identical(requestedAt, _unset) ? this.requestedAt : requestedAt as String?,
+        scheduledFor: identical(scheduledFor, _unset) ? this.scheduledFor : scheduledFor as String?,
+        proposedScheduledFor: identical(proposedScheduledFor, _unset) ? this.proposedScheduledFor : proposedScheduledFor as String?,
+        isExpired: identical(isExpired, _unset) ? this.isExpired : isExpired as bool?,
+        startedAt: identical(startedAt, _unset) ? this.startedAt : startedAt as String?,
+        completedAt: identical(completedAt, _unset) ? this.completedAt : completedAt as String?,
+        cancelledAt: identical(cancelledAt, _unset) ? this.cancelledAt : cancelledAt as String?,
+        location: identical(location, _unset) ? this.location : location as BookingLocation?,
+        customer: identical(customer, _unset) ? this.customer : customer as User?,
+        provider: identical(provider, _unset) ? this.provider : provider as User?,
+        farm: identical(farm, _unset) ? this.farm : farm as Farm?,
+        category: identical(category, _unset) ? this.category : category as Category?,
+        listing: identical(listing, _unset) ? this.listing : listing as Listing?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Booking &&
+          id == other.id &&
+          reference == other.reference &&
+          conversationId == other.conversationId &&
+          kind == other.kind &&
+          status == other.status &&
+          auctionId == other.auctionId &&
+          auctionPaymentDueAt == other.auctionPaymentDueAt &&
+          isOpen == other.isOpen &&
+          distanceKm == other.distanceKm &&
+          currency == other.currency &&
+          quantity == other.quantity &&
+          unitPrice == other.unitPrice &&
+          estimatedHectares == other.estimatedHectares &&
+          actualHectares == other.actualHectares &&
+          estimatedHours == other.estimatedHours &&
+          actualHours == other.actualHours &&
+          quotedPrice == other.quotedPrice &&
+          agreedPrice == other.agreedPrice &&
+          priceProposedBy == other.priceProposedBy &&
+          priceAgreedAt == other.priceAgreedAt &&
+          finalPrice == other.finalPrice &&
+          cancellationFee == other.cancellationFee &&
+          deliveryMethod == other.deliveryMethod &&
+          deliveryFee == other.deliveryFee &&
+          totalDue == other.totalDue &&
+          buyerCommissionRate == other.buyerCommissionRate &&
+          buyerFee == other.buyerFee &&
+          commissionRate == other.commissionRate &&
+          providerNet == other.providerNet &&
+          cancellableUntil == other.cancellableUntil &&
+          isPaid == other.isPaid &&
+          isFunded == other.isFunded &&
+          providerDoneAt == other.providerDoneAt &&
+          customerDoneAt == other.customerDoneAt &&
+          hasMyReview == other.hasMyReview &&
+          notes == other.notes &&
+          completionNotes == other.completionNotes &&
+          cancellationReason == other.cancellationReason &&
+          requestedAt == other.requestedAt &&
+          scheduledFor == other.scheduledFor &&
+          proposedScheduledFor == other.proposedScheduledFor &&
+          isExpired == other.isExpired &&
+          startedAt == other.startedAt &&
+          completedAt == other.completedAt &&
+          cancelledAt == other.cancelledAt &&
+          location == other.location &&
+          customer == other.customer &&
+          provider == other.provider &&
+          farm == other.farm &&
+          category == other.category &&
+          listing == other.listing;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        reference,
+        conversationId,
+        kind,
+        status,
+        auctionId,
+        auctionPaymentDueAt,
+        isOpen,
+        distanceKm,
+        currency,
+        quantity,
+        unitPrice,
+        estimatedHectares,
+        actualHectares,
+        estimatedHours,
+        actualHours,
+        quotedPrice,
+        agreedPrice,
+        priceProposedBy,
+        priceAgreedAt,
+        finalPrice,
+        cancellationFee,
+        deliveryMethod,
+        deliveryFee,
+        totalDue,
+        buyerCommissionRate,
+        buyerFee,
+        commissionRate,
+        providerNet,
+        cancellableUntil,
+        isPaid,
+        isFunded,
+        providerDoneAt,
+        customerDoneAt,
+        hasMyReview,
+        notes,
+        completionNotes,
+        cancellationReason,
+        requestedAt,
+        scheduledFor,
+        proposedScheduledFor,
+        isExpired,
+        startedAt,
+        completedAt,
+        cancelledAt,
+        location,
+        customer,
+        provider,
+        farm,
+        category,
+        listing,
+      ]);
 }
 
+@immutable
 class Payment {
   const Payment({
     required this.id,
@@ -1317,7 +3069,6 @@ class Payment {
     this.createdAt,
     this.refundedAt,
     this.refundedAmount,
-    this.raw = const {},
   });
 
   final int id;
@@ -1338,9 +3089,6 @@ class Payment {
   final String? refundedAt;
   final double? refundedAmount;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Payment.fromJson(Map<String, dynamic> j) => Payment(
         id: J.int_(j['id']),
         reference: J.str(j['reference']),
@@ -1357,12 +3105,102 @@ class Payment {
         createdAt: j['created_at'] == null ? null : J.str(j['created_at']),
         refundedAt: j['refunded_at'] == null ? null : J.str(j['refunded_at']),
         refundedAmount: j['refunded_amount'] == null ? null : J.dbl(j['refunded_amount']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'reference': reference,
+        'booking_id': bookingId,
+        'amount': amount,
+        'currency': currency,
+        'method': method,
+        'provider': provider,
+        'checkout_url': checkoutUrl,
+        'provider_reference': providerReference,
+        'status': status,
+        'purpose': purpose,
+        'processed_at': processedAt,
+        'created_at': createdAt,
+        'refunded_at': refundedAt,
+        'refunded_amount': refundedAmount,
+      };
+
+  Payment copyWith({
+    Object? id = _unset,
+    Object? reference = _unset,
+    Object? bookingId = _unset,
+    Object? amount = _unset,
+    Object? currency = _unset,
+    Object? method = _unset,
+    Object? provider = _unset,
+    Object? checkoutUrl = _unset,
+    Object? providerReference = _unset,
+    Object? status = _unset,
+    Object? purpose = _unset,
+    Object? processedAt = _unset,
+    Object? createdAt = _unset,
+    Object? refundedAt = _unset,
+    Object? refundedAmount = _unset,
+  }) =>
+      Payment(
+        id: identical(id, _unset) ? this.id : id as int,
+        reference: identical(reference, _unset) ? this.reference : reference as String,
+        bookingId: identical(bookingId, _unset) ? this.bookingId : bookingId as int,
+        amount: identical(amount, _unset) ? this.amount : amount as double,
+        currency: identical(currency, _unset) ? this.currency : currency as String,
+        method: identical(method, _unset) ? this.method : method as String,
+        provider: identical(provider, _unset) ? this.provider : provider as String?,
+        checkoutUrl: identical(checkoutUrl, _unset) ? this.checkoutUrl : checkoutUrl as String?,
+        providerReference: identical(providerReference, _unset) ? this.providerReference : providerReference as String?,
+        status: identical(status, _unset) ? this.status : status as String,
+        purpose: identical(purpose, _unset) ? this.purpose : purpose as String?,
+        processedAt: identical(processedAt, _unset) ? this.processedAt : processedAt as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String?,
+        refundedAt: identical(refundedAt, _unset) ? this.refundedAt : refundedAt as String?,
+        refundedAmount: identical(refundedAmount, _unset) ? this.refundedAmount : refundedAmount as double?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Payment &&
+          id == other.id &&
+          reference == other.reference &&
+          bookingId == other.bookingId &&
+          amount == other.amount &&
+          currency == other.currency &&
+          method == other.method &&
+          provider == other.provider &&
+          checkoutUrl == other.checkoutUrl &&
+          providerReference == other.providerReference &&
+          status == other.status &&
+          purpose == other.purpose &&
+          processedAt == other.processedAt &&
+          createdAt == other.createdAt &&
+          refundedAt == other.refundedAt &&
+          refundedAmount == other.refundedAmount;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        reference,
+        bookingId,
+        amount,
+        currency,
+        method,
+        provider,
+        checkoutUrl,
+        providerReference,
+        status,
+        purpose,
+        processedAt,
+        createdAt,
+        refundedAt,
+        refundedAmount,
+      ]);
 }
 
+@immutable
 class Review {
   const Review({
     required this.id,
@@ -1374,7 +3212,6 @@ class Review {
     this.reviewee,
     this.listingId,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -1387,9 +3224,6 @@ class Review {
   final int? listingId;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Review.fromJson(Map<String, dynamic> j) => Review(
         id: J.int_(j['id']),
         bookingId: J.int_(j['booking_id']),
@@ -1400,12 +3234,72 @@ class Review {
         reviewee: j['reviewee'] == null ? null : User.fromJson(J.map(j['reviewee'])),
         listingId: j['listing_id'] == null ? null : J.int_(j['listing_id']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'booking_id': bookingId,
+        'rating': rating,
+        'comment': comment,
+        'direction': direction,
+        'reviewer': reviewer?.toJson(),
+        'reviewee': reviewee?.toJson(),
+        'listing_id': listingId,
+        'created_at': createdAt,
+      };
+
+  Review copyWith({
+    Object? id = _unset,
+    Object? bookingId = _unset,
+    Object? rating = _unset,
+    Object? comment = _unset,
+    Object? direction = _unset,
+    Object? reviewer = _unset,
+    Object? reviewee = _unset,
+    Object? listingId = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      Review(
+        id: identical(id, _unset) ? this.id : id as int,
+        bookingId: identical(bookingId, _unset) ? this.bookingId : bookingId as int,
+        rating: identical(rating, _unset) ? this.rating : rating as int,
+        comment: identical(comment, _unset) ? this.comment : comment as String?,
+        direction: identical(direction, _unset) ? this.direction : direction as String,
+        reviewer: identical(reviewer, _unset) ? this.reviewer : reviewer as User?,
+        reviewee: identical(reviewee, _unset) ? this.reviewee : reviewee as User?,
+        listingId: identical(listingId, _unset) ? this.listingId : listingId as int?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Review &&
+          id == other.id &&
+          bookingId == other.bookingId &&
+          rating == other.rating &&
+          comment == other.comment &&
+          direction == other.direction &&
+          reviewer == other.reviewer &&
+          reviewee == other.reviewee &&
+          listingId == other.listingId &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        bookingId,
+        rating,
+        comment,
+        direction,
+        reviewer,
+        reviewee,
+        listingId,
+        createdAt,
+      ]);
 }
 
+@immutable
 class Message {
   const Message({
     required this.id,
@@ -1415,7 +3309,6 @@ class Message {
     required this.body,
     this.attachmentUrl,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -1426,9 +3319,6 @@ class Message {
   final String? attachmentUrl;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Message.fromJson(Map<String, dynamic> j) => Message(
         id: J.int_(j['id']),
         conversationId: J.int_(j['conversation_id']),
@@ -1437,12 +3327,62 @@ class Message {
         body: J.str(j['body']),
         attachmentUrl: j['attachment_url'] == null ? null : J.str(j['attachment_url']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'conversation_id': conversationId,
+        'sender': sender?.toJson(),
+        'sender_id': senderId,
+        'body': body,
+        'attachment_url': attachmentUrl,
+        'created_at': createdAt,
+      };
+
+  Message copyWith({
+    Object? id = _unset,
+    Object? conversationId = _unset,
+    Object? sender = _unset,
+    Object? senderId = _unset,
+    Object? body = _unset,
+    Object? attachmentUrl = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      Message(
+        id: identical(id, _unset) ? this.id : id as int,
+        conversationId: identical(conversationId, _unset) ? this.conversationId : conversationId as int,
+        sender: identical(sender, _unset) ? this.sender : sender as User?,
+        senderId: identical(senderId, _unset) ? this.senderId : senderId as int,
+        body: identical(body, _unset) ? this.body : body as String,
+        attachmentUrl: identical(attachmentUrl, _unset) ? this.attachmentUrl : attachmentUrl as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Message &&
+          id == other.id &&
+          conversationId == other.conversationId &&
+          sender == other.sender &&
+          senderId == other.senderId &&
+          body == other.body &&
+          attachmentUrl == other.attachmentUrl &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        conversationId,
+        sender,
+        senderId,
+        body,
+        attachmentUrl,
+        createdAt,
+      ]);
 }
 
+@immutable
 class Conversation {
   const Conversation({
     required this.id,
@@ -1452,7 +3392,6 @@ class Conversation {
     this.unreadCount,
     this.participants,
     this.messages,
-    this.raw = const {},
   });
 
   final int id;
@@ -1464,9 +3403,6 @@ class Conversation {
   final List<User>? participants;
   final List<Message>? messages;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory Conversation.fromJson(Map<String, dynamic> j) => Conversation(
         id: J.int_(j['id']),
         bookingId: j['booking_id'] == null ? null : J.int_(j['booking_id']),
@@ -1475,12 +3411,62 @@ class Conversation {
         unreadCount: j['unread_count'] == null ? null : J.int_(j['unread_count']),
         participants: j['participants'] == null ? null : J.list(j['participants'], (x) => User.fromJson(J.map(x))),
         messages: j['messages'] == null ? null : J.list(j['messages'], (x) => Message.fromJson(J.map(x))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'booking_id': bookingId,
+        'subject': subject,
+        'last_message_at': lastMessageAt,
+        'unread_count': unreadCount,
+        'participants': participants?.map((e) => e.toJson()).toList(),
+        'messages': messages?.map((e) => e.toJson()).toList(),
+      };
+
+  Conversation copyWith({
+    Object? id = _unset,
+    Object? bookingId = _unset,
+    Object? subject = _unset,
+    Object? lastMessageAt = _unset,
+    Object? unreadCount = _unset,
+    Object? participants = _unset,
+    Object? messages = _unset,
+  }) =>
+      Conversation(
+        id: identical(id, _unset) ? this.id : id as int,
+        bookingId: identical(bookingId, _unset) ? this.bookingId : bookingId as int?,
+        subject: identical(subject, _unset) ? this.subject : subject as String?,
+        lastMessageAt: identical(lastMessageAt, _unset) ? this.lastMessageAt : lastMessageAt as String?,
+        unreadCount: identical(unreadCount, _unset) ? this.unreadCount : unreadCount as int?,
+        participants: identical(participants, _unset) ? this.participants : participants as List<User>?,
+        messages: identical(messages, _unset) ? this.messages : messages as List<Message>?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Conversation &&
+          id == other.id &&
+          bookingId == other.bookingId &&
+          subject == other.subject &&
+          lastMessageAt == other.lastMessageAt &&
+          unreadCount == other.unreadCount &&
+          _deep.equals(participants, other.participants) &&
+          _deep.equals(messages, other.messages);
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        bookingId,
+        subject,
+        lastMessageAt,
+        unreadCount,
+        _deep.hash(participants),
+        _deep.hash(messages),
+      ]);
 }
 
+@immutable
 class SupportMessage {
   const SupportMessage({
     required this.id,
@@ -1490,7 +3476,6 @@ class SupportMessage {
     this.body,
     this.attachmentUrl,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -1501,9 +3486,6 @@ class SupportMessage {
   final String? attachmentUrl;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory SupportMessage.fromJson(Map<String, dynamic> j) => SupportMessage(
         id: J.int_(j['id']),
         supportThreadId: J.int_(j['support_thread_id']),
@@ -1512,12 +3494,62 @@ class SupportMessage {
         body: j['body'] == null ? null : J.str(j['body']),
         attachmentUrl: j['attachment_url'] == null ? null : J.str(j['attachment_url']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'support_thread_id': supportThreadId,
+        'sender': sender?.toJson(),
+        'sender_id': senderId,
+        'body': body,
+        'attachment_url': attachmentUrl,
+        'created_at': createdAt,
+      };
+
+  SupportMessage copyWith({
+    Object? id = _unset,
+    Object? supportThreadId = _unset,
+    Object? sender = _unset,
+    Object? senderId = _unset,
+    Object? body = _unset,
+    Object? attachmentUrl = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      SupportMessage(
+        id: identical(id, _unset) ? this.id : id as int,
+        supportThreadId: identical(supportThreadId, _unset) ? this.supportThreadId : supportThreadId as int,
+        sender: identical(sender, _unset) ? this.sender : sender as User?,
+        senderId: identical(senderId, _unset) ? this.senderId : senderId as int,
+        body: identical(body, _unset) ? this.body : body as String?,
+        attachmentUrl: identical(attachmentUrl, _unset) ? this.attachmentUrl : attachmentUrl as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SupportMessage &&
+          id == other.id &&
+          supportThreadId == other.supportThreadId &&
+          sender == other.sender &&
+          senderId == other.senderId &&
+          body == other.body &&
+          attachmentUrl == other.attachmentUrl &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        supportThreadId,
+        sender,
+        senderId,
+        body,
+        attachmentUrl,
+        createdAt,
+      ]);
 }
 
+@immutable
 class SupportThread {
   const SupportThread({
     required this.id,
@@ -1530,7 +3562,6 @@ class SupportThread {
     required this.unreadCount,
     this.latestMessage,
     this.messages,
-    this.raw = const {},
   });
 
   final int id;
@@ -1545,9 +3576,6 @@ class SupportThread {
   final SupportMessage? latestMessage;
   final List<SupportMessage>? messages;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory SupportThread.fromJson(Map<String, dynamic> j) => SupportThread(
         id: J.int_(j['id']),
         user: j['user'] == null ? null : User.fromJson(J.map(j['user'])),
@@ -1559,12 +3587,77 @@ class SupportThread {
         unreadCount: J.int_(j['unread_count']),
         latestMessage: j['latest_message'] == null ? null : SupportMessage.fromJson(J.map(j['latest_message'])),
         messages: j['messages'] == null ? null : J.list(j['messages'], (x) => SupportMessage.fromJson(J.map(x))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'user': user?.toJson(),
+        'status': status,
+        'resolved_at': resolvedAt,
+        'rating': rating,
+        'feedback': feedback,
+        'last_message_at': lastMessageAt,
+        'unread_count': unreadCount,
+        'latest_message': latestMessage?.toJson(),
+        'messages': messages?.map((e) => e.toJson()).toList(),
+      };
+
+  SupportThread copyWith({
+    Object? id = _unset,
+    Object? user = _unset,
+    Object? status = _unset,
+    Object? resolvedAt = _unset,
+    Object? rating = _unset,
+    Object? feedback = _unset,
+    Object? lastMessageAt = _unset,
+    Object? unreadCount = _unset,
+    Object? latestMessage = _unset,
+    Object? messages = _unset,
+  }) =>
+      SupportThread(
+        id: identical(id, _unset) ? this.id : id as int,
+        user: identical(user, _unset) ? this.user : user as User?,
+        status: identical(status, _unset) ? this.status : status as String,
+        resolvedAt: identical(resolvedAt, _unset) ? this.resolvedAt : resolvedAt as String?,
+        rating: identical(rating, _unset) ? this.rating : rating as int?,
+        feedback: identical(feedback, _unset) ? this.feedback : feedback as String?,
+        lastMessageAt: identical(lastMessageAt, _unset) ? this.lastMessageAt : lastMessageAt as String?,
+        unreadCount: identical(unreadCount, _unset) ? this.unreadCount : unreadCount as int,
+        latestMessage: identical(latestMessage, _unset) ? this.latestMessage : latestMessage as SupportMessage?,
+        messages: identical(messages, _unset) ? this.messages : messages as List<SupportMessage>?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SupportThread &&
+          id == other.id &&
+          user == other.user &&
+          status == other.status &&
+          resolvedAt == other.resolvedAt &&
+          rating == other.rating &&
+          feedback == other.feedback &&
+          lastMessageAt == other.lastMessageAt &&
+          unreadCount == other.unreadCount &&
+          latestMessage == other.latestMessage &&
+          _deep.equals(messages, other.messages);
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        user,
+        status,
+        resolvedAt,
+        rating,
+        feedback,
+        lastMessageAt,
+        unreadCount,
+        latestMessage,
+        _deep.hash(messages),
+      ]);
 }
 
+@immutable
 class AppNotification {
   const AppNotification({
     required this.id,
@@ -1572,7 +3665,6 @@ class AppNotification {
     required this.data,
     this.readAt,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final String id;
@@ -1581,21 +3673,58 @@ class AppNotification {
   final String? readAt;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
         id: J.str(j['id']),
         type: J.str(j['type']),
         data: J.map(j['data']),
         readAt: j['read_at'] == null ? null : J.str(j['read_at']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type,
+        'data': data,
+        'read_at': readAt,
+        'created_at': createdAt,
+      };
+
+  AppNotification copyWith({
+    Object? id = _unset,
+    Object? type = _unset,
+    Object? data = _unset,
+    Object? readAt = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      AppNotification(
+        id: identical(id, _unset) ? this.id : id as String,
+        type: identical(type, _unset) ? this.type : type as String,
+        data: identical(data, _unset) ? this.data : data as Map<String, dynamic>,
+        readAt: identical(readAt, _unset) ? this.readAt : readAt as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AppNotification &&
+          id == other.id &&
+          type == other.type &&
+          _deep.equals(data, other.data) &&
+          readAt == other.readAt &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        type,
+        _deep.hash(data),
+        readAt,
+        createdAt,
+      ]);
 }
 
+@immutable
 class AiMessage {
   const AiMessage({
     required this.id,
@@ -1603,7 +3732,6 @@ class AiMessage {
     required this.content,
     this.attachmentUrl,
     required this.createdAt,
-    this.raw = const {},
   });
 
   final int id;
@@ -1613,21 +3741,58 @@ class AiMessage {
   final String? attachmentUrl;
   final String createdAt;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AiMessage.fromJson(Map<String, dynamic> j) => AiMessage(
         id: J.int_(j['id']),
         role: J.str(j['role']),
         content: J.str(j['content']),
         attachmentUrl: j['attachment_url'] == null ? null : J.str(j['attachment_url']),
         createdAt: J.str(j['created_at']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'role': role,
+        'content': content,
+        'attachment_url': attachmentUrl,
+        'created_at': createdAt,
+      };
+
+  AiMessage copyWith({
+    Object? id = _unset,
+    Object? role = _unset,
+    Object? content = _unset,
+    Object? attachmentUrl = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      AiMessage(
+        id: identical(id, _unset) ? this.id : id as int,
+        role: identical(role, _unset) ? this.role : role as String,
+        content: identical(content, _unset) ? this.content : content as String,
+        attachmentUrl: identical(attachmentUrl, _unset) ? this.attachmentUrl : attachmentUrl as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiMessage &&
+          id == other.id &&
+          role == other.role &&
+          content == other.content &&
+          attachmentUrl == other.attachmentUrl &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        role,
+        content,
+        attachmentUrl,
+        createdAt,
+      ]);
 }
 
+@immutable
 class AiConversation {
   const AiConversation({
     required this.id,
@@ -1636,7 +3801,6 @@ class AiConversation {
     required this.createdAt,
     required this.messageCount,
     this.messages,
-    this.raw = const {},
   });
 
   final int id;
@@ -1647,9 +3811,6 @@ class AiConversation {
   /// Present on the show endpoint (GET /ai/conversations/{id}).
   final List<AiMessage>? messages;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AiConversation.fromJson(Map<String, dynamic> j) => AiConversation(
         id: J.int_(j['id']),
         title: j['title'] == null ? null : J.str(j['title']),
@@ -1657,41 +3818,106 @@ class AiConversation {
         createdAt: J.str(j['created_at']),
         messageCount: J.int_(j['message_count']),
         messages: j['messages'] == null ? null : J.list(j['messages'], (x) => AiMessage.fromJson(J.map(x))),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'last_message_at': lastMessageAt,
+        'created_at': createdAt,
+        'message_count': messageCount,
+        'messages': messages?.map((e) => e.toJson()).toList(),
+      };
+
+  AiConversation copyWith({
+    Object? id = _unset,
+    Object? title = _unset,
+    Object? lastMessageAt = _unset,
+    Object? createdAt = _unset,
+    Object? messageCount = _unset,
+    Object? messages = _unset,
+  }) =>
+      AiConversation(
+        id: identical(id, _unset) ? this.id : id as int,
+        title: identical(title, _unset) ? this.title : title as String?,
+        lastMessageAt: identical(lastMessageAt, _unset) ? this.lastMessageAt : lastMessageAt as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+        messageCount: identical(messageCount, _unset) ? this.messageCount : messageCount as int,
+        messages: identical(messages, _unset) ? this.messages : messages as List<AiMessage>?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AiConversation &&
+          id == other.id &&
+          title == other.title &&
+          lastMessageAt == other.lastMessageAt &&
+          createdAt == other.createdAt &&
+          messageCount == other.messageCount &&
+          _deep.equals(messages, other.messages);
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        title,
+        lastMessageAt,
+        createdAt,
+        messageCount,
+        _deep.hash(messages),
+      ]);
 }
 
+@immutable
 class AuthResponse {
   const AuthResponse({
     required this.token,
     required this.user,
-    this.raw = const {},
   });
 
   final String token;
   final User user;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AuthResponse.fromJson(Map<String, dynamic> j) => AuthResponse(
         token: J.str(j['token']),
         user: User.fromJson(J.map(j['user'])),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'token': token,
+        'user': user.toJson(),
+      };
+
+  AuthResponse copyWith({
+    Object? token = _unset,
+    Object? user = _unset,
+  }) =>
+      AuthResponse(
+        token: identical(token, _unset) ? this.token : token as String,
+        user: identical(user, _unset) ? this.user : user as User,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuthResponse &&
+          token == other.token &&
+          user == other.user;
+
+  @override
+  int get hashCode => Object.hashAll([
+        token,
+        user,
+      ]);
 }
 
+@immutable
 class City {
   const City({
     required this.slug,
     required this.name,
     required this.lat,
     required this.lng,
-    this.raw = const {},
   });
 
   final String slug;
@@ -1700,27 +3926,58 @@ class City {
   final double lat;
   final double lng;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory City.fromJson(Map<String, dynamic> j) => City(
         slug: J.str(j['slug']),
         name: CityName.fromJson(J.map(j['name'])),
         lat: J.dbl(j['lat']),
         lng: J.dbl(j['lng']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'slug': slug,
+        'name': name.toJson(),
+        'lat': lat,
+        'lng': lng,
+      };
+
+  City copyWith({
+    Object? slug = _unset,
+    Object? name = _unset,
+    Object? lat = _unset,
+    Object? lng = _unset,
+  }) =>
+      City(
+        slug: identical(slug, _unset) ? this.slug : slug as String,
+        name: identical(name, _unset) ? this.name : name as CityName,
+        lat: identical(lat, _unset) ? this.lat : lat as double,
+        lng: identical(lng, _unset) ? this.lng : lng as double,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is City &&
+          slug == other.slug &&
+          name == other.name &&
+          lat == other.lat &&
+          lng == other.lng;
+
+  @override
+  int get hashCode => Object.hashAll([
+        slug,
+        name,
+        lat,
+        lng,
+      ]);
 }
 
+@immutable
 class SellerProfileCategories {
   const SellerProfileCategories({
     required this.id,
     required this.slug,
     required this.name,
     this.icon,
-    this.raw = const {},
   });
 
   final int id;
@@ -1728,42 +3985,95 @@ class SellerProfileCategories {
   final String name;
   final String? icon;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory SellerProfileCategories.fromJson(Map<String, dynamic> j) => SellerProfileCategories(
         id: J.int_(j['id']),
         slug: J.str(j['slug']),
         name: J.str(j['name']),
         icon: j['icon'] == null ? null : J.str(j['icon']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'slug': slug,
+        'name': name,
+        'icon': icon,
+      };
+
+  SellerProfileCategories copyWith({
+    Object? id = _unset,
+    Object? slug = _unset,
+    Object? name = _unset,
+    Object? icon = _unset,
+  }) =>
+      SellerProfileCategories(
+        id: identical(id, _unset) ? this.id : id as int,
+        slug: identical(slug, _unset) ? this.slug : slug as String,
+        name: identical(name, _unset) ? this.name : name as String,
+        icon: identical(icon, _unset) ? this.icon : icon as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SellerProfileCategories &&
+          id == other.id &&
+          slug == other.slug &&
+          name == other.name &&
+          icon == other.icon;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        slug,
+        name,
+        icon,
+      ]);
 }
 
+@immutable
 class ListingContactPhones {
   const ListingContactPhones({
     required this.display,
     this.tel,
-    this.raw = const {},
   });
 
   final String display;
   final String? tel;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory ListingContactPhones.fromJson(Map<String, dynamic> j) => ListingContactPhones(
         display: J.str(j['display']),
         tel: j['tel'] == null ? null : J.str(j['tel']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'display': display,
+        'tel': tel,
+      };
+
+  ListingContactPhones copyWith({
+    Object? display = _unset,
+    Object? tel = _unset,
+  }) =>
+      ListingContactPhones(
+        display: identical(display, _unset) ? this.display : display as String,
+        tel: identical(tel, _unset) ? this.tel : tel as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListingContactPhones &&
+          display == other.display &&
+          tel == other.tel;
+
+  @override
+  int get hashCode => Object.hashAll([
+        display,
+        tel,
+      ]);
 }
 
+@immutable
 class ListingLocation {
   const ListingLocation({
     this.city,
@@ -1771,7 +4081,6 @@ class ListingLocation {
     this.lat,
     this.lng,
     this.serviceRadiusKm,
-    this.raw = const {},
   });
 
   /// City/district slug (see City) and its name in the caller's locale.
@@ -1781,21 +4090,58 @@ class ListingLocation {
   final double? lng;
   final double? serviceRadiusKm;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory ListingLocation.fromJson(Map<String, dynamic> j) => ListingLocation(
         city: j['city'] == null ? null : J.str(j['city']),
         cityName: j['city_name'] == null ? null : J.str(j['city_name']),
         lat: j['lat'] == null ? null : J.dbl(j['lat']),
         lng: j['lng'] == null ? null : J.dbl(j['lng']),
         serviceRadiusKm: j['service_radius_km'] == null ? null : J.dbl(j['service_radius_km']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'city': city,
+        'city_name': cityName,
+        'lat': lat,
+        'lng': lng,
+        'service_radius_km': serviceRadiusKm,
+      };
+
+  ListingLocation copyWith({
+    Object? city = _unset,
+    Object? cityName = _unset,
+    Object? lat = _unset,
+    Object? lng = _unset,
+    Object? serviceRadiusKm = _unset,
+  }) =>
+      ListingLocation(
+        city: identical(city, _unset) ? this.city : city as String?,
+        cityName: identical(cityName, _unset) ? this.cityName : cityName as String?,
+        lat: identical(lat, _unset) ? this.lat : lat as double?,
+        lng: identical(lng, _unset) ? this.lng : lng as double?,
+        serviceRadiusKm: identical(serviceRadiusKm, _unset) ? this.serviceRadiusKm : serviceRadiusKm as double?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ListingLocation &&
+          city == other.city &&
+          cityName == other.cityName &&
+          lat == other.lat &&
+          lng == other.lng &&
+          serviceRadiusKm == other.serviceRadiusKm;
+
+  @override
+  int get hashCode => Object.hashAll([
+        city,
+        cityName,
+        lat,
+        lng,
+        serviceRadiusKm,
+      ]);
 }
 
+@immutable
 class AuctionOrder {
   const AuctionOrder({
     required this.id,
@@ -1803,7 +4149,6 @@ class AuctionOrder {
     required this.status,
     this.isFunded,
     required this.isCompleted,
-    this.raw = const {},
   });
 
   final int id;
@@ -1812,50 +4157,107 @@ class AuctionOrder {
   final bool? isFunded;
   final bool isCompleted;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory AuctionOrder.fromJson(Map<String, dynamic> j) => AuctionOrder(
         id: J.int_(j['id']),
         reference: J.str(j['reference']),
         status: J.str(j['status']),
         isFunded: j['is_funded'] == null ? null : J.boolean(j['is_funded']),
         isCompleted: J.boolean(j['is_completed']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'reference': reference,
+        'status': status,
+        'is_funded': isFunded,
+        'is_completed': isCompleted,
+      };
+
+  AuctionOrder copyWith({
+    Object? id = _unset,
+    Object? reference = _unset,
+    Object? status = _unset,
+    Object? isFunded = _unset,
+    Object? isCompleted = _unset,
+  }) =>
+      AuctionOrder(
+        id: identical(id, _unset) ? this.id : id as int,
+        reference: identical(reference, _unset) ? this.reference : reference as String,
+        status: identical(status, _unset) ? this.status : status as String,
+        isFunded: identical(isFunded, _unset) ? this.isFunded : isFunded as bool?,
+        isCompleted: identical(isCompleted, _unset) ? this.isCompleted : isCompleted as bool,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AuctionOrder &&
+          id == other.id &&
+          reference == other.reference &&
+          status == other.status &&
+          isFunded == other.isFunded &&
+          isCompleted == other.isCompleted;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        reference,
+        status,
+        isFunded,
+        isCompleted,
+      ]);
 }
 
+@immutable
 class WeatherAdvice {
   const WeatherAdvice({
     required this.key,
     required this.message,
-    this.raw = const {},
   });
 
   final String key;
   final String message;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory WeatherAdvice.fromJson(Map<String, dynamic> j) => WeatherAdvice(
         key: J.str(j['key']),
         message: J.str(j['message']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'message': message,
+      };
+
+  WeatherAdvice copyWith({
+    Object? key = _unset,
+    Object? message = _unset,
+  }) =>
+      WeatherAdvice(
+        key: identical(key, _unset) ? this.key : key as String,
+        message: identical(message, _unset) ? this.message : message as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WeatherAdvice &&
+          key == other.key &&
+          message == other.message;
+
+  @override
+  int get hashCode => Object.hashAll([
+        key,
+        message,
+      ]);
 }
 
+@immutable
 class BannerCrop {
   const BannerCrop({
     required this.x,
     required this.y,
     required this.w,
     required this.h,
-    this.raw = const {},
   });
 
   final double x;
@@ -1863,67 +4265,150 @@ class BannerCrop {
   final double w;
   final double h;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory BannerCrop.fromJson(Map<String, dynamic> j) => BannerCrop(
         x: J.dbl(j['x']),
         y: J.dbl(j['y']),
         w: J.dbl(j['w']),
         h: J.dbl(j['h']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'x': x,
+        'y': y,
+        'w': w,
+        'h': h,
+      };
+
+  BannerCrop copyWith({
+    Object? x = _unset,
+    Object? y = _unset,
+    Object? w = _unset,
+    Object? h = _unset,
+  }) =>
+      BannerCrop(
+        x: identical(x, _unset) ? this.x : x as double,
+        y: identical(y, _unset) ? this.y : y as double,
+        w: identical(w, _unset) ? this.w : w as double,
+        h: identical(h, _unset) ? this.h : h as double,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BannerCrop &&
+          x == other.x &&
+          y == other.y &&
+          w == other.w &&
+          h == other.h;
+
+  @override
+  int get hashCode => Object.hashAll([
+        x,
+        y,
+        w,
+        h,
+      ]);
 }
 
+@immutable
 class BookingLocation {
   const BookingLocation({
     this.lat,
     this.lng,
     this.address,
-    this.raw = const {},
   });
 
   final double? lat;
   final double? lng;
   final String? address;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory BookingLocation.fromJson(Map<String, dynamic> j) => BookingLocation(
         lat: j['lat'] == null ? null : J.dbl(j['lat']),
         lng: j['lng'] == null ? null : J.dbl(j['lng']),
         address: j['address'] == null ? null : J.str(j['address']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'lat': lat,
+        'lng': lng,
+        'address': address,
+      };
+
+  BookingLocation copyWith({
+    Object? lat = _unset,
+    Object? lng = _unset,
+    Object? address = _unset,
+  }) =>
+      BookingLocation(
+        lat: identical(lat, _unset) ? this.lat : lat as double?,
+        lng: identical(lng, _unset) ? this.lng : lng as double?,
+        address: identical(address, _unset) ? this.address : address as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BookingLocation &&
+          lat == other.lat &&
+          lng == other.lng &&
+          address == other.address;
+
+  @override
+  int get hashCode => Object.hashAll([
+        lat,
+        lng,
+        address,
+      ]);
 }
 
+@immutable
 class CityName {
   const CityName({
     required this.az,
     required this.en,
     required this.ru,
-    this.raw = const {},
   });
 
   final String az;
   final String en;
   final String ru;
 
-  /// The JSON this was parsed from; re-parse with a patch to "copy with".
-  final Map<String, dynamic> raw;
-
   factory CityName.fromJson(Map<String, dynamic> j) => CityName(
         az: J.str(j['az']),
         en: J.str(j['en']),
         ru: J.str(j['ru']),
-        raw: j,
       );
 
-  Map<String, dynamic> toJson() => raw;
+  Map<String, dynamic> toJson() => {
+        'az': az,
+        'en': en,
+        'ru': ru,
+      };
+
+  CityName copyWith({
+    Object? az = _unset,
+    Object? en = _unset,
+    Object? ru = _unset,
+  }) =>
+      CityName(
+        az: identical(az, _unset) ? this.az : az as String,
+        en: identical(en, _unset) ? this.en : en as String,
+        ru: identical(ru, _unset) ? this.ru : ru as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CityName &&
+          az == other.az &&
+          en == other.en &&
+          ru == other.ru;
+
+  @override
+  int get hashCode => Object.hashAll([
+        az,
+        en,
+        ru,
+      ]);
 }
 
