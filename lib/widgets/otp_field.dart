@@ -73,15 +73,15 @@ class _OtpFieldState extends State<OtpField> {
                 height: 56,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.card,
+                  color: context.c.card,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(
                     width: active ? 2 : 1,
-                    color: err ? AppColors.danger : (active ? AppColors.primary : AppColors.border),
+                    color: err ? context.c.danger : (active ? context.c.primary : context.c.border),
                   ),
                 ),
                 child: Text(i < v.length ? v[i] : '',
-                    style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                    style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground)),
               );
             }),
           ],
@@ -103,7 +103,7 @@ class _OtpFieldState extends State<OtpField> {
       ]),
       if (err) ...[
         const SizedBox(height: 6),
-        Text(widget.error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
+        Text(widget.error!, textAlign: TextAlign.center, style: TextStyle(color: context.c.danger, fontSize: AppFont.sm)),
       ],
     ]);
   }
@@ -156,7 +156,7 @@ class _ResendTimerState extends State<ResendTimer> {
     final t = context.t;
     if (_left > 0) {
       return Text(t.auth.otpResendIn(seconds: '$_left'),
-          textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, fontSize: AppFont.sm));
+          textAlign: TextAlign.center, style: TextStyle(color: context.c.muted, fontSize: AppFont.sm));
     }
     return TextLink(t.auth.otpResend, onPressed: () {
       widget.onResend();

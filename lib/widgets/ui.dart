@@ -99,7 +99,7 @@ class TextLink extends StatelessWidget {
               child: Text(text,
                   textAlign: align,
                   style: TextStyle(
-                          color: AppColors.primary,
+                          color: context.c.primary,
                           fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
                           fontSize: AppFont.sm)
                       .merge(style)),
@@ -182,6 +182,56 @@ class _PressableState extends State<Pressable> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Segmented
+/// A pill-shaped one-of-N switch (language, appearance). Each option is a
+/// selectable button for screen readers.
+class SegmentedPills<T> extends StatelessWidget {
+  const SegmentedPills({super.key, required this.options, required this.value, required this.onChanged});
+  final List<({T value, String label, IconData? icon})> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: c.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(children: [
+        for (final o in options)
+          Expanded(
+            child: Pressable(
+              selected: o.value == value,
+              semanticLabel: o.label,
+              onPressed: () => onChanged(o.value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: o.value == value ? c.card : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (o.icon != null) ...[
+                    Icon(o.icon, size: 15, color: o.value == value ? c.primary : c.muted),
+                    const SizedBox(width: 5),
+                  ],
+                  Flexible(
+                    child: Text(o.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: o.value == value ? c.primary : c.muted)),
+                  ),
+                ]),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -301,26 +351,23 @@ class AppBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
-        decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-        child: Text(label, style: context.tt.labelSmall!.copyWith(color: tone.fg)),
+        decoration: BoxDecoration(color: tone.bgOf(context), borderRadius: BorderRadius.circular(AppRadius.pill)),
+        child: Text(label, style: context.tt.labelSmall!.copyWith(color: tone.fgOf(context))),
       );
 }
 
 // ---------------------------------------------------------------- Input
 /// Text-field decoration. The look (white fill, 1px border, radius 10) comes
 /// from the theme's inputDecorationTheme; this only adds the per-field bits.
-InputDecoration fieldDecoration({String? hint, bool error = false, Widget? suffix, Widget? prefix}) {
-  OutlineInputBorder b(Color c) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: c));
-  return InputDecoration(
-    hintText: hint,
-    // Error colouring without an error text (AppField shows the message).
-    enabledBorder: error ? b(AppColors.danger) : null,
-    focusedBorder: error ? b(AppColors.danger) : null,
-    suffixIcon: suffix,
-    prefixIcon: prefix,
-  );
-}
+InputDecoration fieldDecoration({String? hint, bool error = false, Widget? suffix, Widget? prefix}) => InputDecoration(
+      hintText: hint,
+      // Error colouring (the theme's error borders) without an error line:
+      // AppField shows the message itself.
+      errorText: error ? '' : null,
+      errorStyle: error ? const TextStyle(fontSize: 0, height: 0) : null,
+      suffixIcon: suffix,
+      prefixIcon: prefix,
+    );
 
 class FieldLabel extends StatelessWidget {
   const FieldLabel(this.label, {super.key, this.required = false});
@@ -329,8 +376,8 @@ class FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(TextSpan(
         text: label,
-        style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground),
-        children: [if (required) const TextSpan(text: ' *', style: TextStyle(color: AppColors.danger))],
+        style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.foreground),
+        children: [if (required) TextSpan(text: ' *', style: TextStyle(color: context.c.danger))],
       ));
 }
 
@@ -453,8 +500,8 @@ class Avatar extends StatelessWidget {
           height: size,
           memCacheWidth: cacheW(context, size),
           fit: BoxFit.cover,
-          placeholder: (_, _) => Container(color: AppColors.primarySoft),
-          errorWidget: (_, _, _) => Container(color: AppColors.primarySoft),
+          placeholder: (_, _) => Container(color: context.c.primarySoft),
+          errorWidget: (_, _, _) => Container(color: context.c.primarySoft),
         ),
       );
     }
@@ -485,13 +532,13 @@ class Stars extends StatelessWidget {
     final full = value.round();
     return Row(mainAxisSize: MainAxisSize.min, children: [
       for (var i = 1; i <= 5; i++) ...[
-        Icon(i <= full ? Ionicons.star : Ionicons.starOutline, size: size, color: AppColors.star),
+        Icon(i <= full ? Ionicons.star : Ionicons.starOutline, size: size, color: context.c.star),
         if (i < 5) const SizedBox(width: 4),
       ],
       if (value > 0) ...[
         const SizedBox(width: 6),
         Text(value.toStringAsFixed(1),
-            style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground)),
+            style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.foreground)),
       ],
       if (count != null && count! > 0) ...[const SizedBox(width: 4), MutedText('($count)')],
     ]);
@@ -509,9 +556,9 @@ class InfoRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 7),
         child: Row(children: [
-          Icon(icon, size: 16, color: AppColors.muted),
+          Icon(icon, size: 16, color: context.c.muted),
           const SizedBox(width: AppSpacing.sm),
-          Text(label, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+          Text(label, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
           const SizedBox(width: AppSpacing.sm),
           const Spacer(),
           if (valueWidget != null)
@@ -520,7 +567,7 @@ class InfoRow extends StatelessWidget {
             Flexible(
               child: Text(value!,
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground)),
+                  style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.foreground)),
             ),
         ]),
       );
@@ -541,7 +588,7 @@ class LoadingView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(width: 28, height: 28, child: AppSpinner(color: AppColors.primary)),
+            SizedBox(width: 28, height: 28, child: AppSpinner(color: context.c.primary)),
             if (label != null) ...[const SizedBox(height: AppSpacing.md), MutedText(label!)],
           ]),
         ),
@@ -579,8 +626,8 @@ class Fab extends StatelessWidget {
           child: Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle, boxShadow: AppShadow.primary),
-            child: Icon(icon, size: 30, color: Colors.white),
+            decoration: BoxDecoration(color: context.c.primary, shape: BoxShape.circle, boxShadow: AppShadow.primary),
+            child: Icon(icon, size: 30, color: context.c.primaryForeground),
           ),
         ),
       );
@@ -597,10 +644,10 @@ class EmptyState extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            _IconDisc(icon: icon, bg: AppColors.primarySoft, fg: AppColors.primary),
+            _IconDisc(icon: icon, bg: context.c.primarySoft, fg: context.c.primary),
             Text(title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground)),
             if (message != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -624,10 +671,10 @@ class ErrorView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const _IconDisc(icon: Ionicons.cloudOfflineOutline, bg: AppColors.dangerSoft, fg: AppColors.danger),
+          _IconDisc(icon: Ionicons.cloudOfflineOutline, bg: context.c.dangerSoft, fg: context.c.danger),
           Text(t.common.somethingWentWrong,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground)),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: ConstrainedBox(

@@ -44,7 +44,7 @@ class NewsScreen extends StatelessWidget {
           return EmptyState(icon: Ionicons.newspaperOutline, title: t.news.empty);
         }
         return RefreshIndicator(
-          color: AppColors.primary,
+          color: context.c.primary,
           onRefresh: q.refetch,
           child: ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -90,10 +90,10 @@ class NewsArticleScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             _Meta(item: item),
             const SizedBox(height: AppSpacing.sm),
-            Text(item.title, style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground, height: 1.25)),
+            Text(item.title, style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground, height: 1.25)),
             const SizedBox(height: AppSpacing.md),
             for (final p in item.body.isEmpty ? [item.excerpt] : item.body) ...[
-              Text(p, style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground, height: 1.55)),
+              Text(p, style: TextStyle(fontSize: AppFont.base, color: context.c.foreground, height: 1.55)),
               const SizedBox(height: AppSpacing.md),
             ],
             AppButton(
@@ -129,8 +129,8 @@ class _LeadCard extends StatelessWidget {
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: AppShadow.card,
           ),
@@ -141,9 +141,9 @@ class _LeadCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 _Meta(item: item),
                 const SizedBox(height: 6),
-                Text(item.title, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground, height: 1.3)),
+                Text(item.title, style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground, height: 1.3)),
                 const SizedBox(height: 6),
-                Text(item.excerpt, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, height: 1.45)),
+                Text(item.excerpt, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, height: 1.45)),
               ]),
             ),
           ]),
@@ -165,8 +165,8 @@ class _NewsRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.sm),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -175,7 +175,7 @@ class _NewsRow extends StatelessWidget {
               child: SizedBox(
                 width: 96,
                 height: 72,
-                child: item.image != null ? _Photo(url: item.image!) : const ColoredBox(color: AppColors.primarySoft),
+                child: item.image != null ? _Photo(url: item.image!) : ColoredBox(color: context.c.primarySoft),
               ),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -186,7 +186,7 @@ class _NewsRow extends StatelessWidget {
                 Text(item.title,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground, height: 1.3)),
+                    style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground, height: 1.3)),
               ]),
             ),
           ]),
@@ -204,7 +204,7 @@ class _Meta extends StatelessWidget {
         '${item.source} · ${fmtDate(item.iso)}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: AppColors.primary),
+        style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: context.c.primary),
       );
 }
 
@@ -216,7 +216,7 @@ class _Photo extends StatelessWidget {
   Widget build(BuildContext context) => CachedNetworkImage(
         imageUrl: url,
         fit: BoxFit.cover,
-        placeholder: (_, _) => const ColoredBox(color: AppColors.borderSoft),
-        errorWidget: (_, _, _) => const ColoredBox(color: AppColors.primarySoft, child: Center(child: Icon(Ionicons.newspaperOutline, color: AppColors.primary))),
+        placeholder: (_, _) => ColoredBox(color: context.c.borderSoft),
+        errorWidget: (_, _, _) => ColoredBox(color: context.c.primarySoft, child: Center(child: Icon(Ionicons.newspaperOutline, color: context.c.primary))),
       );
 }

@@ -35,18 +35,18 @@ class _WhenPickerState extends State<WhenPicker> {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              border: Border.all(color: _open ? AppColors.primary : AppColors.border, width: 1.5),
+              color: context.c.card,
+              border: Border.all(color: _open ? context.c.primary : context.c.border, width: 1.5),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(children: [
-              const Icon(Ionicons.calendarOutline, size: 20, color: AppColors.primary),
+              Icon(Ionicons.calendarOutline, size: 20, color: context.c.primary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(fmtWhenSummary(widget.value),
-                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                    style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
               ),
-              Icon(_open ? Ionicons.chevronUp : Ionicons.chevronDown, size: 18, color: AppColors.muted),
+              Icon(_open ? Ionicons.chevronUp : Ionicons.chevronDown, size: 18, color: context.c.muted),
             ]),
           ),
         ),
@@ -81,11 +81,11 @@ class _BodyState extends State<_Body> {
           width: 34,
           height: 32,
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
-          child: Icon(icon, size: 18, color: AppColors.primary),
+          child: Icon(icon, size: 18, color: context.c.primary),
         ),
       );
 
@@ -100,11 +100,11 @@ class _BodyState extends State<_Body> {
       cells.add(null);
     }
     final today = DateTime.now();
-    const timeNum = TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground);
+    final timeNum = TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground);
 
     BoxDecoration box() => BoxDecoration(
-          color: AppColors.card,
-          border: Border.all(color: AppColors.border),
+          color: context.c.card,
+          border: Border.all(color: context.c.border),
           borderRadius: BorderRadius.circular(AppRadius.lg),
         );
 
@@ -116,7 +116,7 @@ class _BodyState extends State<_Body> {
           Row(children: [
             Expanded(
               child: Text(fmtMonthYear(DateTime(_y, _m, 1)),
-                  style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                  style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
             ),
             _navBtn(Ionicons.chevronBack, () => setState(() {
                   final d = DateTime(_y, _m - 1, 1);
@@ -133,7 +133,7 @@ class _BodyState extends State<_Body> {
           const SizedBox(height: AppSpacing.sm),
           Row(children: [
             for (final w in weekdayLabels())
-              Expanded(child: Text(w, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft))),
+              Expanded(child: Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft))),
           ]),
           const SizedBox(height: 4),
           for (var i = 0; i < cells.length; i += 7)
@@ -156,21 +156,21 @@ class _BodyState extends State<_Body> {
                                 child: Container(
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: sel ? AppColors.primary : Colors.transparent,
+                                    color: sel ? context.c.primary : Colors.transparent,
                                     borderRadius: BorderRadius.circular(AppRadius.sm),
-                                    border: !sel && isToday ? Border.all(color: AppColors.primary, width: 1.5) : null,
+                                    border: !sel && isToday ? Border.all(color: context.c.primary, width: 1.5) : null,
                                   ),
                                   child: Text('$day',
                                       style: TextStyle(
                                         fontSize: AppFont.sm,
                                         fontWeight: sel || isToday ? FontWeight.w700 : FontWeight.w500,
                                         color: sel
-                                            ? Colors.white
+                                            ? context.c.primaryForeground
                                             : disabled
-                                                ? AppColors.borderSoft
+                                                ? context.c.borderSoft
                                                 : isToday
-                                                    ? AppColors.primary
-                                                    : AppColors.foreground,
+                                                    ? context.c.primary
+                                                    : context.c.foreground,
                                       )),
                                 ),
                               ),
@@ -189,10 +189,10 @@ class _BodyState extends State<_Body> {
           Row(children: [
             Expanded(
               child: Text(azUpper(t.book.time),
-                  style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: AppColors.muted, letterSpacing: 0.5)),
+                  style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: context.c.muted, letterSpacing: 0.5)),
             ),
             Text('${_p(v.hour)}:${_p(v.minute)}',
-                style: const TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: AppColors.foreground, letterSpacing: 1)),
+                style: TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: context.c.foreground, letterSpacing: 1)),
           ]),
           const SizedBox(height: AppSpacing.sm),
           Row(children: [
@@ -208,12 +208,12 @@ class _BodyState extends State<_Body> {
                       padding: const EdgeInsets.symmetric(vertical: 9),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: active ? AppColors.primary : AppColors.card,
-                        border: active ? null : Border.all(color: AppColors.border),
+                        color: active ? context.c.primary : context.c.card,
+                        border: active ? null : Border.all(color: context.c.border),
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: Text('${_p(h)}:00',
-                          style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: active ? Colors.white : AppColors.foreground)),
+                          style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: active ? context.c.primaryForeground : context.c.foreground)),
                     ),
                   );
                 }),
@@ -225,7 +225,7 @@ class _BodyState extends State<_Body> {
             _navBtn(Ionicons.remove, () => _setTime((v.hour + 23) % 24, v.minute)),
             SizedBox(width: 36, child: Text(_p(v.hour), textAlign: TextAlign.center, style: timeNum)),
             _navBtn(Ionicons.add, () => _setTime((v.hour + 1) % 24, v.minute)),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Text(':', style: timeNum)),
+            Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Text(':', style: timeNum)),
             _navBtn(Ionicons.remove, () => _setTime(v.hour, (v.minute - _minuteStep + 60) % 60)),
             SizedBox(width: 36, child: Text(_p(v.minute), textAlign: TextAlign.center, style: timeNum)),
             _navBtn(Ionicons.add, () => _setTime(v.hour, (v.minute + _minuteStep) % 60)),

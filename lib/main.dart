@@ -15,6 +15,7 @@ import 'core/i18n/locale.dart';
 import 'core/onboarding.dart';
 import 'core/query.dart' show queryRetry;
 import 'core/storage.dart';
+import 'core/theme/theme_mode.dart';
 import 'core/theme/tokens.dart';
 import 'widgets/delights/ambient.dart';
 import 'widgets/tour_overlay.dart';
@@ -26,7 +27,6 @@ Future<void> main() async {
   final view = WidgetsBinding.instance.platformDispatcher.views.first;
   final shortest = view.physicalSize.shortestSide / view.devicePixelRatio;
   if (shortest < 600) await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
   await Prefs.init();
   // Failed fetches retry on network trouble only (see queryRetry).
@@ -51,6 +51,8 @@ class FermachiApp extends ConsumerWidget {
       title: 'Fermachi',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      darkTheme: buildTheme(Brightness.dark),
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: router,
       // Flutter's own strings (Copy/Paste, tooltips, pickers) in the app language.
       locale: Locale(locale.name),

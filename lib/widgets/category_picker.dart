@@ -73,11 +73,11 @@ class _CategoryPickerState extends State<CategoryPicker> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
               child: Row(children: [
-                const Icon(Ionicons.chevronBack, size: 16, color: AppColors.primary),
+                Icon(Ionicons.chevronBack, size: 16, color: context.c.primary),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(_trail.map((c) => categoryName(c.name, c.slug)).join(' › '),
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm)),
+                      style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm)),
                 ),
               ]),
             ),
@@ -125,8 +125,8 @@ class _Row extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 13, horizontal: AppSpacing.md),
           decoration: BoxDecoration(
-            color: active ? AppColors.primarySoft : AppColors.card,
-            border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 1.5),
+            color: active ? context.c.primarySoft : context.c.card,
+            border: Border.all(color: active ? context.c.primary : context.c.border, width: 1.5),
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Row(children: [
@@ -138,16 +138,16 @@ class _Row extends StatelessWidget {
                     style: TextStyle(
                       fontSize: AppFont.base,
                       fontWeight: emphasized || active ? FontWeight.w700 : FontWeight.w600,
-                      color: active || emphasized ? AppColors.primary : AppColors.foreground,
+                      color: active || emphasized ? context.c.primary : context.c.foreground,
                     )),
                 if (subtitle != null)
-                  Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+                  Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
               ]),
             ),
             if (chevron)
-              const Icon(Ionicons.chevronForward, size: 18, color: AppColors.muted)
+              Icon(Ionicons.chevronForward, size: 18, color: context.c.muted)
             else if (active)
-              const Icon(Ionicons.checkmarkCircle, size: 20, color: AppColors.primary),
+              Icon(Ionicons.checkmarkCircle, size: 20, color: context.c.primary),
           ]),
         ),
       );

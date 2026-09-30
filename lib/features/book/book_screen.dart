@@ -58,7 +58,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
       return scaffold(Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Text(t.book.adminBrowseOnly, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.base, color: AppColors.muted)),
+          child: Text(t.book.adminBrowseOnly, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.base, color: context.c.muted)),
         ),
       ));
     }
@@ -88,16 +88,16 @@ class _ModeToggle extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 9),
             decoration: BoxDecoration(
-              color: active ? AppColors.card : Colors.transparent,
+              color: active ? context.c.card : Colors.transparent,
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 16, color: active ? AppColors.primary : AppColors.muted),
+              Icon(icon, size: 16, color: active ? context.c.primary : context.c.muted),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(label,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? AppColors.primary : AppColors.muted)),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? context.c.primary : context.c.muted)),
               ),
             ]),
           ),
@@ -107,7 +107,7 @@ class _ModeToggle extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: AppColors.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      decoration: BoxDecoration(color: context.c.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Row(children: [
         item(false, t.book.modeBookListing, Ionicons.pricetagOutline),
         item(true, t.book.modePostRequest, Ionicons.megaphoneOutline),
@@ -130,20 +130,20 @@ class _SelectRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 1.5),
+            color: context.c.card,
+            border: Border.all(color: active ? context.c.primary : context.c.border, width: 1.5),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Row(children: [
-            Icon(icon, size: 20, color: active ? AppColors.primary : AppColors.muted),
+            Icon(icon, size: 20, color: active ? context.c.primary : context.c.muted),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600, color: AppColors.foreground)),
-                Text(subtitle, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+                Text(title, style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600, color: context.c.foreground)),
+                Text(subtitle, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
               ]),
             ),
-            Icon(active ? Ionicons.radioButtonOn : Ionicons.radioButtonOff, size: 20, color: active ? AppColors.primary : AppColors.mutedSoft),
+            Icon(active ? Ionicons.radioButtonOn : Ionicons.radioButtonOff, size: 20, color: active ? context.c.primary : context.c.mutedSoft),
           ]),
         ),
       );
@@ -162,7 +162,7 @@ Widget _farmList(BuildContext context, List<Farm> farms, int? selected, ValueCha
   if (farms.isEmpty) {
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        BodyText(t.book.noFarmsYet, style: const TextStyle(color: AppColors.muted)),
+        BodyText(t.book.noFarmsYet, style: TextStyle(color: context.c.muted)),
         const SizedBox(height: AppSpacing.md),
         AppButton(t.book.addAFarm, icon: Ionicons.add, variant: ButtonVariant.outline, onPressed: () => context.push(Routes.newFarm)),
       ]),
@@ -353,7 +353,7 @@ class _BookListingState extends State<_BookListing> {
                   if (bq.loading)
                     const SizedBox(height: 120, child: LoadingView())
                   else if (results.isEmpty)
-                    AppCard(child: BodyText(t.book.noListingsAvailable, style: const TextStyle(color: AppColors.muted)))
+                    AppCard(child: BodyText(t.book.noListingsAvailable, style: TextStyle(color: context.c.muted)))
                   else
                     Column(children: [
                       for (final l in results) ...[
@@ -484,16 +484,16 @@ class _BookListingState extends State<_BookListing> {
                   ),
                   if (estimate != null)
                     AppCard(
-                      color: AppColors.primarySoft,
+                      color: context.c.primarySoft,
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             MutedText(t.book.estimatedTotal),
                             Text(fmtMoney(estimate, listing.currency),
-                                style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                                style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.primary)),
                           ]),
                         ),
-                        const Icon(Ionicons.cashOutline, size: 28, color: AppColors.primary),
+                        Icon(Ionicons.cashOutline, size: 28, color: context.c.primary),
                       ]),
                     ),
                   AppField(label: t.book.notesForProvider, placeholder: t.book.notesPlaceholder, controller: _notes, maxLines: 5, minLines: 3),
@@ -512,7 +512,7 @@ class _BookListingState extends State<_BookListing> {
                       KeyedSubtree(key: ValueKey(_step), child: pane),
                       if (_error != null) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
+                        Text(_error!, style: TextStyle(color: context.c.danger, fontSize: AppFont.sm)),
                       ],
                     ]),
                   ),
@@ -548,14 +548,14 @@ class _SelectedListing extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-          child: const Icon(Ionicons.pricetag, size: 20, color: AppColors.primary),
+          decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+          child: Icon(Ionicons.pricetag, size: 20, color: context.c.primary),
         ),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             MutedText(listing.type == 'goods' ? t.book.ordering : t.book.requesting),
-            Text(listing.title, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+            Text(listing.title, style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
           ]),
         ),
       ]),
@@ -661,11 +661,11 @@ class _PostRequestState extends State<_PostRequest> {
             pane = StepPane(children: [
               StepTitle(t.book.chooseCategory),
               AppCard(
-                color: AppColors.primarySoft,
+                color: context.c.primarySoft,
                 child: Row(children: [
-                  const Icon(Ionicons.megaphoneOutline, size: 22, color: AppColors.primary),
+                  Icon(Ionicons.megaphoneOutline, size: 22, color: context.c.primary),
                   const SizedBox(width: AppSpacing.md),
-                  Expanded(child: BodyText(t.book.postRequestHint, style: const TextStyle(color: AppColors.primary))),
+                  Expanded(child: BodyText(t.book.postRequestHint, style: TextStyle(color: context.c.primary))),
                 ]),
               ),
               Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
@@ -679,12 +679,12 @@ class _PostRequestState extends State<_PostRequest> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
                       decoration: BoxDecoration(
-                        color: _categoryId == c.id ? AppColors.primary : AppColors.card,
-                        border: Border.all(color: _categoryId == c.id ? AppColors.primary : AppColors.border),
+                        color: _categoryId == c.id ? context.c.primary : context.c.card,
+                        border: Border.all(color: _categoryId == c.id ? context.c.primary : context.c.border),
                         borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Text(categoryName(c.name, c.slug),
-                          style: TextStyle(color: _categoryId == c.id ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
+                          style: TextStyle(color: _categoryId == c.id ? context.c.primaryForeground : context.c.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
                     ),
                   ),
               ]),
@@ -749,7 +749,7 @@ class _PostRequestState extends State<_PostRequest> {
                   KeyedSubtree(key: ValueKey(_step), child: pane),
                   if (_error != null) ...[
                     const SizedBox(height: AppSpacing.lg),
-                    Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
+                    Text(_error!, style: TextStyle(color: context.c.danger, fontSize: AppFont.sm)),
                   ],
                 ]),
               ),
@@ -788,17 +788,17 @@ class _LocChip extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
             decoration: BoxDecoration(
-              color: active ? AppColors.primary : AppColors.card,
-              border: Border.all(color: active ? AppColors.primary : AppColors.border),
+              color: active ? context.c.primary : context.c.card,
+              border: Border.all(color: active ? context.c.primary : context.c.border),
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 15, color: active ? Colors.white : AppColors.muted),
+              Icon(icon, size: 15, color: active ? context.c.primaryForeground : context.c.muted),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(label,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
+                    style: TextStyle(color: active ? context.c.primaryForeground : context.c.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
               ),
             ]),
           ),

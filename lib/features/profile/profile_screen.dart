@@ -20,6 +20,7 @@ import '../../core/env.dart';
 import '../../core/format.dart';
 import '../../core/i18n/i18n_runtime.dart';
 import '../../core/i18n/locale.dart';
+import '../../core/theme/theme_mode.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/tour.dart';
 import '../../data/api.dart';
@@ -216,7 +217,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       user.name,
-                      style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                      style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     MutedText(user.phone ?? '–'),
@@ -293,7 +294,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ],
                     if (_emailSaved) ...[
                       const SizedBox(height: AppSpacing.sm),
-                      MutedText(t.profile.contactSaved, style: const TextStyle(color: AppColors.primary)),
+                      MutedText(t.profile.contactSaved, style: TextStyle(color: context.c.primary)),
                     ],
                   ],
                 ),
@@ -335,7 +336,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       if (_sellerVoen.text.trim().isEmpty && !sellerDirty) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        MutedText(t.auth.voenNeededToSell, style: const TextStyle(color: AppColors.amber)),
+                        MutedText(t.auth.voenNeededToSell, style: TextStyle(color: context.c.amber)),
                       ],
                       if (sellerDirty && _sellerName.text.trim().isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
@@ -343,7 +344,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ],
                       if (_sellerSaved) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        MutedText(t.profile.contactSaved, style: const TextStyle(color: AppColors.primary)),
+                        MutedText(t.profile.contactSaved, style: TextStyle(color: context.c.primary)),
                       ],
                     ],
                   ),
@@ -358,38 +359,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SectionHeader(t.profile.language),
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(color: AppColors.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                        child: Row(
-                          children: [
-                            for (final l in AppLocale.values)
-                              Expanded(
-                                child: Pressable(
-                                  onPressed: () => ref.read(localeProvider.notifier).set(l),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 9),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: l == locale ? AppColors.card : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                                    ),
-                                    child: Text(
-                                      l.label,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: AppFont.sm,
-                                        color: l == locale ? AppColors.primary : AppColors.muted,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
+                      SegmentedPills<AppLocale>(
+                        options: [for (final l in AppLocale.values) (value: l, label: l.label, icon: null)],
+                        value: locale,
+                        onChanged: ref.read(localeProvider.notifier).set,
                       ),
                     ],
                   ),
+                ),
+              ),
+              gap,
+              // Light / dark: follows the phone unless picked here.
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader(t.profile.appearance),
+                    SegmentedPills<ThemeMode>(
+                      options: [
+                        (value: ThemeMode.system, label: t.profile.themeSystem, icon: Ionicons.phonePortraitOutline),
+                        (value: ThemeMode.light, label: t.profile.themeLight, icon: Ionicons.sunnyOutline),
+                        (value: ThemeMode.dark, label: t.profile.themeDark, icon: Ionicons.moonOutline),
+                      ],
+                      value: ref.watch(themeModeProvider),
+                      onChanged: ref.read(themeModeProvider.notifier).set,
+                    ),
+                  ],
                 ),
               ),
               if (isAdmin) ...[
@@ -479,15 +474,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 pressedOpacity: 0.7,
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
+                  decoration: BoxDecoration(color: context.c.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
                   child: Row(
                     children: [
-                      const Icon(Ionicons.logOutOutline, size: 22, color: AppColors.danger),
+                      Icon(Ionicons.logOutOutline, size: 22, color: context.c.danger),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Text(
                           t.profile.signOut,
-                          style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.danger),
+                          style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.danger),
                         ),
                       ),
                     ],
@@ -499,7 +494,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.danger),
+                  border: Border.all(color: context.c.danger),
                   borderRadius: BorderRadius.circular(AppRadius.xl),
                 ),
                 child: Column(
@@ -507,7 +502,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     Text(
                       t.profile.dangerZone.toUpperCase(),
-                      style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w800, color: AppColors.danger, letterSpacing: 0.5),
+                      style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w800, color: context.c.danger, letterSpacing: 0.5),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     MutedText(t.profile.deleteAccountConfirm),
@@ -516,15 +511,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onPressed: _deleteAccount,
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                        decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                        decoration: BoxDecoration(color: context.c.danger, borderRadius: BorderRadius.circular(AppRadius.lg)),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Ionicons.trashOutline, size: 18, color: Colors.white),
+                            Icon(Ionicons.trashOutline, size: 18, color: context.cs.onError),
                             const SizedBox(width: AppSpacing.sm),
                             Text(
                               t.profile.deleteAccount,
-                              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: Colors.white),
+                              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.cs.onError),
                             ),
                           ],
                         ),
@@ -570,17 +565,17 @@ class _LinkRow extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-            child: Icon(icon, size: 19, color: AppColors.primary),
+            decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+            child: Icon(icon, size: 19, color: context.c.primary),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(fontSize: AppFont.md, color: AppColors.foreground, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: AppFont.md, color: context.c.foreground, fontWeight: FontWeight.w600),
             ),
           ),
-          const Icon(Ionicons.chevronForward, size: 18, color: AppColors.mutedSoft),
+          Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
         ],
       ),
     ),

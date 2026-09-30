@@ -2530,6 +2530,18 @@ class Translations$profile$az {
 
 	/// az: 'Admin'
 	String get roleAdmin => 'Admin';
+
+	/// az: 'Görünüş'
+	String get appearance => 'Görünüş';
+
+	/// az: 'Sistem'
+	String get themeSystem => 'Sistem';
+
+	/// az: 'Açıq'
+	String get themeLight => 'Açıq';
+
+	/// az: 'Tünd'
+	String get themeDark => 'Tünd';
 }
 
 // Path: notifications
@@ -4280,6 +4292,10 @@ extension on Translations {
 			'profile.roleMember' => 'Üzv',
 			'profile.roleOperator' => 'Operator',
 			'profile.roleAdmin' => 'Admin',
+			'profile.appearance' => 'Görünüş',
+			'profile.themeSystem' => 'Sistem',
+			'profile.themeLight' => 'Açıq',
+			'profile.themeDark' => 'Tünd',
 			'notifications.title' => 'Bildirişlər',
 			'notifications.markAllRead' => 'Hamısını oxunmuş et',
 			'notifications.noNotifications' => 'Bildiriş yoxdur',
@@ -4570,12 +4586,12 @@ extension on Translations {
 			'auction.formScheduledStart' => 'Başlama vaxtı',
 			'auction.formAfterApproval' => 'Təsdiqdən sonra',
 			'auction.formPickTime' => 'Vaxt seç',
+			_ => null,
+		} ?? switch (path) {
 			'auction.formOwnTiming' => 'Ayrıca',
 			'priceUnitOption.per_hour' => 'Saatlıq',
 			'priceUnitOption.per_day' => 'Günlük',
 			'priceUnitOption.per_hectare' => 'Hektara görə',
-			_ => null,
-		} ?? switch (path) {
 			'priceUnitOption.per_trip' => 'Reysə görə',
 			'priceUnitOption.per_item' => 'Ədədə görə',
 			'priceUnitOption.per_kg' => 'Kiloqrama görə',

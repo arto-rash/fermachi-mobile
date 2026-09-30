@@ -30,7 +30,7 @@ class AiBanner extends StatelessWidget {
       onPressed: onPressed,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
+        decoration: BoxDecoration(color: context.c.accent, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -109,7 +109,7 @@ class _MiniBotState extends State<MiniBot> with TickerProviderStateMixin {
                   bottomRight: Radius.circular(9),
                 ),
               ),
-              child: Container(width: 14, height: 4, decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(2))),
+              child: Container(width: 14, height: 4, decoration: BoxDecoration(color: context.c.accent, borderRadius: BorderRadius.circular(2))),
             ),
           ]),
         );
@@ -137,8 +137,8 @@ class AuctionBanner extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              border: Border.all(color: AppColors.border),
+              color: context.c.card,
+              border: Border.all(color: context.c.border),
               borderRadius: BorderRadius.circular(AppRadius.xl),
               boxShadow: AppShadow.card,
             ),
@@ -146,19 +146,19 @@ class AuctionBanner extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-                child: const Icon(Icons.gavel_outlined, size: 22, color: AppColors.primary),
+                decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                child: Icon(Icons.gavel_outlined, size: 22, color: context.c.primary),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.auction.title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                  Text(t.auction.title, style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground)),
                   const SizedBox(height: 2),
                   Text(total > 0 ? t.auction.liveCount(n: total) : t.auction.subtitle,
-                      style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+                      style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
                 ]),
               ),
-              const Icon(Ionicons.chevronForward, size: 20, color: AppColors.mutedSoft),
+              Icon(Ionicons.chevronForward, size: 20, color: context.c.mutedSoft),
             ]),
           ),
         );
@@ -183,8 +183,8 @@ class NewsBanner extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: AppShadow.card,
           ),
@@ -192,19 +192,19 @@ class NewsBanner extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-              child: const Icon(Ionicons.newspaperOutline, size: 22, color: AppColors.primary),
+              decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+              child: Icon(Ionicons.newspaperOutline, size: 22, color: context.c.primary),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.news.title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                Text(t.news.title, style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground)),
                 const SizedBox(height: 2),
                 Text(latest?.title ?? t.news.subtitle,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
               ]),
             ),
-            const Icon(Ionicons.chevronForward, size: 20, color: AppColors.mutedSoft),
+            Icon(Ionicons.chevronForward, size: 20, color: context.c.mutedSoft),
           ]),
         ),
       );
@@ -307,7 +307,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                           width: i == _index ? 18 : 6,
                           height: 6,
                           decoration: BoxDecoration(
-                            color: i == _index ? AppColors.primary : AppColors.border,
+                            color: i == _index ? context.c.primary : context.c.border,
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -347,7 +347,7 @@ class _Slide extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.xl),
         child: Container(
-          color: AppColors.borderSoft,
+          color: context.c.borderSoft,
           child: Stack(children: [
             Positioned.fill(child: image),
             // Artwork with its own headline turns the caption off.

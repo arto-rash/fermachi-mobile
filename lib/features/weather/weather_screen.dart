@@ -51,7 +51,7 @@ class WeatherScreen extends ConsumerWidget {
             return d == null ? iso : kWeekdaysShort[Fmt.locale]![d.weekday % 7];
           }
 
-          const muted = TextStyle(fontSize: AppFont.sm, color: AppColors.muted);
+          final muted = TextStyle(fontSize: AppFont.sm, color: context.c.muted);
           const gap = SizedBox(height: AppSpacing.md);
           return ListView(padding: const EdgeInsets.all(AppSpacing.lg), children: [
             Text(w.place != null ? t.weather.forFarm(name: w.place!) : t.weather.nearYou, style: muted),
@@ -61,8 +61,8 @@ class WeatherScreen extends ConsumerWidget {
                 Container(
                   width: 56,
                   height: 56,
-                  decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-                  child: Icon(conditionIcon(w.condition), size: 28, color: AppColors.primary),
+                  decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  child: Icon(conditionIcon(w.condition), size: 28, color: context.c.primary),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -77,7 +77,7 @@ class WeatherScreen extends ConsumerWidget {
             // The advice is why this screen is worth opening.
             AppCard(
               child: Row(children: [
-                const Icon(Ionicons.informationCircleOutline, size: 18, color: AppColors.primary),
+                Icon(Ionicons.informationCircleOutline, size: 18, color: context.c.primary),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(child: Text(w.advice.message, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700))),
               ]),
@@ -102,10 +102,10 @@ class WeatherScreen extends ConsumerWidget {
                   for (final (i, d) in w.days.indexed)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-                      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.borderSoft))),
+                      decoration: BoxDecoration(border: Border(top: BorderSide(color: context.c.borderSoft))),
                       child: Row(children: [
                         SizedBox(width: 72, child: Text(dayName(d.date, i), style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700))),
-                        Icon(conditionIcon(d.condition), size: 18, color: AppColors.primary),
+                        Icon(conditionIcon(d.condition), size: 18, color: context.c.primary),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Text(d.rainChance > 0 ? t.weather.rainChance(pct: d.rainChance) : conditionLabel(t, d.condition),
@@ -121,7 +121,7 @@ class WeatherScreen extends ConsumerWidget {
             ],
             gap,
             // The provider's free tier requires saying where it came from.
-            Text(t.weather.attribution, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
+            Text(t.weather.attribution, style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft)),
           ]);
         },
       ),

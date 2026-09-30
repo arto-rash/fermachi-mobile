@@ -59,18 +59,18 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
               onPressed: () => context.push(Routes.requests),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: AppSpacing.md),
-                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+                decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(
                   children: [
-                    const Icon(Ionicons.megaphoneOutline, size: 18, color: AppColors.primary),
+                    Icon(Ionicons.megaphoneOutline, size: 18, color: context.c.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         t.requests.title,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: AppColors.primary),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: context.c.primary),
                       ),
                     ),
-                    const Icon(Ionicons.chevronForward, size: 16, color: AppColors.primary),
+                    Icon(Ionicons.chevronForward, size: 16, color: context.c.primary),
                   ],
                 ),
               ),
@@ -114,7 +114,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                   WidgetsBinding.instance.addPostFrameCallback((_) => q.loadMore());
                 }
                 return RefreshIndicator(
-                  color: AppColors.primary,
+                  color: context.c.primary,
                   onRefresh: q.refetch,
                   child: NotificationListener<ScrollNotification>(
                     onNotification: (n) {

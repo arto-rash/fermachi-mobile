@@ -785,7 +785,11 @@
     "memberSince": "С нами с",
     "roleMember": "Участник",
     "roleOperator": "Оператор",
-    "roleAdmin": "Админ"
+    "roleAdmin": "Админ",
+    "appearance": "Оформление",
+    "themeSystem": "Системная",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная"
   },
   "notifications": {
     "title": "Уведомления",

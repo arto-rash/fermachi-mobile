@@ -48,27 +48,27 @@ class _ContactRevealState extends State<ContactReveal> {
         AppButton(t.external.showContact, icon: Ionicons.callOutline, full: true, loading: _pending, onPressed: _reveal),
         gap,
         Text(_error ? t.external.somethingWrong : t.external.contactHint,
-            textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+            textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
       ]);
     }
     final nothing = c.phones.isEmpty && c.email == null && c.website == null;
     final items = <Widget>[
       if (nothing)
-        Text(t.external.noContact, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+        Text(t.external.noContact, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
       for (final p in c.phones)
         p.tel != null
             ? AppButton(p.display, full: true, onPressed: () => _open('tel:${p.tel}'))
             // Short codes and typos exist upstream: show text, not a dead button.
             : Text(p.display,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
       if (c.email != null)
         AppButton(c.email!, icon: Ionicons.mailOutline, variant: ButtonVariant.outline, full: true, onPressed: () => _open('mailto:${c.email}')),
       if (c.website != null)
         AppButton(c.website!.replaceFirst(RegExp(r'^https?://'), ''),
             icon: Ionicons.globeOutline, variant: ButtonVariant.outline, full: true, onPressed: () => _open(c.website!)),
       if ((c.address ?? '').isNotEmpty)
-        Text(c.address!, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+        Text(c.address!, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       for (var i = 0; i < items.length; i++) ...[if (i > 0) gap, items[i]],

@@ -18,8 +18,8 @@ class AuthHero extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: EdgeInsets.fromLTRB(AppSpacing.xl, top + AppSpacing.xxl, AppSpacing.xl, 44 + AppSpacing.xl),
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: AppColors.primary, // brand green header, both appearances
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
         ),
         child: Column(

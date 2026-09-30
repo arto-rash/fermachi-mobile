@@ -22,7 +22,7 @@ class DashedBox extends StatelessWidget {
     super.key,
     required this.child,
     this.radius = AppRadius.md,
-    this.color = AppColors.border,
+    this.color,
     this.fill,
     this.width,
     this.height,
@@ -30,13 +30,14 @@ class DashedBox extends StatelessWidget {
   });
   final Widget child;
   final double radius;
-  final Color color;
+  /// Defaults to the border colour.
+  final Color? color;
   final Color? fill;
   final double? width, height;
   final EdgeInsetsGeometry? padding;
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _DashPainter(color, radius),
+    painter: _DashPainter(color ?? context.c.border, radius),
     child: Container(
       width: width,
       height: height,
@@ -198,18 +199,18 @@ class _ImagesFieldState extends State<ImagesField> {
                 child: DashedBox(
                   width: 96,
                   height: 96,
-                  fill: AppColors.borderSoft,
+                  fill: context.c.borderSoft,
                   child: _uploading
                       ? const SizedBox(width: 22, height: 22, child: AppSpinner(strokeWidth: 2.4))
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Ionicons.cameraOutline, size: 24, color: AppColors.muted),
+                            Icon(Ionicons.cameraOutline, size: 24, color: context.c.muted),
                             const SizedBox(height: 2),
                             Text(
                               t.imagePicker.addPhoto,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+                              style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
                             ),
                           ],
                         ),
@@ -220,7 +221,7 @@ class _ImagesFieldState extends State<ImagesField> {
         const SizedBox(height: AppSpacing.sm),
         Text(
           t.imagePicker.photosHint(count: kMaxListingPhotos),
-          style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+          style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft),
         ),
       ],
     );
@@ -282,8 +283,8 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              border: Border.all(color: AppColors.border),
+              color: context.c.card,
+              border: Border.all(color: context.c.border),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
@@ -320,9 +321,9 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
           const SizedBox(height: AppSpacing.sm),
           Row(
             children: [
-              action(Ionicons.swapHorizontal, t.imagePicker.replace, AppColors.foreground, _choose),
+              action(Ionicons.swapHorizontal, t.imagePicker.replace, context.c.foreground, _choose),
               const SizedBox(width: AppSpacing.sm),
-              action(Ionicons.trashOutline, t.imagePicker.remove, AppColors.danger, _remove),
+              action(Ionicons.trashOutline, t.imagePicker.remove, context.c.danger, _remove),
             ],
           ),
         ],
@@ -334,22 +335,22 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
         height: 140,
         width: double.infinity,
         radius: AppRadius.lg,
-        fill: AppColors.borderSoft,
+        fill: context.c.borderSoft,
         child: _uploading
             ? const AppSpinner()
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Ionicons.cameraOutline, size: 28, color: AppColors.muted),
+                  Icon(Ionicons.cameraOutline, size: 28, color: context.c.muted),
                   const SizedBox(height: 6),
                   Text(
                     t.imagePicker.addPhoto,
-                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.muted),
+                    style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.muted),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     t.imagePicker.optionalHint,
-                    style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+                    style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft),
                   ),
                 ],
               ),
@@ -400,24 +401,24 @@ class _VideoFieldState extends State<VideoField> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              border: Border.all(color: AppColors.border),
+              color: context.c.card,
+              border: Border.all(color: context.c.border),
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Row(
               children: [
-                const Icon(Ionicons.videocam, size: 22, color: AppColors.primary),
+                Icon(Ionicons.videocam, size: 22, color: context.c.primary),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     t.video.attached,
-                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground),
+                    style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground),
                   ),
                 ),
                 Pressable(
                   onPressed: () => widget.onChange(null),
                   semanticLabel: t.video.remove,
-                  child: const Icon(Ionicons.trashOutline, size: 20, color: AppColors.danger),
+                  child: Icon(Ionicons.trashOutline, size: 20, color: context.c.danger),
                 ),
               ],
             ),
@@ -437,11 +438,11 @@ class _VideoFieldState extends State<VideoField> {
                     if (_uploading)
                       const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2))
                     else
-                      const Icon(Ionicons.videocamOutline, size: 20, color: AppColors.primary),
+                      Icon(Ionicons.videocamOutline, size: 20, color: context.c.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
                       _uploading ? t.video.uploading : t.video.add,
-                      style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.primary),
+                      style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.primary),
                     ),
                   ],
                 ),
@@ -451,7 +452,7 @@ class _VideoFieldState extends State<VideoField> {
         const SizedBox(height: AppSpacing.sm),
         Text(
           t.video.hint,
-          style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+          style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft),
         ),
       ],
     );

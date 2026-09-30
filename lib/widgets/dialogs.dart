@@ -89,7 +89,7 @@ Widget adaptiveAction(BuildContext context, {required String label, required Voi
   }
   return TextButton(
     onPressed: onPressed,
-    child: Text(label, style: TextStyle(color: destructive ? AppColors.danger : AppColors.primary, fontWeight: FontWeight.w600)),
+    child: Text(label, style: TextStyle(color: destructive ? context.c.danger : context.c.primary, fontWeight: FontWeight.w600)),
   );
 }
 

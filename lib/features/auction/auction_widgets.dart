@@ -132,15 +132,16 @@ class _CountdownState extends State<Countdown> {
     return Text(text,
         style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])
             .merge(widget.style)
-            .merge(urgent ? const TextStyle(color: AppColors.danger) : null));
+            .merge(urgent ? TextStyle(color: context.c.danger) : null));
   }
 }
 
 /// Grid cell height for an [AuctionCard] of [width]: the 4:3 photo plus the
-/// fixed text block below it.
-double auctionCardExtent(double width, [TextScaler scaler = TextScaler.noScaling]) => width * 3 / 4 + scaler.scale(146);
+/// text block below it (which grows with the system text size).
+double auctionCardExtent(double width, [TextScaler scaler = TextScaler.noScaling]) => width * 3 / 4 + scaler.scale(150);
 
-/// A lot in the auction grid: photo, the price that matters, time left.
+/// A lot in the auction grid, as on the web: the grade on the photo, then the
+/// category, the title, the bids, and the price with the time left beside it.
 class AuctionCard extends StatelessWidget {
   const AuctionCard({super.key, required this.auction, required this.onPressed});
   final Auction auction;
@@ -149,89 +150,127 @@ class AuctionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
+    final c = context.c;
     final a = auction;
     final l = a.listing;
     final live = a.status == 'live';
+    final scheduled = a.status == 'scheduled';
     final price = a.currentPrice ?? a.startingPrice;
     final cat = categoryName(l?.category?.name, l?.category?.slug);
-    const metaStyle = TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.muted);
-    Widget? right;
-    if (a.canBuyNow) {
-      right = Text('${t.auction.buyNow} ${fmtMoney(a.buyNowPrice, a.currency)}',
-          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.accent));
-    } else if (live) {
-      right = Countdown(to: a.endsAt, serverNow: a.serverTime, compact: true, style: metaStyle);
-    } else if (a.status == 'scheduled') {
-      right = Countdown(to: a.startsAt, serverNow: a.serverTime, compact: true, style: metaStyle);
-    }
+    final small = TextStyle(fontSize: 11, color: c.muted);
+
+    // Right side of the price row: when it ends (or starts), or that it ended.
+    final Widget time = live || scheduled
+        ? Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              if (live) ...[const _LiveDot(), const SizedBox(width: 4)],
+              Text(live ? t.auction.endsIn : t.auction.startsIn, style: small),
+            ]),
+            Countdown(
+              to: live ? a.endsAt : a.startsAt,
+              serverNow: a.serverTime,
+              compact: true,
+              style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w800, color: c.foreground),
+            ),
+          ])
+        : Text(t.auction.ended, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: c.muted));
+
     return Bouncy(
       onPressed: onPressed,
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.card,
-          border: Border.all(color: AppColors.border),
+          color: c.card,
+          border: Border.all(color: c.border),
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          boxShadow: AppShadow.card,
+          boxShadow: AppShadow.listing,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
             ListingPhoto(type: l?.type ?? 'goods', photoUrl: l?.photoUrl, aspectRatio: 4 / 3),
+            // The grade is what a buyer reads first; the status is in the time.
+            if (l?.lotGrade != null) Positioned(top: 8, right: 8, child: LotGradeBadge(grade: l!.lotGrade)),
             Positioned(
               top: 8,
               left: 8,
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                AuctionStatusBadge(status: a.status),
+                if (live && (a.amLeading ?? false)) AppBadge(t.auction.youLead, tone: StatusTone.green),
                 if (live && a.isExtended) ...[const SizedBox(height: 4), AppBadge(t.auction.extended, tone: StatusTone.amber)],
               ]),
             ),
-            if (live && (a.amLeading ?? false)) Positioned(top: 8, right: 8, child: AppBadge(t.auction.youLead, tone: StatusTone.green)),
-            // Bottom-left: on a half-width card the grade label collides with the
-            // status badge when both sit on top.
-            if (l?.lotGrade != null) Positioned(bottom: 8, left: 8, child: LotGradeBadge(grade: l!.lotGrade)),
-          ]),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(
-                height: MediaQuery.textScalerOf(context).scale(14),
-                child: Text(azUpper(cat.isNotEmpty ? cat : t.auction.title),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: AppColors.primary)),
-              ),
-              const SizedBox(height: 3),
-              SizedBox(
-                height: 34,
-                child: Text(l?.title ?? '${t.auction.lot} #${a.id}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground, height: 1.3)),
-              ),
-              const SizedBox(height: 3),
-              SizedBox(
-                height: MediaQuery.textScalerOf(context).scale(15),
-                child: Text(
-                  '${a.lotNumber != null ? '${t.auction.lotNumber(n: a.lotNumber!)} · ' : ''}${a.bidCount > 0 ? t.auction.bids(n: a.bidCount) : t.auction.noBidsYet}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+            if (a.canBuyNow)
+              Positioned(
+                left: 8,
+                bottom: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: c.accent, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Text('${t.auction.buyNow} · ${fmtMoney(a.buyNowPrice, a.currency)}',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: c.onAccent)),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(a.currentPrice != null ? t.auction.currentBid : t.auction.startingPrice,
-                  style: const TextStyle(fontSize: 10, color: AppColors.mutedSoft)),
-              const SizedBox(height: 2),
-              Row(children: [
-                Text(fmtMoney(price, a.currency), style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.primary)),
-                const SizedBox(width: 6),
-                if (right != null) Expanded(child: Align(alignment: Alignment.centerRight, child: right)),
+          ]),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(azUpper(cat.isNotEmpty ? cat : t.auction.title),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: c.primary)),
+                const SizedBox(height: 3),
+                Text(l?.title ?? '${t.auction.lot} #${a.id}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: c.foreground, height: 1.3)),
+                const Spacer(),
+                Text(a.bidCount > 0 ? t.auction.bids(n: a.bidCount) : t.auction.noBidsYet,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                const SizedBox(height: 4),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(a.currentPrice != null ? t.auction.currentBid : t.auction.startingPrice,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                      Text(fmtMoney(price, a.currency),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: c.primary)),
+                    ]),
+                  ),
+                  const SizedBox(width: 6),
+                  time,
+                ]),
               ]),
-            ]),
+            ),
           ),
         ]),
       ),
     );
+  }
+}
+
+/// A softly pulsing dot: the lot is live right now.
+class _LiveDot extends StatefulWidget {
+  const _LiveDot();
+  @override
+  State<_LiveDot> createState() => _LiveDotState();
+}
+
+class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = Container(width: 7, height: 7, decoration: BoxDecoration(color: context.c.danger, shape: BoxShape.circle));
+    if (MediaQuery.disableAnimationsOf(context)) return dot;
+    return FadeTransition(opacity: Tween(begin: 0.35, end: 1.0).animate(_c), child: dot);
   }
 }
 
@@ -277,7 +316,7 @@ class ConditionReport extends StatelessWidget {
           'broken' => (t.auction.ratingBroken, StatusTone.red),
           _ => (t.auction.ratingUnknown, StatusTone.gray),
         };
-    const h = TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground);
+    final h = TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground);
 
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -291,7 +330,7 @@ class ConditionReport extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Row(children: [
-                Expanded(child: Text(componentLabel(e.key), style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground))),
+                Expanded(child: Text(componentLabel(e.key), style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground))),
                 AppBadge(rating('${e.value}').$1, tone: rating('${e.value}').$2),
               ]),
             ),
@@ -300,7 +339,7 @@ class ConditionReport extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(t.auction.maintenance, style: h),
           const SizedBox(height: 4),
-          BodyText(maintenance, style: const TextStyle(color: AppColors.muted)),
+          BodyText(maintenance, style: TextStyle(color: context.c.muted)),
         ],
       ]),
     );

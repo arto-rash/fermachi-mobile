@@ -176,7 +176,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
           builder: (context, q) {
             final header = _header(context, shelf, path);
             return RefreshIndicator(
-              color: AppColors.primary,
+              color: context.c.primary,
               onRefresh: q.refetch,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) {
@@ -317,7 +317,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             t.discover.nearMeFailed,
-            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger),
+            style: TextStyle(fontSize: AppFont.xs, color: context.c.danger),
           ),
         ],
         if (_segment != null) ...[
@@ -330,23 +330,23 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: AppColors.card,
-                      border: Border.all(color: picked ? AppColors.primary : AppColors.border),
+                      color: context.c.card,
+                      border: Border.all(color: picked ? context.c.primary : context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Row(
                       children: [
-                        Icon(Ionicons.funnelOutline, size: 15, color: picked ? AppColors.primary : AppColors.muted),
+                        Icon(Ionicons.funnelOutline, size: 15, color: picked ? context.c.primary : context.c.muted),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             path.isNotEmpty ? path.map((c) => categoryName(c.name, c.slug)).join(' › ') : t.discover.allCategories,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: picked ? AppColors.primary : AppColors.muted),
+                            style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: picked ? context.c.primary : context.c.muted),
                           ),
                         ),
-                        const Icon(Ionicons.chevronDown, size: 16, color: AppColors.muted),
+                        Icon(Ionicons.chevronDown, size: 16, color: context.c.muted),
                       ],
                     ),
                   ),
@@ -360,11 +360,11 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.card,
+                      color: context.c.card,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.c.border),
                     ),
-                    child: const Icon(Ionicons.close, size: 18, color: AppColors.muted),
+                    child: Icon(Ionicons.close, size: 18, color: context.c.muted),
                   ),
                 ),
               ],
@@ -391,13 +391,13 @@ class _NearMeToggle extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) {
-    final fg = active ? AppColors.primary : AppColors.muted;
+    final fg = active ? context.c.primary : context.c.muted;
     return Pressable(
       onPressed: busy ? null : onPressed,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: active ? AppColors.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(AppRadius.pill)),
+        decoration: BoxDecoration(color: active ? context.c.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -28,7 +28,7 @@ class _DemoWalkthroughScreenState extends State<DemoWalkthroughScreen> {
         AppField(label: label, placeholder: placeholder, enabled: false, obscure: obscure);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       body: SafeArea(
         child: !_signup
             ? IntroSlides(onSkip: close, onFinish: () => setState(() => _signup = true), finishLabel: t.tour.demoSeeSignup)
@@ -38,7 +38,7 @@ class _DemoWalkthroughScreenState extends State<DemoWalkthroughScreen> {
                   child: Pressable(
                     onPressed: close,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Ionicons.chevronBack, size: 20, color: AppColors.muted),
+                      Icon(Ionicons.chevronBack, size: 20, color: context.c.muted),
                       const SizedBox(width: 4),
                       MutedText(t.tour.demoClose),
                     ]),
@@ -47,15 +47,15 @@ class _DemoWalkthroughScreenState extends State<DemoWalkthroughScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 const Align(alignment: Alignment.centerLeft, child: LogoMark(size: 44)),
                 const SizedBox(height: AppSpacing.lg),
-                Text(t.tour.demoSignupTitle, style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                Text(t.tour.demoSignupTitle, style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground)),
                 const SizedBox(height: AppSpacing.lg),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(children: [
-                    const Icon(Ionicons.informationCircleOutline, size: 18, color: AppColors.primary),
+                    Icon(Ionicons.informationCircleOutline, size: 18, color: context.c.primary),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(t.tour.demoSignupNote, style: const TextStyle(color: AppColors.primary, fontSize: AppFont.sm, fontWeight: FontWeight.w600))),
+                    Expanded(child: Text(t.tour.demoSignupNote, style: TextStyle(color: context.c.primary, fontSize: AppFont.sm, fontWeight: FontWeight.w600))),
                   ]),
                 ),
                 const SizedBox(height: AppSpacing.lg),

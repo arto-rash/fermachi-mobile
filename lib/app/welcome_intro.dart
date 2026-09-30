@@ -19,7 +19,7 @@ class WelcomeIntro extends ConsumerWidget {
     final end = ref.read(tourProvider.notifier).endWelcome;
     return Positioned.fill(
       child: Material(
-        color: AppColors.background,
+        color: context.c.background,
         child: SafeArea(child: IntroSlides(onSkip: end, onFinish: end, finishLabel: context.t.tour.welcomeStart)),
       ),
     );

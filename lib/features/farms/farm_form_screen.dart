@@ -244,10 +244,10 @@ class _FarmFormState extends State<_FarmForm> {
                   Expanded(child: FieldLabel(_drawing ? t.farms.boundary : t.common.location)),
                   Text(
                     t.farms.drawFieldBoundary,
-                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+                    style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Switch.adaptive(value: _drawing, activeTrackColor: AppColors.primary, onChanged: (v) => setState(() => _drawing = v)),
+                  Switch.adaptive(value: _drawing, activeTrackColor: context.c.primary, onChanged: (v) => setState(() => _drawing = v)),
                 ],
               ),
               MutedText(_drawing ? t.farms.boundaryHint : t.farms.pointHint),
@@ -290,7 +290,7 @@ class _FarmFormState extends State<_FarmForm> {
               if (_errors['boundary'] != null || _errors['location'] != null)
                 Text(
                   _errors['boundary'] ?? _errors['location']!,
-                  style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger),
+                  style: TextStyle(fontSize: AppFont.xs, color: context.c.danger),
                 ),
             ],
           ),

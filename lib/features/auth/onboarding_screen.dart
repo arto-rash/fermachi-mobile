@@ -20,7 +20,7 @@ class OnboardingScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       body: SafeArea(child: IntroSlides(onSkip: finish, onFinish: finish)),
     );
   }

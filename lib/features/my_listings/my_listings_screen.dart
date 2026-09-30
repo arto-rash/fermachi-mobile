@@ -32,7 +32,7 @@ class MyListingsScreen extends StatelessWidget {
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
           final items = q.items;
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.c.primary,
             onRefresh: q.refetch,
             child: items.isEmpty
                 ? ListView(children: [

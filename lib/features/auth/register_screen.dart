@@ -321,7 +321,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final total = _steps.length;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       body: Column(
         children: [
           // Green header: back + skip + step title (light status-bar icons).
@@ -330,8 +330,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Container(
               width: double.infinity,
               padding: EdgeInsets.fromLTRB(AppSpacing.xl, top + AppSpacing.md, AppSpacing.xl, AppSpacing.lg),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
+              decoration: BoxDecoration(
+                color: AppColors.primary, // brand green header, both appearances
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
               ),
               child: Column(
@@ -404,8 +404,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget _card(List<Widget> children, {double gap = AppSpacing.md}) => Container(
     padding: const EdgeInsets.all(AppSpacing.lg),
     decoration: BoxDecoration(
-      color: AppColors.card,
-      border: Border.all(color: AppColors.border),
+      color: context.c.card,
+      border: Border.all(color: context.c.border),
       borderRadius: BorderRadius.circular(AppRadius.xl),
       boxShadow: AppShadow.raised,
     ),
@@ -470,7 +470,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: Icon(
                           _accepted ? Ionicons.checkbox : Ionicons.squareOutline,
                           size: 22,
-                          color: _accepted ? AppColors.primary : (_errors['accept'] != null ? AppColors.danger : AppColors.muted),
+                          color: _accepted ? context.c.primary : (_errors['accept'] != null ? context.c.danger : context.c.muted),
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
@@ -482,12 +482,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               if (_errors['accept'] != null)
                 Text(
                   _errors['accept']!,
-                  style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs),
+                  style: TextStyle(color: context.c.danger, fontSize: AppFont.xs),
                 ),
               if (_topError != null)
                 Text(
                   _topError!,
-                  style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+                  style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
                 ),
             ]),
             Row(
@@ -520,7 +520,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Text(
                   _topError!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+                  style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
                 ),
             ]),
             TextLink(t.auth.otpWrongNumber, bold: false, onPressed: _back),
@@ -546,7 +546,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             if (_errors['role'] != null)
               Text(
                 _errors['role']!,
-                style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+                style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
               ),
           ],
         );
@@ -596,7 +596,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ]),
             Text(
               t.auth.productTypes,
-              style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground),
+              style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground),
             ),
             QueryBuilder<List<Category>>(
               queryKey: const ['categories', 'goods'],
@@ -665,7 +665,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             if (_topError != null)
               Text(
                 _topError!,
-                style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+                style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
               ),
           ],
         );
@@ -674,10 +674,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Widget _consentText(BuildContext context) {
     final t = context.t;
-    const link = TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, decoration: TextDecoration.underline);
+    final link = TextStyle(color: context.c.primary, fontWeight: FontWeight.w600, decoration: TextDecoration.underline);
     return Text.rich(
       TextSpan(
-        style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted, height: 18 / 12),
+        style: TextStyle(fontSize: AppFont.xs, color: context.c.muted, height: 18 / 12),
         children: [
           if (t.legal.acceptPrefix.isNotEmpty) TextSpan(text: '${t.legal.acceptPrefix} '),
           WidgetSpan(
@@ -723,8 +723,8 @@ class _RoleCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        border: Border.all(color: on ? AppColors.primary : AppColors.border, width: 2),
+        color: context.c.card,
+        border: Border.all(color: on ? context.c.primary : context.c.border, width: 2),
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: on ? AppShadow.card : null,
       ),
@@ -733,8 +733,8 @@ class _RoleCard extends StatelessWidget {
           Container(
             width: 56,
             height: 56,
-            decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.primarySoft, shape: BoxShape.circle),
-            child: Icon(icon, size: 30, color: on ? Colors.white : AppColors.primary),
+            decoration: BoxDecoration(color: on ? context.c.primary : context.c.primarySoft, shape: BoxShape.circle),
+            child: Icon(icon, size: 30, color: on ? context.c.primaryForeground : context.c.primary),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -743,17 +743,17 @@ class _RoleCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                  style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   desc,
-                  style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+                  style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
                 ),
               ],
             ),
           ),
-          Icon(on ? Ionicons.checkmarkCircle : Ionicons.ellipseOutline, size: 26, color: on ? AppColors.primary : AppColors.border),
+          Icon(on ? Ionicons.checkmarkCircle : Ionicons.ellipseOutline, size: 26, color: on ? context.c.primary : context.c.border),
         ],
       ),
     ),
@@ -789,8 +789,8 @@ class _PickTile extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        border: Border.all(color: on ? AppColors.primary : AppColors.border, width: 2),
+        color: context.c.card,
+        border: Border.all(color: on ? context.c.primary : context.c.border, width: 2),
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: on ? AppShadow.card : null,
       ),
@@ -802,8 +802,8 @@ class _PickTile extends StatelessWidget {
               Container(
                 width: 54,
                 height: 54,
-                decoration: BoxDecoration(color: on ? AppColors.primary : AppColors.primarySoft, shape: BoxShape.circle),
-                child: Icon(icon, size: 28, color: on ? Colors.white : AppColors.primary),
+                decoration: BoxDecoration(color: on ? context.c.primary : context.c.primarySoft, shape: BoxShape.circle),
+                child: Icon(icon, size: 28, color: on ? context.c.primaryForeground : context.c.primary),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -811,7 +811,7 @@ class _PickTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground),
               ),
             ],
           ),
@@ -822,8 +822,8 @@ class _PickTile extends StatelessWidget {
               child: Container(
                 width: 22,
                 height: 22,
-                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                child: const Icon(Ionicons.checkmark, size: 14, color: Colors.white),
+                decoration: BoxDecoration(color: context.c.primary, shape: BoxShape.circle),
+                child: Icon(Ionicons.checkmark, size: 14, color: context.c.primaryForeground),
               ),
             ),
         ],

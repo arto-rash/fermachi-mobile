@@ -75,17 +75,17 @@ class ListingDetailScreen extends ConsumerWidget {
                   Text(
                     azUpper(catLabel.isNotEmpty ? catLabel : (catName.isNotEmpty ? catName : typeLabel(t, l.type))),
                     maxLines: 2,
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primary),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: context.c.primary),
                   ),
                   const SizedBox(height: 6),
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(
-                      child: Text(l.title, style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                      child: Text(l.title, style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground)),
                     ),
                     if (l.status != 'available') ...[const SizedBox(width: AppSpacing.sm), StatusBadge(status: l.status)],
                   ]),
                   const SizedBox(height: 6),
-                  Text(priceLabel(l, t), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                  Text(priceLabel(l, t), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.c.primary)),
                   // A rating only once someone left one: "0.0" reads as bad.
                   if (l.ratingCount > 0) ...[const SizedBox(height: 6), Stars(value: l.ratingAvg, count: l.ratingCount)],
                   if (hasDetails) ...[
@@ -118,7 +118,7 @@ class ListingDetailScreen extends ConsumerWidget {
                     AppCard(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         SectionHeader(t.listing.about),
-                        BodyText(l.description!, style: const TextStyle(color: AppColors.muted)),
+                        BodyText(l.description!, style: TextStyle(color: context.c.muted)),
                       ]),
                     ),
                   ],
@@ -133,7 +133,7 @@ class ListingDetailScreen extends ConsumerWidget {
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Text(l.externalStoreName!,
-                                style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                                style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
                           ),
                         ]),
                       ]),
@@ -149,7 +149,7 @@ class ListingDetailScreen extends ConsumerWidget {
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(l.provider!.name, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                              Text(l.provider!.name, style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
                               if ((l.provider!.region ?? '').isNotEmpty) MutedText(titleCase(l.provider!.region)),
                             ]),
                           ),
@@ -168,11 +168,11 @@ class ListingDetailScreen extends ConsumerWidget {
                 bottom: 0,
                 child: Container(
                   padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, bottom + AppSpacing.md),
-                  decoration: const BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border))),
+                  decoration: BoxDecoration(color: context.c.card, border: Border(top: BorderSide(color: context.c.border))),
                   child: external
                       ? ContactReveal(listingId: l.id)
                       : isAdmin
-                          ? Text(t.listing.adminBrowseOnly, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted))
+                          ? Text(t.listing.adminBrowseOnly, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted))
                           : AppButton(
                               l.type == 'goods' ? t.listing.orderThis : t.listing.requestThis,
                               icon: l.type == 'goods' ? Ionicons.cart : Ionicons.calendar,

@@ -785,7 +785,11 @@
     "memberSince": "Member since",
     "roleMember": "Member",
     "roleOperator": "Operator",
-    "roleAdmin": "Admin"
+    "roleAdmin": "Admin",
+    "appearance": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "notifications": {
     "title": "Notifications",

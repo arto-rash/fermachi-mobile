@@ -34,7 +34,7 @@ class BillingScreen extends StatelessWidget {
           if (q.loading) return const LoadingView();
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.c.primary,
             onRefresh: q.refetch,
             child: q.items.isEmpty
                 ? ListView(children: [SizedBox(height: 360, child: EmptyState(icon: Ionicons.cardOutline, title: t.profile.billingEmpty))])
@@ -57,7 +57,7 @@ class BillingScreen extends StatelessWidget {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Text(_chargeLabel(p, t), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm)),
                                 const SizedBox(height: 3),
-                                Text(fmtDateTime(p.processedAt ?? p.createdAt), style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+                                Text(fmtDateTime(p.processedAt ?? p.createdAt), style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
                               ]),
                             ),
                             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

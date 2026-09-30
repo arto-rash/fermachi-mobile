@@ -151,9 +151,9 @@ class _MapPickerState extends State<MapPicker> {
       height: widget.height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.borderSoft,
+        color: context.c.borderSoft,
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.c.border),
       ),
       child: Stack(children: [
         _MapGestures(
@@ -206,7 +206,7 @@ class _MapPickerState extends State<MapPicker> {
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                   color: Colors.white.withValues(alpha: 0.75),
                   child: Text(key.isNotEmpty ? '© MapTiler © OpenStreetMap' : '© OpenStreetMap',
-                      style: const TextStyle(fontSize: 10, color: AppColors.foreground)),
+                      style: TextStyle(fontSize: 10, color: context.c.foreground)),
                 ),
               ),
             ],
@@ -369,14 +369,14 @@ class _MapButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: AppColors.border)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: context.c.border)),
         elevation: 2,
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: onPressed,
           child: Tooltip(
             message: label,
-            child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 20, color: AppColors.foreground)),
+            child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 20, color: context.c.foreground)),
           ),
         ),
       );
@@ -490,7 +490,7 @@ class _PlaceSearchState extends State<_PlaceSearch> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.c.border),
               boxShadow: AppShadow.raised,
             ),
             child: ListView(

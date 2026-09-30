@@ -142,7 +142,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                       children: [
                         Text(
                           l.title,
-                          style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                          style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
                         ),
                         MutedText(cat.isNotEmpty ? cat : typeLabel(t, l.type)),
                         const SizedBox(height: 4),
@@ -163,25 +163,25 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
               if (l.approvalStatus == 'pending') ...[
                 gap,
                 AppCard(
-                  color: AppColors.accentSoft,
-                  child: MutedText(t.listing.pendingReviewNote, style: const TextStyle(color: AppColors.foreground)),
+                  color: context.c.accentSoft,
+                  child: MutedText(t.listing.pendingReviewNote, style: TextStyle(color: context.c.foreground)),
                 ),
               ],
               if (l.approvalStatus == 'rejected') ...[
                 gap,
                 AppCard(
-                  color: const Color(0xFFFDECEA),
+                  color: context.c.dangerSoft,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         t.listing.rejectedTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger),
+                        style: TextStyle(fontWeight: FontWeight.w800, color: context.c.danger),
                       ),
                       const SizedBox(height: 4),
                       MutedText(
                         (l.rejectionReason ?? '').isNotEmpty ? l.rejectionReason! : t.listing.rejectedNoReason,
-                        style: const TextStyle(color: AppColors.foreground),
+                        style: TextStyle(color: context.c.foreground),
                       ),
                     ],
                   ),
@@ -207,13 +207,13 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
                                   decoration: BoxDecoration(
-                                    color: active ? tone.bg : AppColors.card,
-                                    border: Border.all(color: active ? tone.fg : AppColors.border, width: 1.5),
+                                    color: active ? tone.bgOf(context) : context.c.card,
+                                    border: Border.all(color: active ? tone.fgOf(context) : context.c.border, width: 1.5),
                                     borderRadius: BorderRadius.circular(AppRadius.pill),
                                   ),
                                   child: Text(
                                     t.tr('listingStatus.$s'),
-                                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? tone.fg : AppColors.muted),
+                                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? tone.fgOf(context) : context.c.muted),
                                   ),
                                 ),
                               );
@@ -261,7 +261,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SectionHeader(t.listing.about),
-                      BodyText(l.description!, style: const TextStyle(color: AppColors.muted)),
+                      BodyText(l.description!, style: TextStyle(color: context.c.muted)),
                     ],
                   ),
                 ),
@@ -276,7 +276,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                     children: [
                       Row(
                         children: [
-                          const Icon(Icons.gavel, size: 18, color: AppColors.primary),
+                          Icon(Icons.gavel, size: 18, color: context.c.primary),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
@@ -312,30 +312,30 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                 )
               else
                 AppCard(
-                  color: AppColors.accentSoft,
+                  color: context.c.accentSoft,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
-                          const Icon(Ionicons.star, size: 18, color: AppColors.accent),
+                          Icon(Ionicons.star, size: 18, color: context.c.accent),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               (l.isPremium ?? false) ? t.premium.badge : t.premium.make,
-                              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground),
                             ),
                           ),
                           Text(
                             t.premium.priceMonthly,
-                            style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.accent),
+                            style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.accent),
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       MutedText(
                         (l.isPremium ?? false) && l.premiumUntil != null ? t.premium.activeUntil(date: fmtDate(l.premiumUntil)) : t.premium.subtitle,
-                        style: const TextStyle(color: AppColors.foreground),
+                        style: TextStyle(color: context.c.foreground),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       AppButton(

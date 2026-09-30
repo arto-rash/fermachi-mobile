@@ -27,7 +27,7 @@ class EquipmentListScreen extends StatelessWidget {
               if (q.loading) return const LoadingView();
               if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
               return RefreshIndicator(
-                color: AppColors.primary,
+                color: context.c.primary,
                 onRefresh: q.refetch,
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (n) {
@@ -90,17 +90,17 @@ class _EquipmentCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Ionicons.constructOutline, size: 18, color: AppColors.primary),
+                Icon(Ionicons.constructOutline, size: 18, color: context.c.primary),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     item.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                    style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground),
                   ),
                 ),
-                const Icon(Ionicons.chevronForward, size: 18, color: AppColors.mutedSoft),
+                Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -117,7 +117,7 @@ class _EquipmentCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                const Icon(Ionicons.navigateCircleOutline, size: 13, color: AppColors.muted),
+                Icon(Ionicons.navigateCircleOutline, size: 13, color: context.c.muted),
                 const SizedBox(width: 4),
                 Expanded(child: MutedText('${t.equipment.trackingLabel}: ${t.equipment.trackingComingSoon}')),
               ],

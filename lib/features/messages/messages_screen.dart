@@ -31,7 +31,7 @@ class MessagesScreen extends ConsumerWidget {
           if (q.loading) return const LoadingView();
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.c.primary,
             onRefresh: q.refetch,
             child: q.items.isEmpty
                 ? ListView(children: [
@@ -46,7 +46,7 @@ class MessagesScreen extends ConsumerWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                       itemCount: q.items.length + 1,
-                      separatorBuilder: (_, _) => Container(height: 1, color: AppColors.border),
+                      separatorBuilder: (_, _) => Container(height: 1, color: context.c.border),
                       itemBuilder: (context, i) {
                         if (i == q.items.length) return InfiniteFooter(loading: q.loadingMore);
                         final c = q.items[i];

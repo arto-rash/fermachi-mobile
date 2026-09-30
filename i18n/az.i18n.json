@@ -785,7 +785,11 @@
     "memberSince": "Üzvlük tarixi",
     "roleMember": "Üzv",
     "roleOperator": "Operator",
-    "roleAdmin": "Admin"
+    "roleAdmin": "Admin",
+    "appearance": "Görünüş",
+    "themeSystem": "Sistem",
+    "themeLight": "Açıq",
+    "themeDark": "Tünd"
   },
   "notifications": {
     "title": "Bildirişlər",

@@ -77,10 +77,10 @@ class _AiListScreenState extends State<AiListScreen> {
             opacity: _creating ? 0.5 : 1,
             child: TextButton.icon(
               onPressed: _creating ? null : _create,
-              icon: const Icon(Ionicons.add, size: 20, color: AppColors.primary),
+              icon: Icon(Ionicons.add, size: 20, color: context.c.primary),
               label: Text(
                 t.ai.newChat,
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm),
+                style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm),
               ),
             ),
           ),
@@ -95,7 +95,7 @@ class _AiListScreenState extends State<AiListScreen> {
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
           if (q.items.isEmpty) return EmptyState(icon: Ionicons.sparklesOutline, title: t.ai.noChats, message: t.ai.noChatsHint);
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.c.primary,
             onRefresh: q.refetch,
             child: NotificationListener<ScrollNotification>(
               onNotification: (n) {
@@ -142,8 +142,8 @@ class _Row extends StatelessWidget {
             Container(
               width: 46,
               height: 46,
-              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-              child: const Icon(Ionicons.sparkles, size: 22, color: AppColors.primary),
+              decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Icon(Ionicons.sparkles, size: 22, color: context.c.primary),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -154,24 +154,24 @@ class _Row extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                    style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     t.ai.messageCount(count: count),
                     maxLines: 1,
-                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+                    style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
                   ),
                 ],
               ),
             ),
             Text(
               relative(c.lastMessageAt ?? c.createdAt),
-              style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+              style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
             ),
             IconButton(
               onPressed: onDelete,
-              icon: const Icon(Ionicons.trashOutline, size: 18, color: AppColors.mutedSoft),
+              icon: Icon(Ionicons.trashOutline, size: 18, color: context.c.mutedSoft),
             ),
           ],
         ),

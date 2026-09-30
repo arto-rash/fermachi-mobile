@@ -50,7 +50,7 @@ class AiChatScreen extends ConsumerWidget {
               // Reach the list of all AI chats.
               IconButton(
                 onPressed: () => context.push(Routes.aiList),
-                icon: const Icon(Ionicons.chatbubblesOutline, size: 22, color: AppColors.primary),
+                icon: Icon(Ionicons.chatbubblesOutline, size: 22, color: context.c.primary),
               ),
             ],
           ),
@@ -265,22 +265,22 @@ class _AiChatState extends ConsumerState<_AiChat> {
           Container(
             margin: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
-            decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+            decoration: BoxDecoration(color: context.c.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Row(
               children: [
-                const Icon(Ionicons.alertCircleOutline, size: 18, color: AppColors.danger),
+                Icon(Ionicons.alertCircleOutline, size: 18, color: context.c.danger),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     t.ai.sendFailed,
-                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.danger),
+                    style: TextStyle(fontSize: AppFont.sm, color: context.c.danger),
                   ),
                 ),
                 Pressable(
                   onPressed: () => _submit(_failed),
                   child: Text(
                     t.ai.retry,
-                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.danger),
+                    style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.danger),
                   ),
                 ),
               ],
@@ -292,7 +292,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
           child: Text(
             t.ai.disclaimer,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+            style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft),
           ),
         ),
         _composer(context),
@@ -309,9 +309,9 @@ class _AiChatState extends ConsumerState<_AiChat> {
         final canSend = v.text.trim().isNotEmpty && !busy && !_uploading;
         return Container(
           padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
-          decoration: const BoxDecoration(
-            color: AppColors.card,
-            border: Border(top: BorderSide(color: AppColors.border)),
+          decoration: BoxDecoration(
+            color: context.c.card,
+            border: Border(top: BorderSide(color: context.c.border)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -328,13 +328,13 @@ class _AiChatState extends ConsumerState<_AiChat> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          Container(color: AppColors.borderSoft),
+                          Container(color: context.c.borderSoft),
                           if (_attachment != null) CachedNetworkImage(imageUrl: _attachment!, fit: BoxFit.cover, memCacheWidth: cacheW(context, 72)),
                           if (_uploading)
                             Container(
                               color: Colors.black26,
-                              child: const Center(
-                                child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: Colors.white)),
+                              child: Center(
+                                child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: context.c.primaryForeground)),
                               ),
                             ),
                           if (_attachment != null && !_uploading)
@@ -369,11 +369,11 @@ class _AiChatState extends ConsumerState<_AiChat> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.background,
+                          color: context.c.background,
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: context.c.border),
                         ),
-                        child: const Icon(Ionicons.imageOutline, size: 21, color: AppColors.muted),
+                        child: Icon(Ionicons.imageOutline, size: 21, color: context.c.muted),
                       ),
                     ),
                   ),
@@ -385,7 +385,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
                       minLines: 1,
                       maxLines: 5,
                       textCapitalization: TextCapitalization.sentences,
-                      style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground),
+                      style: TextStyle(fontSize: AppFont.base, color: context.c.foreground),
                       decoration: fieldDecoration(hint: t.ai.placeholder),
                     ),
                   ),
@@ -399,12 +399,12 @@ class _AiChatState extends ConsumerState<_AiChat> {
                         duration: const Duration(milliseconds: 150),
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(color: canSend ? AppColors.primary : AppColors.border, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: canSend ? context.c.primary : context.c.border, shape: BoxShape.circle),
                         child: busy
-                            ? const Center(
-                                child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: Colors.white)),
+                            ? Center(
+                                child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: context.c.primaryForeground)),
                               )
-                            : const Icon(Ionicons.send, size: 20, color: Colors.white),
+                            : Icon(Ionicons.send, size: 20, color: context.c.primaryForeground),
                       ),
                     ),
                   ),
@@ -420,12 +420,12 @@ class _AiChatState extends ConsumerState<_AiChat> {
 
 // ---------------------------------------------------------------- Bubbles
 
-Widget _botAvatar() => Container(
+Widget _botAvatar(BuildContext context) => Container(
   width: 28,
   height: 28,
   margin: const EdgeInsets.only(top: 2),
-  decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-  child: const Icon(Ionicons.sparkles, size: 15, color: AppColors.primary),
+  decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+  child: Icon(Ionicons.sparkles, size: 15, color: context.c.primary),
 );
 
 class _UserBubble extends StatelessWidget {
@@ -439,8 +439,8 @@ class _UserBubble extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.82),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 13),
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: context.c.primary,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(AppRadius.lg),
             topRight: Radius.circular(AppRadius.lg),
@@ -466,7 +466,7 @@ class _UserBubble extends StatelessWidget {
                 widthFactor: 1,
                 child: Text(
                   content,
-                  style: const TextStyle(fontSize: AppFont.base, color: Colors.white, height: 1.45),
+                  style: TextStyle(fontSize: AppFont.base, color: context.c.primaryForeground, height: 1.45),
                 ),
               ),
             if (createdAt != null) ...[const SizedBox(height: 3), Text(fmtTime(createdAt), style: const TextStyle(fontSize: 10, color: Color(0xB3FFFFFF)))],
@@ -486,11 +486,11 @@ class _AssistantBubble extends StatelessWidget {
   final String content;
   final String? createdAt;
 
-  MarkdownStyleSheet _sheet() {
-    const body = TextStyle(color: AppColors.foreground, fontSize: AppFont.base, height: 1.45);
+  MarkdownStyleSheet _sheet(BuildContext context) {
+    final body = TextStyle(color: context.c.foreground, fontSize: AppFont.base, height: 1.45);
     final codeBox = BoxDecoration(
-      color: AppColors.borderSoft,
-      border: Border.all(color: AppColors.border),
+      color: context.c.borderSoft,
+      border: Border.all(color: context.c.border),
       borderRadius: BorderRadius.circular(AppRadius.sm),
     );
     return MarkdownStyleSheet(
@@ -501,13 +501,13 @@ class _AssistantBubble extends StatelessWidget {
       h3: body.copyWith(fontWeight: FontWeight.w700),
       strong: const TextStyle(fontWeight: FontWeight.w700),
       listBullet: body,
-      a: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: AppColors.primary),
-      code: const TextStyle(backgroundColor: AppColors.borderSoft, color: AppColors.foreground, fontFamily: 'monospace', fontSize: AppFont.sm),
+      a: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700, decoration: TextDecoration.underline, decorationColor: context.c.primary),
+      code: TextStyle(backgroundColor: context.c.borderSoft, color: context.c.foreground, fontFamily: 'monospace', fontSize: AppFont.sm),
       codeblockDecoration: codeBox,
       codeblockPadding: const EdgeInsets.all(AppSpacing.sm),
-      blockquoteDecoration: const BoxDecoration(
-        color: AppColors.borderSoft,
-        border: Border(left: BorderSide(color: AppColors.primary, width: 3)),
+      blockquoteDecoration: BoxDecoration(
+        color: context.c.borderSoft,
+        border: Border(left: BorderSide(color: context.c.primary, width: 3)),
       ),
       blockquotePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
     );
@@ -517,7 +517,7 @@ class _AssistantBubble extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _botAvatar(),
+      _botAvatar(context),
       const SizedBox(width: AppSpacing.sm),
       Flexible(
         child: ConstrainedBox(
@@ -525,8 +525,8 @@ class _AssistantBubble extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 13),
             decoration: BoxDecoration(
-              color: AppColors.card,
-              border: Border.all(color: AppColors.border),
+              color: context.c.card,
+              border: Border.all(color: context.c.border),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(AppRadius.lg),
                 topRight: Radius.circular(AppRadius.lg),
@@ -540,7 +540,7 @@ class _AssistantBubble extends StatelessWidget {
               children: [
                 MarkdownBody(
                   data: _decorateAiLinks(content),
-                  styleSheet: _sheet(),
+                  styleSheet: _sheet(context),
                   onTapLink: (text, href, title) {
                     final target = resolveAiLink(href);
                     if (target != null) {
@@ -553,7 +553,7 @@ class _AssistantBubble extends StatelessWidget {
                 if (createdAt != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 1, bottom: 4),
-                    child: Text(fmtTime(createdAt), style: const TextStyle(fontSize: 10, color: AppColors.mutedSoft)),
+                    child: Text(fmtTime(createdAt), style: TextStyle(fontSize: 10, color: context.c.mutedSoft)),
                   ),
               ],
             ),
@@ -569,23 +569,23 @@ class _ThinkingBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      _botAvatar(),
+      _botAvatar(context),
       const SizedBox(width: AppSpacing.sm),
       Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 13),
         decoration: BoxDecoration(
-          color: AppColors.card,
-          border: Border.all(color: AppColors.border),
+          color: context.c.card,
+          border: Border.all(color: context.c.border),
           borderRadius: BorderRadius.circular(AppRadius.lg),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2, color: AppColors.primary)),
+            SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2, color: context.c.primary)),
             const SizedBox(width: AppSpacing.sm),
             Text(
               context.t.ai.thinking,
-              style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+              style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
             ),
           ],
         ),
@@ -612,14 +612,14 @@ class _EmptyIntro extends StatelessWidget {
               Container(
                 width: 72,
                 height: 72,
-                decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-                child: const Icon(Ionicons.sparkles, size: 34, color: AppColors.primary),
+                decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+                child: Icon(Ionicons.sparkles, size: 34, color: context.c.primary),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
                 t.ai.emptyTitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
               ),
               const SizedBox(height: AppSpacing.sm),
               ConstrainedBox(
@@ -627,13 +627,13 @@ class _EmptyIntro extends StatelessWidget {
                 child: Text(
                   t.ai.emptyIntro,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: AppFont.base, color: AppColors.muted, height: 1.45),
+                  style: TextStyle(fontSize: AppFont.base, color: context.c.muted, height: 1.45),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
                 t.ai.examplesTitle,
-                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.muted),
+                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.muted),
               ),
               const SizedBox(height: AppSpacing.sm),
               for (final ex in examples) ...[
@@ -642,21 +642,21 @@ class _EmptyIntro extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: AppColors.card,
-                      border: Border.all(color: AppColors.border),
+                      color: context.c.card,
+                      border: Border.all(color: context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Ionicons.bulbOutline, size: 18, color: AppColors.accent),
+                        Icon(Ionicons.bulbOutline, size: 18, color: context.c.accent),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Text(
                             ex,
-                            style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground),
+                            style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground),
                           ),
                         ),
-                        const Icon(Ionicons.chevronForward, size: 16, color: AppColors.mutedSoft),
+                        Icon(Ionicons.chevronForward, size: 16, color: context.c.mutedSoft),
                       ],
                     ),
                   ),
@@ -699,7 +699,7 @@ class _PaywallDialogState extends ConsumerState<_PaywallDialog> {
   Widget build(BuildContext context) {
     final t = context.t;
     return Dialog(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       insetPadding: const EdgeInsets.all(AppSpacing.lg),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: Padding(
@@ -712,21 +712,21 @@ class _PaywallDialogState extends ConsumerState<_PaywallDialog> {
               child: Container(
                 width: 56,
                 height: 56,
-                decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-                child: const Icon(Ionicons.sparkles, size: 28, color: AppColors.primary),
+                decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+                child: Icon(Ionicons.sparkles, size: 28, color: context.c.primary),
               ),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               t.ai.paywallTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+              style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
               t.ai.paywallBody,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, height: 1.4),
+              style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, height: 1.4),
             ),
             const SizedBox(height: AppSpacing.md),
             AppButton(t.ai.subscribeCta, icon: Ionicons.sparkles, full: true, loading: _busy, onPressed: _subscribe),
@@ -734,7 +734,7 @@ class _PaywallDialogState extends ConsumerState<_PaywallDialog> {
               onPressed: () => Navigator.pop(context, false),
               child: Text(
                 t.common.cancel,
-                style: const TextStyle(color: AppColors.muted, fontSize: AppFont.sm),
+                style: TextStyle(color: context.c.muted, fontSize: AppFont.sm),
               ),
             ),
           ],

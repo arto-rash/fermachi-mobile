@@ -107,7 +107,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final t = context.t;
     final gap = const SizedBox(height: AppSpacing.lg);
     final children = <Widget>[
-      Text(t.auth.resetTitle, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+      Text(t.auth.resetTitle, style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground)),
       gap,
       if (_pane == _Pane.phone) ...[
         PhoneField(label: t.auth.phone, value: _phone, onChangeE164: (v) => _phone = v),
@@ -118,7 +118,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         }),
       ],
       if (_pane == _Pane.code) ...[
-        Text(t.auth.otpSentTo(phone: _phone), textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+        Text(t.auth.otpSentTo(phone: _phone), textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
         gap,
         OtpField(value: _code, onChange: (v) => setState(() => _code = v), error: _codeError, onComplete: _verify),
         gap,
@@ -144,11 +144,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         gap,
         AppButton(t.auth.resetSubmit, loading: _busy, full: true, onPressed: _submitPassword),
       ],
-      if (_error != null) ...[gap, Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm))],
+      if (_error != null) ...[gap, Text(_error!, style: TextStyle(color: context.c.danger, fontSize: AppFont.sm))],
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       body: Stack(children: [
         SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
@@ -162,8 +162,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: AppColors.card,
-                      border: Border.all(color: AppColors.border),
+                      color: context.c.card,
+                      border: Border.all(color: context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.xl),
                       boxShadow: AppShadow.raised,
                     ),

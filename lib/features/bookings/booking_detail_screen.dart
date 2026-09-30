@@ -281,7 +281,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       body: Stack(
         children: [
           RefreshIndicator(
-            color: AppColors.primary,
+            color: context.c.primary,
             onRefresh: () async => _refresh(),
             child: ListView(
               padding: EdgeInsets.fromLTRB(
@@ -294,14 +294,14 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                 // Status banner.
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  decoration: BoxDecoration(color: tone.bgOf(context), borderRadius: BorderRadius.circular(AppRadius.lg)),
                   child: Row(
                     children: [
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.6), shape: BoxShape.circle),
-                        child: Icon(_statusIcon(b.status), size: 24, color: tone.fg),
+                        decoration: BoxDecoration(color: context.c.card.withValues(alpha: 0.6), shape: BoxShape.circle),
+                        child: Icon(_statusIcon(b.status), size: 24, color: tone.fgOf(context)),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -310,11 +310,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                           children: [
                             Text(
                               expired ? t.booking.expired : _statusHeadline(b, t),
-                              style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: tone.fg),
+                              style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: tone.fgOf(context)),
                             ),
                             Text(
                               expired ? t.booking.expiredHint : headerTitle,
-                              style: TextStyle(fontSize: AppFont.sm, color: tone.fg.withValues(alpha: 0.85)),
+                              style: TextStyle(fontSize: AppFont.sm, color: tone.fgOf(context).withValues(alpha: 0.85)),
                             ),
                           ],
                         ),
@@ -328,13 +328,13 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: AppColors.card,
-                      border: Border.all(color: AppColors.border),
+                      color: context.c.card,
+                      border: Border.all(color: context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.gavel_outlined, size: 18, color: AppColors.primary),
+                        Icon(Icons.gavel_outlined, size: 18, color: context.c.primary),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Column(
@@ -347,7 +347,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                               if (b.auctionPaymentDueAt != null && !funded)
                                 Text(
                                   t.auction.payBy(date: fmtDateTime(b.auctionPaymentDueAt)),
-                                  style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+                                  style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
                                 ),
                             ],
                           ),
@@ -361,15 +361,15 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   gap,
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
-                    decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                    decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
                     child: Row(
                       children: [
-                        const Icon(Ionicons.chevronForwardCircle, size: 20, color: AppColors.primary),
+                        Icon(Ionicons.chevronForwardCircle, size: 20, color: context.c.primary),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             nextStep,
-                            style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.primary),
+                            style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.primary),
                           ),
                         ),
                       ],
@@ -392,12 +392,12 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                                   if (price != null)
                                     Text(
                                       fmtMoney(price, b.currency),
-                                      style: const TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: AppColors.primary),
+                                      style: TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: context.c.primary),
                                     )
                                   else
                                     Text(
                                       t.booking.noPriceYet,
-                                      style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.muted),
+                                      style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.muted),
                                     ),
                                   if (isCustomer && (b.buyerFee ?? 0) > 0 && b.status != 'cancelled')
                                     MutedText(
@@ -411,7 +411,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                             Icon(
                               b.finalPrice != null || agreed ? Ionicons.checkmarkCircle : Ionicons.cashOutline,
                               size: 30,
-                              color: b.finalPrice != null || agreed ? AppColors.green : AppColors.primary,
+                              color: b.finalPrice != null || agreed ? context.c.green : context.c.primary,
                             ),
                           ],
                         ),
@@ -424,8 +424,8 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                           const SizedBox(height: AppSpacing.sm),
                           Container(
                             padding: const EdgeInsets.only(top: AppSpacing.sm),
-                            decoration: const BoxDecoration(
-                              border: Border(top: BorderSide(color: AppColors.border)),
+                            decoration: BoxDecoration(
+                              border: Border(top: BorderSide(color: context.c.border)),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -435,7 +435,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                                     Expanded(child: MutedText(t.booking.youReceive)),
                                     Text(
                                       fmtMoney(b.providerNet, b.currency),
-                                      style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.green),
+                                      style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.green),
                                     ),
                                   ],
                                 ),
@@ -453,10 +453,10 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                             spacing: AppSpacing.sm,
                             runSpacing: AppSpacing.sm,
                             children: [
-                              if (inEscrow) chip(Ionicons.lockClosed, t.booking.inEscrow, AppColors.accentSoft, AppColors.amber),
-                              if (b.isPaid ?? false) chip(Ionicons.checkmarkCircle, t.booking.released, AppColors.greenSoft, AppColors.green),
+                              if (inEscrow) chip(Ionicons.lockClosed, t.booking.inEscrow, context.c.accentSoft, context.c.amber),
+                              if (b.isPaid ?? false) chip(Ionicons.checkmarkCircle, t.booking.released, context.c.greenSoft, context.c.green),
                               if ((b.hasMyReview ?? false) && b.status == 'completed')
-                                chip(Ionicons.star, t.booking.reviewed, AppColors.accentSoft, AppColors.amber),
+                                chip(Ionicons.star, t.booking.reviewed, context.c.accentSoft, context.c.amber),
                             ],
                           ),
                         ],
@@ -464,12 +464,12 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                           const SizedBox(height: AppSpacing.sm),
                           Row(
                             children: [
-                              const Icon(Ionicons.calendarOutline, size: 15, color: AppColors.amber),
+                              Icon(Ionicons.calendarOutline, size: 15, color: context.c.amber),
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
                                   '${t.booking.proposedNewTime}: ${fmtDateTime(b.proposedScheduledFor)}',
-                                  style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.amber),
+                                  style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.amber),
                                 ),
                               ),
                             ],
@@ -547,7 +547,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                         InfoRow(icon: Ionicons.checkmarkOutline, label: t.booking.actualSize, value: '${_n(b.actualHectares!)} ${t.common.ha}'),
                       if ((b.notes ?? '').isNotEmpty) noteBlock(t.booking.notes, b.notes!),
                       if ((b.completionNotes ?? '').isNotEmpty) noteBlock(t.booking.completionNotes, b.completionNotes!),
-                      if ((b.cancellationReason ?? '').isNotEmpty) noteBlock(t.booking.reason, b.cancellationReason!, color: AppColors.danger),
+                      if ((b.cancellationReason ?? '').isNotEmpty) noteBlock(t.booking.reason, b.cancellationReason!, color: context.c.danger),
                     ],
                   ),
                 ),
@@ -566,8 +566,8 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                             Container(
                               width: 42,
                               height: 42,
-                              decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-                              child: const Icon(Ionicons.pricetag, size: 20, color: AppColors.primary),
+                              decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+                              child: Icon(Ionicons.pricetag, size: 20, color: context.c.primary),
                             ),
                             const SizedBox(width: AppSpacing.md),
                             Expanded(
@@ -586,7 +586,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                                 ],
                               ),
                             ),
-                            const Icon(Ionicons.chevronForward, size: 18, color: AppColors.muted),
+                            Icon(Ionicons.chevronForward, size: 18, color: context.c.muted),
                           ],
                         ),
                       ],
@@ -636,7 +636,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   AppCard(
                     child: Row(
                       children: [
-                        const Icon(Ionicons.hourglassOutline, size: 22, color: AppColors.amber),
+                        Icon(Ionicons.hourglassOutline, size: 22, color: context.c.amber),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: BodyText(
@@ -671,9 +671,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
               bottom: 0,
               child: Container(
                 padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, bottom + AppSpacing.md),
-                decoration: const BoxDecoration(
-                  color: AppColors.card,
-                  border: Border(top: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.c.card,
+                  border: Border(top: BorderSide(color: context.c.border)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -742,14 +742,14 @@ class _PanelShell extends StatelessWidget {
     children: [
       Text(
         title,
-        style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+        style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
       ),
       for (final c in children) ...[const SizedBox(height: AppSpacing.md), c],
       if (error != null) ...[
         const SizedBox(height: AppSpacing.md),
         Text(
           error!,
-          style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+          style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
         ),
       ],
     ],
@@ -865,7 +865,7 @@ class _ProposePanelState extends State<_ProposePanel> with _PanelRunner {
             onPressed: () => setState(() => _changeTime = !_changeTime),
             child: Row(
               children: [
-                Icon(_changeTime ? Ionicons.checkbox : Ionicons.squareOutline, size: 22, color: AppColors.primary),
+                Icon(_changeTime ? Ionicons.checkbox : Ionicons.squareOutline, size: 22, color: context.c.primary),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   t.booking.changeTimeToo,
@@ -955,14 +955,14 @@ class _CompletePanelState extends State<_CompletePanel> with _PanelRunner {
         if (locked != null)
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(color: AppColors.greenSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+            decoration: BoxDecoration(color: context.c.greenSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 MutedText(t.booking.agreedPrice),
                 Text(
                   fmtMoney(locked, b.currency),
-                  style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.green),
+                  style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.green),
                 ),
                 MutedText(t.booking.priceLockedHint, style: const TextStyle(fontSize: AppFont.xs)),
               ],
@@ -1030,7 +1030,7 @@ class _ReviewPanelState extends State<_ReviewPanel> with _PanelRunner {
                 selected: i <= _rating,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Icon(i <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: AppColors.star),
+                  child: Icon(i <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: context.c.star),
                 ),
               ),
           ],
@@ -1195,18 +1195,18 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                   decoration: BoxDecoration(
-                    color: _method == m.$1 ? AppColors.primarySoft : AppColors.card,
-                    border: Border.all(color: _method == m.$1 ? AppColors.primary : AppColors.border, width: 1.5),
+                    color: _method == m.$1 ? context.c.primarySoft : context.c.card,
+                    border: Border.all(color: _method == m.$1 ? context.c.primary : context.c.border, width: 1.5),
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(m.$2, size: 18, color: _method == m.$1 ? AppColors.primary : AppColors.muted),
+                      Icon(m.$2, size: 18, color: _method == m.$1 ? context.c.primary : context.c.muted),
                       const SizedBox(width: 8),
                       Text(
                         label(m.$1),
-                        style: TextStyle(fontWeight: FontWeight.w600, color: _method == m.$1 ? AppColors.primary : AppColors.foreground),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: _method == m.$1 ? context.c.primary : context.c.foreground),
                       ),
                     ],
                   ),
@@ -1247,16 +1247,16 @@ class _CancelPanelState extends State<_CancelPanel> with _PanelRunner {
               // Past the free window with a committed price: warn about the fee.
               ? Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  decoration: BoxDecoration(color: context.c.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Ionicons.alertCircle, size: 18, color: AppColors.danger),
+                      Icon(Ionicons.alertCircle, size: 18, color: context.c.danger),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           t.booking.lateCancelWarning,
-                          style: const TextStyle(fontSize: AppFont.sm, color: AppColors.danger),
+                          style: TextStyle(fontSize: AppFont.sm, color: context.c.danger),
                         ),
                       ),
                     ],

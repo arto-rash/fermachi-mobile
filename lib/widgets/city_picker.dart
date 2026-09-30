@@ -48,12 +48,12 @@ class CityPicker extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: error != null ? AppColors.danger : AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: error != null ? context.c.danger : context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Row(children: [
-            Icon(Ionicons.location, size: 18, color: current != null ? AppColors.primary : AppColors.muted),
+            Icon(Ionicons.location, size: 18, color: current != null ? context.c.primary : context.c.muted),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
@@ -62,22 +62,22 @@ class CityPicker extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: AppFont.base,
-                  color: current != null ? AppColors.foreground : AppColors.mutedSoft,
+                  color: current != null ? context.c.foreground : context.c.mutedSoft,
                   fontWeight: current != null ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ),
             if (current != null && exact) ...[
-              Text(t.newListing.cityExact, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.primary, fontWeight: FontWeight.w600)),
+              Text(t.newListing.cityExact, style: TextStyle(fontSize: AppFont.xs, color: context.c.primary, fontWeight: FontWeight.w600)),
               const SizedBox(width: AppSpacing.sm),
             ],
-            const Icon(Ionicons.chevronDown, size: 16, color: AppColors.muted),
+            Icon(Ionicons.chevronDown, size: 16, color: context.c.muted),
           ]),
         ),
       ),
       if (error != null) ...[
         const SizedBox(height: 6),
-        Text(error!, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger)),
+        Text(error!, style: TextStyle(fontSize: AppFont.xs, color: context.c.danger)),
       ],
     ]);
   }
@@ -124,14 +124,14 @@ class _CitySheetState extends ConsumerState<_CitySheet> {
       padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
       child: Container(
         constraints: BoxConstraints(maxHeight: mq.size.height * 0.82),
-        decoration: const BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+        decoration: BoxDecoration(color: context.c.background, borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
         padding: EdgeInsets.only(top: AppSpacing.md, bottom: mq.padding.bottom + AppSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
             child: Row(children: [
               Expanded(child: Text(t.newListing.cityPick, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800))),
-              Pressable(onPressed: () => Navigator.pop(context), child: const Icon(Ionicons.close, size: 24, color: AppColors.muted)),
+              Pressable(onPressed: () => Navigator.pop(context), child: Icon(Ionicons.close, size: 24, color: context.c.muted)),
             ]),
           ),
           Padding(
@@ -152,13 +152,13 @@ class _CitySheetState extends ConsumerState<_CitySheet> {
                   if (_locating)
                     const SizedBox(width: 20, height: 20, child: AppSpinner(strokeWidth: 2))
                   else
-                    const Icon(Ionicons.navigate, size: 20, color: AppColors.primary),
+                    Icon(Ionicons.navigate, size: 20, color: context.c.primary),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(_locating ? t.newListing.cityLocating : t.newListing.cityUseMine,
-                          style: const TextStyle(fontSize: AppFont.base, color: AppColors.primary, fontWeight: FontWeight.w700)),
-                      if (_failed) Text(t.newListing.cityNoFix, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+                          style: TextStyle(fontSize: AppFont.base, color: context.c.primary, fontWeight: FontWeight.w700)),
+                      if (_failed) Text(t.newListing.cityNoFix, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
                     ]),
                   ),
                 ]),
@@ -169,7 +169,7 @@ class _CitySheetState extends ConsumerState<_CitySheet> {
           else if (filtered.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-              child: Text(t.newListing.cityNone, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+              child: Text(t.newListing.cityNone, textAlign: TextAlign.center, style: TextStyle(color: context.c.muted)),
             )
           else
             Flexible(
@@ -181,11 +181,11 @@ class _CitySheetState extends ConsumerState<_CitySheet> {
                   return Pressable(
                     onPressed: () => Navigator.pop(context, CityChoice(slug: c.slug, lat: c.lat, lng: c.lng, exact: false)),
                     child: Container(
-                      color: on ? AppColors.primarySoft : Colors.transparent,
+                      color: on ? context.c.primarySoft : Colors.transparent,
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
                       child: Row(children: [
-                        Expanded(child: Text(cityName(c, context.locale), style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground))),
-                        if (on) const Icon(Ionicons.checkmark, size: 18, color: AppColors.primary),
+                        Expanded(child: Text(cityName(c, context.locale), style: TextStyle(fontSize: AppFont.base, color: context.c.foreground))),
+                        if (on) Icon(Ionicons.checkmark, size: 18, color: context.c.primary),
                       ]),
                     ),
                   );

@@ -266,7 +266,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
           if (_errors['type'] != null)
             Text(
               _errors['type']!,
-              style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs),
+              style: TextStyle(color: context.c.danger, fontSize: AppFont.xs),
             ),
         ],
       );
@@ -338,12 +338,12 @@ class _EquipmentFormState extends State<_EquipmentForm> {
               children: [
                 Row(
                   children: [
-                    const Icon(Ionicons.navigateCircleOutline, size: 18, color: AppColors.primary),
+                    Icon(Ionicons.navigateCircleOutline, size: 18, color: context.c.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         t.equipment.trackingLabel,
-                        style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                        style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground),
                       ),
                     ),
                     AppBadge(t.equipment.trackingComingSoon, tone: StatusTone.amber),
@@ -402,8 +402,8 @@ class _TypeCard extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.card,
-        border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 2),
+        color: context.c.card,
+        border: Border.all(color: active ? context.c.primary : context.c.border, width: 2),
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: active ? AppShadow.card : null,
       ),
@@ -415,8 +415,8 @@ class _TypeCard extends StatelessWidget {
               Container(
                 width: 54,
                 height: 54,
-                decoration: BoxDecoration(color: active ? AppColors.primary : AppColors.primarySoft, shape: BoxShape.circle),
-                child: Icon(icon, size: 28, color: active ? Colors.white : AppColors.primary),
+                decoration: BoxDecoration(color: active ? context.c.primary : context.c.primarySoft, shape: BoxShape.circle),
+                child: Icon(icon, size: 28, color: active ? context.c.primaryForeground : context.c.primary),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
@@ -424,7 +424,7 @@ class _TypeCard extends StatelessWidget {
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground),
               ),
             ],
           ),
@@ -435,8 +435,8 @@ class _TypeCard extends StatelessWidget {
               child: Container(
                 width: 22,
                 height: 22,
-                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                child: const Icon(Ionicons.checkmark, size: 14, color: Colors.white),
+                decoration: BoxDecoration(color: context.c.primary, shape: BoxShape.circle),
+                child: Icon(Ionicons.checkmark, size: 14, color: context.c.primaryForeground),
               ),
             ),
         ],

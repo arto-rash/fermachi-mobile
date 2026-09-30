@@ -32,7 +32,7 @@ class WeatherBanner extends ConsumerWidget {
         if (data == null) {
           final needsLocation = !q.loading && !at.has;
           if (!needsLocation || at.denied) return const SizedBox.shrink();
-          return _shell(
+          return _shell(context,
             onPressed: () => ref.read(weatherAtProvider.notifier).ask(),
             icon: at.asking ? Ionicons.navigate : Ionicons.navigateOutline,
             title: t.weather.askTitle,
@@ -40,7 +40,7 @@ class WeatherBanner extends ConsumerWidget {
           );
         }
         final where = data.place ?? t.weather.nearYou;
-        return _shell(
+        return _shell(context,
           onPressed: onPressed,
           icon: adviceIcon(data.advice.key, data.condition),
           title: '${data.temperatureC.round()}° ${conditionLabel(t, data.condition)}',
@@ -50,13 +50,13 @@ class WeatherBanner extends ConsumerWidget {
     );
   }
 
-  Widget _shell({required VoidCallback onPressed, required IconData icon, required String title, required String subtitle}) => Bouncy(
+  Widget _shell(BuildContext context, {required VoidCallback onPressed, required IconData icon, required String title, required String subtitle}) => Bouncy(
         onPressed: onPressed,
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: AppShadow.card,
           ),
@@ -64,18 +64,18 @@ class WeatherBanner extends ConsumerWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-              child: Icon(icon, size: 22, color: AppColors.primary),
+              decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+              child: Icon(icon, size: 22, color: context.c.primary),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                Text(title, style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground)),
                 const SizedBox(height: 2),
-                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
               ]),
             ),
-            const Icon(Ionicons.chevronForward, size: 20, color: AppColors.mutedSoft),
+            Icon(Ionicons.chevronForward, size: 20, color: context.c.mutedSoft),
           ]),
         ),
       );

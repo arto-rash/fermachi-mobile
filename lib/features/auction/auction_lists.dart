@@ -58,7 +58,7 @@ class AuctionGrid extends StatelessWidget {
       );
     }
     return RefreshIndicator(
-      color: AppColors.primary,
+      color: context.c.primary,
       onRefresh: onRefresh ?? q.refetch,
       child: NotificationListener<ScrollNotification>(
         onNotification: (n) {
@@ -212,35 +212,35 @@ class _SaleCard extends StatelessWidget {
       child: AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.gavel, size: 16, color: AppColors.primary),
+            Icon(Icons.gavel, size: 16, color: context.c.primary),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(azUpper(s.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale),
-                  style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: AppColors.primary)),
+                  style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: context.c.primary)),
             ),
-            const Icon(Ionicons.chevronForward, size: 18, color: AppColors.mutedSoft),
+            Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
           ]),
           const SizedBox(height: 4),
           Text(s.title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.foreground)),
           if (s.location != null && s.location!.isNotEmpty) ...[const SizedBox(height: 4), MutedText(s.location!)],
           const SizedBox(height: 4),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(s.status == 'scheduled' ? t.auction.saleStartsIn : t.auction.saleEndsIn,
-                    style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+                    style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
                 Countdown(
                   to: s.status == 'scheduled' ? s.startsAt : s.endsAt,
                   serverNow: s.serverTime,
-                  style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                  style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
                 ),
               ]),
             ),
             if (s.lotCount != null)
-              Text(t.auction.saleLots(n: s.lotCount!), style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              Text(t.auction.saleLots(n: s.lotCount!), style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary)),
           ]),
         ]),
       ),
@@ -337,24 +337,24 @@ class SaleScreen extends StatelessWidget {
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Icons.gavel, size: 18, color: AppColors.primary),
+            Icon(Icons.gavel, size: 18, color: context.c.primary),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(open ? (e.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale) : t.auction.saleClosed,
-                  style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                  style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: context.c.foreground)),
             ),
           ]),
           const SizedBox(height: AppSpacing.sm),
           if (open) ...[
             MutedText(e.status == 'scheduled' ? t.auction.saleStartsIn : t.auction.saleEndsIn),
-            Countdown(to: counting, serverNow: e.serverTime, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+            Countdown(to: counting, serverNow: e.serverTime, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: context.c.foreground)),
             const SizedBox(height: AppSpacing.sm),
           ],
           MutedText(fmtDateTime(counting)),
           if (e.location != null && e.location!.isNotEmpty) MutedText(e.location!),
           if (e.lotCount != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(t.auction.saleLots(n: e.lotCount!), style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.primary)),
+            Text(t.auction.saleLots(n: e.lotCount!), style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary)),
           ],
         ]),
       ),
@@ -362,11 +362,11 @@ class SaleScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         AppCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            BodyText(e.description!, style: const TextStyle(color: AppColors.muted)),
+            BodyText(e.description!, style: TextStyle(color: context.c.muted)),
             if (e.inspectionNote != null && e.inspectionNote!.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
               SectionHeader(t.auction.saleInspection),
-              BodyText(e.inspectionNote!, style: const TextStyle(color: AppColors.muted)),
+              BodyText(e.inspectionNote!, style: TextStyle(color: context.c.muted)),
             ],
             const SizedBox(height: AppSpacing.sm),
             MutedText(t.auction.closesInOrder),

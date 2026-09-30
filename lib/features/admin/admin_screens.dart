@@ -329,7 +329,7 @@ class _AdminListingsScreenState extends State<AdminListingsScreen> {
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                          Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground)),
                           MutedText('${l.provider?.name ?? ''} · ${priceLabel(l, t)}', maxLines: 1),
                         ]),
                       ),
@@ -428,11 +428,11 @@ class _AdminListingReviewScreenState extends State<AdminListingReviewScreen> {
         Widget row(String label, String value) => Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: const TextStyle(color: AppColors.muted, fontSize: AppFont.sm)),
+                Text(label, style: TextStyle(color: AppColors.muted, fontSize: AppFont.sm)),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(value,
-                      textAlign: TextAlign.right, style: const TextStyle(color: AppColors.foreground, fontSize: AppFont.sm, fontWeight: FontWeight.w600)),
+                      textAlign: TextAlign.right, style: TextStyle(color: AppColors.foreground, fontSize: AppFont.sm, fontWeight: FontWeight.w600)),
                 ),
               ]),
             );
@@ -490,7 +490,7 @@ class _AdminListingReviewScreenState extends State<AdminListingReviewScreen> {
                   if ((l.description ?? '').isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text(l.description!, style: const TextStyle(color: AppColors.foreground, fontSize: AppFont.sm)),
+                      child: Text(l.description!, style: TextStyle(color: AppColors.foreground, fontSize: AppFont.sm)),
                     ),
                 ]),
               ),
@@ -519,7 +519,7 @@ class _AdminListingReviewScreenState extends State<AdminListingReviewScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-                  child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
+                  child: Text(_error!, style: TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
                 ),
                 const SizedBox(height: AppSpacing.lg),
               ],
@@ -565,12 +565,12 @@ class AdminSupportInboxScreen extends StatelessWidget {
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(th.user?.name ?? '', style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground, fontSize: AppFont.sm)),
+                      Text(th.user?.name ?? '', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground, fontSize: AppFont.sm)),
                       MutedText(th.latestMessage?.body ?? '', maxLines: 1),
                     ]),
                   ),
                   Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(th.lastMessageAt != null ? fmtTime(th.lastMessageAt) : '', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(th.lastMessageAt != null ? fmtTime(th.lastMessageAt) : '', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                     if (th.unreadCount > 0) ...[const SizedBox(height: 4), CountBadge(count: th.unreadCount)],
                   ]),
                 ]),
@@ -646,14 +646,14 @@ class _AdminSupportThreadScreenState extends ConsumerState<AdminSupportThreadScr
                       decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(14)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          Text(t.admin.ratingLabel, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                          Text(t.admin.ratingLabel, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.primary)),
                           const SizedBox(width: AppSpacing.sm),
                           for (var n = 1; n <= 5; n++)
                             Icon(n <= th.rating! ? Ionicons.star : Ionicons.starOutline, size: 16, color: const Color(0xFFF5A623)),
                         ]),
                         if ((th.feedback ?? '').isNotEmpty) ...[
                           const SizedBox(height: 6),
-                          Text(th.feedback!, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground)),
+                          Text(th.feedback!, style: TextStyle(fontSize: AppFont.sm, color: AppColors.foreground)),
                         ],
                       ]),
                     ),
@@ -711,11 +711,11 @@ class AdminConversationsScreen extends StatelessWidget {
                         Text(_participants(context, c),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground, fontSize: AppFont.sm)),
+                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.foreground, fontSize: AppFont.sm)),
                         if ((c.subject ?? '').isNotEmpty) MutedText(c.subject!, maxLines: 1),
                       ]),
                     ),
-                    Text(c.lastMessageAt != null ? fmtTime(c.lastMessageAt) : '', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                    Text(c.lastMessageAt != null ? fmtTime(c.lastMessageAt) : '', style: TextStyle(fontSize: 11, color: AppColors.muted)),
                   ]),
                 ),
               );
@@ -791,7 +791,7 @@ class _AdminBubble extends StatelessWidget {
               if (m.sender != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
-                  child: Text(m.sender!.name, style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                  child: Text(m.sender!.name, style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.primary)),
                 ),
               if (m.attachmentUrl != null)
                 Padding(
@@ -801,9 +801,9 @@ class _AdminBubble extends StatelessWidget {
                     child: CachedNetworkImage(imageUrl: m.attachmentUrl!, width: 200, height: 200, memCacheWidth: cacheW(context, 200), fit: BoxFit.cover),
                   ),
                 ),
-              if (hasBody) Text(m.body, style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground)),
+              if (hasBody) Text(m.body, style: TextStyle(fontSize: AppFont.base, color: AppColors.foreground)),
               const SizedBox(height: 3),
-              Align(alignment: Alignment.centerRight, widthFactor: 1, child: Text(fmtTime(m.createdAt), style: const TextStyle(fontSize: 10, color: AppColors.mutedSoft))),
+              Align(alignment: Alignment.centerRight, widthFactor: 1, child: Text(fmtTime(m.createdAt), style: TextStyle(fontSize: 10, color: AppColors.mutedSoft))),
             ]),
           ),
         ),

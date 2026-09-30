@@ -28,7 +28,7 @@ class FarmsScreen extends StatelessWidget {
           if (q.loading) return const LoadingView();
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
           return RefreshIndicator(
-            color: AppColors.primary,
+            color: context.c.primary,
             onRefresh: q.refetch,
             child: q.items.isEmpty
                 ? ListView(children: [

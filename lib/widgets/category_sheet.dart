@@ -38,7 +38,7 @@ Future<({int? id})?> showCategorySheet(BuildContext context, {required List<Cate
                   Pressable(
                     onPressed: () => Navigator.pop(ctx),
                     semanticLabel: t.common.close,
-                    child: const Icon(Ionicons.close, size: 22, color: AppColors.muted),
+                    child: Icon(Ionicons.close, size: 22, color: context.c.muted),
                   ),
                 ],
               ),
@@ -54,8 +54,8 @@ Future<({int? id})?> showCategorySheet(BuildContext context, {required List<Cate
                           padding: const EdgeInsets.symmetric(vertical: 13, horizontal: AppSpacing.md),
                           margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                           decoration: BoxDecoration(
-                            color: selectedId == null ? AppColors.primarySoft : AppColors.card,
-                            border: Border.all(color: selectedId == null ? AppColors.primary : AppColors.border, width: 1.5),
+                            color: selectedId == null ? context.c.primarySoft : context.c.card,
+                            border: Border.all(color: selectedId == null ? context.c.primary : context.c.border, width: 1.5),
                             borderRadius: BorderRadius.circular(AppRadius.lg),
                           ),
                           child: Row(
@@ -66,11 +66,11 @@ Future<({int? id})?> showCategorySheet(BuildContext context, {required List<Cate
                                   style: TextStyle(
                                     fontSize: AppFont.base,
                                     fontWeight: FontWeight.w700,
-                                    color: selectedId == null ? AppColors.primary : AppColors.foreground,
+                                    color: selectedId == null ? context.c.primary : context.c.foreground,
                                   ),
                                 ),
                               ),
-                              if (selectedId == null) const Icon(Ionicons.checkmarkCircle, size: 20, color: AppColors.primary),
+                              if (selectedId == null) Icon(Ionicons.checkmarkCircle, size: 20, color: context.c.primary),
                             ],
                           ),
                         ),

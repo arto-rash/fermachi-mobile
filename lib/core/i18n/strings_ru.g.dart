@@ -1068,6 +1068,10 @@ class _Translations$profile$ru extends Translations$profile$az {
 	@override String get roleMember => 'Участник';
 	@override String get roleOperator => 'Оператор';
 	@override String get roleAdmin => 'Админ';
+	@override String get appearance => 'Оформление';
+	@override String get themeSystem => 'Системная';
+	@override String get themeLight => 'Светлая';
+	@override String get themeDark => 'Тёмная';
 }
 
 // Path: notifications
@@ -2220,6 +2224,10 @@ extension on TranslationsRu {
 			'profile.roleMember' => 'Участник',
 			'profile.roleOperator' => 'Оператор',
 			'profile.roleAdmin' => 'Админ',
+			'profile.appearance' => 'Оформление',
+			'profile.themeSystem' => 'Системная',
+			'profile.themeLight' => 'Светлая',
+			'profile.themeDark' => 'Тёмная',
 			'notifications.title' => 'Уведомления',
 			'notifications.markAllRead' => 'Отметить все',
 			'notifications.noNotifications' => 'Нет уведомлений',
@@ -2510,12 +2518,12 @@ extension on TranslationsRu {
 			'auction.formScheduledStart' => 'Время начала',
 			'auction.formAfterApproval' => 'После одобрения',
 			'auction.formPickTime' => 'Выбрать время',
+			_ => null,
+		} ?? switch (path) {
 			'auction.formOwnTiming' => 'Отдельно',
 			'priceUnitOption.per_hour' => 'За час',
 			'priceUnitOption.per_day' => 'За день',
 			'priceUnitOption.per_hectare' => 'За гектар',
-			_ => null,
-		} ?? switch (path) {
 			'priceUnitOption.per_trip' => 'За рейс',
 			'priceUnitOption.per_item' => 'За штуку',
 			'priceUnitOption.per_kg' => 'За кг',

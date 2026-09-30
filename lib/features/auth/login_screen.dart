@@ -53,7 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final t = context.t;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
@@ -67,15 +67,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: AppColors.card,
-                    border: Border.all(color: AppColors.border),
+                    color: context.c.card,
+                    border: Border.all(color: context.c.border),
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                     boxShadow: AppShadow.raised,
                   ),
                   child: AutofillGroup(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Text(t.auth.signIn,
-                          style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                          style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground)),
                       const SizedBox(height: AppSpacing.lg),
                       PhoneField(label: t.auth.phone, value: _phone, onChangeE164: (v) => _phone = v),
                       const SizedBox(height: AppSpacing.lg),
@@ -90,7 +90,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       if (_error != null) ...[
                         const SizedBox(height: AppSpacing.lg),
-                        Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm)),
+                        Text(_error!, style: TextStyle(color: context.c.danger, fontSize: AppFont.sm)),
                       ],
                       const SizedBox(height: AppSpacing.lg),
                       AppButton(t.auth.signIn, onPressed: _submit, loading: _submitting, full: true),

@@ -163,7 +163,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                   icon: Icon(
                     a.isWatching == true ? Ionicons.bookmark : Ionicons.bookmarkOutline,
                     size: 22,
-                    color: a.isWatching == true ? AppColors.primary : AppColors.muted,
+                    color: a.isWatching == true ? context.c.primary : context.c.muted,
                   ),
                 ),
             ],
@@ -176,9 +176,9 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, MediaQuery.paddingOf(context).bottom + AppSpacing.md),
-                  decoration: const BoxDecoration(
-                    color: AppColors.card,
-                    border: Border(top: BorderSide(color: AppColors.border)),
+                  decoration: BoxDecoration(
+                    color: context.c.card,
+                    border: Border(top: BorderSide(color: context.c.border)),
                   ),
                   child: a.isSeller == true
                       ? _note(t.auction.sellerCannotBid)
@@ -198,7 +198,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
   Widget _note(String s) => Text(
     s,
     textAlign: TextAlign.center,
-    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+    style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
   );
 
   Widget _body(BuildContext context, Auction a, bool isAdmin) {
@@ -219,7 +219,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
     const gap = SizedBox(height: AppSpacing.md);
 
     return RefreshIndicator(
-      color: AppColors.primary,
+      color: context.c.primary,
       onRefresh: () async => _invalidateAll(a.id),
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
@@ -233,12 +233,12 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                 Text(
                   azUpper(catLabel.isNotEmpty ? catLabel : t.auction.title),
                   maxLines: 2,
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: AppColors.primary),
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: context.c.primary),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   l?.title ?? '${t.auction.lot} #${a.id}',
-                  style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                  style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
                 ),
                 // What the lot is: a machine, a donor for parts, or metal by weight.
                 if (l?.lotGrade != null) ...[
@@ -250,7 +250,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                       Expanded(
                         child: Text(
                           t.tr('auction.grade${gradeKey(l.lotGrade!)}Hint'),
-                          style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+                          style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
                         ),
                       ),
                     ],
@@ -269,7 +269,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                           MutedText(a.lotNumber != null ? t.auction.lotNumber(n: a.lotNumber!) : t.auction.inSale),
                           Text(
                             a.event!.title,
-                            style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                            style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground),
                           ),
                           if (a.event!.location != null) MutedText(a.event!.location!),
                         ],
@@ -301,7 +301,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                       MutedText(a.currentPrice != null ? t.auction.currentBid : t.auction.startingPrice),
                       Text(
                         fmtMoney(price, a.currency),
-                        style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.primary),
+                        style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: context.c.primary),
                       ),
                       MutedText(a.bidCount > 0 ? '${t.auction.bids(n: a.bidCount)} · ${t.auction.bidders(n: a.bidderCount)}' : t.auction.noBidsYet),
                       if (live || a.status == 'scheduled') ...[
@@ -310,7 +310,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                         Countdown(
                           to: live ? a.endsAt : a.startsAt,
                           serverNow: a.serverTime,
-                          style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                          style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
                           onZero: () => _invalidateAll(a.id),
                         ),
                         MutedText(fmtDateTime(live ? a.endsAt : a.startsAt)),
@@ -319,14 +319,14 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                         gap,
                         Text(
                           t.auction.youLead,
-                          style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700),
                         ),
                       ],
                       if (live && a.amLeading != true && a.myMaxBid != null) ...[
                         gap,
                         Text(
                           t.auction.outbid,
-                          style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: context.c.accent, fontWeight: FontWeight.w700),
                         ),
                       ],
                       if (a.myMaxBid != null) MutedText(t.auction.yourMaxIs(price: fmtMoney(a.myMaxBid, a.currency))),
@@ -341,8 +341,8 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
-                      border: Border.all(color: AppColors.primary),
+                      color: context.c.primarySoft,
+                      border: Border.all(color: context.c.primary),
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Column(
@@ -355,12 +355,12 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                             Expanded(
                               child: Text(
                                 t.auction.buyNowPrice,
-                                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary),
                               ),
                             ),
                             Text(
                               fmtMoney(a.buyNowPrice, a.currency),
-                              style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.primary),
+                              style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.primary),
                             ),
                           ],
                         ),
@@ -403,13 +403,13 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                         SectionHeader(t.auction.hammer),
                         Text(
                           fmtMoney(a.hammerPrice, a.currency),
-                          style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                          style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
                         ),
                         if (a.boughtNowAt != null) ...[const SizedBox(height: 4), AppBadge(t.auction.bought, tone: StatusTone.green)],
                         if (a.iWon == true)
                           Text(
                             t.auction.won,
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700),
                           ),
                         if (a.isSeller == true) Text(t.auction.soldTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
                         if (a.paymentDueAt != null && (a.iWon == true || a.isSeller == true)) MutedText(t.auction.payBy(date: fmtDateTime(a.paymentDueAt))),
@@ -461,12 +461,12 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                       children: [
                         Text(
                           t.auction.attempts(used: a.runsUsed!, allowed: a.runsAllowed!),
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.foreground),
+                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.c.foreground),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           a.runsAllowed! - a.runsUsed! > 0 ? t.auction.attemptsLeft(n: a.runsAllowed! - a.runsUsed!) : t.auction.attemptsNone,
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                          style: TextStyle(fontSize: 12, color: context.c.muted),
                         ),
                       ],
                     ),
@@ -513,7 +513,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                             label: t.auction.lotQuantity,
                             value: '${_num(l.quantityAvailable!)}${l.unit != null ? ' ${l.unit}' : ''}',
                           ),
-                        if ((l.description ?? '').isNotEmpty) BodyText(l.description!, style: const TextStyle(color: AppColors.muted)),
+                        if ((l.description ?? '').isNotEmpty) BodyText(l.description!, style: TextStyle(color: context.c.muted)),
                       ],
                     ),
                   ),
@@ -561,7 +561,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
                                         fontSize: AppFont.sm,
-                                        color: b.isMe ? AppColors.primary : AppColors.foreground,
+                                        color: b.isMe ? context.c.primary : context.c.foreground,
                                         fontWeight: b.isMe ? FontWeight.w700 : FontWeight.w500,
                                       ),
                                     ),
@@ -571,9 +571,9 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                                     children: [
                                       Text(
                                         fmtMoney(b.amount, a.currency),
-                                        style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                                        style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground),
                                       ),
-                                      Text(relative(b.createdAt), style: const TextStyle(fontSize: 11, color: AppColors.mutedSoft)),
+                                      Text(relative(b.createdAt), style: TextStyle(fontSize: 11, color: context.c.mutedSoft)),
                                     ],
                                   ),
                                 ],
@@ -604,7 +604,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                                 children: [
                                   Text(
                                     l.provider!.name,
-                                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                                    style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground),
                                   ),
                                   if (l.provider!.region != null) MutedText(titleCase(l.provider!.region!)),
                                 ],
@@ -714,7 +714,7 @@ class _BidSheetState extends State<_BidSheet> {
         children: [
           Text(
             t.auction.placeBid,
-            style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+            style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
           ),
           const SizedBox(height: AppSpacing.sm),
           MutedText(t.auction.minNext(price: fmtMoney(_a.minNextBid, _a.currency))),
@@ -744,14 +744,14 @@ class _BidSheetState extends State<_BidSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
                     decoration: BoxDecoration(
-                      color: int.tryParse(_amount.text) == v ? AppColors.primary : AppColors.card,
-                      border: Border.all(color: int.tryParse(_amount.text) == v ? AppColors.primary : AppColors.border),
+                      color: int.tryParse(_amount.text) == v ? context.c.primary : context.c.card,
+                      border: Border.all(color: int.tryParse(_amount.text) == v ? context.c.primary : context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Text(
                       fmtMoney(v, _a.currency),
                       style: TextStyle(
-                        color: int.tryParse(_amount.text) == v ? Colors.white : AppColors.foreground,
+                        color: int.tryParse(_amount.text) == v ? context.c.primaryForeground : context.c.foreground,
                         fontWeight: FontWeight.w600,
                         fontSize: AppFont.sm,
                       ),
@@ -763,25 +763,25 @@ class _BidSheetState extends State<_BidSheet> {
           const SizedBox(height: AppSpacing.md),
           Text(
             t.auction.yourMaxHint,
-            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+            style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
           ),
           const SizedBox(height: 4),
           Text(
             t.auction.bidsFinal,
-            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+            style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
           ),
           if (_result != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
               _result!,
-              style: const TextStyle(color: AppColors.primary, fontSize: AppFont.sm, fontWeight: FontWeight.w700),
+              style: TextStyle(color: context.c.primary, fontSize: AppFont.sm, fontWeight: FontWeight.w700),
             ),
           ],
           if (_err != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
               _err!,
-              style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+              style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
             ),
           ],
           const SizedBox(height: AppSpacing.md),
@@ -855,8 +855,8 @@ class _SimaGateState extends ConsumerState<_SimaGate> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.accentSoft,
-        border: Border.all(color: const Color(0xFFF0DCAE)),
+        color: context.c.accentSoft,
+        border: Border.all(color: context.c.accent.withValues(alpha: 0.35)),
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
@@ -864,12 +864,12 @@ class _SimaGateState extends ConsumerState<_SimaGate> {
         children: [
           Row(
             children: [
-              const Icon(Ionicons.shieldCheckmarkOutline, size: 18, color: AppColors.accent),
+              Icon(Ionicons.shieldCheckmarkOutline, size: 18, color: context.c.accent),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   t.auction.simaTitle,
-                  style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                  style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: context.c.foreground),
                 ),
               ),
             ],
@@ -877,18 +877,18 @@ class _SimaGateState extends ConsumerState<_SimaGate> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             t.auction.simaWhy,
-            style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground),
+            style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (_challenge != null) ...[
             Text(
               t.auction.simaWaiting,
-              style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground),
+              style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground),
             ),
             if (_challenge!.code != null)
               Text(
                 t.auction.simaCode(code: _challenge!.code!),
-                style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, letterSpacing: 4, color: AppColors.foreground),
+                style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, letterSpacing: 4, color: context.c.foreground),
               ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(t.auction.simaConfirm, icon: Ionicons.checkmark, full: true, loading: _busy, onPressed: _confirm),
@@ -898,7 +898,7 @@ class _SimaGateState extends ConsumerState<_SimaGate> {
             const SizedBox(height: AppSpacing.sm),
             Text(
               _err!,
-              style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+              style: TextStyle(color: context.c.danger, fontSize: AppFont.sm),
             ),
           ],
         ],

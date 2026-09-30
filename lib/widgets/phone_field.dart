@@ -151,17 +151,17 @@ class _PhoneFieldState extends State<PhoneField> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: err ? AppColors.danger : AppColors.border),
+                color: context.c.card,
+                border: Border.all(color: err ? context.c.danger : context.c.border),
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(children: [
                 Text(flagEmoji(_country), style: const TextStyle(fontSize: 18)),
                 const SizedBox(width: 5),
                 Text('+$_dial',
-                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                    style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
                 const SizedBox(width: 5),
-                const Icon(Ionicons.chevronDown, size: 14, color: AppColors.muted),
+                Icon(Ionicons.chevronDown, size: 14, color: context.c.muted),
               ]),
             ),
           ),
@@ -173,7 +173,7 @@ class _PhoneFieldState extends State<PhoneField> {
               keyboardType: TextInputType.phone,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d ]'))],
               autofillHints: const [AutofillHints.telephoneNumberNational],
-              style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground),
+              style: TextStyle(fontSize: AppFont.base, color: context.c.foreground),
               decoration: fieldDecoration(hint: '50 123 45 67', error: err),
             ),
           ),
@@ -181,7 +181,7 @@ class _PhoneFieldState extends State<PhoneField> {
       ),
       if (err) ...[
         const SizedBox(height: 6),
-        Text(widget.error!, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger)),
+        Text(widget.error!, style: TextStyle(fontSize: AppFont.xs, color: context.c.danger)),
       ],
     ]);
   }
@@ -223,8 +223,8 @@ class _CountrySheetState extends State<_CountrySheet> {
       padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
       child: Container(
         constraints: BoxConstraints(maxHeight: mq.size.height * 0.78),
-        decoration: const BoxDecoration(
-          color: AppColors.background,
+        decoration: BoxDecoration(
+          color: context.c.background,
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
         padding: EdgeInsets.only(top: AppSpacing.md, bottom: mq.padding.bottom + AppSpacing.md),
@@ -234,12 +234,12 @@ class _CountrySheetState extends State<_CountrySheet> {
             child: Row(children: [
               Expanded(
                 child: Text(t.auth.phoneCountry,
-                    style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                    style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground)),
               ),
               Pressable(
                 onPressed: () => Navigator.pop(context),
                 semanticLabel: context.t.common.close,
-                child: const Icon(Ionicons.close, size: 24, color: AppColors.muted),
+                child: Icon(Ionicons.close, size: 24, color: context.c.muted),
               ),
             ]),
           ),
@@ -262,7 +262,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                 return Pressable(
                   onPressed: () => Navigator.pop(context, c.code),
                   child: Container(
-                    color: on ? AppColors.primarySoft : Colors.transparent,
+                    color: on ? context.c.primarySoft : Colors.transparent,
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
                     child: Row(children: [
                       Text(flagEmoji(c.code), style: const TextStyle(fontSize: 22)),
@@ -271,11 +271,11 @@ class _CountrySheetState extends State<_CountrySheet> {
                         child: Text(c.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: AppFont.base, color: AppColors.foreground)),
+                            style: TextStyle(fontSize: AppFont.base, color: context.c.foreground)),
                       ),
                       Text('+${kPhoneCountries[c.code]!.dial}',
-                          style: const TextStyle(fontSize: AppFont.base, color: AppColors.muted, fontWeight: FontWeight.w600)),
-                      if (on) ...[const SizedBox(width: AppSpacing.md), const Icon(Ionicons.checkmark, size: 18, color: AppColors.primary)],
+                          style: TextStyle(fontSize: AppFont.base, color: context.c.muted, fontWeight: FontWeight.w600)),
+                      if (on) ...[const SizedBox(width: AppSpacing.md), Icon(Ionicons.checkmark, size: 18, color: context.c.primary)],
                     ]),
                   ),
                 );

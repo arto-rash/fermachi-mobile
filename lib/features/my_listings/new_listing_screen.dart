@@ -54,15 +54,15 @@ class OptionCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: active ? AppColors.primarySoft : AppColors.card,
-              border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 1.5),
+              color: active ? context.c.primarySoft : context.c.card,
+              border: Border.all(color: active ? context.c.primary : context.c.border, width: 1.5),
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.base, color: active ? AppColors.primary : AppColors.foreground)),
-                  if (hint != null) ...[const SizedBox(height: 2), Text(hint!, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted))],
+                  Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.base, color: active ? context.c.primary : context.c.foreground)),
+                  if (hint != null) ...[const SizedBox(height: 2), Text(hint!, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted))],
                 ]),
               ),
               if (radio)
@@ -71,11 +71,11 @@ class OptionCard extends StatelessWidget {
                   height: 22,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: active ? AppColors.primary : Colors.transparent,
-                    border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 2),
+                    color: active ? context.c.primary : Colors.transparent,
+                    border: Border.all(color: active ? context.c.primary : context.c.border, width: 2),
                   ),
                   alignment: Alignment.center,
-                  child: active ? Container(width: 8, height: 8, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle)) : null,
+                  child: active ? Container(width: 8, height: 8, decoration: BoxDecoration(color: context.c.primaryForeground, shape: BoxShape.circle)) : null,
                 ),
             ]),
           ),
@@ -379,7 +379,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
         ]),
       );
 
-  Widget _label(String s) => Text(s, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground));
+  Widget _label(String s) => Text(s, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.foreground));
 
   Widget _two(Widget a, Widget b) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: a),
@@ -416,7 +416,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
               }),
             ),
             if (_errors['category_id'] != null)
-              Padding(padding: const EdgeInsets.only(top: 6), child: Text(_errors['category_id']!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs))),
+              Padding(padding: const EdgeInsets.only(top: 6), child: Text(_errors['category_id']!, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs))),
           ]),
         ]);
       case 2:
@@ -464,7 +464,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
               ]),
               if (_auctionLocked) ...[
                 const SizedBox(height: AppSpacing.sm),
-                Text(t.auction.formLocked, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs)),
+                Text(t.auction.formLocked, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
               ],
             ]),
           if (_isAuction)
@@ -537,7 +537,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                   ],
                   if (_errors['auction.scheduled_start_at'] case final err?) ...[
                     const SizedBox(height: AppSpacing.xs),
-                    Text(err, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs)),
+                    Text(err, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
                   ],
                 ]),
               ],
@@ -559,7 +559,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                 for (final comp in _components) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Text(t.tr('auction.component${comp.split('_').map((p) => p[0].toUpperCase() + p.substring(1)).join()}'),
-                      style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+                      style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
                   const SizedBox(height: 6),
                   Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                     for (final r in _ratings)

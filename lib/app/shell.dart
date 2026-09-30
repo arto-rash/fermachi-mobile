@@ -21,7 +21,7 @@ class AppShell extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     Widget item(int branch, IconData icon, String label) {
       final active = shell.currentIndex == branch;
-      final color = active ? AppColors.primary : AppColors.muted;
+      final color = active ? context.c.primary : context.c.muted;
       return Expanded(
         child: Pressable(
           pressedOpacity: 0.7,
@@ -51,9 +51,9 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       body: shell,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.card,
-          border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
+        decoration: BoxDecoration(
+          color: context.c.card,
+          border: Border(top: BorderSide(color: context.c.border, width: 0.5)),
         ),
         padding: EdgeInsets.only(bottom: bottom > 0 ? bottom - 6 : 6),
         // Grows with the label when system text is large.
@@ -114,12 +114,12 @@ class _CreateButtonState extends State<_CreateButton> {
                 width: 58,
                 height: 58,
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.c.primary,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.card, width: 4),
+                  border: Border.all(color: context.c.card, width: 4),
                   boxShadow: AppShadow.primary,
                 ),
-                child: const Icon(Ionicons.add, size: 32, color: Colors.white),
+                child: Icon(Ionicons.add, size: 32, color: context.c.primaryForeground),
               ),
             ),
           ),
@@ -142,7 +142,7 @@ class TabScaffold extends StatelessWidget {
     appBar: AppBar(
       title: Text(title),
       centerTitle: false,
-      titleTextStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.foreground),
+      titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: context.c.foreground),
       actions: tabHeaderActions(whatsapp: whatsapp),
     ),
     body: floating == null

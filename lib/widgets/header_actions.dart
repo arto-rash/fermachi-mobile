@@ -33,7 +33,7 @@ class _IconWithBadge extends StatelessWidget {
           // 48dp target around the 24dp icon.
           padding: EdgeInsets.all((48 - size) / 2),
           child: Stack(clipBehavior: Clip.none, children: [
-            Icon(icon, size: size, color: AppColors.foreground),
+            Icon(icon, size: size, color: context.c.foreground),
             Positioned(top: -4, right: -6, child: CountBadge(count: count)),
           ]),
         ),

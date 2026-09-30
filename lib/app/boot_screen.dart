@@ -8,8 +8,8 @@ import '../widgets/delights/ambient.dart';
 class BootScreen extends StatelessWidget {
   const BootScreen({super.key});
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        backgroundColor: AppColors.background,
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: context.c.background,
         body: Stack(children: [
           LoadingDelight(),
           Positioned(
@@ -19,7 +19,7 @@ class BootScreen extends StatelessWidget {
             child: Text('Fermachi',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.muted, letterSpacing: 0.5)),
+                    fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.muted, letterSpacing: 0.5)),
           ),
         ]),
       );

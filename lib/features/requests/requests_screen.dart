@@ -59,15 +59,15 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
-            const Icon(Ionicons.navigateOutline, size: 16, color: AppColors.muted),
+            Icon(Ionicons.navigateOutline, size: 16, color: context.c.muted),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 t.requests.nearMe,
-                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground),
+                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.foreground),
               ),
             ),
-            Switch.adaptive(value: _nearMe, activeTrackColor: AppColors.primary, onChanged: hasHome ? (v) => setState(() => _nearMe = v) : null),
+            Switch.adaptive(value: _nearMe, activeTrackColor: context.c.primary, onChanged: hasHome ? (v) => setState(() => _nearMe = v) : null),
           ],
         ),
         if (!hasHome) MutedText(t.requests.needHomeLocation),
@@ -79,7 +79,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             children: [
               Text(
                 '${t.requests.radius}:',
-                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.muted),
+                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.muted),
               ),
               for (final r in _radii)
                 Pressable(
@@ -87,13 +87,13 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                     decoration: BoxDecoration(
-                      color: r == _radiusKm ? AppColors.primary : AppColors.card,
-                      border: Border.all(color: r == _radiusKm ? AppColors.primary : AppColors.border),
+                      color: r == _radiusKm ? context.c.primary : context.c.card,
+                      border: Border.all(color: r == _radiusKm ? context.c.primary : context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Text(
                       '$r ${t.common.km}',
-                      style: TextStyle(color: r == _radiusKm ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm),
+                      style: TextStyle(color: r == _radiusKm ? context.c.primaryForeground : context.c.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm),
                     ),
                   ),
                 ),
@@ -138,7 +138,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
             if (q.loading) return const LoadingView();
             if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
             return RefreshIndicator(
-              color: AppColors.primary,
+              color: context.c.primary,
               onRefresh: q.refetch,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (n) {
@@ -219,12 +219,12 @@ class _RequestCardState extends State<_RequestCard> {
     padding: const EdgeInsets.only(bottom: 4),
     child: Row(
       children: [
-        Icon(icon, size: 12, color: AppColors.muted),
+        Icon(icon, size: 12, color: context.c.muted),
         const SizedBox(width: 4),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+            style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
           ),
         ),
       ],
@@ -247,7 +247,7 @@ class _RequestCardState extends State<_RequestCard> {
               Expanded(
                 child: Text(
                   '#${b.reference}',
-                  style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, fontWeight: FontWeight.w600),
                 ),
               ),
               StatusBadge(status: b.status),
@@ -256,7 +256,7 @@ class _RequestCardState extends State<_RequestCard> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             title,
-            style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground),
+            style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (b.distanceKm != null) _meta(Ionicons.locationOutline, '${b.distanceKm!.toStringAsFixed(1)} ${t.listing.kmAway}'),
@@ -270,17 +270,17 @@ class _RequestCardState extends State<_RequestCard> {
               b.notes!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: AppFont.base, color: AppColors.muted),
+              style: TextStyle(fontSize: AppFont.base, color: context.c.muted),
             ),
           if (b.customer != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                const Icon(Ionicons.personCircleOutline, size: 18, color: AppColors.muted),
+                Icon(Ionicons.personCircleOutline, size: 18, color: context.c.muted),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
                   b.customer!.name,
-                  style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground),
+                  style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground),
                 ),
               ],
             ),

@@ -128,14 +128,14 @@ class NotificationsScreen extends StatelessWidget {
                     await NotificationApi.markAllRead();
                     queryClient.invalidate(Qk.notifications);
                   },
-                  child: Text(t.notifications.markAllRead, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm)),
+                  child: Text(t.notifications.markAllRead, style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm)),
                 ),
             ],
           ),
           body: q.loading
               ? const LoadingView()
               : RefreshIndicator(
-                  color: AppColors.primary,
+                  color: context.c.primary,
                   onRefresh: q.refetch,
                   child: q.items.isEmpty
                       ? ListView(children: [
@@ -153,7 +153,7 @@ class NotificationsScreen extends StatelessWidget {
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                             itemCount: q.items.length + 1,
-                            separatorBuilder: (_, _) => Container(height: 1, color: AppColors.border),
+                            separatorBuilder: (_, _) => Container(height: 1, color: context.c.border),
                             itemBuilder: (context, i) {
                               if (i == q.items.length) return InfiniteFooter(loading: q.loadingMore);
                               final n = q.items[i];
@@ -173,17 +173,17 @@ class NotificationsScreen extends StatelessWidget {
                                     Container(
                                       width: 40,
                                       height: 40,
-                                      decoration: BoxDecoration(color: isUnread ? AppColors.primarySoft : AppColors.graySoft, shape: BoxShape.circle),
-                                      child: Icon(d.icon, size: 20, color: isUnread ? AppColors.primary : AppColors.muted),
+                                      decoration: BoxDecoration(color: isUnread ? context.c.primarySoft : context.c.graySoft, shape: BoxShape.circle),
+                                      child: Icon(d.icon, size: 20, color: isUnread ? context.c.primary : context.c.muted),
                                     ),
                                     const SizedBox(width: AppSpacing.md),
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                         Text(d.title,
-                                            style: TextStyle(fontSize: AppFont.base, fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600, color: AppColors.foreground)),
+                                            style: TextStyle(fontSize: AppFont.base, fontWeight: isUnread ? FontWeight.w700 : FontWeight.w600, color: context.c.foreground)),
                                         if (d.body.isNotEmpty) ...[const SizedBox(height: 2), MutedText(d.body)],
                                         const SizedBox(height: 2),
-                                        Text(relative(n.createdAt), style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
+                                        Text(relative(n.createdAt), style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft)),
                                       ]),
                                     ),
                                     if (isUnread)
@@ -191,7 +191,7 @@ class NotificationsScreen extends StatelessWidget {
                                         width: 9,
                                         height: 9,
                                         margin: const EdgeInsets.only(top: 6, left: AppSpacing.sm),
-                                        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                                        decoration: BoxDecoration(color: context.c.primary, shape: BoxShape.circle),
                                       ),
                                   ]),
                                 ),

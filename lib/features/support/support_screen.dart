@@ -81,7 +81,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
           child: Container(
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: AppColors.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+            decoration: BoxDecoration(color: context.c.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
             child: Row(children: [
               _segment(t.support.faqTab, Ionicons.helpCircleOutline, !_chat, () => setState(() => _chat = false)),
               _segment(t.support.chatTab, Ionicons.chatbubbleEllipsesOutline, _chat, () => setState(() => _chat = true)),
@@ -122,11 +122,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(vertical: 9),
-            decoration: BoxDecoration(color: active ? AppColors.card : Colors.transparent, borderRadius: BorderRadius.circular(AppRadius.pill)),
+            decoration: BoxDecoration(color: active ? context.c.card : Colors.transparent, borderRadius: BorderRadius.circular(AppRadius.pill)),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(icon, size: 16, color: active ? AppColors.primary : AppColors.muted),
+              Icon(icon, size: 16, color: active ? context.c.primary : context.c.muted),
               const SizedBox(width: 6),
-              Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? AppColors.primary : AppColors.muted)),
+              Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? context.c.primary : context.c.muted)),
             ]),
           ),
         ),
@@ -162,22 +162,22 @@ class _FaqState extends State<_Faq> {
           child: Container(
             margin: const EdgeInsets.only(top: AppSpacing.sm),
             padding: const EdgeInsets.all(AppSpacing.lg),
-            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.primary),
+            decoration: BoxDecoration(color: context.c.primary, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.primary),
             child: Row(children: [
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Ionicons.chatbubbles, size: 20, color: Colors.white),
+                decoration: BoxDecoration(color: context.c.primaryForeground.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(14)),
+                child: Icon(Ionicons.chatbubbles, size: 20, color: context.c.primaryForeground),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.support.askUs, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: AppFont.base)),
-                  Text(t.support.askUsHint, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: AppFont.xs)),
+                  Text(t.support.askUs, style: TextStyle(color: context.c.primaryForeground, fontWeight: FontWeight.w800, fontSize: AppFont.base)),
+                  Text(t.support.askUsHint, style: TextStyle(color: context.c.primaryForeground.withValues(alpha: 0.85), fontSize: AppFont.xs)),
                 ]),
               ),
-              Icon(Ionicons.chevronForward, size: 18, color: Colors.white.withValues(alpha: 0.85)),
+              Icon(Ionicons.chevronForward, size: 18, color: context.c.primaryForeground.withValues(alpha: 0.85)),
             ]),
           ),
         ),
@@ -193,8 +193,8 @@ class _FaqState extends State<_Faq> {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: AppColors.card,
-          border: Border.all(color: expanded ? AppColors.primary : AppColors.border),
+          color: context.c.card,
+          border: Border.all(color: expanded ? context.c.primary : context.c.border),
           borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: AppShadow.card,
         ),
@@ -206,17 +206,17 @@ class _FaqState extends State<_Faq> {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(color: expanded ? AppColors.primary : AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
-                child: Icon(Ionicons.help, size: 18, color: expanded ? Colors.white : AppColors.primary),
+                decoration: BoxDecoration(color: expanded ? context.c.primary : context.c.primarySoft, borderRadius: BorderRadius.circular(12)),
+                child: Icon(Ionicons.help, size: 18, color: expanded ? context.c.primaryForeground : context.c.primary),
               ),
               const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(q, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground))),
-              Icon(expanded ? Ionicons.chevronUp : Ionicons.chevronDown, size: 18, color: AppColors.mutedSoft),
+              Expanded(child: Text(q, style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground))),
+              Icon(expanded ? Ionicons.chevronUp : Ionicons.chevronDown, size: 18, color: context.c.mutedSoft),
             ]),
             if (expanded)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.md),
-                child: Text(a, style: const TextStyle(fontSize: AppFont.sm, height: 1.5, color: AppColors.muted)),
+                child: Text(a, style: TextStyle(fontSize: AppFont.sm, height: 1.5, color: context.c.muted)),
               ),
           ]),
         ),
@@ -263,13 +263,13 @@ class _ContactBlock extends StatelessWidget {
           margin: const EdgeInsets.only(top: AppSpacing.md),
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
             borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: AppShadow.card,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.support.contactTitle, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+            Text(t.support.contactTitle, style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w800, color: context.c.foreground)),
             const SizedBox(height: AppSpacing.sm),
             for (final r in rows)
               Pressable(
@@ -280,11 +280,11 @@ class _ContactBlock extends StatelessWidget {
                     Container(
                       width: 34,
                       height: 34,
-                      decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(11)),
-                      child: Icon(r.icon, size: 17, color: AppColors.primary),
+                      decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(11)),
+                      child: Icon(r.icon, size: 17, color: context.c.primary),
                     ),
                     const SizedBox(width: AppSpacing.md),
-                    Expanded(child: Text(r.label, style: TextStyle(fontSize: AppFont.sm, color: r.url != null ? AppColors.foreground : AppColors.muted))),
+                    Expanded(child: Text(r.label, style: TextStyle(fontSize: AppFont.sm, color: r.url != null ? context.c.foreground : context.c.muted))),
                   ]),
                 ),
               ),
@@ -298,8 +298,8 @@ class _ContactBlock extends StatelessWidget {
                     child: Container(
                       width: 42,
                       height: 42,
-                      decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-                      child: Icon(_socialIcons[s.platform] ?? Ionicons.globeOutline, size: 20, color: AppColors.primary),
+                      decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
+                      child: Icon(_socialIcons[s.platform] ?? Ionicons.globeOutline, size: 20, color: context.c.primary),
                     ),
                   ),
               ]),

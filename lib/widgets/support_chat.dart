@@ -66,7 +66,7 @@ class _SupportChatState extends State<SupportChat> {
                 if (widget.emptyHint != null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xl),
-                    child: Text(widget.emptyHint!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+                    child: Text(widget.emptyHint!, textAlign: TextAlign.center, style: TextStyle(color: context.c.muted)),
                   ),
               ])
             : ListView.separated(
@@ -99,8 +99,8 @@ class _Bubble extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             decoration: BoxDecoration(
-              color: mine ? AppColors.primary : AppColors.card,
-              border: Border.all(color: mine ? AppColors.primary : AppColors.border),
+              color: mine ? context.c.primary : context.c.card,
+              border: Border.all(color: mine ? context.c.primary : context.c.border),
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -112,11 +112,11 @@ class _Bubble extends StatelessWidget {
                     child: CachedNetworkImage(imageUrl: m.attachmentUrl!, width: 200, height: 200, memCacheWidth: cacheW(context, 200), fit: BoxFit.cover),
                   ),
                 ),
-              if (hasBody) Text(m.body!, style: TextStyle(color: mine ? Colors.white : AppColors.foreground, fontSize: AppFont.sm)),
+              if (hasBody) Text(m.body!, style: TextStyle(color: mine ? context.c.primaryForeground : context.c.foreground, fontSize: AppFont.sm)),
             ]),
           ),
           const SizedBox(height: 2),
-          Text(fmtTime(m.createdAt), style: const TextStyle(color: AppColors.muted, fontSize: 11)),
+          Text(fmtTime(m.createdAt), style: TextStyle(color: context.c.muted, fontSize: 11)),
         ]),
       ),
     );
@@ -151,16 +151,16 @@ class _RateDialogState extends State<_RateDialog> {
   Widget build(BuildContext context) {
     final t = context.t;
     return Dialog(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.c.background,
       insetPadding: const EdgeInsets.all(AppSpacing.lg),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(t.support.rateTitle,
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+              textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground)),
           const SizedBox(height: AppSpacing.md),
-          Text(t.support.rateSubtitle, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+          Text(t.support.rateSubtitle, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -169,7 +169,7 @@ class _RateDialogState extends State<_RateDialog> {
                   onPressed: () => setState(() => _rating = n),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Icon(n <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: n <= _rating ? const Color(0xFFF5A623) : AppColors.border),
+                    child: Icon(n <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: n <= _rating ? const Color(0xFFF5A623) : context.c.border),
                   ),
                 ),
             ]),
@@ -191,7 +191,7 @@ class _RateDialogState extends State<_RateDialog> {
           Center(
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(t.support.rateLater, style: const TextStyle(color: AppColors.muted, fontSize: AppFont.sm)),
+              child: Text(t.support.rateLater, style: TextStyle(color: context.c.muted, fontSize: AppFont.sm)),
             ),
           ),
         ]),

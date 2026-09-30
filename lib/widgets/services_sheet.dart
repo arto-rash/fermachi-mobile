@@ -19,7 +19,7 @@ Future<void> showServicesSheet(BuildContext context) {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: AppColors.card,
+    backgroundColor: context.c.card,
     barrierColor: const Color(0xFF0C1710).withValues(alpha: 0.45),
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (ctx) {
@@ -80,7 +80,7 @@ class _ServicesSheet extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: Text(
               context.t.home.services,
-              style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
+              style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
             ),
           ),
           // Two tour targets: the "make something" rows, then the rest.
@@ -113,24 +113,24 @@ class _ServicesSheet extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(
-        border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.borderSoft)),
+        border: i == 0 ? null : Border(top: BorderSide(color: context.c.borderSoft)),
       ),
       child: Row(
         children: [
           Container(
             width: 44,
             height: 44,
-            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-            child: Icon(_rows[i].icon, size: 21, color: AppColors.primary),
+            decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+            child: Icon(_rows[i].icon, size: 21, color: context.c.primary),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               _rows[i].label(context),
-              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w600, color: AppColors.foreground),
+              style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w600, color: context.c.foreground),
             ),
           ),
-          const Icon(Ionicons.chevronForward, size: 18, color: AppColors.mutedSoft),
+          Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
         ],
       ),
     ),

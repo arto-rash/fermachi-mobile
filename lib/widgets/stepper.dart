@@ -29,7 +29,7 @@ class StepDots extends StatelessWidget {
                 width: 26,
                 height: 3,
                 decoration: BoxDecoration(
-                  color: i + 1 <= step ? AppColors.primary : AppColors.border,
+                  color: i + 1 <= step ? context.c.primary : context.c.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -43,17 +43,17 @@ class StepDots extends StatelessWidget {
                   height: 30,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: done ? AppColors.primary : current ? AppColors.primarySoft : AppColors.borderSoft,
+                    color: done ? context.c.primary : current ? context.c.primarySoft : context.c.borderSoft,
                     shape: BoxShape.circle,
-                    border: current ? Border.all(color: AppColors.primary, width: 2) : null,
+                    border: current ? Border.all(color: context.c.primary, width: 2) : null,
                   ),
                   child: done
-                      ? const Icon(Ionicons.checkmark, size: 16, color: Colors.white)
+                      ? Icon(Ionicons.checkmark, size: 16, color: context.c.primaryForeground)
                       : Text('$n',
                           style: TextStyle(
                               fontSize: AppFont.sm,
                               fontWeight: FontWeight.w800,
-                              color: current ? AppColors.primary : AppColors.muted)),
+                              color: current ? context.c.primary : context.c.muted)),
                 ),
               );
             }),
@@ -67,7 +67,7 @@ class StepTitle extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Text(text,
-      style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground, letterSpacing: -0.3));
+      style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground, letterSpacing: -0.3));
 }
 
 /// Each step slides in gently when it appears; children spaced by 16.
@@ -99,9 +99,9 @@ class WizardBar extends StatelessWidget {
     final safe = MediaQuery.paddingOf(context).bottom;
     return Container(
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, (kb > 0 ? 0 : safe) + AppSpacing.md),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.c.card,
+        border: Border(top: BorderSide(color: context.c.border)),
       ),
       child: Row(children: [
         if (onBack != null) ...[
@@ -128,16 +128,16 @@ class SummaryRow extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, size: 16, color: AppColors.primary),
+            decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, size: 16, color: context.c.primary),
           ),
           const SizedBox(width: AppSpacing.md),
-          SizedBox(width: 92, child: Text(label, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted))),
+          SizedBox(width: 92, child: Text(label, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted))),
           Expanded(
             child: Text(value,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600, color: AppColors.foreground)),
+                style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600, color: context.c.foreground)),
           ),
         ]),
       );

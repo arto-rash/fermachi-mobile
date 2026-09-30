@@ -34,10 +34,10 @@ class DaySeparator extends StatelessWidget {
     child: Center(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(color: AppColors.graySoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
+        decoration: BoxDecoration(color: context.c.graySoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Text(
           label,
-          style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: AppColors.muted),
+          style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: context.c.muted),
         ),
       ),
     ),
@@ -73,8 +73,8 @@ class ChatBubble extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 13),
             decoration: BoxDecoration(
-              color: mine ? AppColors.primary : AppColors.card,
-              border: mine ? null : Border.all(color: AppColors.border),
+              color: mine ? context.c.primary : context.c.card,
+              border: mine ? null : Border.all(color: context.c.border),
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(AppRadius.lg),
                 topRight: const Radius.circular(AppRadius.lg),
@@ -91,7 +91,7 @@ class ChatBubble extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 2),
                     child: Text(
                       senderName!,
-                      style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.primary),
+                      style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: context.c.primary),
                     ),
                   ),
                 if (attachmentUrl != null && attachmentUrl!.isNotEmpty)
@@ -105,13 +105,13 @@ class ChatBubble extends StatelessWidget {
                 if ((body ?? '').isNotEmpty)
                   Text(
                     body!,
-                    style: TextStyle(fontSize: AppFont.base, color: mine ? Colors.white : AppColors.foreground),
+                    style: TextStyle(fontSize: AppFont.base, color: mine ? context.c.primaryForeground : context.c.foreground),
                   ),
                 const SizedBox(height: 3),
                 Align(
                   alignment: Alignment.centerRight,
                   widthFactor: 1,
-                  child: Text(fmtTime(createdAt), style: TextStyle(fontSize: 10, color: mine ? Colors.white.withValues(alpha: 0.7) : AppColors.mutedSoft)),
+                  child: Text(fmtTime(createdAt), style: TextStyle(fontSize: 10, color: mine ? context.c.primaryForeground.withValues(alpha: 0.7) : context.c.mutedSoft)),
                 ),
               ],
             ),
@@ -180,9 +180,9 @@ class _ChatComposerState extends State<ChatComposer> {
     final canSend = _ctl.text.trim().isNotEmpty || _attachment != null;
     return Container(
       padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
-      decoration: const BoxDecoration(
-        color: AppColors.card,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.c.card,
+        border: Border(top: BorderSide(color: context.c.border)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -201,7 +201,7 @@ class _ChatComposerState extends State<ChatComposer> {
                         : Container(
                             width: 72,
                             height: 72,
-                            color: AppColors.background,
+                            color: context.c.background,
                             child: const Center(child: AppSpinner(strokeWidth: 2)),
                           ),
                   ),
@@ -215,7 +215,7 @@ class _ChatComposerState extends State<ChatComposer> {
                         child: Container(
                           width: 22,
                           height: 22,
-                          decoration: const BoxDecoration(color: AppColors.foreground, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: context.c.foreground, shape: BoxShape.circle),
                           child: const Icon(Ionicons.close, size: 14, color: Colors.white),
                         ),
                       ),
@@ -233,11 +233,11 @@ class _ChatComposerState extends State<ChatComposer> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AppColors.background,
+                      color: context.c.background,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.c.border),
                     ),
-                    child: const Icon(Ionicons.imageOutline, size: 20, color: AppColors.muted),
+                    child: Icon(Ionicons.imageOutline, size: 20, color: context.c.muted),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -253,15 +253,15 @@ class _ChatComposerState extends State<ChatComposer> {
                     textCapitalization: TextCapitalization.sentences,
                     style: const TextStyle(fontSize: AppFont.base),
                     decoration: fieldDecoration(hint: widget.placeholder ?? t.messages.messagePlaceholder).copyWith(
-                      fillColor: AppColors.background,
+                      fillColor: context.c.background,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.border),
+                        borderSide: BorderSide(color: context.c.border),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppRadius.lg),
-                        borderSide: const BorderSide(color: AppColors.primary),
+                        borderSide: BorderSide(color: context.c.primary),
                       ),
                     ),
                   ),
@@ -273,13 +273,13 @@ class _ChatComposerState extends State<ChatComposer> {
                 child: Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(color: canSend ? AppColors.primary : AppColors.border, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: canSend ? context.c.primary : context.c.border, shape: BoxShape.circle),
                   child: widget.sending
-                      ? const Padding(
+                      ? Padding(
                           padding: EdgeInsets.all(12),
-                          child: AppSpinner(strokeWidth: 2, color: Colors.white),
+                          child: AppSpinner(strokeWidth: 2, color: context.c.primaryForeground),
                         )
-                      : const Icon(Ionicons.send, size: 20, color: Colors.white),
+                      : Icon(Ionicons.send, size: 20, color: context.c.primaryForeground),
                 ),
               ),
             ],

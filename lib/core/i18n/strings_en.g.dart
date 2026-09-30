@@ -1068,6 +1068,10 @@ class _Translations$profile$en extends Translations$profile$az {
 	@override String get roleMember => 'Member';
 	@override String get roleOperator => 'Operator';
 	@override String get roleAdmin => 'Admin';
+	@override String get appearance => 'Appearance';
+	@override String get themeSystem => 'System';
+	@override String get themeLight => 'Light';
+	@override String get themeDark => 'Dark';
 }
 
 // Path: notifications
@@ -2210,6 +2214,10 @@ extension on TranslationsEn {
 			'profile.roleMember' => 'Member',
 			'profile.roleOperator' => 'Operator',
 			'profile.roleAdmin' => 'Admin',
+			'profile.appearance' => 'Appearance',
+			'profile.themeSystem' => 'System',
+			'profile.themeLight' => 'Light',
+			'profile.themeDark' => 'Dark',
 			'notifications.title' => 'Notifications',
 			'notifications.markAllRead' => 'Mark all read',
 			'notifications.noNotifications' => 'No notifications',
@@ -2500,12 +2508,12 @@ extension on TranslationsEn {
 			'auction.formScheduledStart' => 'Start time',
 			'auction.formAfterApproval' => 'After approval',
 			'auction.formPickTime' => 'Pick a time',
+			_ => null,
+		} ?? switch (path) {
 			'auction.formOwnTiming' => 'On its own',
 			'priceUnitOption.per_hour' => 'Per hour',
 			'priceUnitOption.per_day' => 'Per day',
 			'priceUnitOption.per_hectare' => 'Per hectare',
-			_ => null,
-		} ?? switch (path) {
 			'priceUnitOption.per_trip' => 'Per trip',
 			'priceUnitOption.per_item' => 'Per item',
 			'priceUnitOption.per_kg' => 'Per kg',

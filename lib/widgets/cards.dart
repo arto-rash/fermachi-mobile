@@ -62,11 +62,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) => AppBadge(statusLabel(status), tone: statusTone(status));
 }
 
-const _moderationTone = {
-  'pending': (bg: Color(0xFFFEF3C7), fg: Color(0xFF92400E)),
-  'approved': (bg: Color(0xFFDCFCE7), fg: Color(0xFF166534)),
-  'rejected': (bg: Color(0xFFFEE2E2), fg: Color(0xFF991B1B)),
-};
+const _moderationTone = {'pending': StatusTone.amber, 'approved': StatusTone.green, 'rejected': StatusTone.red};
 
 /// Moderation state of a seller's own listing (hidden when approved).
 class ModerationBadge extends StatelessWidget {
@@ -77,13 +73,7 @@ class ModerationBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = status;
     if (s == null || (s == 'approved' && !showApproved) || !_moderationTone.containsKey(s)) return const SizedBox.shrink();
-    final c = _moderationTone[s]!;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 10),
-      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-      child: Text(context.t.tr('listingModeration.$s'),
-          style: TextStyle(color: c.fg, fontWeight: FontWeight.w700, fontSize: AppFont.xs)),
-    );
+    return AppBadge(context.t.tr('listingModeration.$s'), tone: _moderationTone[s]!);
   }
 }
 
@@ -102,10 +92,10 @@ String priceLabel(Listing l, Translations t) {
   return '${fmtMoney(price, l.currency)}$suffix';
 }
 
-({Color bg, Color fg}) _tint(String type) => switch (type) {
-      'rental' => (bg: AppColors.greenSoft, fg: AppColors.green),
-      'service' => (bg: AppColors.blueSoft, fg: AppColors.blue),
-      _ => (bg: AppColors.amberSoft, fg: AppColors.amber),
+({Color bg, Color fg}) _tint(BuildContext context, String type) => switch (type) {
+      'rental' => (bg: context.c.greenSoft, fg: context.c.green),
+      'service' => (bg: context.c.blueSoft, fg: context.c.blue),
+      _ => (bg: context.c.amberSoft, fg: context.c.amber),
     };
 
 /// Listing photo (contained, never cropped), or the tinted field placeholder.
@@ -119,7 +109,7 @@ class ListingPhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget child = photoUrl != null && photoUrl!.isNotEmpty
         ? Container(
-            color: AppColors.borderSoft,
+            color: context.c.borderSoft,
             child: CachedNetworkImage(
               imageUrl: photoUrl!,
               fit: BoxFit.contain,
@@ -134,10 +124,10 @@ class ListingPhoto extends StatelessWidget {
                     : MediaQuery.sizeOf(context).width / (aspectRatio != null ? 2 : 1),
               ),
               fadeInDuration: const Duration(milliseconds: 150),
-              errorWidget: (_, _, _) => _FieldPlaceholder(tint: _tint(type)),
+              errorWidget: (_, _, _) => _FieldPlaceholder(tint: _tint(context, type)),
             ),
           )
-        : _FieldPlaceholder(tint: _tint(type));
+        : _FieldPlaceholder(tint: _tint(context, type));
     child = SizedBox(width: width, height: height, child: child);
     return aspectRatio != null ? AspectRatio(aspectRatio: aspectRatio!, child: child) : child;
   }
@@ -235,7 +225,7 @@ class _ListingGalleryState extends State<ListingGallery> {
     return SizedBox(
       height: widget.height,
       child: Stack(children: [
-        Container(color: AppColors.borderSoft),
+        Container(color: context.c.borderSoft),
         PageView.builder(
           itemCount: photos.length,
           onPageChanged: (i) => setState(() => _index = i),
@@ -271,7 +261,7 @@ class PremiumBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
         decoration: BoxDecoration(
-          color: AppColors.accent,
+          color: context.c.accent,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 4, offset: const Offset(0, 1))],
         ),
@@ -283,10 +273,10 @@ class PremiumBadge extends StatelessWidget {
       );
 }
 
-Widget _metaChip(IconData icon, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 10, color: AppColors.muted),
+Widget _metaChip(BuildContext context, IconData icon, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 10, color: context.c.muted),
       const SizedBox(width: 1),
-      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted))),
+      Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted))),
     ]);
 
 /// E-commerce grid card: 4:3 photo, category, title, seller, price. Every
@@ -313,9 +303,9 @@ class ListingGridCard extends StatelessWidget {
     // Rating stays beside the price; where it is sits on the photo.
     final Widget? meta = l.ratingCount > 0
         ? Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Ionicons.star, size: 11, color: AppColors.star),
+            Icon(Ionicons.star, size: 11, color: context.c.star),
             const SizedBox(width: 2),
-            Text(l.ratingAvg.toStringAsFixed(1), style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+            Text(l.ratingAvg.toStringAsFixed(1), style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: context.c.foreground)),
           ])
         : null;
     final city = l.location.cityName ?? '';
@@ -328,8 +318,8 @@ class ListingGridCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.card,
-          border: Border.all(color: AppColors.border),
+          color: context.c.card,
+          border: Border.all(color: context.c.border),
           borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: AppShadow.listing,
         ),
@@ -349,13 +339,13 @@ class ListingGridCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Ionicons.location, size: 11, color: AppColors.danger),
+                      Icon(Ionicons.location, size: 11, color: context.c.danger),
                       const SizedBox(width: 3),
                       Flexible(
                         child: Text(place,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.foreground)),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.c.foreground)),
                       ),
                     ]),
                   ),
@@ -384,7 +374,7 @@ class ListingGridCard extends StatelessWidget {
                       : typeLabel(t, l.type)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: AppColors.primary),
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.4, color: context.c.primary),
                 ),
               ),
               const SizedBox(height: 3),
@@ -392,12 +382,12 @@ class ListingGridCard extends StatelessWidget {
               Text(l.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground, height: 1.3)),
+                  style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.foreground, height: 1.3)),
               const SizedBox(height: 3),
               SizedBox(
                 height: MediaQuery.textScalerOf(context).scale(15),
                 child: Text(l.provider?.name ?? l.externalStoreName ?? '',
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft)),
               ),
               const Spacer(),
               Row(children: [
@@ -407,7 +397,7 @@ class ListingGridCard extends StatelessWidget {
                   child: Text(priceLabel(l, t),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.primary)),
+                      style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.primary)),
                 ),
                 const SizedBox(width: 6),
                 if (onOrder != null)
@@ -438,8 +428,8 @@ class _OrderPill extends StatelessWidget {
         child: Container(
           width: 30,
           height: 30,
-          decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-          child: const Icon(Ionicons.cartOutline, size: 16, color: Colors.white),
+          decoration: BoxDecoration(color: context.c.primary, shape: BoxShape.circle),
+          child: Icon(Ionicons.cartOutline, size: 16, color: context.c.primaryForeground),
         ),
       );
 }
@@ -464,9 +454,9 @@ class ListingCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: AppColors.card,
+          color: context.c.card,
           border: Border.all(
-            color: selected == true ? AppColors.primary : AppColors.border,
+            color: selected == true ? context.c.primary : context.c.border,
             width: selected != null ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -487,8 +477,8 @@ class ListingCard extends StatelessWidget {
                   child: Container(
                     width: 22,
                     height: 22,
-                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                    child: const Icon(Ionicons.checkmark, size: 14, color: Colors.white),
+                    decoration: BoxDecoration(color: context.c.primary, shape: BoxShape.circle),
+                    child: Icon(Ionicons.checkmark, size: 14, color: context.c.primaryForeground),
                   ),
                 ),
             ]),
@@ -501,7 +491,7 @@ class ListingCard extends StatelessWidget {
                       child: Text(l.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                          style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground)),
                     ),
                     StatusBadge(status: l.status),
                   ]),
@@ -510,17 +500,17 @@ class ListingCard extends StatelessWidget {
                     categoryName(l.category?.name, l.category?.slug).isNotEmpty ? categoryName(l.category?.name, l.category?.slug) : typeLabel(t, l.type),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+                    style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
                   ),
                   const SizedBox(height: 6),
                   Row(children: [
                     Stars(value: l.ratingAvg, count: l.ratingCount, size: 12),
                     const Spacer(),
-                    Text(priceLabel(l, t), style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    Text(priceLabel(l, t), style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary)),
                   ]),
                   if (place.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    _metaChip(Ionicons.locationOutline, place),
+                    _metaChip(context, Ionicons.locationOutline, place),
                   ],
                 ]),
               ),
@@ -579,14 +569,14 @@ BookingHint? bookingHint(Booking b, {required bool asCustomer, required Translat
   return BookingHint(t.booking.nextDoWork, Ionicons.constructOutline, act: true);
 }
 
-Widget _iconLine(IconData icon, String text, {Color iconColor = AppColors.muted, double size = 12, TextStyle? style}) => Text.rich(
+Widget _iconLine(BuildContext context, IconData icon, String text, {Color? iconColor, double size = 12, TextStyle? style}) => Text.rich(
       TextSpan(children: [
-        WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(icon, size: size, color: iconColor)),
+        WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(icon, size: size, color: iconColor ?? context.c.muted)),
         TextSpan(text: ' $text'),
       ]),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: style ?? const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+      style: style ?? TextStyle(fontSize: AppFont.sm, color: context.c.muted),
     );
 
 class BookingCard extends StatelessWidget {
@@ -612,12 +602,12 @@ class BookingCard extends StatelessWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(
-                  style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, fontWeight: FontWeight.w600),
                   children: [
                     TextSpan(text: '#${b.reference}  ·  '),
                     TextSpan(
                       text: asCustomer ? t.bookings.buying : t.bookings.selling,
-                      style: TextStyle(color: asCustomer ? AppColors.blue : AppColors.green),
+                      style: TextStyle(color: asCustomer ? context.c.blue : context.c.green),
                     ),
                   ],
                 ),
@@ -629,19 +619,19 @@ class BookingCard extends StatelessWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                Text(title, style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground)),
                 const SizedBox(height: 2),
                 if (b.farm != null)
-                  _iconLine(Ionicons.mapOutline, b.farm!.name)
+                  _iconLine(context, Ionicons.mapOutline, b.farm!.name)
                 else if (b.quantity != null)
-                  _iconLine(Ionicons.cubeOutline, '${t.booking.quantity} ${_trim(b.quantity!)}'),
+                  _iconLine(context, Ionicons.cubeOutline, '${t.booking.quantity} ${_trim(b.quantity!)}'),
               ]),
             ),
             if (price != null)
-              Text(fmtMoney(price, b.currency), style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.primary)),
+              Text(fmtMoney(price, b.currency), style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.primary)),
           ]),
           const SizedBox(height: AppSpacing.sm),
-          Container(height: 1, color: AppColors.border),
+          Container(height: 1, color: context.c.border),
           const SizedBox(height: AppSpacing.sm),
           Row(children: [
             if (counterparty != null)
@@ -651,28 +641,28 @@ class BookingCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Flexible(
                     child: Text(counterparty.name,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground)),
                   ),
                 ]),
               )
             else
-              Expanded(child: Text(asCustomer ? t.booking.waitingForProvider : '–', style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted))),
-            _iconLine(Ionicons.calendarOutline, fmtDateTime(b.scheduledFor), size: 11, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
+              Expanded(child: Text(asCustomer ? t.booking.waitingForProvider : '–', style: TextStyle(fontSize: AppFont.sm, color: context.c.muted))),
+            _iconLine(context, Ionicons.calendarOutline, fmtDateTime(b.scheduledFor), size: 11, style: TextStyle(fontSize: AppFont.xs, color: context.c.muted)),
           ]),
           if (hint != null) ...[
             const SizedBox(height: AppSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
               decoration: BoxDecoration(
-                color: hint.act ? AppColors.amberSoft : AppColors.blueSoft,
+                color: hint.act ? context.c.amberSoft : context.c.blueSoft,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(children: [
-                Icon(hint.icon, size: 14, color: hint.act ? AppColors.amber : AppColors.blue),
+                Icon(hint.icon, size: 14, color: hint.act ? context.c.amber : context.c.blue),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(hint.label,
-                      style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: hint.act ? AppColors.amber : AppColors.blue)),
+                      style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: hint.act ? context.c.amber : context.c.blue)),
                 ),
               ]),
             ),
@@ -702,26 +692,26 @@ class FarmCard extends StatelessWidget {
           Row(children: [
             Expanded(
               child: Text(farm.name,
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground)),
             ),
             if (farm.sizeHectares != null)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Text('${_trim(farm.sizeHectares!)} ha', style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                child: Text('${_trim(farm.sizeHectares!)} ha', style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: context.c.primary)),
               ),
             if (onEdit != null)
               Pressable(
                 onPressed: onEdit,
                 semanticLabel: t.farms.editFarm,
-                child: const Padding(padding: EdgeInsets.all(4), child: Icon(Ionicons.createOutline, size: 20, color: AppColors.muted)),
+                child: Padding(padding: EdgeInsets.all(4), child: Icon(Ionicons.createOutline, size: 20, color: context.c.muted)),
               ),
           ]),
           const SizedBox(height: 6),
-          _iconLine(Ionicons.locationOutline, where.isNotEmpty ? where : t.book.locationSet),
+          _iconLine(context, Ionicons.locationOutline, where.isNotEmpty ? where : t.book.locationSet),
           if (farm.primaryCrop != null) ...[
             const SizedBox(height: 6),
-            _iconLine(Ionicons.leafOutline, titleCase(farm.primaryCrop), iconColor: AppColors.primary),
+            _iconLine(context, Ionicons.leafOutline, titleCase(farm.primaryCrop), iconColor: context.c.primary),
           ],
           if (farm.sectors != null && farm.sectors!.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -729,11 +719,11 @@ class FarmCard extends StatelessWidget {
               for (final s in farm.sectors!)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-                  decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                  decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(mdi(s.icon), size: 12, color: AppColors.primary),
+                    Icon(mdi(s.icon), size: 12, color: context.c.primary),
                     const SizedBox(width: 4),
-                    Text(sectorName(s.name, s.slug), style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                    Text(sectorName(s.name, s.slug), style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w600, color: context.c.primary)),
                   ]),
                 ),
             ]),
@@ -781,14 +771,14 @@ class ConversationRow extends StatelessWidget {
               Text(title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppFont.base, fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w700, color: AppColors.foreground)),
+                  style: TextStyle(fontSize: AppFont.base, fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w700, color: context.c.foreground)),
               const SizedBox(height: 2),
               Text(names.isNotEmpty ? names : '–',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: AppFont.sm,
-                    color: unread > 0 ? AppColors.foreground : AppColors.muted,
+                    color: unread > 0 ? context.c.foreground : context.c.muted,
                     fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.w400,
                   )),
             ]),
@@ -797,7 +787,7 @@ class ConversationRow extends StatelessWidget {
             Text(relative(conversation.lastMessageAt),
                 style: TextStyle(
                   fontSize: AppFont.xs,
-                  color: unread > 0 ? AppColors.primary : AppColors.muted,
+                  color: unread > 0 ? context.c.primary : context.c.muted,
                   fontWeight: unread > 0 ? FontWeight.w700 : FontWeight.w400,
                 )),
             if (unread > 0) ...[
@@ -807,8 +797,8 @@ class ConversationRow extends StatelessWidget {
                 height: 20,
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(10)),
-                child: Text(unread > 99 ? '99+' : '$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
+                decoration: BoxDecoration(color: context.c.primary, borderRadius: BorderRadius.circular(10)),
+                child: Text(unread > 99 ? '99+' : '$unread', style: TextStyle(color: context.c.primaryForeground, fontSize: 11, fontWeight: FontWeight.w800)),
               ),
             ],
           ]),
