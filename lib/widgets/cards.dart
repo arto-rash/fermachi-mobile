@@ -339,13 +339,15 @@ class ListingGridCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Ionicons.location, size: 11, color: context.c.danger),
+                      const Icon(Ionicons.location, size: 11, color: AppColors.danger),
                       const SizedBox(width: 3),
                       Flexible(
                         child: Text(place,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.c.foreground)),
+                            // The pill is white on the photo in both appearances, so its
+                            // text is the fixed dark ink, not the theme's foreground.
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.foreground)),
                       ),
                     ]),
                   ),
