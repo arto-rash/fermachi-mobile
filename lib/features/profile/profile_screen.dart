@@ -13,7 +13,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/shell.dart';
 import '../../core/api/api_error.dart';
 import '../../core/auth.dart';
+import '../../core/countries.g.dart';
 import '../../core/env.dart';
+import '../../core/format.dart';
 import '../../core/i18n/i18n_runtime.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/theme/tokens.dart';
@@ -42,8 +44,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   bool _avatarBusy = false;
   late final _email = TextEditingController(text: ref.read(authProvider).user?.email ?? '');
+  late final _name = TextEditingController(text: ref.read(authProvider).user?.name ?? '');
+  late final _region = TextEditingController(text: ref.read(authProvider).user?.region ?? '');
   bool _emailBusy = false, _emailSaved = false;
-  String? _emailError;
+  String? _emailError, _nameError, _regionError;
   final _sellerName = TextEditingController();
   final _sellerVoen = TextEditingController();
   ({String name, String voen}) _sellerOrig = (name: '', voen: '');
@@ -61,6 +65,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void dispose() {
     _email.dispose();
+    _name.dispose();
+    _region.dispose();
     _sellerName.dispose();
     _sellerVoen.dispose();
     super.dispose();
@@ -93,17 +99,27 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  /// Saves the account card: name, region and email together.
   Future<void> _saveEmail() async {
+    if (_name.text.trim().isEmpty) {
+      setState(() => _nameError = context.t.profile.nameRequired);
+      return;
+    }
     setState(() {
       _emailBusy = true;
-      _emailError = null;
+      _emailError = _nameError = _regionError = null;
     });
     try {
-      // Empty clears it: the field is optional.
-      await ref.read(authProvider.notifier).updateProfile({'email': _email.text.trim().isEmpty ? null : _email.text.trim()});
+      // Empty clears the optional ones.
+      String? opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+      await ref.read(authProvider.notifier).updateProfile({'name': _name.text.trim(), 'region': opt(_region), 'email': opt(_email)});
       setState(() => _emailSaved = true);
     } on ApiError catch (e) {
-      setState(() => _emailError = e.fieldError('email') ?? e.message);
+      setState(() {
+        _nameError = e.fieldError('name');
+        _regionError = e.fieldError('region');
+        _emailError = e.fieldError('email') ?? (_nameError == null && _regionError == null ? e.message : null);
+      });
     } finally {
       if (mounted) setState(() => _emailBusy = false);
     }
@@ -204,6 +220,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       Stars(value: user.ratingAvg, count: user.ratingCount),
                     ],
+                    const SizedBox(height: AppSpacing.sm),
+                    // Roles and how long they've been here, as on web.
+                    Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                      for (final r in user.roles)
+                        AppBadge(
+                          switch (r) { 'admin' => t.profile.roleAdmin, 'operator' => t.profile.roleOperator, _ => t.profile.roleMember },
+                          tone: r == 'admin' ? StatusTone.gray : StatusTone.green,
+                        ),
+                      if (user.createdAt.isNotEmpty) MutedText('${t.profile.memberSince}: ${fmtDate(user.createdAt)}', style: const TextStyle(fontSize: AppFont.xs)),
+                    ]),
                   ],
                 ),
               ),
@@ -212,7 +238,37 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SectionHeader(t.profile.contact),
+                    SectionHeader(t.profile.account),
+                    AppField(
+                      label: t.profile.name,
+                      placeholder: t.profile.namePlaceholder,
+                      controller: _name,
+                      error: _nameError,
+                      required: true,
+                      onChanged: (_) => setState(() {
+                        _nameError = null;
+                        _emailSaved = false;
+                      }),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppField(
+                      label: t.profile.region,
+                      placeholder: t.profile.regionPlaceholder,
+                      controller: _region,
+                      error: _regionError,
+                      onChanged: (_) => setState(() {
+                        _regionError = null;
+                        _emailSaved = false;
+                      }),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    // Fixed to Azerbaijan for now, as on web.
+                    InfoRow(
+                      icon: Ionicons.flagOutline,
+                      label: t.profile.country,
+                      value: _countryName(context, user.country),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
                     AppField(
                       label: t.auth.emailOptional,
                       hint: t.auth.emailOptionalHint,
@@ -226,7 +282,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         _emailSaved = false;
                       }),
                     ),
-                    if (_email.text.trim() != (user.email ?? '')) ...[
+                    if (_email.text.trim() != (user.email ?? '') || _name.text.trim() != user.name || _region.text.trim() != (user.region ?? '')) ...[
                       const SizedBox(height: AppSpacing.sm),
                       AppButton(t.common.save, onPressed: _saveEmail, loading: _emailBusy, full: true),
                     ],
@@ -522,4 +578,11 @@ class _LinkRow extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The account's country in the app language (Azerbaijan when unset).
+String _countryName(BuildContext context, String? code) {
+  final c = (code ?? 'az').toUpperCase();
+  final list = kCountriesByLocale[context.locale] ?? kCountriesByLocale[AppLocale.az]!;
+  return list.where((e) => e.code == c).firstOrNull?.name ?? c;
 }

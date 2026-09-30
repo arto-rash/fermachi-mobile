@@ -24,6 +24,7 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/media_fields.dart';
 import '../../widgets/stepper.dart';
 import '../../widgets/ui.dart';
+import '../../widgets/when_picker.dart';
 import '../../widgets/delights/celebrate.dart';
 
 const _priceUnits = ['per_hour', 'per_day', 'per_hectare', 'per_trip', 'per_item', 'per_kg'];
@@ -122,6 +123,14 @@ class NewListingScreen extends ConsumerStatefulWidget {
   ConsumerState<NewListingScreen> createState() => _NewListingScreenState();
 }
 
+const _openSales = <String, Object?>{'status': 'open', 'per_page': 20};
+
+/// Default start when the seller opts to schedule: tomorrow at 10:00.
+DateTime _defaultAuctionStart() {
+  final d = DateTime.now().add(const Duration(days: 1));
+  return DateTime(d.year, d.month, d.day, 10);
+}
+
 class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   int _step = 1;
   late String _type = widget.mode == 'auction' ? 'goods' : 'rental';
@@ -132,6 +141,8 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   int _durationDays = 7;
   String _lotGrade = 'reparable';
   int? _eventId;
+  // Null: the auction starts once approved.
+  DateTime? _scheduledAt;
   final _serial = TextEditingController();
   final _hours = TextEditingController();
   final _year = TextEditingController();
@@ -211,6 +222,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
           _reservePrice.text = l.auction!.reservePrice != null ? _n(l.auction!.reservePrice!) : '';
           _buyNowPrice.text = l.auction!.buyNowPrice != null ? _n(l.auction!.buyNowPrice!) : '';
           if (l.auction!.durationDays > 0) _durationDays = l.auction!.durationDays;
+          if (l.auction!.scheduledStartAt case final at?) _scheduledAt = DateTime.tryParse(at)?.toLocal();
         }
         String? s(String k) => a[k] == null ? null : '${a[k]}';
         _make.text = s('make') ?? '';
@@ -265,6 +277,8 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
               'buy_now_price': _buyNowPrice.text.isEmpty ? null : int.tryParse(_buyNowPrice.text),
               'event_id': _eventId,
               'duration_days': _eventId != null ? null : _durationDays,
+              // A sale sets its own times; otherwise an optional start time.
+              'scheduled_start_at': _eventId != null ? null : _scheduledAt?.toUtc().toIso8601String(),
             }
           : null,
       'category_id': _categoryId,
@@ -501,15 +515,62 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                   onChanged: (v) => _clean(_reservePrice, v), hint: t.auction.formReserveHint, error: _errors['reserve_price']),
               AppField(label: t.auction.buyNowPrice, placeholder: t.common.optional, keyboardType: TextInputType.number, controller: _buyNowPrice,
                   onChanged: (v) => _clean(_buyNowPrice, v), hint: t.auction.buyNowHint),
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                _label(t.auction.formDuration),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                  for (final d in _durations) Pill(t.auction.formDays(n: d), active: _durationDays == d, onPressed: () => setState(() => _durationDays = d)),
+              // A dated sale, when any are open: its lots share its schedule.
+              QueryBuilder<ApiPage<AuctionEvent>>(
+                queryKey: Qk.auctionEvents(_openSales),
+                fetch: () => AuctionEventApi.list(_openSales),
+                staleTime: const Duration(minutes: 1),
+                builder: (context, sq) {
+                  final sales = sq.data?.data ?? const <AuctionEvent>[];
+                  if (sales.isEmpty) return const SizedBox.shrink();
+                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _label(t.auction.saleTitle),
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+                      Pill(t.auction.formOwnTiming, active: _eventId == null, onPressed: () => setState(() => _eventId = null)),
+                      for (final sale in sales) Pill(sale.title, active: _eventId == sale.id, onPressed: () => setState(() => _eventId = sale.id)),
+                    ]),
+                    if (_eventId != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      MutedText(t.auction.closesInOrder),
+                    ],
+                  ]);
+                },
+              ),
+              if (_eventId == null) ...[
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _label(t.auction.formDuration),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+                    for (final d in _durations) Pill(t.auction.formDays(n: d), active: _durationDays == d, onPressed: () => setState(() => _durationDays = d)),
+                  ]),
                 ]),
-              ]),
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  _label(t.auction.formScheduledStart),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+                    Pill(t.auction.formAfterApproval, active: _scheduledAt == null, onPressed: () => setState(() => _scheduledAt = null)),
+                    Pill(t.auction.formPickTime,
+                        active: _scheduledAt != null,
+                        onPressed: () => setState(() => _scheduledAt ??= _defaultAuctionStart())),
+                  ]),
+                  if (_scheduledAt != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    // The server allows up to 30 days ahead.
+                    WhenPicker(
+                      value: _scheduledAt!,
+                      max: DateTime.now().add(const Duration(days: 30)),
+                      onChange: (d) => setState(() => _scheduledAt = d),
+                    ),
+                  ],
+                  if (_errors['auction.scheduled_start_at'] case final err?) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(err, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs)),
+                  ],
+                ]),
+              ],
               MutedText(t.auction.formCommission),
-              MutedText(t.auction.formStartsAfterApproval),
+              if (_eventId == null && _scheduledAt == null) MutedText(t.auction.formStartsAfterApproval),
             ]),
           if (_isAuction)
             _card([
@@ -609,7 +670,9 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                 SummaryRow(icon: Ionicons.cash, label: t.auction.startingPrice, value: _startingPrice.text.isEmpty ? '–' : fmtMoney(int.tryParse(_startingPrice.text))),
                 if (_reservePrice.text.isNotEmpty) SummaryRow(icon: Ionicons.lockClosed, label: t.auction.reservePrice, value: fmtMoney(int.tryParse(_reservePrice.text))),
                 if (_buyNowPrice.text.isNotEmpty) SummaryRow(icon: Ionicons.flash, label: t.auction.buyNowPrice, value: fmtMoney(int.tryParse(_buyNowPrice.text))),
-                SummaryRow(icon: Ionicons.time, label: t.auction.formDuration, value: t.auction.formDays(n: _durationDays)),
+                if (_eventId == null) SummaryRow(icon: Ionicons.time, label: t.auction.formDuration, value: t.auction.formDays(n: _durationDays)),
+                if (_eventId == null && _scheduledAt != null)
+                  SummaryRow(icon: Ionicons.calendar, label: t.auction.formScheduledStart, value: fmtWhenSummary(_scheduledAt!)),
               ] else
                 SummaryRow(icon: Ionicons.cash, label: t.newListing.price, value: price != null ? '${fmtMoney(price)} $unitLabel' : '–'),
               if (_isGoods && _quantity.text.isNotEmpty)

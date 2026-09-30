@@ -761,7 +761,18 @@
     "chargePremium": "Listing premium",
     "chargeAi": "FermachiAI subscription",
     "chargeCancel": "Cancellation fee",
-    "chargeOther": "Payment"
+    "chargeOther": "Payment",
+    "account": "Account",
+    "name": "Full name",
+    "namePlaceholder": "Your name",
+    "nameRequired": "Enter your name.",
+    "region": "Region",
+    "regionPlaceholder": "City / district",
+    "country": "Country",
+    "memberSince": "Member since",
+    "roleMember": "Member",
+    "roleOperator": "Operator",
+    "roleAdmin": "Admin"
   },
   "notifications": {
     "title": "Notifications",
@@ -1061,7 +1072,11 @@
     "formStartsAfterApproval": "The auction starts once an admin approves it.",
     "formLocked": "A listing cannot be edited while its auction is running.",
     "lotQuantity": "Lot size",
-    "sellByAuction": "Sell by auction"
+    "sellByAuction": "Sell by auction",
+    "formScheduledStart": "Start time",
+    "formAfterApproval": "After approval",
+    "formPickTime": "Pick a time",
+    "formOwnTiming": "On its own"
   },
   "priceUnitOption": {
     "per_hour": "Per hour",

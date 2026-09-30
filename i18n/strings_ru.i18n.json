@@ -761,7 +761,18 @@
     "chargePremium": "Премиум объявления",
     "chargeAi": "Подписка FermachiAI",
     "chargeCancel": "Плата за отмену",
-    "chargeOther": "Платёж"
+    "chargeOther": "Платёж",
+    "account": "Учётная запись",
+    "name": "Полное имя",
+    "namePlaceholder": "Ваше имя",
+    "nameRequired": "Укажите имя.",
+    "region": "Регион",
+    "regionPlaceholder": "Город / район",
+    "country": "Страна",
+    "memberSince": "С нами с",
+    "roleMember": "Участник",
+    "roleOperator": "Оператор",
+    "roleAdmin": "Админ"
   },
   "notifications": {
     "title": "Уведомления",
@@ -1061,7 +1072,11 @@
     "formStartsAfterApproval": "Аукцион начнётся после одобрения администратором.",
     "formLocked": "Объявление нельзя изменить, пока идёт аукцион.",
     "lotQuantity": "Размер лота",
-    "sellByAuction": "Продать на аукционе"
+    "sellByAuction": "Продать на аукционе",
+    "formScheduledStart": "Время начала",
+    "formAfterApproval": "После одобрения",
+    "formPickTime": "Выбрать время",
+    "formOwnTiming": "Отдельно"
   },
   "priceUnitOption": {
     "per_hour": "За час",

@@ -761,7 +761,18 @@
     "chargePremium": "Elan premium",
     "chargeAi": "FermachiAI abunə",
     "chargeCancel": "Ləğv haqqı",
-    "chargeOther": "Ödəniş"
+    "chargeOther": "Ödəniş",
+    "account": "Hesab",
+    "name": "Tam ad",
+    "namePlaceholder": "Adınız və soyadınız",
+    "nameRequired": "Adınızı yazın.",
+    "region": "Region",
+    "regionPlaceholder": "Şəhər / rayon",
+    "country": "Ölkə",
+    "memberSince": "Üzvlük tarixi",
+    "roleMember": "Üzv",
+    "roleOperator": "Operator",
+    "roleAdmin": "Admin"
   },
   "notifications": {
     "title": "Bildirişlər",
@@ -1061,7 +1072,11 @@
     "formStartsAfterApproval": "Hərrac admin təsdiqindən sonra başlayacaq.",
     "formLocked": "Hərrac gedərkən elan dəyişdirilə bilməz.",
     "lotQuantity": "Lot miqdarı",
-    "sellByAuction": "Hərraca çıxar"
+    "sellByAuction": "Hərraca çıxar",
+    "formScheduledStart": "Başlama vaxtı",
+    "formAfterApproval": "Təsdiqdən sonra",
+    "formPickTime": "Vaxt seç",
+    "formOwnTiming": "Ayrıca"
   },
   "priceUnitOption": {
     "per_hour": "Saatlıq",

@@ -710,6 +710,17 @@ const Map<String, String> _az = {
   'profile.chargeAi': 'FermachiAI abunə',
   'profile.chargeCancel': 'Ləğv haqqı',
   'profile.chargeOther': 'Ödəniş',
+  'profile.account': 'Hesab',
+  'profile.name': 'Tam ad',
+  'profile.namePlaceholder': 'Adınız və soyadınız',
+  'profile.nameRequired': 'Adınızı yazın.',
+  'profile.region': 'Region',
+  'profile.regionPlaceholder': 'Şəhər / rayon',
+  'profile.country': 'Ölkə',
+  'profile.memberSince': 'Üzvlük tarixi',
+  'profile.roleMember': 'Üzv',
+  'profile.roleOperator': 'Operator',
+  'profile.roleAdmin': 'Admin',
   'notifications.title': 'Bildirişlər',
   'notifications.markAllRead': 'Hamısını oxunmuş et',
   'notifications.noNotifications': 'Bildiriş yoxdur',
@@ -998,6 +1009,10 @@ const Map<String, String> _az = {
   'auction.formLocked': 'Hərrac gedərkən elan dəyişdirilə bilməz.',
   'auction.lotQuantity': 'Lot miqdarı',
   'auction.sellByAuction': 'Hərraca çıxar',
+  'auction.formScheduledStart': 'Başlama vaxtı',
+  'auction.formAfterApproval': 'Təsdiqdən sonra',
+  'auction.formPickTime': 'Vaxt seç',
+  'auction.formOwnTiming': 'Ayrıca',
   'priceUnitOption.per_hour': 'Saatlıq',
   'priceUnitOption.per_day': 'Günlük',
   'priceUnitOption.per_hectare': 'Hektara görə',
@@ -1714,6 +1729,17 @@ const Map<String, String> _en = {
   'profile.chargeAi': 'FermachiAI subscription',
   'profile.chargeCancel': 'Cancellation fee',
   'profile.chargeOther': 'Payment',
+  'profile.account': 'Account',
+  'profile.name': 'Full name',
+  'profile.namePlaceholder': 'Your name',
+  'profile.nameRequired': 'Enter your name.',
+  'profile.region': 'Region',
+  'profile.regionPlaceholder': 'City / district',
+  'profile.country': 'Country',
+  'profile.memberSince': 'Member since',
+  'profile.roleMember': 'Member',
+  'profile.roleOperator': 'Operator',
+  'profile.roleAdmin': 'Admin',
   'notifications.title': 'Notifications',
   'notifications.markAllRead': 'Mark all read',
   'notifications.noNotifications': 'No notifications',
@@ -2002,6 +2028,10 @@ const Map<String, String> _en = {
   'auction.formLocked': 'A listing cannot be edited while its auction is running.',
   'auction.lotQuantity': 'Lot size',
   'auction.sellByAuction': 'Sell by auction',
+  'auction.formScheduledStart': 'Start time',
+  'auction.formAfterApproval': 'After approval',
+  'auction.formPickTime': 'Pick a time',
+  'auction.formOwnTiming': 'On its own',
   'priceUnitOption.per_hour': 'Per hour',
   'priceUnitOption.per_day': 'Per day',
   'priceUnitOption.per_hectare': 'Per hectare',
@@ -2718,6 +2748,17 @@ const Map<String, String> _ru = {
   'profile.chargeAi': 'Подписка FermachiAI',
   'profile.chargeCancel': 'Плата за отмену',
   'profile.chargeOther': 'Платёж',
+  'profile.account': 'Учётная запись',
+  'profile.name': 'Полное имя',
+  'profile.namePlaceholder': 'Ваше имя',
+  'profile.nameRequired': 'Укажите имя.',
+  'profile.region': 'Регион',
+  'profile.regionPlaceholder': 'Город / район',
+  'profile.country': 'Страна',
+  'profile.memberSince': 'С нами с',
+  'profile.roleMember': 'Участник',
+  'profile.roleOperator': 'Оператор',
+  'profile.roleAdmin': 'Админ',
   'notifications.title': 'Уведомления',
   'notifications.markAllRead': 'Отметить все',
   'notifications.noNotifications': 'Нет уведомлений',
@@ -3006,6 +3047,10 @@ const Map<String, String> _ru = {
   'auction.formLocked': 'Объявление нельзя изменить, пока идёт аукцион.',
   'auction.lotQuantity': 'Размер лота',
   'auction.sellByAuction': 'Продать на аукционе',
+  'auction.formScheduledStart': 'Время начала',
+  'auction.formAfterApproval': 'После одобрения',
+  'auction.formPickTime': 'Выбрать время',
+  'auction.formOwnTiming': 'Отдельно',
   'priceUnitOption.per_hour': 'За час',
   'priceUnitOption.per_day': 'За день',
   'priceUnitOption.per_hectare': 'За гектар',
@@ -3963,6 +4008,17 @@ class ProfileStrings {
   String get chargeAi => _t['profile.chargeAi']!;
   String get chargeCancel => _t['profile.chargeCancel']!;
   String get chargeOther => _t['profile.chargeOther']!;
+  String get account => _t['profile.account']!;
+  String get name => _t['profile.name']!;
+  String get namePlaceholder => _t['profile.namePlaceholder']!;
+  String get nameRequired => _t['profile.nameRequired']!;
+  String get region => _t['profile.region']!;
+  String get regionPlaceholder => _t['profile.regionPlaceholder']!;
+  String get country => _t['profile.country']!;
+  String get memberSince => _t['profile.memberSince']!;
+  String get roleMember => _t['profile.roleMember']!;
+  String get roleOperator => _t['profile.roleOperator']!;
+  String get roleAdmin => _t['profile.roleAdmin']!;
 }
 
 class NotificationsStrings {
@@ -4327,6 +4383,10 @@ class AuctionStrings {
   String get formLocked => _t['auction.formLocked']!;
   String get lotQuantity => _t['auction.lotQuantity']!;
   String get sellByAuction => _t['auction.sellByAuction']!;
+  String get formScheduledStart => _t['auction.formScheduledStart']!;
+  String get formAfterApproval => _t['auction.formAfterApproval']!;
+  String get formPickTime => _t['auction.formPickTime']!;
+  String get formOwnTiming => _t['auction.formOwnTiming']!;
 }
 
 class PriceUnitOptionStrings {

@@ -16,9 +16,12 @@ DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 /// Tap-to-expand date + time picker: an inline month calendar (past days
 /// disabled) and a custom time row.
 class WhenPicker extends StatefulWidget {
-  const WhenPicker({super.key, required this.value, required this.onChange});
+  const WhenPicker({super.key, required this.value, required this.onChange, this.max});
   final DateTime value;
   final ValueChanged<DateTime> onChange;
+
+  /// Last selectable day, if any (e.g. an auction can start at most 30 days out).
+  final DateTime? max;
   @override
   State<WhenPicker> createState() => _WhenPickerState();
 }
@@ -49,15 +52,16 @@ class _WhenPickerState extends State<WhenPicker> {
         ),
         if (_open) ...[
           const SizedBox(height: AppSpacing.sm),
-          _Body(value: widget.value, onChange: widget.onChange),
+          _Body(value: widget.value, onChange: widget.onChange, max: widget.max),
         ],
       ]);
 }
 
 class _Body extends StatefulWidget {
-  const _Body({required this.value, required this.onChange});
+  const _Body({required this.value, required this.onChange, this.max});
   final DateTime value;
   final ValueChanged<DateTime> onChange;
+  final DateTime? max;
   @override
   State<_Body> createState() => _BodyState();
 }
@@ -142,7 +146,7 @@ class _BodyState extends State<_Body> {
                         ? const SizedBox()
                         : Builder(builder: (_) {
                             final d = DateTime(_y, _m, day);
-                            final disabled = _dateOnly(d).isBefore(_min);
+                            final disabled = _dateOnly(d).isBefore(_min) || (widget.max != null && _dateOnly(d).isAfter(_dateOnly(widget.max!)));
                             final sel = _sameDay(d, v);
                             final isToday = _sameDay(d, today);
                             return Padding(
