@@ -208,7 +208,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
               AppCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
-                    const Icon(Ionicons.hammer, size: 18, color: AppColors.primary),
+                    const Icon(Icons.gavel, size: 18, color: AppColors.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(child: Text(t.auction.title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800))),
                     AuctionStatusBadge(status: l.auction!.status),
@@ -222,7 +222,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                   InfoRow(icon: Ionicons.peopleOutline, label: t.auction.history, value: t.auction.bids(n: l.auction!.bidCount)),
                   if (l.auction!.endsAt != null) InfoRow(icon: Ionicons.timeOutline, label: t.auction.endsIn, value: fmtDateTime(l.auction!.endsAt)),
                   const SizedBox(height: AppSpacing.sm),
-                  AppButton(t.auction.browse, icon: Ionicons.hammer, variant: ButtonVariant.outline, full: true,
+                  AppButton(t.auction.browse, icon: Icons.gavel, variant: ButtonVariant.outline, full: true,
                       onPressed: () => context.push('/auction/${l.auction!.id}')),
                 ]),
               )

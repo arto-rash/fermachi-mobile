@@ -158,7 +158,7 @@ class _AuctionsScreenState extends State<AuctionsScreen> {
           ]),
           empty: SizedBox(
             height: 360,
-            child: EmptyState(icon: Ionicons.hammerOutline, title: t.auction.nothingFound, message: t.auction.tryDifferent),
+            child: EmptyState(icon: Icons.gavel_outlined, title: t.auction.nothingFound, message: t.auction.tryDifferent),
           ),
         ),
       ),
@@ -178,7 +178,7 @@ class _SaleCard extends StatelessWidget {
       child: AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Ionicons.hammer, size: 16, color: AppColors.primary),
+            const Icon(Icons.gavel, size: 16, color: AppColors.primary),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(azUpper(s.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale),
@@ -242,7 +242,7 @@ class _MyAuctionsScreenState extends State<MyAuctionsScreen> {
           empty: SizedBox(
             height: 320,
             child: EmptyState(
-              icon: Ionicons.hammerOutline,
+              icon: Icons.gavel_outlined,
               title: t.auction.mineEmpty,
               action: _role == 'selling'
                   ? TextLink(t.auction.sellByAuction, onPressed: () => context.push('/listings/new?mode=auction'))
@@ -283,7 +283,7 @@ class SaleScreen extends StatelessWidget {
                       await Future.wait([sale.refetch(), lots.refetch()]);
                     },
                     header: _saleHeader(context, e),
-                    empty: SizedBox(height: 240, child: EmptyState(icon: Ionicons.hammerOutline, title: t.auction.nothingFound)),
+                    empty: SizedBox(height: 240, child: EmptyState(icon: Icons.gavel_outlined, title: t.auction.nothingFound)),
                   ),
                 ),
         );
@@ -300,7 +300,7 @@ class SaleScreen extends StatelessWidget {
       AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            const Icon(Ionicons.hammer, size: 18, color: AppColors.primary),
+            const Icon(Icons.gavel, size: 18, color: AppColors.primary),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(open ? (e.status == 'live' ? t.auction.saleOpen : t.auction.upcomingSale) : t.auction.saleClosed,

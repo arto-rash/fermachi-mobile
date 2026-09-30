@@ -297,7 +297,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                   ),
                   child: Row(children: [
-                    const Icon(Ionicons.hammerOutline, size: 18, color: AppColors.primary),
+                    const Icon(Icons.gavel_outlined, size: 18, color: AppColors.primary),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

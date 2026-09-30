@@ -595,7 +595,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
               SummaryRow(icon: Ionicons.pricetags, label: t.newListing.title, value: _title.text.isEmpty ? '–' : _title.text),
               if (path.isNotEmpty) SummaryRow(icon: Ionicons.albums, label: t.newListing.category, value: path.map((c) => categoryName(c.name, c.slug)).join(' › ')),
               if (_isAuction) ...[
-                SummaryRow(icon: Ionicons.hammer, label: t.auction.saleMode, value: t.auction.saleAuction),
+                SummaryRow(icon: Icons.gavel, label: t.auction.saleMode, value: t.auction.saleAuction),
                 SummaryRow(icon: Ionicons.build, label: t.auction.grade, value: t.tr('auction.grade${_lotGrade[0].toUpperCase()}${_lotGrade.substring(1)}')),
                 SummaryRow(icon: Ionicons.cash, label: t.auction.startingPrice, value: _startingPrice.text.isEmpty ? '–' : fmtMoney(int.tryParse(_startingPrice.text))),
                 if (_reservePrice.text.isNotEmpty) SummaryRow(icon: Ionicons.lockClosed, label: t.auction.reservePrice, value: fmtMoney(int.tryParse(_reservePrice.text))),

@@ -31,7 +31,7 @@ const _typeMeta = {
 
 /// Auction notifications carry server-localized copy; only the icon is ours.
 const _auctionIcons = {
-  'auction_live': Ionicons.hammerOutline,
+  'auction_live': Icons.gavel_outlined,
   'auction_outbid': Ionicons.trendingUpOutline,
   'auction_ending_soon': Ionicons.timeOutline,
   'auction_won': Ionicons.trophyOutline,

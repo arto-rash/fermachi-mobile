@@ -146,7 +146,7 @@ class AuctionBanner extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-                child: const Icon(Ionicons.hammerOutline, size: 22, color: AppColors.primary),
+                child: const Icon(Icons.gavel_outlined, size: 22, color: AppColors.primary),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

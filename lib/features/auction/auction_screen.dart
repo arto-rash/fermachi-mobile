@@ -172,7 +172,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
                         ? _note(t.auction.adminBrowseOnly)
                         : a.needsSima == true
                             ? _note(t.auction.simaWhy)
-                            : AppButton(t.auction.placeBid, icon: Ionicons.hammer, full: true, onPressed: () => showBidSheet(context, a)),
+                            : AppButton(t.auction.placeBid, icon: Icons.gavel, full: true, onPressed: () => showBidSheet(context, a)),
               ),
           ]),
         );
@@ -607,7 +607,7 @@ class _BidSheetState extends State<_BidSheet> {
         ],
         if (_err != null) ...[const SizedBox(height: AppSpacing.sm), Text(_err!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm))],
         const SizedBox(height: AppSpacing.md),
-        AppButton(t.auction.placeBid, icon: Ionicons.hammer, full: true, loading: _busy, onPressed: _amount.text.isEmpty ? null : _submit),
+        AppButton(t.auction.placeBid, icon: Icons.gavel, full: true, loading: _busy, onPressed: _amount.text.isEmpty ? null : _submit),
       ]),
     );
   }
