@@ -88,7 +88,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   /// last turned it off. Only checks the permission: never prompts.
   Future<void> _restoreNearMe() async {
     final choice = Prefs.get(StoreKeys.nearMe);
-    if (choice != '0' && await hasLocationPermission()) _enableNearMe(silent: true);
+    if (choice != '0' && await hasLocationPermission()) unawaited(_enableNearMe(silent: true));
   }
 
   /// Search 300 ms after typing stops, not on every keystroke.
@@ -129,7 +129,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
       });
       return;
     }
-    if (!silent) Prefs.set(StoreKeys.nearMe, '1');
+    if (!silent) unawaited(Prefs.set(StoreKeys.nearMe, '1'));
   }
 
   void _toggleNearMe() {
@@ -215,7 +215,10 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                             crossAxisCount: 2,
                             mainAxisSpacing: AppSpacing.md,
                             crossAxisSpacing: AppSpacing.md,
-                            mainAxisExtent: listingCardExtent((MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2, MediaQuery.textScalerOf(context)),
+                            mainAxisExtent: listingCardExtent(
+                              (MediaQuery.sizeOf(context).width - AppSpacing.lg * 2 - AppSpacing.md) / 2,
+                              MediaQuery.textScalerOf(context),
+                            ),
                           ),
                           delegate: SliverChildBuilderDelegate((context, i) {
                             final l = q.items[i];
@@ -272,14 +275,14 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                   widthFactor: 1,
                   heightFactor: 1,
                   child: TourTarget(
-                  id: 'home.nearMe',
-                  child: _NearMeToggle(
-                    label: _locating ? t.discover.locating : t.discover.nearMe,
-                    active: _nearMe,
-                    busy: _locating,
-                    onPressed: _toggleNearMe,
+                    id: 'home.nearMe',
+                    child: _NearMeToggle(
+                      label: _locating ? t.discover.locating : t.discover.nearMe,
+                      active: _nearMe,
+                      busy: _locating,
+                      onPressed: _toggleNearMe,
+                    ),
                   ),
-                ),
                 ),
               ),
             ),
@@ -290,24 +293,24 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
         TourTarget(
           id: 'home.shelves',
           child: SizedBox(
-          height: MediaQuery.textScalerOf(context).scale(36),
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final s in shelves) ...[
-                Pill(
-                  s.$2,
-                  active: _segment == s.$1,
-                  onPressed: () => setState(() {
-                    _segment = s.$1;
-                    _categoryId = null;
-                  }),
-                ),
-                const SizedBox(width: AppSpacing.sm),
+            height: MediaQuery.textScalerOf(context).scale(48), // pills' 48dp touch area
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                for (final s in shelves) ...[
+                  Pill(
+                    s.$2,
+                    active: _segment == s.$1,
+                    onPressed: () => setState(() {
+                      _segment = s.$1;
+                      _categoryId = null;
+                    }),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                const SizedBox(width: AppSpacing.md),
               ],
-              const SizedBox(width: AppSpacing.md),
-            ],
-          ),
+            ),
           ),
         ),
         if (_locateNote) ...[
@@ -378,8 +381,6 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   }
 }
 
-
-
 /// The near-me toggle inside the search field. Deliberately quiet: off it is
 /// just muted text with a pin; on it is a soft green pill with a filled pin, not a
 /// solid chip (a solid one read as a second selected shelf).
@@ -396,17 +397,24 @@ class _NearMeToggle extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: active ? AppColors.primarySoft : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+        decoration: BoxDecoration(color: active ? AppColors.primarySoft : Colors.transparent, borderRadius: BorderRadius.circular(AppRadius.pill)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            busy
+                ? SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero),
+                  )
+                : Icon(active ? Ionicons.location : Ionicons.locationOutline, size: 14, color: fg),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: fg),
+            ),
+          ],
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          busy
-              ? SizedBox(width: 14, height: 14, child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero))
-              : Icon(active ? Ionicons.location : Ionicons.locationOutline, size: 14, color: fg),
-          const SizedBox(width: 5),
-          Text(label, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: fg)),
-        ]),
       ),
     );
   }

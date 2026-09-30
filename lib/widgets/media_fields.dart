@@ -2,6 +2,8 @@
 // VideoField.tsx. Each uploads as soon as something is picked and reports the
 // hosted URL(s).
 
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -16,7 +18,16 @@ import 'ui.dart';
 
 /// A rounded box with a dashed outline (RN borderStyle: "dashed").
 class DashedBox extends StatelessWidget {
-  const DashedBox({super.key, required this.child, this.radius = AppRadius.md, this.color = AppColors.border, this.fill, this.width, this.height, this.padding});
+  const DashedBox({
+    super.key,
+    required this.child,
+    this.radius = AppRadius.md,
+    this.color = AppColors.border,
+    this.fill,
+    this.width,
+    this.height,
+    this.padding,
+  });
   final Widget child;
   final double radius;
   final Color color;
@@ -25,16 +36,16 @@ class DashedBox extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: _DashPainter(color, radius),
-        child: Container(
-          width: width,
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(radius)),
-          alignment: Alignment.center,
-          child: child,
-        ),
-      );
+    painter: _DashPainter(color, radius),
+    child: Container(
+      width: width,
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(radius)),
+      alignment: Alignment.center,
+      child: child,
+    ),
+  );
 }
 
 class _DashPainter extends CustomPainter {
@@ -63,10 +74,11 @@ class _DashPainter extends CustomPainter {
 
 Future<ImageSource?> _askSource(BuildContext context) {
   final t = context.t;
-  return showChoiceSheet<ImageSource>(context, title: t.imagePicker.addPhoto, options: [
-    (label: t.imagePicker.chooseFromLibrary, value: ImageSource.gallery),
-    (label: t.imagePicker.takePhoto, value: ImageSource.camera),
-  ]);
+  return showChoiceSheet<ImageSource>(
+    context,
+    title: t.imagePicker.addPhoto,
+    options: [(label: t.imagePicker.chooseFromLibrary, value: ImageSource.gallery), (label: t.imagePicker.takePhoto, value: ImageSource.camera)],
+  );
 }
 
 String _errText(BuildContext context, Object e) => e is ApiError ? e.message : context.t.common.failed;
@@ -94,7 +106,7 @@ class _ImagesFieldState extends State<ImagesField> {
       final urls = await UploadApi.images(slice);
       widget.onChange([...widget.value, ...urls]);
     } catch (e) {
-      if (mounted) showAlert(context, context.t.imagePicker.uploadFailed, _errText(context, e));
+      if (mounted) unawaited(showAlert(context, context.t.imagePicker.uploadFailed, _errText(context, e)));
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -118,8 +130,9 @@ class _ImagesFieldState extends State<ImagesField> {
       }
     } catch (_) {
       if (mounted) {
-        showAlert(context, t.imagePicker.permissionNeeded,
-            src == ImageSource.camera ? t.imagePicker.cameraPermission : t.imagePicker.libraryPermission);
+        unawaited(
+          showAlert(context, t.imagePicker.permissionNeeded, src == ImageSource.camera ? t.imagePicker.cameraPermission : t.imagePicker.libraryPermission),
+        );
       }
     }
   }
@@ -128,66 +141,89 @@ class _ImagesFieldState extends State<ImagesField> {
   Widget build(BuildContext context) {
     final t = context.t;
     final v = widget.value;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-        for (var i = 0; i < v.length; i++)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: SizedBox(
-              width: 96,
-              height: 96,
-              child: Stack(children: [
-                Positioned.fill(child: CachedNetworkImage(imageUrl: v[i], fit: BoxFit.cover, memCacheWidth: cacheW(context, 120))),
-                if (i == 0)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Text(t.imagePicker.cover,
-                          textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                Positioned(
-                  top: 4,
-                  right: 4,
-                  child: Pressable(
-                    onPressed: () => widget.onChange([...v]..removeAt(i)),
-                    semanticLabel: context.t.common.remove,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), shape: BoxShape.circle),
-                      child: const Icon(Ionicons.close, size: 14, color: Colors.white),
-                    ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (var i = 0; i < v.length; i++)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: SizedBox(
+                  width: 96,
+                  height: 96,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CachedNetworkImage(imageUrl: v[i], fit: BoxFit.cover, memCacheWidth: cacheW(context, 120)),
+                      ),
+                      if (i == 0)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Text(
+                              t.imagePicker.cover,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                        ),
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Pressable(
+                          onPressed: () => widget.onChange([...v]..removeAt(i)),
+                          semanticLabel: context.t.common.remove,
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), shape: BoxShape.circle),
+                            child: const Icon(Ionicons.close, size: 14, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ]),
-            ),
-          ),
-        if (v.length < kMaxListingPhotos)
-          Pressable(
-            onPressed: _uploading ? null : _choose,
-            child: DashedBox(
-              width: 96,
-              height: 96,
-              fill: AppColors.borderSoft,
-              child: _uploading
-                  ? const SizedBox(width: 22, height: 22, child: AppSpinner(strokeWidth: 2.4))
-                  : Column(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Ionicons.cameraOutline, size: 24, color: AppColors.muted),
-                      const SizedBox(height: 2),
-                      Text(t.imagePicker.addPhoto,
-                          textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
-                    ]),
-            ),
-          ),
-      ]),
-      const SizedBox(height: AppSpacing.sm),
-      Text(t.imagePicker.photosHint(count: kMaxListingPhotos), style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
-    ]);
+              ),
+            if (v.length < kMaxListingPhotos)
+              Pressable(
+                onPressed: _uploading ? null : _choose,
+                child: DashedBox(
+                  width: 96,
+                  height: 96,
+                  fill: AppColors.borderSoft,
+                  child: _uploading
+                      ? const SizedBox(width: 22, height: 22, child: AppSpinner(strokeWidth: 2.4))
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Ionicons.cameraOutline, size: 24, color: AppColors.muted),
+                            const SizedBox(height: 2),
+                            Text(
+                              t.imagePicker.addPhoto,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          t.imagePicker.photosHint(count: kMaxListingPhotos),
+          style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+        ),
+      ],
+    );
   }
 }
 
@@ -212,8 +248,9 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
       f = await ImagePicker().pickImage(source: src, imageQuality: 70);
     } catch (_) {
       if (mounted) {
-        showAlert(context, t.imagePicker.permissionNeeded,
-            src == ImageSource.camera ? t.imagePicker.cameraPermission : t.imagePicker.libraryPermission);
+        unawaited(
+          showAlert(context, t.imagePicker.permissionNeeded, src == ImageSource.camera ? t.imagePicker.cameraPermission : t.imagePicker.libraryPermission),
+        );
       }
       return;
     }
@@ -222,7 +259,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
     try {
       widget.onChange((await UploadApi.image(f.path)).url);
     } catch (e) {
-      if (mounted) showAlert(context, t.imagePicker.uploadFailed, _errText(context, e));
+      if (mounted) unawaited(showAlert(context, t.imagePicker.uploadFailed, _errText(context, e)));
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -240,41 +277,56 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
     final t = context.t;
     if (widget.value != null) {
       Widget action(IconData icon, String label, Color color, VoidCallback onTap) => Expanded(
-            child: Pressable(
-              onPressed: _uploading ? null : onTap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.card,
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(icon, size: 16, color: color),
-                  const SizedBox(width: 6),
-                  Text(label, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: color)),
-                ]),
-              ),
+        child: Pressable(
+          onPressed: _uploading ? null : onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-          );
-      return Column(children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          child: Stack(children: [
-            CachedNetworkImage(imageUrl: widget.value!, width: double.infinity, height: 180, fit: BoxFit.cover),
-            if (_uploading)
-              Positioned.fill(
-                child: Container(color: Colors.black.withValues(alpha: 0.35), child: const Center(child: AppSpinner(color: Colors.white))),
-              ),
-          ]),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: color),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Row(children: [
-          action(Ionicons.swapHorizontal, t.imagePicker.replace, AppColors.foreground, _choose),
-          const SizedBox(width: AppSpacing.sm),
-          action(Ionicons.trashOutline, t.imagePicker.remove, AppColors.danger, _remove),
-        ]),
-      ]);
+      );
+      return Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Stack(
+              children: [
+                CachedNetworkImage(imageUrl: widget.value!, width: double.infinity, height: 180, fit: BoxFit.cover),
+                if (_uploading)
+                  Positioned.fill(
+                    child: Container(
+                      color: Colors.black.withValues(alpha: 0.35),
+                      child: const Center(child: AppSpinner(color: Colors.white)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              action(Ionicons.swapHorizontal, t.imagePicker.replace, AppColors.foreground, _choose),
+              const SizedBox(width: AppSpacing.sm),
+              action(Ionicons.trashOutline, t.imagePicker.remove, AppColors.danger, _remove),
+            ],
+          ),
+        ],
+      );
     }
     return Pressable(
       onPressed: _uploading ? null : _choose,
@@ -285,13 +337,22 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
         fill: AppColors.borderSoft,
         child: _uploading
             ? const AppSpinner()
-            : Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Ionicons.cameraOutline, size: 28, color: AppColors.muted),
-                const SizedBox(height: 6),
-                Text(t.imagePicker.addPhoto, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.muted)),
-                const SizedBox(height: 6),
-                Text(t.imagePicker.optionalHint, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
-              ]),
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Ionicons.cameraOutline, size: 28, color: AppColors.muted),
+                  const SizedBox(height: 6),
+                  Text(
+                    t.imagePicker.addPhoto,
+                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.muted),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    t.imagePicker.optionalHint,
+                    style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -315,7 +376,7 @@ class _VideoFieldState extends State<VideoField> {
     try {
       f = await ImagePicker().pickVideo(source: ImageSource.gallery, maxDuration: const Duration(seconds: 60));
     } catch (_) {
-      if (mounted) showAlert(context, t.imagePicker.permissionNeeded, t.imagePicker.libraryPermission);
+      if (mounted) unawaited(showAlert(context, t.imagePicker.permissionNeeded, t.imagePicker.libraryPermission));
       return;
     }
     if (f == null) return;
@@ -323,7 +384,7 @@ class _VideoFieldState extends State<VideoField> {
     try {
       widget.onChange((await UploadApi.video(f.path)).url);
     } catch (e) {
-      if (mounted) showAlert(context, t.video.uploadFailed, _errText(context, e));
+      if (mounted) unawaited(showAlert(context, t.video.uploadFailed, _errText(context, e)));
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -332,49 +393,67 @@ class _VideoFieldState extends State<VideoField> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (widget.value != null)
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: AppColors.border),
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          child: Row(children: [
-            const Icon(Ionicons.videocam, size: 22, color: AppColors.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(t.video.attached, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground))),
-            Pressable(
-              onPressed: () => widget.onChange(null),
-              semanticLabel: t.video.remove,
-              child: const Icon(Ionicons.trashOutline, size: 20, color: AppColors.danger),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (widget.value != null)
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.card,
+              border: Border.all(color: AppColors.border),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
-          ]),
-        )
-      else
-        Pressable(
-          onPressed: _uploading ? null : _pick,
-          child: Opacity(
-            opacity: _uploading ? 0.6 : 1,
-            child: DashedBox(
-              width: double.infinity,
-              radius: AppRadius.lg,
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                if (_uploading)
-                  const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2))
-                else
-                  const Icon(Ionicons.videocamOutline, size: 20, color: AppColors.primary),
+            child: Row(
+              children: [
+                const Icon(Ionicons.videocam, size: 22, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.sm),
-                Text(_uploading ? t.video.uploading : t.video.add,
-                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.primary)),
-              ]),
+                Expanded(
+                  child: Text(
+                    t.video.attached,
+                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground),
+                  ),
+                ),
+                Pressable(
+                  onPressed: () => widget.onChange(null),
+                  semanticLabel: t.video.remove,
+                  child: const Icon(Ionicons.trashOutline, size: 20, color: AppColors.danger),
+                ),
+              ],
+            ),
+          )
+        else
+          Pressable(
+            onPressed: _uploading ? null : _pick,
+            child: Opacity(
+              opacity: _uploading ? 0.6 : 1,
+              child: DashedBox(
+                width: double.infinity,
+                radius: AppRadius.lg,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_uploading)
+                      const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2))
+                    else
+                      const Icon(Ionicons.videocamOutline, size: 20, color: AppColors.primary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      _uploading ? t.video.uploading : t.video.add,
+                      style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.primary),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          t.video.hint,
+          style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft),
         ),
-      const SizedBox(height: AppSpacing.sm),
-      Text(t.video.hint, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
-    ]);
+      ],
+    );
   }
 }

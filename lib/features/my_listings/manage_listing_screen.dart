@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
@@ -42,7 +44,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
     try {
       await f();
     } catch (e) {
-      if (mounted) showAlert(context, failTitle ?? context.t.common.error, e is ApiError ? e.message : context.t.common.error);
+      if (mounted) unawaited(showAlert(context, failTitle ?? context.t.common.error, e is ApiError ? e.message : context.t.common.error));
     }
   }
 
@@ -56,14 +58,19 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
   }
 
   Future<void> _setPhotos(List<String> urls) => _run(() async {
-        await ProviderApi.update(widget.id, {'photo_urls': urls});
-        _invalidate();
-      }, failTitle: context.t.imagePicker.uploadFailed);
+    await ProviderApi.update(widget.id, {'photo_urls': urls});
+    _invalidate();
+  }, failTitle: context.t.imagePicker.uploadFailed);
 
   Future<void> _delete() async {
     final t = context.t;
-    final ok = await showConfirm(context,
-        title: t.myListings.deleteListing, message: t.myListings.deleteListingConfirm, confirmLabel: t.common.delete, destructive: true);
+    final ok = await showConfirm(
+      context,
+      title: t.myListings.deleteListing,
+      message: t.myListings.deleteListingConfirm,
+      confirmLabel: t.common.delete,
+      destructive: true,
+    );
     if (!ok) return;
     setState(() => _deleting = true);
     await _run(() async {
@@ -83,7 +90,7 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
       _invalidate();
       // The discovery feed re-orders once a listing becomes premium.
       queryClient.invalidate(const ['listings']);
-      if (mounted) showAlert(context, t.premium.success);
+      if (mounted) unawaited(showAlert(context, t.premium.success));
     }, failTitle: t.premium.failed);
     if (mounted) setState(() => _premiumBusy = false);
   }
@@ -96,7 +103,12 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
       fetch: () => ProviderApi.get(widget.id),
       builder: (context, q) {
         final l = q.data;
-        if (q.loading) return Scaffold(appBar: AppBar(title: Text(t.nav.listing)), body: const LoadingView());
+        if (q.loading) {
+          return Scaffold(
+            appBar: AppBar(title: Text(t.nav.listing)),
+            body: const LoadingView(),
+          );
+        }
         if (l == null) {
           return Scaffold(
             appBar: AppBar(title: Text(t.nav.listing)),
@@ -108,154 +120,253 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
         const gap = SizedBox(height: AppSpacing.md);
         return Scaffold(
           appBar: AppBar(title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          body: ListView(padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xxl), children: [
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SectionHeader(t.newListing.photos),
-                ImagesField(value: l.photos, onChange: _setPhotos),
-              ]),
-            ),
-            gap,
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(l.title, style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground)),
-                  MutedText(cat.isNotEmpty ? cat : typeLabel(t, l.type)),
-                  const SizedBox(height: 4),
-                  Stars(value: l.ratingAvg, count: l.ratingCount),
-                ]),
-              ),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                StatusBadge(status: l.status),
-                const SizedBox(height: 6),
-                ModerationBadge(status: l.approvalStatus),
-              ]),
-            ]),
-            if (l.approvalStatus == 'pending') ...[
-              gap,
-              AppCard(color: AppColors.accentSoft, child: MutedText(t.listing.pendingReviewNote, style: const TextStyle(color: AppColors.foreground))),
-            ],
-            if (l.approvalStatus == 'rejected') ...[
-              gap,
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xxl),
+            children: [
               AppCard(
-                color: const Color(0xFFFDECEA),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t.listing.rejectedTitle, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger)),
-                  const SizedBox(height: 4),
-                  MutedText((l.rejectionReason ?? '').isNotEmpty ? l.rejectionReason! : t.listing.rejectedNoReason,
-                      style: const TextStyle(color: AppColors.foreground)),
-                ]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader(t.newListing.photos),
+                    ImagesField(value: l.photos, onChange: _setPhotos),
+                  ],
+                ),
               ),
-            ],
-            gap,
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SectionHeader(t.myListings.status),
-                Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                  for (final s in _statuses)
-                    Builder(builder: (_) {
-                      final active = l.status == s;
-                      final tone = statusTone(s);
-                      return Pressable(
-                        onPressed: _statusBusy ? null : () => _setStatus(s),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
-                          decoration: BoxDecoration(
-                            color: active ? tone.bg : AppColors.card,
-                            border: Border.all(color: active ? tone.fg : AppColors.border, width: 1.5),
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Text(t.tr('listingStatus.$s'),
-                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? tone.fg : AppColors.muted)),
+              gap,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l.title,
+                          style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.foreground),
                         ),
-                      );
-                    }),
-                ]),
-              ]),
-            ),
-            gap,
-            AppCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SectionHeader(t.myListings.pricing),
-                InfoRow(icon: Ionicons.pricetagOutline, label: t.listing.price, value: priceLabel(l, t)),
-                if (l.quantityAvailable != null)
-                  InfoRow(icon: Ionicons.cubeOutline, label: t.listing.available, value: '${_num(l.quantityAvailable!)}${l.unit != null ? ' ${l.unit}' : ''}'),
-                if (l.location.serviceRadiusKm != null)
-                  InfoRow(icon: Ionicons.navigateOutline, label: t.listing.serviceRadius, value: '${_num(l.location.serviceRadiusKm!)} ${t.common.km}'),
-              ]),
-            ),
-            if (attrs.isNotEmpty) ...[
-              gap,
-              AppCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  SectionHeader(t.listing.specs),
-                  for (final e in attrs) InfoRow(icon: Ionicons.ellipseOutline, label: attributeLabel(t, e.key), value: '${e.value}'),
-                ]),
-              ),
-            ],
-            if ((l.description ?? '').isNotEmpty) ...[
-              gap,
-              AppCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  SectionHeader(t.listing.about),
-                  BodyText(l.description!, style: const TextStyle(color: AppColors.muted)),
-                ]),
-              ),
-            ],
-            gap,
-            // A lot's price is decided by bidding, so its auction card takes
-            // the premium slot.
-            if (l.saleMode == 'auction' && l.auction != null)
-              AppCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    const Icon(Icons.gavel, size: 18, color: AppColors.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(t.auction.title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800))),
-                    AuctionStatusBadge(status: l.auction!.status),
-                  ]),
-                  const SizedBox(height: AppSpacing.sm),
-                  InfoRow(
-                    icon: Ionicons.cashOutline,
-                    label: l.auction!.currentPrice != null ? t.auction.currentBid : t.auction.startingPrice,
-                    value: fmtMoney(l.auction!.currentPrice ?? l.auction!.startingPrice, l.currency),
-                  ),
-                  InfoRow(icon: Ionicons.peopleOutline, label: t.auction.history, value: t.auction.bids(n: l.auction!.bidCount)),
-                  if (l.auction!.endsAt != null) InfoRow(icon: Ionicons.timeOutline, label: t.auction.endsIn, value: fmtDateTime(l.auction!.endsAt)),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton(t.auction.browse, icon: Icons.gavel, variant: ButtonVariant.outline, full: true,
-                      onPressed: () => context.push(Routes.auction(l.auction!.id))),
-                ]),
-              )
-            else
-              AppCard(
-                color: AppColors.accentSoft,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    const Icon(Ionicons.star, size: 18, color: AppColors.accent),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text((l.isPremium ?? false) ? t.premium.badge : t.premium.make,
-                          style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                        MutedText(cat.isNotEmpty ? cat : typeLabel(t, l.type)),
+                        const SizedBox(height: 4),
+                        Stars(value: l.ratingAvg, count: l.ratingCount),
+                      ],
                     ),
-                    Text(t.premium.priceMonthly, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.accent)),
-                  ]),
-                  const SizedBox(height: AppSpacing.sm),
-                  MutedText(
-                    (l.isPremium ?? false) && l.premiumUntil != null ? t.premium.activeUntil(date: fmtDate(l.premiumUntil)) : t.premium.subtitle,
-                    style: const TextStyle(color: AppColors.foreground),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  AppButton((l.isPremium ?? false) ? t.premium.extend : t.premium.make,
-                      icon: Ionicons.star, full: true, loading: _premiumBusy, onPressed: _premium),
-                ]),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      StatusBadge(status: l.status),
+                      const SizedBox(height: 6),
+                      ModerationBadge(status: l.approvalStatus),
+                    ],
+                  ),
+                ],
               ),
-            gap,
-            AppButton(t.myListings.editListing, icon: Ionicons.createOutline, variant: ButtonVariant.outline, full: true,
-                onPressed: () => context.push(Routes.newListing(editId: l.id))),
-            gap,
-            AppButton(t.myListings.deleteListing, icon: Ionicons.trashOutline, variant: ButtonVariant.danger, full: true, loading: _deleting, onPressed: _delete),
-          ]),
+              if (l.approvalStatus == 'pending') ...[
+                gap,
+                AppCard(
+                  color: AppColors.accentSoft,
+                  child: MutedText(t.listing.pendingReviewNote, style: const TextStyle(color: AppColors.foreground)),
+                ),
+              ],
+              if (l.approvalStatus == 'rejected') ...[
+                gap,
+                AppCard(
+                  color: const Color(0xFFFDECEA),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        t.listing.rejectedTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.danger),
+                      ),
+                      const SizedBox(height: 4),
+                      MutedText(
+                        (l.rejectionReason ?? '').isNotEmpty ? l.rejectionReason! : t.listing.rejectedNoReason,
+                        style: const TextStyle(color: AppColors.foreground),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              gap,
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader(t.myListings.status),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        for (final s in _statuses)
+                          Builder(
+                            builder: (_) {
+                              final active = l.status == s;
+                              final tone = statusTone(s);
+                              return Pressable(
+                                onPressed: _statusBusy ? null : () => _setStatus(s),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: active ? tone.bg : AppColors.card,
+                                    border: Border.all(color: active ? tone.fg : AppColors.border, width: 1.5),
+                                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                                  ),
+                                  child: Text(
+                                    t.tr('listingStatus.$s'),
+                                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: active ? tone.fg : AppColors.muted),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              gap,
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader(t.myListings.pricing),
+                    InfoRow(icon: Ionicons.pricetagOutline, label: t.listing.price, value: priceLabel(l, t)),
+                    if (l.quantityAvailable != null)
+                      InfoRow(
+                        icon: Ionicons.cubeOutline,
+                        label: t.listing.available,
+                        value: '${_num(l.quantityAvailable!)}${l.unit != null ? ' ${l.unit}' : ''}',
+                      ),
+                    if (l.location.serviceRadiusKm != null)
+                      InfoRow(icon: Ionicons.navigateOutline, label: t.listing.serviceRadius, value: '${_num(l.location.serviceRadiusKm!)} ${t.common.km}'),
+                  ],
+                ),
+              ),
+              if (attrs.isNotEmpty) ...[
+                gap,
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(t.listing.specs),
+                      for (final e in attrs) InfoRow(icon: Ionicons.ellipseOutline, label: attributeLabel(t, e.key), value: '${e.value}'),
+                    ],
+                  ),
+                ),
+              ],
+              if ((l.description ?? '').isNotEmpty) ...[
+                gap,
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(t.listing.about),
+                      BodyText(l.description!, style: const TextStyle(color: AppColors.muted)),
+                    ],
+                  ),
+                ),
+              ],
+              gap,
+              // A lot's price is decided by bidding, so its auction card takes
+              // the premium slot.
+              if (l.saleMode == 'auction' && l.auction != null)
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.gavel, size: 18, color: AppColors.primary),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              t.auction.title,
+                              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          AuctionStatusBadge(status: l.auction!.status),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      InfoRow(
+                        icon: Ionicons.cashOutline,
+                        label: l.auction!.currentPrice != null ? t.auction.currentBid : t.auction.startingPrice,
+                        value: fmtMoney(l.auction!.currentPrice ?? l.auction!.startingPrice, l.currency),
+                      ),
+                      InfoRow(
+                        icon: Ionicons.peopleOutline,
+                        label: t.auction.history,
+                        value: t.auction.bids(n: l.auction!.bidCount),
+                      ),
+                      if (l.auction!.endsAt != null) InfoRow(icon: Ionicons.timeOutline, label: t.auction.endsIn, value: fmtDateTime(l.auction!.endsAt)),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppButton(
+                        t.auction.browse,
+                        icon: Icons.gavel,
+                        variant: ButtonVariant.outline,
+                        full: true,
+                        onPressed: () => context.push(Routes.auction(l.auction!.id)),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                AppCard(
+                  color: AppColors.accentSoft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Ionicons.star, size: 18, color: AppColors.accent),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              (l.isPremium ?? false) ? t.premium.badge : t.premium.make,
+                              style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground),
+                            ),
+                          ),
+                          Text(
+                            t.premium.priceMonthly,
+                            style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.accent),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      MutedText(
+                        (l.isPremium ?? false) && l.premiumUntil != null ? t.premium.activeUntil(date: fmtDate(l.premiumUntil)) : t.premium.subtitle,
+                        style: const TextStyle(color: AppColors.foreground),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      AppButton(
+                        (l.isPremium ?? false) ? t.premium.extend : t.premium.make,
+                        icon: Ionicons.star,
+                        full: true,
+                        loading: _premiumBusy,
+                        onPressed: _premium,
+                      ),
+                    ],
+                  ),
+                ),
+              gap,
+              AppButton(
+                t.myListings.editListing,
+                icon: Ionicons.createOutline,
+                variant: ButtonVariant.outline,
+                full: true,
+                onPressed: () => context.push(Routes.newListing(editId: l.id)),
+              ),
+              gap,
+              AppButton(
+                t.myListings.deleteListing,
+                icon: Ionicons.trashOutline,
+                variant: ButtonVariant.danger,
+                full: true,
+                loading: _deleting,
+                onPressed: _delete,
+              ),
+            ],
+          ),
         );
       },
     );

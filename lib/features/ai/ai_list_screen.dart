@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
@@ -31,10 +33,12 @@ class _AiListScreenState extends State<AiListScreen> {
   void initState() {
     super.initState();
     if (widget.startNew) {
-      AiApi.create().then((conv) {
-        queryClient.invalidate(Qk.aiConversations);
-        if (mounted) context.pushReplacement(Routes.aiChat(conv.id));
-      }).catchError((_) {}); // fall back to the visible list
+      AiApi.create()
+          .then((conv) {
+            queryClient.invalidate(Qk.aiConversations);
+            if (mounted) context.pushReplacement(Routes.aiChat(conv.id));
+          })
+          .catchError((_) {}); // fall back to the visible list
     }
   }
 
@@ -43,9 +47,9 @@ class _AiListScreenState extends State<AiListScreen> {
     try {
       final conv = await AiApi.create();
       queryClient.invalidate(Qk.aiConversations);
-      if (mounted) context.push(Routes.aiChat(conv.id));
+      if (mounted) unawaited(context.push(Routes.aiChat(conv.id)));
     } catch (e) {
-      if (mounted) showAlert(context, context.t.common.error, e is ApiError ? e.message : '$e');
+      if (mounted) unawaited(showAlert(context, context.t.common.error, e is ApiError ? e.message : '$e'));
     } finally {
       if (mounted) setState(() => _creating = false);
     }
@@ -58,7 +62,7 @@ class _AiListScreenState extends State<AiListScreen> {
       await AiApi.remove(c.id);
       queryClient.invalidate(Qk.aiConversations);
     } catch (e) {
-      if (mounted) showAlert(context, t.common.error, e is ApiError ? e.message : '$e');
+      if (mounted) unawaited(showAlert(context, t.common.error, e is ApiError ? e.message : '$e'));
     }
   }
 
@@ -66,17 +70,23 @@ class _AiListScreenState extends State<AiListScreen> {
   Widget build(BuildContext context) {
     final t = context.t;
     return Scaffold(
-      appBar: AppBar(title: Text(t.ai.title), actions: [
-        Opacity(
-          opacity: _creating ? 0.5 : 1,
-          child: TextButton.icon(
-            onPressed: _creating ? null : _create,
-            icon: const Icon(Ionicons.add, size: 20, color: AppColors.primary),
-            label: Text(t.ai.newChat, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm)),
+      appBar: AppBar(
+        title: Text(t.ai.title),
+        actions: [
+          Opacity(
+            opacity: _creating ? 0.5 : 1,
+            child: TextButton.icon(
+              onPressed: _creating ? null : _create,
+              icon: const Icon(Ionicons.add, size: 20, color: AppColors.primary),
+              label: Text(
+                t.ai.newChat,
+                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-      ]),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: InfiniteQueryBuilder<AiConversation>(
         queryKey: [...Qk.aiConversations, 'feed'],
         fetchPage: AiApi.page,
@@ -127,31 +137,44 @@ class _Row extends StatelessWidget {
       onLongPress: onDelete,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-        child: Row(children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-            child: const Icon(Ionicons.sparkles, size: 22, color: AppColors.primary),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
-              const SizedBox(height: 2),
-              Text(t.ai.messageCount(count: count),
-                  maxLines: 1, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
-            ]),
-          ),
-          Text(relative(c.lastMessageAt ?? c.createdAt), style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
-          IconButton(
-            onPressed: onDelete,
-            icon: const Icon(Ionicons.trashOutline, size: 18, color: AppColors.mutedSoft),
-          ),
-        ]),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: const Icon(Ionicons.sparkles, size: 22, color: AppColors.primary),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    t.ai.messageCount(count: count),
+                    maxLines: 1,
+                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              relative(c.lastMessageAt ?? c.createdAt),
+              style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+            ),
+            IconButton(
+              onPressed: onDelete,
+              icon: const Icon(Ionicons.trashOutline, size: 18, color: AppColors.mutedSoft),
+            ),
+          ],
+        ),
       ),
     );
   }

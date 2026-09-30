@@ -1,5 +1,7 @@
 // Create / edit a piece of machinery.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
@@ -55,14 +57,14 @@ class EquipmentFormScreen extends StatelessWidget {
     final t = context.t;
     final title = id == null ? t.equipment.navNew : t.equipment.navEdit;
     Widget withData(Equipment? existing) => QueryBuilder<List<Category>>(
-          queryKey: Qk.categories('rental'),
-          fetch: () => CatalogApi.categories('rental'),
-          builder: (context, types) => QueryBuilder<List<Category>>(
-            queryKey: Qk.categories('service'),
-            fetch: () => CatalogApi.categories('service'),
-            builder: (context, fns) => _EquipmentForm(existing: existing, types: types.data ?? const [], functions: fns.data ?? const []),
-          ),
-        );
+      queryKey: Qk.categories('rental'),
+      fetch: () => CatalogApi.categories('rental'),
+      builder: (context, types) => QueryBuilder<List<Category>>(
+        queryKey: Qk.categories('service'),
+        fetch: () => CatalogApi.categories('service'),
+        builder: (context, fns) => _EquipmentForm(existing: existing, types: types.data ?? const [], functions: fns.data ?? const []),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: id == null
@@ -73,8 +75,8 @@ class EquipmentFormScreen extends StatelessWidget {
               builder: (context, q) => q.loading
                   ? const LoadingView()
                   : q.data == null
-                      ? ErrorView(message: q.error != null ? q.errorMessage : t.common.notFound, onRetry: q.refetch)
-                      : withData(q.data),
+                  ? ErrorView(message: q.error != null ? q.errorMessage : t.common.notFound, onRetry: q.refetch)
+                  : withData(q.data),
             ),
     );
   }
@@ -183,7 +185,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
       queryClient.invalidate(Qk.equipment);
       if (mounted) context.pop();
     } catch (err) {
-      if (mounted) showAlert(context, t.common.error, err is ApiError ? err.message : t.common.failed);
+      if (mounted) unawaited(showAlert(context, t.common.error, err is ApiError ? err.message : t.common.failed));
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -225,117 +227,164 @@ class _EquipmentFormState extends State<_EquipmentForm> {
     final typeSummary = _type == _other
         ? (_typeOther.text.trim().isEmpty ? t.equipment.typeOther : _typeOther.text.trim())
         : sel != null
-            ? categoryName(sel.name, sel.slug)
-            : '–';
+        ? categoryName(sel.name, sel.slug)
+        : '–';
 
     final Widget pane;
     if (_step == 1) {
-      pane = StepPane(children: [
-        StepTitle(t.equipment.typeStepTitle),
-        LayoutBuilder(builder: (context, c) {
-          final w = (c.maxWidth - AppSpacing.sm) / 2;
-          return Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-            for (final c in widget.types)
-              SizedBox(width: w, child: _TypeCard(label: categoryName(c.name, c.slug), icon: _iconFor(c), active: _type == c.id, onPressed: () => _pickType(c.id))),
-            SizedBox(width: w, child: _TypeCard(label: t.equipment.typeOther, icon: MdiIcons.dotsHorizontal, active: _type == _other, onPressed: () => _pickType(_other))),
-          ]);
-        }),
-        if (_type == _other)
-          AppField(
-            label: t.equipment.otherTypeLabel,
-            placeholder: t.equipment.otherTypePlaceholder,
-            controller: _typeOther,
-            error: _errors['type_other'],
-            autofocus: true,
+      pane = StepPane(
+        children: [
+          StepTitle(t.equipment.typeStepTitle),
+          LayoutBuilder(
+            builder: (context, c) {
+              final w = (c.maxWidth - AppSpacing.sm) / 2;
+              return Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final c in widget.types)
+                    SizedBox(
+                      width: w,
+                      child: _TypeCard(label: categoryName(c.name, c.slug), icon: _iconFor(c), active: _type == c.id, onPressed: () => _pickType(c.id)),
+                    ),
+                  SizedBox(
+                    width: w,
+                    child: _TypeCard(label: t.equipment.typeOther, icon: MdiIcons.dotsHorizontal, active: _type == _other, onPressed: () => _pickType(_other)),
+                  ),
+                ],
+              );
+            },
           ),
-        if (_errors['type'] != null) Text(_errors['type']!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs)),
-      ]);
-    } else if (_step == 2) {
-      pane = StepPane(children: [
-        StepTitle(t.equipment.detailsStepTitle),
-        AppCard(
-          child: Column(children: [
-            AppField(label: t.equipment.nameLabel, placeholder: t.equipment.namePlaceholder, controller: _name, error: _errors['name'], required: true),
-            const SizedBox(height: AppSpacing.md),
+          if (_type == _other)
             AppField(
-              label: t.equipment.serialLabel,
-              placeholder: t.equipment.serialPlaceholder,
-              controller: _serial,
-              textCapitalization: TextCapitalization.characters,
+              label: t.equipment.otherTypeLabel,
+              placeholder: t.equipment.otherTypePlaceholder,
+              controller: _typeOther,
+              error: _errors['type_other'],
+              autofocus: true,
             ),
-            const SizedBox(height: AppSpacing.md),
-            AppField(label: t.equipment.notesLabel, placeholder: t.equipment.notesPlaceholder, controller: _notes, minLines: 2, maxLines: 5),
-          ]),
-        ),
-        if (visibleFns.isNotEmpty)
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SectionHeader(t.equipment.functionsLabel),
-            MutedText(t.equipment.functionsHint),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-              for (final c in visibleFns)
-                Pill(
-                  categoryName(c.name, c.slug),
-                  active: _fnIds.contains(c.id),
-                  onPressed: () => setState(() => _fnIds.contains(c.id) ? _fnIds.remove(c.id) : _fnIds.add(c.id)),
+          if (_errors['type'] != null)
+            Text(
+              _errors['type']!,
+              style: const TextStyle(color: AppColors.danger, fontSize: AppFont.xs),
+            ),
+        ],
+      );
+    } else if (_step == 2) {
+      pane = StepPane(
+        children: [
+          StepTitle(t.equipment.detailsStepTitle),
+          AppCard(
+            child: Column(
+              children: [
+                AppField(label: t.equipment.nameLabel, placeholder: t.equipment.namePlaceholder, controller: _name, error: _errors['name'], required: true),
+                const SizedBox(height: AppSpacing.md),
+                AppField(
+                  label: t.equipment.serialLabel,
+                  placeholder: t.equipment.serialPlaceholder,
+                  controller: _serial,
+                  textCapitalization: TextCapitalization.characters,
                 ),
-            ]),
-          ]),
-      ]);
+                const SizedBox(height: AppSpacing.md),
+                AppField(label: t.equipment.notesLabel, placeholder: t.equipment.notesPlaceholder, controller: _notes, minLines: 2, maxLines: 5),
+              ],
+            ),
+          ),
+          if (visibleFns.isNotEmpty)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionHeader(t.equipment.functionsLabel),
+                MutedText(t.equipment.functionsHint),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final c in visibleFns)
+                      Pill(
+                        categoryName(c.name, c.slug),
+                        active: _fnIds.contains(c.id),
+                        onPressed: () => setState(() => _fnIds.contains(c.id) ? _fnIds.remove(c.id) : _fnIds.add(c.id)),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+        ],
+      );
     } else {
-      pane = StepPane(children: [
-        StepTitle(t.book.stepConfirm),
-        AppCard(
-          child: Column(children: [
-            SummaryRow(icon: Ionicons.construct, label: t.equipment.typeLabel, value: typeSummary),
-            SummaryRow(icon: Ionicons.pricetag, label: t.equipment.nameLabel, value: _name.text.isEmpty ? '–' : _name.text),
-            if (_fnIds.isNotEmpty) SummaryRow(icon: Ionicons.build, label: t.equipment.functionsLabel, value: t.equipment.functionsCount(count: _fnIds.length)),
-            if (_serial.text.trim().isNotEmpty) SummaryRow(icon: Ionicons.barcode, label: t.equipment.serialLabel, value: _serial.text.trim()),
-          ]),
-        ),
-        AppCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              const Icon(Ionicons.navigateCircleOutline, size: 18, color: AppColors.primary),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(t.equipment.trackingLabel,
-                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground)),
-              ),
-              AppBadge(t.equipment.trackingComingSoon, tone: StatusTone.amber),
-            ]),
-            const SizedBox(height: AppSpacing.sm),
-            MutedText(t.equipment.trackingNote),
-          ]),
-        ),
-        if (editing)
-          AppButton(t.equipment.remove, icon: Ionicons.trashOutline, variant: ButtonVariant.danger, full: true, loading: _deleting, onPressed: _delete),
-      ]);
+      pane = StepPane(
+        children: [
+          StepTitle(t.book.stepConfirm),
+          AppCard(
+            child: Column(
+              children: [
+                SummaryRow(icon: Ionicons.construct, label: t.equipment.typeLabel, value: typeSummary),
+                SummaryRow(icon: Ionicons.pricetag, label: t.equipment.nameLabel, value: _name.text.isEmpty ? '–' : _name.text),
+                if (_fnIds.isNotEmpty)
+                  SummaryRow(
+                    icon: Ionicons.build,
+                    label: t.equipment.functionsLabel,
+                    value: t.equipment.functionsCount(count: _fnIds.length),
+                  ),
+                if (_serial.text.trim().isNotEmpty) SummaryRow(icon: Ionicons.barcode, label: t.equipment.serialLabel, value: _serial.text.trim()),
+              ],
+            ),
+          ),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Ionicons.navigateCircleOutline, size: 18, color: AppColors.primary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        t.equipment.trackingLabel,
+                        style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: AppColors.foreground),
+                      ),
+                    ),
+                    AppBadge(t.equipment.trackingComingSoon, tone: StatusTone.amber),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                MutedText(t.equipment.trackingNote),
+              ],
+            ),
+          ),
+          if (editing)
+            AppButton(t.equipment.remove, icon: Ionicons.trashOutline, variant: ButtonVariant.danger, full: true, loading: _deleting, onPressed: _delete),
+        ],
+      );
     }
 
-    return Column(children: [
-      StepDots(step: _step, total: 3, onJump: editing ? (s) => setState(() => _step = s) : null),
-      Expanded(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
-          child: KeyedSubtree(key: ValueKey(_step), child: pane),
+    return Column(
+      children: [
+        StepDots(step: _step, total: 3, onJump: editing ? (s) => setState(() => _step = s) : null),
+        Expanded(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
+            child: KeyedSubtree(key: ValueKey(_step), child: pane),
+          ),
         ),
-      ),
-      WizardBar(
-        onBack: _step > 1
-            ? () => setState(() {
+        WizardBar(
+          onBack: _step > 1
+              ? () => setState(() {
                   _errors = {};
                   _step--;
                 })
-            : null,
-        nextLabel: _step < 3 ? t.common.kContinue : t.equipment.save,
-        nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
-        nextDisabled: _step == 1 && _type == null,
-        nextLoading: _saving,
-        onNext: _next,
-      ),
-    ]);
+              : null,
+          nextLabel: _step < 3 ? t.common.kContinue : t.equipment.save,
+          nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
+          nextDisabled: _step == 1 && _type == null,
+          nextLoading: _saving,
+          onNext: _next,
+        ),
+      ],
+    );
   }
 }
 
@@ -348,18 +397,21 @@ class _TypeCard extends StatelessWidget {
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => Pressable(
-          selected: active,
-        onPressed: onPressed,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 2),
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            boxShadow: active ? AppShadow.card : null,
-          ),
-          child: Stack(clipBehavior: Clip.none, children: [
-            Column(children: [
+    selected: active,
+    onPressed: onPressed,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        border: Border.all(color: active ? AppColors.primary : AppColors.border, width: 2),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: active ? AppShadow.card : null,
+      ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            children: [
               Container(
                 width: 54,
                 height: 54,
@@ -367,24 +419,28 @@ class _TypeCard extends StatelessWidget {
                 child: Icon(icon, size: 28, color: active ? Colors.white : AppColors.primary),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(label,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground)),
-            ]),
-            if (active)
-              Positioned(
-                top: -8,
-                right: -4,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                  child: const Icon(Ionicons.checkmark, size: 14, color: Colors.white),
-                ),
+              Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground),
               ),
-          ]),
-        ),
-      );
+            ],
+          ),
+          if (active)
+            Positioned(
+              top: -8,
+              right: -4,
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                child: const Icon(Ionicons.checkmark, size: 14, color: Colors.white),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

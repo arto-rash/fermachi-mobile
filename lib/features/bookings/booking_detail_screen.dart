@@ -55,7 +55,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       await f();
       _refresh();
     } catch (e) {
-      if (mounted) showAlert(context, failTitle, e is ApiError ? e.message : context.t.common.error);
+      if (mounted) unawaited(showAlert(context, failTitle, e is ApiError ? e.message : context.t.common.error));
     }
   }
 
@@ -70,17 +70,21 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
           child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              switch (p) {
-                _Panel.accept => _AcceptPanel(booking: b, onDone: _refresh),
-                _Panel.propose => _ProposePanel(booking: b, onDone: _refresh),
-                _Panel.withdraw => _WithdrawPanel(booking: b, onDone: _refresh),
-                _Panel.complete => _CompletePanel(booking: b, onDone: _refresh),
-                _Panel.review => _ReviewPanel(booking: b, onDone: _refresh),
-                _Panel.pay => _PayPanel(booking: b, onDone: _refresh),
-                _Panel.cancel => _CancelPanel(booking: b, onDone: _refresh, meId: ref.read(authProvider).user?.id),
-              },
-            ]),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                switch (p) {
+                  _Panel.accept => _AcceptPanel(booking: b, onDone: _refresh),
+                  _Panel.propose => _ProposePanel(booking: b, onDone: _refresh),
+                  _Panel.withdraw => _WithdrawPanel(booking: b, onDone: _refresh),
+                  _Panel.complete => _CompletePanel(booking: b, onDone: _refresh),
+                  _Panel.review => _ReviewPanel(booking: b, onDone: _refresh),
+                  _Panel.pay => _PayPanel(booking: b, onDone: _refresh),
+                  _Panel.cancel => _CancelPanel(booking: b, onDone: _refresh, meId: ref.read(authProvider).user?.id),
+                },
+              ],
+            ),
           ),
         ),
       ),
@@ -96,7 +100,12 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       fetch: () => BookingApi.get(widget.id),
       builder: (context, q) {
         final b = q.data;
-        if (q.loading) return Scaffold(appBar: AppBar(title: Text(t.nav.booking)), body: const LoadingView());
+        if (q.loading) {
+          return Scaffold(
+            appBar: AppBar(title: Text(t.nav.booking)),
+            body: const LoadingView(),
+          );
+        }
         if (b == null) {
           return Scaffold(
             appBar: AppBar(title: Text(t.nav.booking)),
@@ -136,7 +145,8 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final customerDone = b.customerDoneAt != null;
     final inEscrow = funded && !(b.isPaid ?? false) && !terminal;
     final canFund = isCustomer && agreed && !funded && !terminal && const ['accepted', 'scheduled', 'in_progress'].contains(b.status);
-    final canConfirmDone = isCustomer &&
+    final canConfirmDone =
+        isCustomer &&
         funded &&
         providerDone &&
         !customerDone &&
@@ -177,13 +187,21 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         actions.add((id: id, label: label, icon: icon, variant: v, onTap: onTap));
 
     if (isCustomer) {
-      if (canCancel) add('cancel', isOrder ? t.booking.cancelOrder : t.booking.cancelRequest, Ionicons.closeCircleOutline, () => _open(_Panel.cancel, b), ButtonVariant.danger);
+      if (canCancel) {
+        add(
+          'cancel',
+          isOrder ? t.booking.cancelOrder : t.booking.cancelRequest,
+          Ionicons.closeCircleOutline,
+          () => _open(_Panel.cancel, b),
+          ButtonVariant.danger,
+        );
+      }
       if (owesCancelFee) add('pay', t.booking.payCancellationFee, Ionicons.cardOutline, () => _open(_Panel.pay, b));
       if (canFund) add('pay', t.booking.payIntoEscrow, Ionicons.lockClosedOutline, () => _open(_Panel.pay, b));
       if (canConfirmDone) {
         add('confirmDone', t.booking.confirmDone, Ionicons.checkmarkDoneOutline, () async {
           if (await showConfirm(context, title: t.booking.confirmDone, message: t.booking.confirmDoneBody, confirmLabel: t.booking.confirmDoneCta)) {
-            _run(() => BookingApi.confirmDone(b.id), t.booking.couldNotConfirm);
+            unawaited(_run(() => BookingApi.confirmDone(b.id), t.booking.couldNotConfirm));
           }
         });
       }
@@ -221,14 +239,20 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     final bottom = MediaQuery.paddingOf(context).bottom;
 
     Widget chip(IconData icon, String label, Color bg, Color fg) => Container(
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 13, color: fg),
-            const SizedBox(width: 4),
-            Text(label, style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: fg)),
-          ]),
-        );
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: fg),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: fg),
+          ),
+        ],
+      ),
+    );
 
     String priceCaption() {
       if (b.finalPrice != null) return t.booking.finalPrice;
@@ -241,319 +265,468 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     }
 
     Widget noteBlock(String label, String text, {Color? color}) => Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.sm),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            MutedText(label),
-            const SizedBox(height: 2),
-            BodyText(text, style: color != null ? TextStyle(color: color) : null),
-          ]),
-        );
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MutedText(label),
+          const SizedBox(height: 2),
+          BodyText(text, style: color != null ? TextStyle(color: color) : null),
+        ],
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text('#${b.reference}')),
-      body: Stack(children: [
-        RefreshIndicator(
-          color: AppColors.primary,
-          onRefresh: () async => _refresh(),
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, actions.isNotEmpty ? 90.0 + 56 * actions.length : bottom + AppSpacing.xl),
-            children: [
-              // Status banner.
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(AppRadius.lg)),
-                child: Row(children: [
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () async => _refresh(),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                actions.isNotEmpty ? 90.0 + 56 * actions.length : bottom + AppSpacing.xl,
+              ),
+              children: [
+                // Status banner.
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.6), shape: BoxShape.circle),
+                        child: Icon(_statusIcon(b.status), size: 24, color: tone.fg),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              expired ? t.booking.expired : _statusHeadline(b, t),
+                              style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: tone.fg),
+                            ),
+                            Text(
+                              expired ? t.booking.expiredHint : headerTitle,
+                              style: TextStyle(fontSize: AppFont.sm, color: tone.fg.withValues(alpha: 0.85)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // A won lot settles as an ordinary order with the auction's deadline.
+                if (b.auctionId != null) ...[
+                  gap,
                   Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.6), shape: BoxShape.circle),
-                    child: Icon(_statusIcon(b.status), size: 24, color: tone.fg),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(expired ? t.booking.expired : _statusHeadline(b, t),
-                          style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: tone.fg)),
-                      Text(expired ? t.booking.expiredHint : headerTitle,
-                          style: TextStyle(fontSize: AppFont.sm, color: tone.fg.withValues(alpha: 0.85))),
-                    ]),
-                  ),
-                ]),
-              ),
-              // A won lot settles as an ordinary order with the auction's deadline.
-              if (b.auctionId != null) ...[
-                gap,
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: AppColors.card,
-                    border: Border.all(color: AppColors.border),
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                  ),
-                  child: Row(children: [
-                    const Icon(Icons.gavel_outlined, size: 18, color: AppColors.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(t.auction.orderFromAuction, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700)),
-                        if (b.auctionPaymentDueAt != null && !funded)
-                          Text(t.auction.payBy(date: fmtDateTime(b.auctionPaymentDueAt)), style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted)),
-                      ]),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
+                      border: Border.all(color: AppColors.border),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
-                    if (b.auctionId case final auctionId?) TextLink(t.auction.lot, onPressed: () => context.push(Routes.auction(auctionId))),
-                  ]),
-                ),
-              ],
-              if (nextStep != null && !expired) ...[
-                gap,
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
-                  decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-                  child: Row(children: [
-                    const Icon(Ionicons.chevronForwardCircle, size: 20, color: AppColors.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(nextStep, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.primary))),
-                  ]),
-                ),
-              ],
-              if (price != null || negotiable) ...[
-                gap,
-                AppCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          MutedText(priceCaption()),
-                          if (price != null)
-                            Text(fmtMoney(price, b.currency), style: const TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: AppColors.primary))
-                          else
-                            Text(t.booking.noPriceYet, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.muted)),
-                          if (isCustomer && (b.buyerFee ?? 0) > 0 && b.status != 'cancelled')
-                            MutedText('${t.booking.serviceFee(rate: ((b.buyerCommissionRate ?? 0) * 100).round())}: ${fmtMoney(b.buyerFee, b.currency)}'),
-                          if (b.totalDue != null && price != null && b.totalDue != price && b.status != 'cancelled')
-                            MutedText('${t.booking.totalDue}: ${fmtMoney(b.totalDue, b.currency)}'),
-                        ]),
-                      ),
-                      Icon(b.finalPrice != null || agreed ? Ionicons.checkmarkCircle : Ionicons.cashOutline,
-                          size: 30, color: b.finalPrice != null || agreed ? AppColors.green : AppColors.primary),
-                    ]),
-                    if (agreed && b.finalPrice == null) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      MutedText('${t.booking.priceAgreedOn}${b.priceAgreedAt != null ? ' · ${fmtDateTime(b.priceAgreedAt)}' : ''}'),
-                    ],
-                    // Provider sees their take-home after commission.
-                    if (isProvider && b.providerNet != null && (b.cancellationFee ?? 0) == 0) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Container(
-                        padding: const EdgeInsets.only(top: AppSpacing.sm),
-                        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Row(children: [
-                            Expanded(child: MutedText(t.booking.youReceive)),
-                            Text(fmtMoney(b.providerNet, b.currency), style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.green)),
-                          ]),
-                          MutedText(t.booking.commissionNote(rate: ((b.commissionRate ?? 0.2) * 100).round()), style: const TextStyle(fontSize: AppFont.xs)),
-                        ]),
-                      ),
-                    ],
-                    if (inEscrow || (b.isPaid ?? false) || ((b.hasMyReview ?? false) && b.status == 'completed')) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                        if (inEscrow) chip(Ionicons.lockClosed, t.booking.inEscrow, AppColors.accentSoft, AppColors.amber),
-                        if (b.isPaid ?? false) chip(Ionicons.checkmarkCircle, t.booking.released, AppColors.greenSoft, AppColors.green),
-                        if ((b.hasMyReview ?? false) && b.status == 'completed') chip(Ionicons.star, t.booking.reviewed, AppColors.accentSoft, AppColors.amber),
-                      ]),
-                    ],
-                    if (b.proposedScheduledFor != null && b.finalPrice == null && negotiable) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(children: [
-                        const Icon(Ionicons.calendarOutline, size: 15, color: AppColors.amber),
-                        const SizedBox(width: 6),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.gavel_outlined, size: 18, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: Text('${t.booking.proposedNewTime}: ${fmtDateTime(b.proposedScheduledFor)}',
-                              style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.amber)),
-                        ),
-                      ]),
-                    ],
-                    // Agree / counter until both sides lock the price.
-                    if (!agreed && b.finalPrice == null && negotiable && (isCustomer || isProvider)) ...[
-                      if (proposedByMe) ...[const SizedBox(height: AppSpacing.sm), MutedText(t.booking.waitingForTheirAgreement)],
-                      const SizedBox(height: AppSpacing.sm),
-                      Row(children: [
-                        if (!proposedByMe && b.quotedPrice != null && b.priceProposedBy != null) ...[
-                          Expanded(
-                            child: AppButton(t.booking.agreeToPrice, icon: Ionicons.checkmark, loading: _agreeing, onPressed: () async {
-                              setState(() => _agreeing = true);
-                              await _run(() => BookingApi.agreePrice(b.id), t.booking.couldNotAgree);
-                              if (mounted) setState(() => _agreeing = false);
-                            }),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                t.auction.orderFromAuction,
+                                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700),
+                              ),
+                              if (b.auctionPaymentDueAt != null && !funded)
+                                Text(
+                                  t.auction.payBy(date: fmtDateTime(b.auctionPaymentDueAt)),
+                                  style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+                                ),
+                            ],
                           ),
-                          const SizedBox(width: AppSpacing.sm),
-                        ],
-                        Expanded(
-                          child: AppButton(b.quotedPrice != null ? t.booking.counterOffer : t.booking.proposePrice,
-                              icon: Ionicons.swapHorizontal, variant: ButtonVariant.outline, onPressed: () => _open(_Panel.propose, b)),
                         ),
-                      ]),
-                      const SizedBox(height: AppSpacing.sm),
-                      MutedText(t.booking.negotiationExplainer, style: const TextStyle(fontSize: AppFont.xs)),
-                    ],
-                  ]),
-                ),
-              ],
-              gap,
-              AppCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  SectionHeader(isOrder ? t.booking.orderDetails : t.booking.jobDetails),
-                  if (b.category != null) InfoRow(icon: Ionicons.appsOutline, label: t.booking.category, value: categoryName(b.category!.name, b.category!.slug)),
-                  if (b.quantity != null) InfoRow(icon: Ionicons.cubeOutline, label: t.booking.quantity, value: _n(b.quantity!)),
-                  if (b.unitPrice != null) InfoRow(icon: Ionicons.pricetagOutline, label: t.booking.unitPrice, value: fmtMoney(b.unitPrice, b.currency)),
-                  if (b.farm != null) InfoRow(icon: Ionicons.mapOutline, label: t.booking.farm, value: b.farm!.name),
-                  if (b.farm?.sizeHectares != null) InfoRow(icon: Ionicons.expandOutline, label: t.booking.farmSize, value: '${_n(b.farm!.sizeHectares!)} ${t.common.ha}'),
-                  if (isOrder && b.deliveryMethod != null)
-                    InfoRow(
-                      icon: b.deliveryMethod == 'pickup' ? Ionicons.walkOutline : Ionicons.carOutline,
-                      label: t.booking.delivery,
-                      value: b.deliveryMethod == 'pickup' ? t.booking.deliveryPickup : t.booking.deliverySeller,
+                        if (b.auctionId case final auctionId?) TextLink(t.auction.lot, onPressed: () => context.push(Routes.auction(auctionId))),
+                      ],
                     ),
-                  if (isOrder && b.deliveryMethod == 'seller_delivery' && b.deliveryFee != null)
-                    InfoRow(icon: Ionicons.cashOutline, label: t.booking.deliveryFee, value: fmtMoney(b.deliveryFee, b.currency)),
-                  if ((b.cancellationFee ?? 0) > 0) InfoRow(icon: Ionicons.alertCircleOutline, label: t.booking.cancellationFee, value: fmtMoney(b.cancellationFee, b.currency)),
-                  if ((b.location?.address ?? '').isNotEmpty) InfoRow(icon: Ionicons.locationOutline, label: t.booking.address, value: b.location!.address),
-                  if (!isOrder) InfoRow(icon: Ionicons.calendarOutline, label: t.booking.scheduled, value: fmtDateTime(b.scheduledFor)),
-                  if (isCustomer && !terminal && b.status != 'pending' && b.status != 'in_progress' && b.cancellableUntil != null)
-                    InfoRow(icon: Ionicons.alarmOutline, label: t.booking.freeCancelUntil, value: fmtDateTime(b.cancellableUntil)),
-                  if (b.estimatedHectares != null) InfoRow(icon: Ionicons.resizeOutline, label: t.booking.estSize, value: '${_n(b.estimatedHectares!)} ${t.common.ha}'),
-                  if (b.estimatedHours != null) InfoRow(icon: Ionicons.timeOutline, label: t.book.estHours, value: _n(b.estimatedHours!)),
-                  if (b.actualHectares != null) InfoRow(icon: Ionicons.checkmarkOutline, label: t.booking.actualSize, value: '${_n(b.actualHectares!)} ${t.common.ha}'),
-                  if ((b.notes ?? '').isNotEmpty) noteBlock(t.booking.notes, b.notes!),
-                  if ((b.completionNotes ?? '').isNotEmpty) noteBlock(t.booking.completionNotes, b.completionNotes!),
-                  if ((b.cancellationReason ?? '').isNotEmpty) noteBlock(t.booking.reason, b.cancellationReason!, color: AppColors.danger),
-                ]),
-              ),
-              // Where the job is: the farm's outline (or its point), else the pin.
-              if (_placeMap(context, b) case final map?) ...[gap, map],
-              if (b.listing != null) ...[
+                  ),
+                ],
+                if (nextStep != null && !expired) ...[
+                  gap,
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
+                    decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                    child: Row(
+                      children: [
+                        const Icon(Ionicons.chevronForwardCircle, size: 20, color: AppColors.primary),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            nextStep,
+                            style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.primary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (price != null || negotiable) ...[
+                  gap,
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  MutedText(priceCaption()),
+                                  if (price != null)
+                                    Text(
+                                      fmtMoney(price, b.currency),
+                                      style: const TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: AppColors.primary),
+                                    )
+                                  else
+                                    Text(
+                                      t.booking.noPriceYet,
+                                      style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.muted),
+                                    ),
+                                  if (isCustomer && (b.buyerFee ?? 0) > 0 && b.status != 'cancelled')
+                                    MutedText(
+                                      '${t.booking.serviceFee(rate: ((b.buyerCommissionRate ?? 0) * 100).round())}: ${fmtMoney(b.buyerFee, b.currency)}',
+                                    ),
+                                  if (b.totalDue != null && price != null && b.totalDue != price && b.status != 'cancelled')
+                                    MutedText('${t.booking.totalDue}: ${fmtMoney(b.totalDue, b.currency)}'),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              b.finalPrice != null || agreed ? Ionicons.checkmarkCircle : Ionicons.cashOutline,
+                              size: 30,
+                              color: b.finalPrice != null || agreed ? AppColors.green : AppColors.primary,
+                            ),
+                          ],
+                        ),
+                        if (agreed && b.finalPrice == null) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          MutedText('${t.booking.priceAgreedOn}${b.priceAgreedAt != null ? ' · ${fmtDateTime(b.priceAgreedAt)}' : ''}'),
+                        ],
+                        // Provider sees their take-home after commission.
+                        if (isProvider && b.providerNet != null && (b.cancellationFee ?? 0) == 0) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Container(
+                            padding: const EdgeInsets.only(top: AppSpacing.sm),
+                            decoration: const BoxDecoration(
+                              border: Border(top: BorderSide(color: AppColors.border)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(child: MutedText(t.booking.youReceive)),
+                                    Text(
+                                      fmtMoney(b.providerNet, b.currency),
+                                      style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.green),
+                                    ),
+                                  ],
+                                ),
+                                MutedText(
+                                  t.booking.commissionNote(rate: ((b.commissionRate ?? 0.2) * 100).round()),
+                                  style: const TextStyle(fontSize: AppFont.xs),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        if (inEscrow || (b.isPaid ?? false) || ((b.hasMyReview ?? false) && b.status == 'completed')) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              if (inEscrow) chip(Ionicons.lockClosed, t.booking.inEscrow, AppColors.accentSoft, AppColors.amber),
+                              if (b.isPaid ?? false) chip(Ionicons.checkmarkCircle, t.booking.released, AppColors.greenSoft, AppColors.green),
+                              if ((b.hasMyReview ?? false) && b.status == 'completed')
+                                chip(Ionicons.star, t.booking.reviewed, AppColors.accentSoft, AppColors.amber),
+                            ],
+                          ),
+                        ],
+                        if (b.proposedScheduledFor != null && b.finalPrice == null && negotiable) ...[
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              const Icon(Ionicons.calendarOutline, size: 15, color: AppColors.amber),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  '${t.booking.proposedNewTime}: ${fmtDateTime(b.proposedScheduledFor)}',
+                                  style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.amber),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                        // Agree / counter until both sides lock the price.
+                        if (!agreed && b.finalPrice == null && negotiable && (isCustomer || isProvider)) ...[
+                          if (proposedByMe) ...[const SizedBox(height: AppSpacing.sm), MutedText(t.booking.waitingForTheirAgreement)],
+                          const SizedBox(height: AppSpacing.sm),
+                          Row(
+                            children: [
+                              if (!proposedByMe && b.quotedPrice != null && b.priceProposedBy != null) ...[
+                                Expanded(
+                                  child: AppButton(
+                                    t.booking.agreeToPrice,
+                                    icon: Ionicons.checkmark,
+                                    loading: _agreeing,
+                                    onPressed: () async {
+                                      setState(() => _agreeing = true);
+                                      await _run(() => BookingApi.agreePrice(b.id), t.booking.couldNotAgree);
+                                      if (mounted) setState(() => _agreeing = false);
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                              ],
+                              Expanded(
+                                child: AppButton(
+                                  b.quotedPrice != null ? t.booking.counterOffer : t.booking.proposePrice,
+                                  icon: Ionicons.swapHorizontal,
+                                  variant: ButtonVariant.outline,
+                                  onPressed: () => _open(_Panel.propose, b),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          MutedText(t.booking.negotiationExplainer, style: const TextStyle(fontSize: AppFont.xs)),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
                 gap,
                 AppCard(
-                  onPressed: () => context.push(Routes.listing(b.listing!.id)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionHeader(t.booking.listing),
-                    Row(children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-                        child: const Icon(Ionicons.pricetag, size: 20, color: AppColors.primary),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(b.listing!.title, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700)),
-                          MutedText(categoryName(b.listing!.category?.name, b.listing!.category?.slug).isNotEmpty
-                              ? categoryName(b.listing!.category?.name, b.listing!.category?.slug)
-                              : typeLabel(t, b.listing!.type)),
-                        ]),
-                      ),
-                      const Icon(Ionicons.chevronForward, size: 18, color: AppColors.muted),
-                    ]),
-                  ]),
-                ),
-              ],
-              if (counterparty != null) ...[
-                gap,
-                AppCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionHeader(isCustomer ? t.booking.provider : t.booking.customer),
-                    Row(children: [
-                      Avatar(name: counterparty.name, uri: counterparty.avatarUrl, size: 44),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(counterparty.name, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700)),
-                          Stars(value: counterparty.ratingAvg, count: counterparty.ratingCount, size: 12),
-                        ]),
-                      ),
-                    ]),
-                    if (convoId != null) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      AppButton(t.booking.message, icon: Ionicons.chatbubbleOutline, variant: ButtonVariant.outline, onPressed: () => context.push(Routes.conversation(convoId))),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(isOrder ? t.booking.orderDetails : t.booking.jobDetails),
+                      if (b.category != null)
+                        InfoRow(icon: Ionicons.appsOutline, label: t.booking.category, value: categoryName(b.category!.name, b.category!.slug)),
+                      if (b.quantity != null) InfoRow(icon: Ionicons.cubeOutline, label: t.booking.quantity, value: _n(b.quantity!)),
+                      if (b.unitPrice != null) InfoRow(icon: Ionicons.pricetagOutline, label: t.booking.unitPrice, value: fmtMoney(b.unitPrice, b.currency)),
+                      if (b.farm != null) InfoRow(icon: Ionicons.mapOutline, label: t.booking.farm, value: b.farm!.name),
+                      if (b.farm?.sizeHectares != null)
+                        InfoRow(icon: Ionicons.expandOutline, label: t.booking.farmSize, value: '${_n(b.farm!.sizeHectares!)} ${t.common.ha}'),
+                      if (isOrder && b.deliveryMethod != null)
+                        InfoRow(
+                          icon: b.deliveryMethod == 'pickup' ? Ionicons.walkOutline : Ionicons.carOutline,
+                          label: t.booking.delivery,
+                          value: b.deliveryMethod == 'pickup' ? t.booking.deliveryPickup : t.booking.deliverySeller,
+                        ),
+                      if (isOrder && b.deliveryMethod == 'seller_delivery' && b.deliveryFee != null)
+                        InfoRow(icon: Ionicons.cashOutline, label: t.booking.deliveryFee, value: fmtMoney(b.deliveryFee, b.currency)),
+                      if ((b.cancellationFee ?? 0) > 0)
+                        InfoRow(icon: Ionicons.alertCircleOutline, label: t.booking.cancellationFee, value: fmtMoney(b.cancellationFee, b.currency)),
+                      if ((b.location?.address ?? '').isNotEmpty) InfoRow(icon: Ionicons.locationOutline, label: t.booking.address, value: b.location!.address),
+                      if (!isOrder) InfoRow(icon: Ionicons.calendarOutline, label: t.booking.scheduled, value: fmtDateTime(b.scheduledFor)),
+                      if (isCustomer && !terminal && b.status != 'pending' && b.status != 'in_progress' && b.cancellableUntil != null)
+                        InfoRow(icon: Ionicons.alarmOutline, label: t.booking.freeCancelUntil, value: fmtDateTime(b.cancellableUntil)),
+                      if (b.estimatedHectares != null)
+                        InfoRow(icon: Ionicons.resizeOutline, label: t.booking.estSize, value: '${_n(b.estimatedHectares!)} ${t.common.ha}'),
+                      if (b.estimatedHours != null) InfoRow(icon: Ionicons.timeOutline, label: t.book.estHours, value: _n(b.estimatedHours!)),
+                      if (b.actualHectares != null)
+                        InfoRow(icon: Ionicons.checkmarkOutline, label: t.booking.actualSize, value: '${_n(b.actualHectares!)} ${t.common.ha}'),
+                      if ((b.notes ?? '').isNotEmpty) noteBlock(t.booking.notes, b.notes!),
+                      if ((b.completionNotes ?? '').isNotEmpty) noteBlock(t.booking.completionNotes, b.completionNotes!),
+                      if ((b.cancellationReason ?? '').isNotEmpty) noteBlock(t.booking.reason, b.cancellationReason!, color: AppColors.danger),
                     ],
-                  ]),
+                  ),
                 ),
-              ],
-              if (providerDone && !customerDone && !terminal) ...[
+                // Where the job is: the farm's outline (or its point), else the pin.
+                if (_placeMap(context, b) case final map?) ...[gap, map],
+                if (b.listing != null) ...[
+                  gap,
+                  AppCard(
+                    onPressed: () => context.push(Routes.listing(b.listing!.id)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionHeader(t.booking.listing),
+                        Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
+                              child: const Icon(Ionicons.pricetag, size: 20, color: AppColors.primary),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    b.listing!.title,
+                                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700),
+                                  ),
+                                  MutedText(
+                                    categoryName(b.listing!.category?.name, b.listing!.category?.slug).isNotEmpty
+                                        ? categoryName(b.listing!.category?.name, b.listing!.category?.slug)
+                                        : typeLabel(t, b.listing!.type),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Ionicons.chevronForward, size: 18, color: AppColors.muted),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (counterparty != null) ...[
+                  gap,
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionHeader(isCustomer ? t.booking.provider : t.booking.customer),
+                        Row(
+                          children: [
+                            Avatar(name: counterparty.name, uri: counterparty.avatarUrl, size: 44),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    counterparty.name,
+                                    style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700),
+                                  ),
+                                  Stars(value: counterparty.ratingAvg, count: counterparty.ratingCount, size: 12),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (convoId != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          AppButton(
+                            t.booking.message,
+                            icon: Ionicons.chatbubbleOutline,
+                            variant: ButtonVariant.outline,
+                            onPressed: () => context.push(Routes.conversation(convoId)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+                if (providerDone && !customerDone && !terminal) ...[
+                  gap,
+                  AppCard(
+                    child: Row(
+                      children: [
+                        const Icon(Ionicons.hourglassOutline, size: 22, color: AppColors.amber),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: BodyText(
+                            isCustomer ? t.booking.confirmDonePrompt : t.booking.awaitingCustomerConfirm,
+                            style: const TextStyle(fontSize: AppFont.sm),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 gap,
                 AppCard(
-                  child: Row(children: [
-                    const Icon(Ionicons.hourglassOutline, size: 22, color: AppColors.amber),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(child: BodyText(isCustomer ? t.booking.confirmDonePrompt : t.booking.awaitingCustomerConfirm, style: const TextStyle(fontSize: AppFont.sm))),
-                  ]),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SectionHeader(t.booking.timeline),
+                      InfoRow(icon: Ionicons.timeOutline, label: t.booking.requested, value: fmtDateTime(b.requestedAt)),
+                      if (b.startedAt != null) InfoRow(icon: Ionicons.playOutline, label: t.booking.started, value: fmtDateTime(b.startedAt)),
+                      if (b.completedAt != null) InfoRow(icon: Ionicons.flagOutline, label: t.booking.completed, value: fmtDateTime(b.completedAt)),
+                      if (b.cancelledAt != null) InfoRow(icon: Ionicons.closeOutline, label: t.booking.cancelledAt, value: fmtDateTime(b.cancelledAt)),
+                    ],
+                  ),
                 ),
               ],
-              gap,
-              AppCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  SectionHeader(t.booking.timeline),
-                  InfoRow(icon: Ionicons.timeOutline, label: t.booking.requested, value: fmtDateTime(b.requestedAt)),
-                  if (b.startedAt != null) InfoRow(icon: Ionicons.playOutline, label: t.booking.started, value: fmtDateTime(b.startedAt)),
-                  if (b.completedAt != null) InfoRow(icon: Ionicons.flagOutline, label: t.booking.completed, value: fmtDateTime(b.completedAt)),
-                  if (b.cancelledAt != null) InfoRow(icon: Ionicons.closeOutline, label: t.booking.cancelledAt, value: fmtDateTime(b.cancelledAt)),
-                ]),
-              ),
-            ],
-          ),
-        ),
-        if (actions.isNotEmpty)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, bottom + AppSpacing.md),
-              decoration: const BoxDecoration(color: AppColors.card, border: Border(top: BorderSide(color: AppColors.border))),
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (showStartWindowHint) ...[
-                  MutedText(t.booking.startWindowHint, textAlign: TextAlign.center, style: const TextStyle(fontSize: AppFont.xs)),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) const SizedBox(height: AppSpacing.sm),
-                  AppButton(actions[i].label,
-                      icon: actions[i].icon,
-                      variant: actions[i].variant,
-                      full: true,
-                      loading: actions[i].id == 'start' && _starting,
-                      onPressed: actions[i].onTap),
-                ],
-              ]),
             ),
           ),
-      ]),
+          if (actions.isNotEmpty)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, bottom + AppSpacing.md),
+                decoration: const BoxDecoration(
+                  color: AppColors.card,
+                  border: Border(top: BorderSide(color: AppColors.border)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (showStartWindowHint) ...[
+                      MutedText(
+                        t.booking.startWindowHint,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: AppFont.xs),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0) const SizedBox(height: AppSpacing.sm),
+                      AppButton(
+                        actions[i].label,
+                        icon: actions[i].icon,
+                        variant: actions[i].variant,
+                        full: true,
+                        loading: actions[i].id == 'start' && _starting,
+                        onPressed: actions[i].onTap,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
 IconData _statusIcon(String s) => switch (s) {
-      'pending' => Ionicons.hourglassOutline,
-      'accepted' || 'scheduled' => Ionicons.checkmarkCircleOutline,
-      'in_progress' => Ionicons.syncOutline,
-      'completed' => Ionicons.checkmarkDoneCircleOutline,
-      'cancelled' || 'declined' => Ionicons.closeCircleOutline,
-      _ => Ionicons.ellipseOutline,
-    };
+  'pending' => Ionicons.hourglassOutline,
+  'accepted' || 'scheduled' => Ionicons.checkmarkCircleOutline,
+  'in_progress' => Ionicons.syncOutline,
+  'completed' => Ionicons.checkmarkDoneCircleOutline,
+  'cancelled' || 'declined' => Ionicons.closeCircleOutline,
+  _ => Ionicons.ellipseOutline,
+};
 
 String _statusHeadline(Booking b, Translations t) => switch (b.status) {
-      'pending' => t.booking.waitingForProvider,
-      'accepted' => t.booking.accepted,
-      'scheduled' => t.booking.scheduledStatus,
-      'in_progress' => t.booking.inProgress,
-      'completed' => b.kind == 'order' ? t.booking.fulfilled : t.booking.completedStatus,
-      'cancelled' => t.booking.cancelledStatus,
-      'declined' => t.booking.declined,
-      _ => b.status,
-    };
+  'pending' => t.booking.waitingForProvider,
+  'accepted' => t.booking.accepted,
+  'scheduled' => t.booking.scheduledStatus,
+  'in_progress' => t.booking.inProgress,
+  'completed' => b.kind == 'order' ? t.booking.fulfilled : t.booking.completedStatus,
+  'cancelled' => t.booking.cancelledStatus,
+  'declined' => t.booking.declined,
+  _ => b.status,
+};
 
 // ---------------------------------------------------------------- panels
 /// Shared scaffolding: title, body, error, one primary action.
@@ -563,11 +736,24 @@ class _PanelShell extends StatelessWidget {
   final List<Widget> children;
   final String? error;
   @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(title, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
-        for (final c in children) ...[const SizedBox(height: AppSpacing.md), c],
-        if (error != null) ...[const SizedBox(height: AppSpacing.md), Text(error!, style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm))],
-      ]);
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        title,
+        style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground),
+      ),
+      for (final c in children) ...[const SizedBox(height: AppSpacing.md), c],
+      if (error != null) ...[
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          error!,
+          style: const TextStyle(color: AppColors.danger, fontSize: AppFont.sm),
+        ),
+      ],
+    ],
+  );
 }
 
 /// Runs a panel mutation: closes on success, shows the API message on failure.
@@ -608,20 +794,40 @@ class _AcceptPanelState extends State<_AcceptPanel> with _PanelRunner {
     final b = widget.booking;
     // Seller-delivery orders: the seller proposes the delivery fee here.
     final sellerDelivers = b.kind == 'order' && b.deliveryMethod == 'seller_delivery';
-    return _PanelShell(title: b.kind == 'order' ? t.booking.acceptOrder : t.booking.acceptRequest, error: err, children: [
-      MutedText(t.booking.setQuoteHint),
-      AppField(label: t.booking.quotedPriceAzn, placeholder: t.common.optional, keyboardType: const TextInputType.numberWithOptions(decimal: true), controller: _quote),
-      if (sellerDelivers)
-        AppField(label: t.booking.deliveryFeeAzn, placeholder: t.common.optional, keyboardType: const TextInputType.numberWithOptions(decimal: true), controller: _fee),
-      AppButton(t.booking.accept, icon: Ionicons.checkmark, full: true, loading: busy, onPressed: () => runPanel(
+    return _PanelShell(
+      title: b.kind == 'order' ? t.booking.acceptOrder : t.booking.acceptRequest,
+      error: err,
+      children: [
+        MutedText(t.booking.setQuoteHint),
+        AppField(
+          label: t.booking.quotedPriceAzn,
+          placeholder: t.common.optional,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          controller: _quote,
+        ),
+        if (sellerDelivers)
+          AppField(
+            label: t.booking.deliveryFeeAzn,
+            placeholder: t.common.optional,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            controller: _fee,
+          ),
+        AppButton(
+          t.booking.accept,
+          icon: Ionicons.checkmark,
+          full: true,
+          loading: busy,
+          onPressed: () => runPanel(
             () => BookingApi.accept(b.id, {
               'quoted_price': _quote.text.isEmpty ? null : _parse(_quote.text),
               'delivery_fee': sellerDelivers && _fee.text.isNotEmpty ? _parse(_fee.text) : null,
             }),
             t.booking.couldNotAccept,
             widget.onDone,
-          )),
-    ]);
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -642,35 +848,52 @@ class _ProposePanelState extends State<_ProposePanel> with _PanelRunner {
     final t = context.t;
     final b = widget.booking;
     final canSubmit = ((_parse(_price.text) ?? 0) > 0) || _changeTime;
-    return _PanelShell(title: t.booking.proposePriceTitle, error: err, children: [
-      MutedText(t.booking.proposePriceHint),
-      AppField(
-        label: t.booking.priceAzn,
-        placeholder: t.booking.finalPricePlaceholder,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        controller: _price,
-        onChanged: (_) => setState(() {}),
-      ),
-      if (b.kind != 'order') ...[
-        Pressable(
-          onPressed: () => setState(() => _changeTime = !_changeTime),
-          child: Row(children: [
-            Icon(_changeTime ? Ionicons.checkbox : Ionicons.squareOutline, size: 22, color: AppColors.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Text(t.booking.changeTimeToo, style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600)),
-          ]),
+    return _PanelShell(
+      title: t.booking.proposePriceTitle,
+      error: err,
+      children: [
+        MutedText(t.booking.proposePriceHint),
+        AppField(
+          label: t.booking.priceAzn,
+          placeholder: t.booking.finalPricePlaceholder,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          controller: _price,
+          onChanged: (_) => setState(() {}),
         ),
-        if (_changeTime) WhenPicker(value: _when, onChange: (d) => setState(() => _when = d)),
+        if (b.kind != 'order') ...[
+          Pressable(
+            onPressed: () => setState(() => _changeTime = !_changeTime),
+            child: Row(
+              children: [
+                Icon(_changeTime ? Ionicons.checkbox : Ionicons.squareOutline, size: 22, color: AppColors.primary),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  t.booking.changeTimeToo,
+                  style: const TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          if (_changeTime) WhenPicker(value: _when, onChange: (d) => setState(() => _when = d)),
+        ],
+        AppButton(
+          t.booking.proposePrice,
+          icon: Ionicons.swapHorizontal,
+          full: true,
+          loading: busy,
+          onPressed: !canSubmit
+              ? null
+              : () => runPanel(
+                  () => BookingApi.proposePrice(b.id, {
+                    if (_price.text.isNotEmpty) 'price': _parse(_price.text),
+                    if (_changeTime) 'scheduled_for': _when.toUtc().toIso8601String(),
+                  }),
+                  t.booking.couldNotPropose,
+                  widget.onDone,
+                ),
+        ),
       ],
-      AppButton(t.booking.proposePrice, icon: Ionicons.swapHorizontal, full: true, loading: busy, onPressed: !canSubmit ? null : () => runPanel(
-            () => BookingApi.proposePrice(b.id, {
-              if (_price.text.isNotEmpty) 'price': _parse(_price.text),
-              if (_changeTime) 'scheduled_for': _when.toUtc().toIso8601String(),
-            }),
-            t.booking.couldNotPropose,
-            widget.onDone,
-          )),
-    ]);
+    );
   }
 }
 
@@ -687,15 +910,23 @@ class _WithdrawPanelState extends State<_WithdrawPanel> with _PanelRunner {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    return _PanelShell(title: t.booking.withdraw, error: err, children: [
-      MutedText(t.booking.withdrawHint),
-      AppField(label: t.booking.reasonOptional, placeholder: t.booking.reasonPlaceholder, controller: _reason, maxLines: 4, minLines: 3),
-      AppButton(t.booking.withdraw, icon: Ionicons.exitOutline, variant: ButtonVariant.danger, full: true, loading: busy, onPressed: () => runPanel(
-            () => BookingApi.withdraw(widget.booking.id, _reason.text.isEmpty ? null : _reason.text),
-            t.booking.couldNotWithdraw,
-            widget.onDone,
-          )),
-    ]);
+    return _PanelShell(
+      title: t.booking.withdraw,
+      error: err,
+      children: [
+        MutedText(t.booking.withdrawHint),
+        AppField(label: t.booking.reasonOptional, placeholder: t.booking.reasonPlaceholder, controller: _reason, maxLines: 4, minLines: 3),
+        AppButton(
+          t.booking.withdraw,
+          icon: Ionicons.exitOutline,
+          variant: ButtonVariant.danger,
+          full: true,
+          loading: busy,
+          onPressed: () =>
+              runPanel(() => BookingApi.withdraw(widget.booking.id, _reason.text.isEmpty ? null : _reason.text), t.booking.couldNotWithdraw, widget.onDone),
+        ),
+      ],
+    );
   }
 }
 
@@ -717,22 +948,46 @@ class _CompletePanelState extends State<_CompletePanel> with _PanelRunner {
     final b = widget.booking;
     final isOrder = b.kind == 'order';
     final locked = b.agreedPrice ?? b.quotedPrice;
-    return _PanelShell(title: isOrder ? t.booking.fulfillOrder : t.booking.completeAndInvoice, error: err, children: [
-      if (locked != null)
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(color: AppColors.greenSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            MutedText(t.booking.agreedPrice),
-            Text(fmtMoney(locked, b.currency), style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.green)),
-            MutedText(t.booking.priceLockedHint, style: const TextStyle(fontSize: AppFont.xs)),
-          ]),
-        ),
-      isOrder
-          ? AppField(label: t.booking.quantitySupplied, placeholder: t.common.optional, keyboardType: const TextInputType.numberWithOptions(decimal: true), controller: _qty)
-          : AppField(label: t.booking.actualHectares, placeholder: t.common.optional, keyboardType: const TextInputType.numberWithOptions(decimal: true), controller: _ha),
-      AppField(label: t.booking.completionNotes, placeholder: t.common.optional, controller: _notes, maxLines: 4, minLines: 3),
-      AppButton(isOrder ? t.booking.markFulfilled : t.booking.markCompleted, icon: Ionicons.checkmarkDone, full: true, loading: busy, onPressed: () => runPanel(
+    return _PanelShell(
+      title: isOrder ? t.booking.fulfillOrder : t.booking.completeAndInvoice,
+      error: err,
+      children: [
+        if (locked != null)
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(color: AppColors.greenSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MutedText(t.booking.agreedPrice),
+                Text(
+                  fmtMoney(locked, b.currency),
+                  style: const TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: AppColors.green),
+                ),
+                MutedText(t.booking.priceLockedHint, style: const TextStyle(fontSize: AppFont.xs)),
+              ],
+            ),
+          ),
+        isOrder
+            ? AppField(
+                label: t.booking.quantitySupplied,
+                placeholder: t.common.optional,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                controller: _qty,
+              )
+            : AppField(
+                label: t.booking.actualHectares,
+                placeholder: t.common.optional,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                controller: _ha,
+              ),
+        AppField(label: t.booking.completionNotes, placeholder: t.common.optional, controller: _notes, maxLines: 4, minLines: 3),
+        AppButton(
+          isOrder ? t.booking.markFulfilled : t.booking.markCompleted,
+          icon: Ionicons.checkmarkDone,
+          full: true,
+          loading: busy,
+          onPressed: () => runPanel(
             () => BookingApi.complete(b.id, {
               'actual_hectares': !isOrder && _ha.text.isNotEmpty ? _parse(_ha.text) : null,
               'quantity': isOrder && _qty.text.isNotEmpty ? _parse(_qty.text) : null,
@@ -740,8 +995,10 @@ class _CompletePanelState extends State<_CompletePanel> with _PanelRunner {
             }),
             t.booking.couldNotComplete,
             widget.onDone,
-          )),
-    ]);
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -759,26 +1016,39 @@ class _ReviewPanelState extends State<_ReviewPanel> with _PanelRunner {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    return _PanelShell(title: t.booking.leaveReviewTitle, error: err, children: [
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 1; i <= 5; i++)
-          Pressable(
-            onPressed: () => setState(() => _rating = i),
-            semanticLabel: context.t.common.stars(n: i),
-            selected: i <= _rating,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(i <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: AppColors.star),
-            ),
-          ),
-      ]),
-      AppField(label: t.booking.comment, placeholder: t.booking.commentPlaceholder, controller: _comment, maxLines: 5, minLines: 3),
-      AppButton(t.booking.submitReview, icon: Ionicons.send, full: true, loading: busy, onPressed: () => runPanel(
+    return _PanelShell(
+      title: t.booking.leaveReviewTitle,
+      error: err,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              Pressable(
+                onPressed: () => setState(() => _rating = i),
+                semanticLabel: context.t.common.stars(n: i),
+                selected: i <= _rating,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Icon(i <= _rating ? Ionicons.star : Ionicons.starOutline, size: 38, color: AppColors.star),
+                ),
+              ),
+          ],
+        ),
+        AppField(label: t.booking.comment, placeholder: t.booking.commentPlaceholder, controller: _comment, maxLines: 5, minLines: 3),
+        AppButton(
+          t.booking.submitReview,
+          icon: Ionicons.send,
+          full: true,
+          loading: busy,
+          onPressed: () => runPanel(
             () => BookingApi.review(widget.booking.id, rating: _rating, comment: _comment.text.isEmpty ? null : _comment.text),
             t.booking.couldNotSubmitReview,
             widget.onDone,
-          )),
-    ]);
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -894,41 +1164,59 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final t = context.t;
     if (_pendingId != null) {
-      return _PanelShell(title: t.booking.completingPayment, error: _err, children: [
-        MutedText(t.booking.completePaymentInBrowser),
-        AppButton(t.booking.iPaidCheckStatus, icon: Ionicons.refresh, full: true, loading: _confirming, onPressed: _poll),
-      ]);
+      return _PanelShell(
+        title: t.booking.completingPayment,
+        error: _err,
+        children: [
+          MutedText(t.booking.completePaymentInBrowser),
+          AppButton(t.booking.iPaidCheckStatus, icon: Ionicons.refresh, full: true, loading: _confirming, onPressed: _poll),
+        ],
+      );
     }
     String label(String m) => switch (m) {
-          'cash' => t.booking.methodCash,
-          'card' => t.booking.methodCard,
-          'mobile_money' => t.booking.methodMobile,
-          _ => t.booking.methodBank,
-        };
-    return _PanelShell(title: '${t.booking.pay} ${fmtMoney(_amount, b.currency)}', error: _err, children: [
-      if (!_isFee) MutedText(t.booking.escrowNote),
-      MutedText(t.booking.choosePaymentMethod),
-      Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-        for (final m in _methods)
-          Pressable(
-            onPressed: () => setState(() => _method = m.$1),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-              decoration: BoxDecoration(
-                color: _method == m.$1 ? AppColors.primarySoft : AppColors.card,
-                border: Border.all(color: _method == m.$1 ? AppColors.primary : AppColors.border, width: 1.5),
-                borderRadius: BorderRadius.circular(AppRadius.md),
+      'cash' => t.booking.methodCash,
+      'card' => t.booking.methodCard,
+      'mobile_money' => t.booking.methodMobile,
+      _ => t.booking.methodBank,
+    };
+    return _PanelShell(
+      title: '${t.booking.pay} ${fmtMoney(_amount, b.currency)}',
+      error: _err,
+      children: [
+        if (!_isFee) MutedText(t.booking.escrowNote),
+        MutedText(t.booking.choosePaymentMethod),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: [
+            for (final m in _methods)
+              Pressable(
+                onPressed: () => setState(() => _method = m.$1),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: _method == m.$1 ? AppColors.primarySoft : AppColors.card,
+                    border: Border.all(color: _method == m.$1 ? AppColors.primary : AppColors.border, width: 1.5),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(m.$2, size: 18, color: _method == m.$1 ? AppColors.primary : AppColors.muted),
+                      const SizedBox(width: 8),
+                      Text(
+                        label(m.$1),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: _method == m.$1 ? AppColors.primary : AppColors.foreground),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(m.$2, size: 18, color: _method == m.$1 ? AppColors.primary : AppColors.muted),
-                const SizedBox(width: 8),
-                Text(label(m.$1), style: TextStyle(fontWeight: FontWeight.w600, color: _method == m.$1 ? AppColors.primary : AppColors.foreground)),
-              ]),
-            ),
-          ),
-      ]),
-      AppButton('${t.booking.pay} ${fmtMoney(_amount, b.currency)}', icon: Ionicons.lockClosed, full: true, loading: _paying, onPressed: _pay),
-    ]);
+          ],
+        ),
+        AppButton('${t.booking.pay} ${fmtMoney(_amount, b.currency)}', icon: Ionicons.lockClosed, full: true, loading: _paying, onPressed: _pay),
+      ],
+    );
   }
 }
 
@@ -949,28 +1237,44 @@ class _CancelPanelState extends State<_CancelPanel> with _PanelRunner {
     final b = widget.booking;
     final declining = widget.meId != null && widget.meId == b.provider?.id && b.status == 'pending';
     final reason = _reason.text.isEmpty ? null : _reason.text;
-    return _PanelShell(title: declining ? t.booking.declineRequest : t.booking.cancel, error: err, children: [
-      MutedText(declining ? t.booking.declineReasonHint : t.booking.cancelHint),
-      if (!declining && b.status != 'pending' && b.cancellableUntil != null)
-        _past(b.cancellableUntil) && b.agreedPrice != null
-            // Past the free window with a committed price: warn about the fee.
-            ? Container(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Ionicons.alertCircle, size: 18, color: AppColors.danger),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: Text(t.booking.lateCancelWarning, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.danger))),
-                ]),
-              )
-            : MutedText('${t.booking.freeCancelUntil}: ${fmtDateTime(b.cancellableUntil)}', style: const TextStyle(fontSize: AppFont.xs)),
-      AppField(label: t.booking.reasonOptional, placeholder: t.booking.reasonPlaceholder, controller: _reason, maxLines: 4, minLines: 3),
-      AppButton(declining ? t.booking.decline : t.booking.cancel, icon: Ionicons.closeCircle, variant: ButtonVariant.danger, full: true, loading: busy, onPressed: () => runPanel(
-            () => declining ? BookingApi.decline(b.id, reason) : BookingApi.cancel(b.id, reason),
-            t.booking.actionFailed,
-            widget.onDone,
-          )),
-    ]);
+    return _PanelShell(
+      title: declining ? t.booking.declineRequest : t.booking.cancel,
+      error: err,
+      children: [
+        MutedText(declining ? t.booking.declineReasonHint : t.booking.cancelHint),
+        if (!declining && b.status != 'pending' && b.cancellableUntil != null)
+          _past(b.cancellableUntil) && b.agreedPrice != null
+              // Past the free window with a committed price: warn about the fee.
+              ? Container(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Ionicons.alertCircle, size: 18, color: AppColors.danger),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          t.booking.lateCancelWarning,
+                          style: const TextStyle(fontSize: AppFont.sm, color: AppColors.danger),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : MutedText('${t.booking.freeCancelUntil}: ${fmtDateTime(b.cancellableUntil)}', style: const TextStyle(fontSize: AppFont.xs)),
+        AppField(label: t.booking.reasonOptional, placeholder: t.booking.reasonPlaceholder, controller: _reason, maxLines: 4, minLines: 3),
+        AppButton(
+          declining ? t.booking.decline : t.booking.cancel,
+          icon: Ionicons.closeCircle,
+          variant: ButtonVariant.danger,
+          full: true,
+          loading: busy,
+          onPressed: () =>
+              runPanel(() => declining ? BookingApi.decline(b.id, reason) : BookingApi.cancel(b.id, reason), t.booking.actionFailed, widget.onDone),
+        ),
+      ],
+    );
   }
 }
 
@@ -1002,21 +1306,11 @@ Widget? _placeMap(BuildContext context, Booking b) {
           );
   } else if (loc?.lat != null && loc?.lng != null) {
     title = t.book.locationLabel;
-    map = MapPicker(
-      mode: MapMode.point,
-      readOnly: true,
-      centerLat: loc!.lat!,
-      centerLng: loc.lng!,
-      initialPoint: PointResult(loc.lat!, loc.lng!),
-      height: 200,
-    );
+    map = MapPicker(mode: MapMode.point, readOnly: true, centerLat: loc!.lat!, centerLng: loc.lng!, initialPoint: PointResult(loc.lat!, loc.lng!), height: 200);
   } else {
     return null;
   }
   return AppCard(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHeader(title),
-      map,
-    ]),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SectionHeader(title), map]),
   );
 }

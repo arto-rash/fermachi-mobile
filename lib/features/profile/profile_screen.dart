@@ -1,6 +1,8 @@
 // Profile, including the admin-only panel
 // that plays any farm delight on demand.
 
+import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -21,6 +23,7 @@ import '../../core/i18n/locale.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/tour.dart';
 import '../../data/api.dart';
+import '../../data/models.g.dart' show SellerProfileCategories;
 import '../../widgets/avatar_picker.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
@@ -83,7 +86,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _sellerName.text = name;
         _sellerVoen.text = voen;
         _sellerOrig = (name: name, voen: voen);
-        _sellerCategoryIds = [for (final c in fresh.sellerProfile?.categories ?? const []) c.id];
+        _sellerCategoryIds = [for (final c in fresh.sellerProfile?.categories ?? const <SellerProfileCategories>[]) c.id];
       });
     } catch (_) {}
   }
@@ -94,7 +97,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       final up = await UploadApi.image(path, crop: crop?.rect);
       await ref.read(authProvider.notifier).updateProfile({'avatar_url': up.url});
     } catch (e) {
-      if (mounted) showAlert(context, context.t.imagePicker.uploadFailed, e is ApiError ? e.message : context.t.common.failed);
+      if (mounted) unawaited(showAlert(context, context.t.imagePicker.uploadFailed, e is ApiError ? e.message : context.t.common.failed));
     } finally {
       if (mounted) setState(() => _avatarBusy = false);
     }
@@ -144,7 +147,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _sellerSaved = true;
       });
       // Keep the app-wide user fresh so can_sell_goods flips on at once.
-      ref.read(authProvider.notifier).refresh();
+      unawaited(ref.read(authProvider.notifier).refresh());
     } on ApiError catch (e) {
       setState(() => _sellerError = e.fieldError('voen') ?? e.fieldError('business_name') ?? e.message);
     } finally {
@@ -155,7 +158,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _signOut() async {
     final t = context.t;
     if (await showConfirm(context, title: t.profile.signOut, message: t.profile.signOutConfirm, confirmLabel: t.profile.signOut, destructive: true)) {
-      ref.read(authProvider.notifier).signOut();
+      unawaited(ref.read(authProvider.notifier).signOut());
     }
   }
 
@@ -174,7 +177,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       await AuthApi.deleteAccount();
       await ref.read(authProvider.notifier).signOut();
     } catch (e) {
-      if (mounted) showAlert(context, t.profile.deleteAccountFailed, e is ApiError ? e.message : t.common.error);
+      if (mounted) unawaited(showAlert(context, t.profile.deleteAccountFailed, e is ApiError ? e.message : t.common.error));
     }
   }
 
@@ -217,20 +220,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     MutedText(user.phone ?? '–'),
-                    if ((user.ratingCount ?? 0) > 0) ...[
-                      const SizedBox(height: AppSpacing.sm),
-                      Stars(value: user.ratingAvg, count: user.ratingCount),
-                    ],
+                    if ((user.ratingCount ?? 0) > 0) ...[const SizedBox(height: AppSpacing.sm), Stars(value: user.ratingAvg, count: user.ratingCount)],
                     const SizedBox(height: AppSpacing.sm),
                     // Roles and how long they've been here, as on web.
-                    Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      for (final r in user.roles)
-                        AppBadge(
-                          switch (r) { 'admin' => t.profile.roleAdmin, 'operator' => t.profile.roleOperator, _ => t.profile.roleMember },
-                          tone: r == 'admin' ? StatusTone.gray : StatusTone.green,
-                        ),
-                      if (user.createdAt.isNotEmpty) MutedText('${t.profile.memberSince}: ${fmtDate(user.createdAt)}', style: const TextStyle(fontSize: AppFont.xs)),
-                    ]),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final r in user.roles)
+                          AppBadge(switch (r) {
+                            'admin' => t.profile.roleAdmin,
+                            'operator' => t.profile.roleOperator,
+                            _ => t.profile.roleMember,
+                          }, tone: r == 'admin' ? StatusTone.gray : StatusTone.green),
+                        if (user.createdAt.isNotEmpty)
+                          MutedText('${t.profile.memberSince}: ${fmtDate(user.createdAt)}', style: const TextStyle(fontSize: AppFont.xs)),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -264,11 +272,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     // Fixed to Azerbaijan for now, as on web.
-                    InfoRow(
-                      icon: Ionicons.flagOutline,
-                      label: t.profile.country,
-                      value: _countryName(context, user.country),
-                    ),
+                    InfoRow(icon: Ionicons.flagOutline, label: t.profile.country, value: _countryName(context, user.country)),
                     const SizedBox(height: AppSpacing.sm),
                     AppField(
                       label: t.auth.emailOptional,
@@ -393,27 +397,33 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.push(Routes.admin))]),
               ],
               gap,
-              TourTarget(id: 'profile.links', child: linkCard([
-                _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, onPressed: () => context.go(Routes.myListings)),
-                _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push(Routes.farms)),
-                _LinkRow(icon: Ionicons.construct, label: t.equipment.myEquipment, onPressed: () => context.push(Routes.equipment)),
-                _LinkRow(icon: Ionicons.card, label: t.profile.billing, onPressed: () => context.push(Routes.billing)),
-                _LinkRow(icon: Ionicons.notifications, label: t.profile.notifications, onPressed: () => context.push(Routes.notifications)),
-              ])),
+              TourTarget(
+                id: 'profile.links',
+                child: linkCard([
+                  _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, onPressed: () => context.go(Routes.myListings)),
+                  _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push(Routes.farms)),
+                  _LinkRow(icon: Ionicons.construct, label: t.equipment.myEquipment, onPressed: () => context.push(Routes.equipment)),
+                  _LinkRow(icon: Ionicons.card, label: t.profile.billing, onPressed: () => context.push(Routes.billing)),
+                  _LinkRow(icon: Ionicons.notifications, label: t.profile.notifications, onPressed: () => context.push(Routes.notifications)),
+                ]),
+              ),
               gap,
-              TourTarget(id: 'profile.support', child: linkCard([
-                _LinkRow(icon: Ionicons.chatbubbleEllipses, label: t.support.title, onPressed: () => context.push(Routes.support)),
-                _LinkRow(
-                  icon: Ionicons.compass,
-                  label: t.tour.replay,
-                  onPressed: () {
-                    context.go(Routes.home);
-                    ref.read(tourProvider.notifier).start();
-                  },
-                ),
-                _LinkRow(icon: Ionicons.documentText, label: t.legal.terms, onPressed: () => context.push(Routes.legalTerms)),
-                _LinkRow(icon: Ionicons.shieldCheckmark, label: t.legal.privacy, onPressed: () => context.push(Routes.legalPrivacy)),
-              ])),
+              TourTarget(
+                id: 'profile.support',
+                child: linkCard([
+                  _LinkRow(icon: Ionicons.chatbubbleEllipses, label: t.support.title, onPressed: () => context.push(Routes.support)),
+                  _LinkRow(
+                    icon: Ionicons.compass,
+                    label: t.tour.replay,
+                    onPressed: () {
+                      context.go(Routes.home);
+                      ref.read(tourProvider.notifier).start();
+                    },
+                  ),
+                  _LinkRow(icon: Ionicons.documentText, label: t.legal.terms, onPressed: () => context.push(Routes.legalTerms)),
+                  _LinkRow(icon: Ionicons.shieldCheckmark, label: t.legal.privacy, onPressed: () => context.push(Routes.legalPrivacy)),
+                ]),
+              ),
               if (isAdmin) ...[
                 gap,
                 linkCard([
@@ -469,11 +479,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 pressedOpacity: 0.7,
                 child: Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(
-                    color: AppColors.dangerSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.xl),
-                    boxShadow: AppShadow.card,
-                  ),
+                  decoration: BoxDecoration(color: AppColors.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
                   child: Row(
                     children: [
                       const Icon(Ionicons.logOutOutline, size: 22, color: AppColors.danger),

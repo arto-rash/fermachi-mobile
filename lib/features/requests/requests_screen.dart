@@ -1,5 +1,7 @@
 // Open requests nearby (or all) that a provider can claim.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -49,57 +51,80 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       'per_page': 30,
     };
 
-    final header = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHeader(_nearMe ? t.requests.nearbyRequests : t.requests.allRequests),
-      MutedText(_nearMe ? t.requests.subtitle : t.requests.allRequestsHint),
-      const SizedBox(height: AppSpacing.sm),
-      Row(children: [
-        const Icon(Ionicons.navigateOutline, size: 16, color: AppColors.muted),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(child: Text(t.requests.nearMe, style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground))),
-        Switch.adaptive(value: _nearMe, activeTrackColor: AppColors.primary, onChanged: hasHome ? (v) => setState(() => _nearMe = v) : null),
-      ]),
-      if (!hasHome) MutedText(t.requests.needHomeLocation),
-      if (_nearMe && hasHome)
-        Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          Text('${t.requests.radius}:', style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.muted)),
-          for (final r in _radii)
-            Pressable(
-              onPressed: () => setState(() => _radiusKm = r),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                decoration: BoxDecoration(
-                  color: r == _radiusKm ? AppColors.primary : AppColors.card,
-                  border: Border.all(color: r == _radiusKm ? AppColors.primary : AppColors.border),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Text('$r ${t.common.km}',
-                    style: TextStyle(color: r == _radiusKm ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm)),
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(_nearMe ? t.requests.nearbyRequests : t.requests.allRequests),
+        MutedText(_nearMe ? t.requests.subtitle : t.requests.allRequestsHint),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            const Icon(Ionicons.navigateOutline, size: 16, color: AppColors.muted),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                t.requests.nearMe,
+                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.foreground),
               ),
             ),
-        ]),
-      const SizedBox(height: AppSpacing.sm),
-      QueryBuilder<List<Category>>(
-        queryKey: Qk.categories(),
-        fetch: () => CatalogApi.categories(),
-        staleTime: const Duration(minutes: 10),
-        builder: (context, cq) {
-          final roots = cq.data ?? const <Category>[];
-          if (roots.isEmpty) return const SizedBox.shrink();
-          return SizedBox(
-            height: MediaQuery.textScalerOf(context).scale(34),
-            child: ListView(scrollDirection: Axis.horizontal, children: [
-              Pill(t.common.all, small: true, active: _categoryId == null, onPressed: () => setState(() => _categoryId = null)),
-              for (final c in roots) ...[
-                const SizedBox(width: AppSpacing.sm),
-                Pill(categoryName(c.name, c.slug), small: true, active: _categoryId == c.id, onPressed: () => setState(() => _categoryId = c.id)),
-              ],
-            ]),
-          );
-        },
-      ),
-      const SizedBox(height: AppSpacing.md),
-    ]);
+            Switch.adaptive(value: _nearMe, activeTrackColor: AppColors.primary, onChanged: hasHome ? (v) => setState(() => _nearMe = v) : null),
+          ],
+        ),
+        if (!hasHome) MutedText(t.requests.needHomeLocation),
+        if (_nearMe && hasHome)
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${t.requests.radius}:',
+                style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: AppColors.muted),
+              ),
+              for (final r in _radii)
+                Pressable(
+                  onPressed: () => setState(() => _radiusKm = r),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: r == _radiusKm ? AppColors.primary : AppColors.card,
+                      border: Border.all(color: r == _radiusKm ? AppColors.primary : AppColors.border),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: Text(
+                      '$r ${t.common.km}',
+                      style: TextStyle(color: r == _radiusKm ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        const SizedBox(height: AppSpacing.sm),
+        QueryBuilder<List<Category>>(
+          queryKey: Qk.categories(),
+          fetch: () => CatalogApi.categories(),
+          staleTime: const Duration(minutes: 10),
+          builder: (context, cq) {
+            final roots = cq.data ?? const <Category>[];
+            if (roots.isEmpty) return const SizedBox.shrink();
+            return SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(48), // pills' 48dp touch area
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  Pill(t.common.all, small: true, active: _categoryId == null, onPressed: () => setState(() => _categoryId = null)),
+                  for (final c in roots) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Pill(categoryName(c.name, c.slug), small: true, active: _categoryId == c.id, onPressed: () => setState(() => _categoryId = c.id)),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(t.nav.requests)),
@@ -127,14 +152,17 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                   itemCount: q.items.length + 2,
                   itemBuilder: (context, i) {
                     if (i == 0) {
-                      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        header,
-                        if (q.items.isEmpty)
-                          SizedBox(
-                            height: 360,
-                            child: EmptyState(icon: Ionicons.megaphoneOutline, title: t.requests.noRequests, message: t.requests.noRequestsHint),
-                          ),
-                      ]);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          header,
+                          if (q.items.isEmpty)
+                            SizedBox(
+                              height: 360,
+                              child: EmptyState(icon: Ionicons.megaphoneOutline, title: t.requests.noRequests, message: t.requests.noRequestsHint),
+                            ),
+                        ],
+                      );
                     }
                     if (i == q.items.length + 1) return InfiniteFooter(loading: q.loadingMore);
                     return Padding(
@@ -171,9 +199,9 @@ class _RequestCardState extends State<_RequestCard> {
       queryClient.invalidate(const ['open-requests']);
       queryClient.invalidate(const ['bookings']);
       queryClient.invalidate(const ['conversations']);
-      if (mounted) context.push(Routes.booking(booking.id));
+      if (mounted) unawaited(context.push(Routes.booking(booking.id)));
     } catch (e) {
-      if (mounted) showAlert(context, t.requests.couldNotClaim, e is ApiError ? e.message : t.common.error);
+      if (mounted) unawaited(showAlert(context, t.requests.couldNotClaim, e is ApiError ? e.message : t.common.error));
     } finally {
       if (mounted) setState(() => _claiming = false);
     }
@@ -188,13 +216,20 @@ class _RequestCardState extends State<_RequestCard> {
   }
 
   Widget _meta(IconData icon, String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Row(children: [
-          Icon(icon, size: 12, color: AppColors.muted),
-          const SizedBox(width: 4),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted))),
-        ]),
-      );
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Row(
+      children: [
+        Icon(icon, size: 12, color: AppColors.muted),
+        const SizedBox(width: 4),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+          ),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -204,45 +239,68 @@ class _RequestCardState extends State<_RequestCard> {
     final title = catName.isNotEmpty ? catName : (b.kind == 'order' ? t.booking.order : t.booking.booking);
 
     return AppCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Expanded(child: Text('#${b.reference}', style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, fontWeight: FontWeight.w600))),
-          StatusBadge(status: b.status),
-        ]),
-        const SizedBox(height: AppSpacing.sm),
-        Text(title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground)),
-        const SizedBox(height: AppSpacing.sm),
-        if (b.distanceKm != null) _meta(Ionicons.locationOutline, '${b.distanceKm!.toStringAsFixed(1)} ${t.listing.kmAway}'),
-        if (b.quantity != null)
-          _meta(Ionicons.cubeOutline, '${t.booking.quantity} ${_num(b.quantity!)}')
-        else
-          _meta(Ionicons.calendarOutline, fmtDateTime(b.scheduledFor)),
-        if (b.estimatedHectares != null) _meta(Ionicons.resizeOutline, '${_num(b.estimatedHectares!)} ${t.common.ha}'),
-        if (b.notes != null && b.notes!.isNotEmpty)
-          Text(b.notes!, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.base, color: AppColors.muted)),
-        if (b.customer != null) ...[
-          const SizedBox(height: AppSpacing.sm),
-          Row(children: [
-            const Icon(Ionicons.personCircleOutline, size: 18, color: AppColors.muted),
-            const SizedBox(width: AppSpacing.sm),
-            Text(b.customer!.name, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground)),
-          ]),
-        ],
-        const SizedBox(height: AppSpacing.sm),
-        if (_capable)
-          AppButton(t.requests.claim, icon: Ionicons.handLeftOutline, full: true, loading: _claiming, onPressed: _claim)
-        else ...[
-          MutedText(t.equipment.requiresType(type: title)),
-          const SizedBox(height: 6),
-          AppButton(
-            t.equipment.addToClaim(type: title),
-            icon: Ionicons.constructOutline,
-            variant: ButtonVariant.outline,
-            full: true,
-            onPressed: () => context.push(Routes.newEquipment),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '#${b.reference}',
+                  style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, fontWeight: FontWeight.w600),
+                ),
+              ),
+              StatusBadge(status: b.status),
+            ],
           ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            title,
+            style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: AppColors.foreground),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (b.distanceKm != null) _meta(Ionicons.locationOutline, '${b.distanceKm!.toStringAsFixed(1)} ${t.listing.kmAway}'),
+          if (b.quantity != null)
+            _meta(Ionicons.cubeOutline, '${t.booking.quantity} ${_num(b.quantity!)}')
+          else
+            _meta(Ionicons.calendarOutline, fmtDateTime(b.scheduledFor)),
+          if (b.estimatedHectares != null) _meta(Ionicons.resizeOutline, '${_num(b.estimatedHectares!)} ${t.common.ha}'),
+          if (b.notes != null && b.notes!.isNotEmpty)
+            Text(
+              b.notes!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: AppFont.base, color: AppColors.muted),
+            ),
+          if (b.customer != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                const Icon(Ionicons.personCircleOutline, size: 18, color: AppColors.muted),
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  b.customer!.name,
+                  style: const TextStyle(fontSize: AppFont.sm, color: AppColors.foreground),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          if (_capable)
+            AppButton(t.requests.claim, icon: Ionicons.handLeftOutline, full: true, loading: _claiming, onPressed: _claim)
+          else ...[
+            MutedText(t.equipment.requiresType(type: title)),
+            const SizedBox(height: 6),
+            AppButton(
+              t.equipment.addToClaim(type: title),
+              icon: Ionicons.constructOutline,
+              variant: ButtonVariant.outline,
+              full: true,
+              onPressed: () => context.push(Routes.newEquipment),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }

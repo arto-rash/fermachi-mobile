@@ -1,0 +1,45 @@
+import 'package:fermachi/app/router.dart';
+import 'package:fermachi/core/auth.dart';
+import 'package:fermachi/data/models.g.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+User _user(List<String> roles) => User.fromJson({'id': 1, 'name': 'Demo', 'roles': roles, 'rating_avg': 0, 'created_at': ''});
+
+void main() {
+  final out = const AuthState();
+  final member = AuthState(user: _user(['member']), token: 't');
+  final admin = AuthState(user: _user(['admin']), token: 't');
+
+  String? go(AuthState a, String loc, {bool? onboarded = true, Map<String, String> query = const {}}) =>
+      gateRedirect(auth: a, onboarded: onboarded, location: loc, query: query);
+
+  test('boot until auth and onboarding are known', () {
+    expect(go(const AuthState(loading: true), '/'), '/boot');
+    expect(go(member, '/', onboarded: null), '/boot');
+    expect(go(const AuthState(loading: true), '/boot'), isNull);
+  });
+
+  test('onboarding first, then sign-in', () {
+    expect(go(out, '/', onboarded: false), '/onboarding');
+    expect(go(out, '/boot'), '/login');
+    expect(go(out, '/onboarding'), '/register');
+    expect(go(member, '/boot'), '/');
+  });
+
+  test('signed out stays on the auth screens', () {
+    expect(go(out, '/bookings'), '/login');
+    expect(go(out, '/login'), isNull);
+    expect(go(out, '/forgot-password'), isNull);
+    expect(go(member, '/login'), '/');
+  });
+
+  test('admin pages are for admins; admins land on their console', () {
+    expect(go(member, '/admin'), '/');
+    expect(go(member, '/admin/listings'), '/');
+    expect(go(member, '/'), isNull);
+    expect(go(admin, '/'), '/admin');
+    expect(go(admin, '/', query: {'browse': '1'}), isNull);
+    expect(go(admin, '/admin/support'), isNull);
+    expect(go(admin, '/listing/5'), isNull);
+  });
+}

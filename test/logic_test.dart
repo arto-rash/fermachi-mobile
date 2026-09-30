@@ -111,7 +111,7 @@ void main() {
         'name': 'MTZ',
         'type_slug': 'tractor',
         'type_name': 'Traktor',
-        'functions': [],
+        'functions': <Object?>[],
         'function_ids': [4, '7'],
         'tracking_status': 'none',
         'is_active': true,

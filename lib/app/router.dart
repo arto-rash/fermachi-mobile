@@ -43,6 +43,31 @@ import 'shell.dart';
 /// Screens reachable without an account.
 const _authPaths = {'/login', '/register', '/forgot-password'};
 
+/// Where the app may be: boot until auth and onboarding are known, onboarding
+/// once, the auth screens only signed out, admin screens only for admins,
+/// and admins' Home is their console (unless `?browse=1`). Null = stay.
+String? gateRedirect({
+  required AuthState auth,
+  required bool? onboarded,
+  required String location,
+  Map<String, String> query = const {},
+}) {
+  final loc = location;
+  if (auth.loading || onboarded == null) return loc == '/boot' ? null : '/boot';
+
+  final onOnboarding = loc == '/onboarding';
+  if (!onboarded) return onOnboarding ? null : '/onboarding';
+  if (onOnboarding || loc == '/boot') return auth.signedIn ? '/' : (loc == '/boot' ? '/login' : '/register');
+  final inAuth = _authPaths.contains(loc);
+  if (!auth.signedIn && !inAuth) return '/login';
+  if (auth.signedIn && inAuth) return '/';
+  // Role gates live here, not in screens: nothing renders and then bounces.
+  final isAdmin = auth.hasRole('admin');
+  if (loc.startsWith('/admin') && !isAdmin) return '/';
+  if (isAdmin && loc == '/' && query['browse'] != '1') return '/admin';
+  return null;
+}
+
 /// Re-runs the router's redirect whenever auth or onboarding changes.
 class _GateRefresh extends ChangeNotifier {
   _GateRefresh(Ref ref) {
@@ -75,25 +100,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     refreshListenable: refresh,
     // The gate from the RN app/_layout.tsx.
-    redirect: (context, state) {
-      final auth = ref.read(authProvider);
-      final onboarded = ref.read(onboardingProvider);
-      final loc = state.matchedLocation;
-      if (auth.loading || onboarded == null) return loc == '/boot' ? null : '/boot';
-
-      final onOnboarding = loc == '/onboarding';
-      if (!onboarded) return onOnboarding ? null : '/onboarding';
-      if (onOnboarding || loc == '/boot') return auth.signedIn ? '/' : (loc == '/boot' ? '/login' : '/register');
-      final inAuth = _authPaths.contains(loc);
-      if (!auth.signedIn && !inAuth) return '/login';
-      if (auth.signedIn && inAuth) return '/';
-      // Role gates live here, not in screens: nothing renders and then bounces.
-      final isAdmin = auth.hasRole('admin');
-      if (loc.startsWith('/admin') && !isAdmin) return '/';
-      // Admins land on their console; ?browse=1 lets them shop.
-      if (isAdmin && loc == '/' && state.uri.queryParameters['browse'] != '1') return '/admin';
-      return null;
-    },
+    redirect: (context, state) => gateRedirect(
+      auth: ref.read(authProvider),
+      onboarded: ref.read(onboardingProvider),
+      location: state.matchedLocation,
+      query: state.uri.queryParameters,
+    ),
     errorBuilder: (c, s) => const NotFoundScreen(),
     routes: [
       GoRoute(path: '/boot', builder: (c, s) => const BootScreen()),

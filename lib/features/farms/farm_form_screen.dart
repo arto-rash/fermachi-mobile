@@ -2,6 +2,8 @@
 // source of truth for location: a point at the device's position by default,
 // or a traced field boundary when "draw boundary" is on.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
@@ -26,7 +28,12 @@ class FarmFormScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    if (id == null) return Scaffold(appBar: AppBar(title: Text(t.nav.addFarm)), body: const _FarmForm());
+    if (id == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(t.nav.addFarm)),
+        body: const _FarmForm(),
+      );
+    }
     return QueryBuilder<Farm>(
       queryKey: Qk.farm(id!),
       fetch: () => FarmApi.get(id!),
@@ -35,8 +42,8 @@ class FarmFormScreen extends StatelessWidget {
         body: q.loading
             ? const LoadingView()
             : q.data == null
-                ? ErrorView(message: q.error != null ? q.errorMessage : t.common.notFound, onRetry: q.refetch)
-                : _FarmForm(farm: q.data),
+            ? ErrorView(message: q.error != null ? q.errorMessage : t.common.notFound, onRetry: q.refetch)
+            : _FarmForm(farm: q.data),
       ),
     );
   }
@@ -94,7 +101,7 @@ class _FarmFormState extends State<_FarmForm> {
       if (loc.fromDevice) _point = PointResult(loc.lat, loc.lng);
       _locating = false;
     });
-    _geocode();
+    unawaited(_geocode());
   }
 
   ({double lat, double lng})? get _coords {
@@ -189,7 +196,7 @@ class _FarmFormState extends State<_FarmForm> {
       queryClient.invalidate(Qk.farms);
       if (mounted) context.pop();
     } catch (e) {
-      if (mounted) showAlert(context, t.farms.couldNotDelete, e is ApiError ? e.message : t.common.error);
+      if (mounted) unawaited(showAlert(context, t.farms.couldNotDelete, e is ApiError ? e.message : t.common.error));
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
@@ -225,106 +232,131 @@ class _FarmFormState extends State<_FarmForm> {
 
     final Widget pane;
     if (_step == 1) {
-      pane = StepPane(children: [
-        StepTitle(t.farms.stepLocationTitle),
-        AppField(label: t.farms.farmName, placeholder: t.farms.farmNamePlaceholder, controller: _name, error: _errors['name'], required: true),
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Expanded(child: FieldLabel(_drawing ? t.farms.boundary : t.common.location)),
-            Text(t.farms.drawFieldBoundary, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
-            const SizedBox(width: AppSpacing.sm),
-            Switch.adaptive(value: _drawing, activeTrackColor: AppColors.primary, onChanged: (v) => setState(() => _drawing = v)),
-          ]),
-          MutedText(_drawing ? t.farms.boundaryHint : t.farms.pointHint),
-          if (!_locating && !editing && _point == null) MutedText(t.farms.locationUnavailable),
-          const SizedBox(height: AppSpacing.sm),
-          if (_drawing)
-            MapPicker(
-              key: const ValueKey('poly'),
-              mode: MapMode.polygon,
-              centerLat: _centerLat,
-              centerLng: _centerLng,
-              initialBoundary: farm?.boundary?.toJson(),
-              height: 340,
-              onPolygon: (p) {
-                setState(() => _poly = p);
-                _geocode();
-              },
-            )
-          else
-            MapPicker(
-              key: const ValueKey('point'),
-              mode: MapMode.point,
-              centerLat: _centerLat,
-              centerLng: _centerLng,
-              initialPoint: _point,
-              height: 340,
-              onPoint: (p) {
-                setState(() => _point = p);
-                _geocode();
-              },
-            ),
-          const SizedBox(height: AppSpacing.sm),
-          if (_drawing && _poly != null)
-            MutedText('${t.farms.drawnArea}: ${_poly!.areaHectares.toStringAsFixed(2)} ${t.common.ha} · ${t.farms.coordinates}: ${_poly!.centroidLat.toStringAsFixed(4)}, ${_poly!.centroidLng.toStringAsFixed(4)}')
-          else if (!_drawing && _point != null)
-            MutedText('${t.map.locationSelected}: ${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
-          if (_region != null) MutedText('${t.farms.region}: $_region'),
-          if (_errors['boundary'] != null || _errors['location'] != null)
-            Text(_errors['boundary'] ?? _errors['location']!, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger)),
-        ]),
-      ]);
-    } else if (_step == 2) {
-      pane = StepPane(children: [
-        StepTitle(t.farms.stepDetailsTitle),
-        // Manual size only without a drawn boundary, and optional.
-        if (!_drawing)
-          AppField(
-            label: '${t.farms.sizeHectares} ${t.common.optional}',
-            placeholder: t.farms.sizePlaceholder,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            controller: _size,
-            error: _errors['size_hectares'],
+      pane = StepPane(
+        children: [
+          StepTitle(t.farms.stepLocationTitle),
+          AppField(label: t.farms.farmName, placeholder: t.farms.farmNamePlaceholder, controller: _name, error: _errors['name'], required: true),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: FieldLabel(_drawing ? t.farms.boundary : t.common.location)),
+                  Text(
+                    t.farms.drawFieldBoundary,
+                    style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Switch.adaptive(value: _drawing, activeTrackColor: AppColors.primary, onChanged: (v) => setState(() => _drawing = v)),
+                ],
+              ),
+              MutedText(_drawing ? t.farms.boundaryHint : t.farms.pointHint),
+              if (!_locating && !editing && _point == null) MutedText(t.farms.locationUnavailable),
+              const SizedBox(height: AppSpacing.sm),
+              if (_drawing)
+                MapPicker(
+                  key: const ValueKey('poly'),
+                  mode: MapMode.polygon,
+                  centerLat: _centerLat,
+                  centerLng: _centerLng,
+                  initialBoundary: farm?.boundary?.toJson(),
+                  height: 340,
+                  onPolygon: (p) {
+                    setState(() => _poly = p);
+                    _geocode();
+                  },
+                )
+              else
+                MapPicker(
+                  key: const ValueKey('point'),
+                  mode: MapMode.point,
+                  centerLat: _centerLat,
+                  centerLng: _centerLng,
+                  initialPoint: _point,
+                  height: 340,
+                  onPoint: (p) {
+                    setState(() => _point = p);
+                    _geocode();
+                  },
+                ),
+              const SizedBox(height: AppSpacing.sm),
+              if (_drawing && _poly != null)
+                MutedText(
+                  '${t.farms.drawnArea}: ${_poly!.areaHectares.toStringAsFixed(2)} ${t.common.ha} · ${t.farms.coordinates}: ${_poly!.centroidLat.toStringAsFixed(4)}, ${_poly!.centroidLng.toStringAsFixed(4)}',
+                )
+              else if (!_drawing && _point != null)
+                MutedText('${t.map.locationSelected}: ${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
+              if (_region != null) MutedText('${t.farms.region}: $_region'),
+              if (_errors['boundary'] != null || _errors['location'] != null)
+                Text(
+                  _errors['boundary'] ?? _errors['location']!,
+                  style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger),
+                ),
+            ],
           ),
-        AppField(label: t.farms.primaryCrop, placeholder: t.farms.cropPlaceholder, controller: _crop, error: _errors['primary_crop']),
-        AppField(label: t.farms.soilType, placeholder: t.farms.soilTypePlaceholder, controller: _soil, error: _errors['soil_type']),
-        AppField(label: t.farms.notes, placeholder: t.farms.notesPlaceholder, controller: _notes, error: _errors['notes'], maxLines: 5, minLines: 3),
-      ]);
+        ],
+      );
+    } else if (_step == 2) {
+      pane = StepPane(
+        children: [
+          StepTitle(t.farms.stepDetailsTitle),
+          // Manual size only without a drawn boundary, and optional.
+          if (!_drawing)
+            AppField(
+              label: '${t.farms.sizeHectares} ${t.common.optional}',
+              placeholder: t.farms.sizePlaceholder,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              controller: _size,
+              error: _errors['size_hectares'],
+            ),
+          AppField(label: t.farms.primaryCrop, placeholder: t.farms.cropPlaceholder, controller: _crop, error: _errors['primary_crop']),
+          AppField(label: t.farms.soilType, placeholder: t.farms.soilTypePlaceholder, controller: _soil, error: _errors['soil_type']),
+          AppField(label: t.farms.notes, placeholder: t.farms.notesPlaceholder, controller: _notes, error: _errors['notes'], maxLines: 5, minLines: 3),
+        ],
+      );
     } else {
-      pane = StepPane(children: [
-        StepTitle(t.book.stepConfirm),
-        AppCard(
-          child: Column(children: [
-            SummaryRow(icon: Ionicons.leaf, label: t.farms.farmName, value: _name.text.isEmpty ? '–' : _name.text),
-            SummaryRow(icon: Ionicons.location, label: t.common.location, value: locationSummary),
-            if (_region != null) SummaryRow(icon: Ionicons.map, label: t.farms.region, value: _region!),
-            if (_crop.text.trim().isNotEmpty) SummaryRow(icon: Ionicons.nutrition, label: t.farms.primaryCrop, value: _crop.text.trim()),
-          ]),
-        ),
-        if (editing)
-          AppButton(t.farms.deleteFarm, icon: Ionicons.trashOutline, variant: ButtonVariant.danger, full: true, loading: _deleting, onPressed: _delete),
-      ]);
+      pane = StepPane(
+        children: [
+          StepTitle(t.book.stepConfirm),
+          AppCard(
+            child: Column(
+              children: [
+                SummaryRow(icon: Ionicons.leaf, label: t.farms.farmName, value: _name.text.isEmpty ? '–' : _name.text),
+                SummaryRow(icon: Ionicons.location, label: t.common.location, value: locationSummary),
+                if (_region != null) SummaryRow(icon: Ionicons.map, label: t.farms.region, value: _region!),
+                if (_crop.text.trim().isNotEmpty) SummaryRow(icon: Ionicons.nutrition, label: t.farms.primaryCrop, value: _crop.text.trim()),
+              ],
+            ),
+          ),
+          if (editing)
+            AppButton(t.farms.deleteFarm, icon: Ionicons.trashOutline, variant: ButtonVariant.danger, full: true, loading: _deleting, onPressed: _delete),
+        ],
+      );
     }
 
-    return Column(children: [
-      StepDots(step: _step, total: 3, onJump: editing ? (s) => setState(() => _step = s) : null),
-      Expanded(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
-          child: KeyedSubtree(key: ValueKey(_step), child: pane),
+    return Column(
+      children: [
+        StepDots(step: _step, total: 3, onJump: editing ? (s) => setState(() => _step = s) : null),
+        Expanded(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xl),
+            child: KeyedSubtree(key: ValueKey(_step), child: pane),
+          ),
         ),
-      ),
-      WizardBar(
-        onBack: _step > 1 ? () => setState(() {
-              _errors = {};
-              _step--;
-            }) : null,
-        nextLabel: _step < 3 ? t.common.kContinue : (editing ? t.farms.saveChanges : t.farms.saveFarm),
-        nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
-        nextLoading: _saving,
-        onNext: _next,
-      ),
-    ]);
+        WizardBar(
+          onBack: _step > 1
+              ? () => setState(() {
+                  _errors = {};
+                  _step--;
+                })
+              : null,
+          nextLabel: _step < 3 ? t.common.kContinue : (editing ? t.farms.saveChanges : t.farms.saveFarm),
+          nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
+          nextLoading: _saving,
+          onNext: _next,
+        ),
+      ],
+    );
   }
 }

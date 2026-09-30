@@ -41,9 +41,9 @@ class ApiPage<T> {
   }
 }
 
-Json _j(Response r) => J.map(r.data);
-T _data<T>(Response r, T Function(Json) f) => f(J.map(_j(r)['data']));
-List<T> _list<T>(Response r, T Function(Json) f) => J.list(_j(r)['data'], (x) => f(J.map(x)));
+Json _j(Response<dynamic> r) => J.map(r.data);
+T _data<T>(Response<dynamic> r, T Function(Json) f) => f(J.map(_j(r)['data']));
+List<T> _list<T>(Response<dynamic> r, T Function(Json) f) => J.list(_j(r)['data'], (x) => f(J.map(x)));
 
 /// Drops null values so optional query params are omitted (like axios does).
 Json _q(Json m) => {
@@ -67,69 +67,69 @@ class OtpSent {
 
 abstract final class AuthApi {
   static Future<AuthResponse> login(String phone, String password, {String deviceName = 'mobile'}) => call(() async {
-        final r = await http.post('/auth/login', data: {'phone': phone, 'password': password, 'device_name': deviceName});
+        final r = await http.post<dynamic>('/auth/login', data: {'phone': phone, 'password': password, 'device_name': deviceName});
         return AuthResponse(J.str(_j(r)['token']), User.fromJson(J.map(_j(r)['user'])));
       });
 
   static Future<AuthResponse> register(Json body) => call(() async {
-        final r = await http.post('/auth/register', data: body);
+        final r = await http.post<dynamic>('/auth/register', data: body);
         return AuthResponse(J.str(_j(r)['token']), User.fromJson(J.map(_j(r)['user'])));
       });
 
   /// purpose: "register" | "password_reset".
   static Future<OtpSent> requestOtp(String phone, String purpose) => call(() async {
-        final r = await http.post('/auth/otp/request', data: {'phone': phone, 'purpose': purpose});
+        final r = await http.post<dynamic>('/auth/otp/request', data: {'phone': phone, 'purpose': purpose});
         final j = _j(r);
         return OtpSent(J.boolean(j['sent']), J.int_(j['expires_in']), J.int_(j['resend_in']));
       });
 
   static Future<String> verifyOtp(String phone, String code, String purpose) => call(() async {
-        final r = await http.post('/auth/otp/verify', data: {'phone': phone, 'code': code, 'purpose': purpose});
+        final r = await http.post<dynamic>('/auth/otp/verify', data: {'phone': phone, 'code': code, 'purpose': purpose});
         return J.str(_j(r)['token']);
       });
 
-  static Future<void> resetPassword(Json body) => call(() => http.post('/auth/password/reset', data: body));
+  static Future<void> resetPassword(Json body) => call(() => http.post<dynamic>('/auth/password/reset', data: body));
 
-  static Future<User> me() => call(() async => _data(await http.get('/auth/me'), User.fromJson));
+  static Future<User> me() => call(() async => _data(await http.get<dynamic>('/auth/me'), User.fromJson));
 
   static Future<User> updateProfile(Json body) =>
-      call(() async => _data(await http.patch('/auth/profile', data: body), User.fromJson));
+      call(() async => _data(await http.patch<dynamic>('/auth/profile', data: body), User.fromJson));
 
-  static Future<void> logout() => call(() => http.post('/auth/logout'));
+  static Future<void> logout() => call(() => http.post<dynamic>('/auth/logout'));
 
-  static Future<void> deleteAccount() => call(() => http.delete('/auth/account'));
+  static Future<void> deleteAccount() => call(() => http.delete<dynamic>('/auth/account'));
 }
 
 abstract final class BillingApi {
   static Future<ApiPage<Payment>> page([int page = 1]) =>
-      call(() async => ApiPage.parse((await http.get('/billing', queryParameters: {'page': page})).data, Payment.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/billing', queryParameters: {'page': page})).data, Payment.fromJson));
 }
 
 // ---------------------------------------------------------------- Catalog
 abstract final class CatalogApi {
   static Future<List<Category>> categories([String? type]) =>
-      call(() async => _list(await http.get('/categories', queryParameters: _q({'type': type})), Category.fromJson));
+      call(() async => _list(await http.get<dynamic>('/categories', queryParameters: _q({'type': type})), Category.fromJson));
 
-  static Future<Category> category(int id) => call(() async => _data(await http.get('/categories/$id'), Category.fromJson));
+  static Future<Category> category(int id) => call(() async => _data(await http.get<dynamic>('/categories/$id'), Category.fromJson));
 }
 
 abstract final class CitiesApi {
-  static Future<List<City>> list() => call(() async => _list(await http.get('/cities'), City.fromJson));
+  static Future<List<City>> list() => call(() async => _list(await http.get<dynamic>('/cities'), City.fromJson));
 }
 
 abstract final class DiscoveryApi {
   /// params: type, category_id, q, lat, lng, radius_km, min_hp, per_page, page.
   static Future<ApiPage<Listing>> search([Json params = const {}]) =>
-      call(() async => ApiPage.parse((await http.get('/listings', queryParameters: _q(params))).data, Listing.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/listings', queryParameters: _q(params))).data, Listing.fromJson));
 
-  static Future<Listing> get(int id) => call(() async => _data(await http.get('/listings/$id'), Listing.fromJson));
+  static Future<Listing> get(int id) => call(() async => _data(await http.get<dynamic>('/listings/$id'), Listing.fromJson));
 
   static Future<ListingContact> contact(int id) =>
-      call(() async => _data(await http.get('/listings/$id/contact'), ListingContact.fromJson));
+      call(() async => _data(await http.get<dynamic>('/listings/$id/contact'), ListingContact.fromJson));
 }
 
 abstract final class BannersApi {
-  static Future<List<PromoBanner>> list() => call(() async => _list(await http.get('/banners'), PromoBanner.fromJson));
+  static Future<List<PromoBanner>> list() => call(() async => _list(await http.get<dynamic>('/banners'), PromoBanner.fromJson));
 }
 
 class LegalDoc {
@@ -145,13 +145,13 @@ class LegalDoc {
 }
 
 abstract final class LegalApi {
-  static Future<List<LegalDoc>> get(String slug) => call(() async => _list(await http.get('/legal/$slug'), LegalDoc.fromJson));
+  static Future<List<LegalDoc>> get(String slug) => call(() async => _list(await http.get<dynamic>('/legal/$slug'), LegalDoc.fromJson));
 }
 
 abstract final class WeatherApi {
   /// Null when there is no location to report on or the provider is down.
   static Future<Weather?> get({double? lat, double? lng}) => call(() async {
-        final r = await http.get('/weather', queryParameters: _q({'lat': lat, 'lng': lng}));
+        final r = await http.get<dynamic>('/weather', queryParameters: _q({'lat': lat, 'lng': lng}));
         final d = _j(r)['data'];
         return d == null ? null : Weather.fromJson(J.map(d));
       });
@@ -159,64 +159,64 @@ abstract final class WeatherApi {
 
 // ---------------------------------------------------------------- Farms
 abstract final class FarmApi {
-  static Future<List<Farm>> list() => call(() async => _list(await http.get('/farms'), Farm.fromJson));
+  static Future<List<Farm>> list() => call(() async => _list(await http.get<dynamic>('/farms'), Farm.fromJson));
 
   static Future<ApiPage<Farm>> page([int page = 1]) =>
-      call(() async => ApiPage.parse((await http.get('/farms', queryParameters: {'page': page})).data, Farm.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/farms', queryParameters: {'page': page})).data, Farm.fromJson));
 
-  static Future<Farm> get(int id) => call(() async => _data(await http.get('/farms/$id'), Farm.fromJson));
+  static Future<Farm> get(int id) => call(() async => _data(await http.get<dynamic>('/farms/$id'), Farm.fromJson));
 
-  static Future<Farm> create(Json body) => call(() async => _data(await http.post('/farms', data: body), Farm.fromJson));
+  static Future<Farm> create(Json body) => call(() async => _data(await http.post<dynamic>('/farms', data: body), Farm.fromJson));
 
   static Future<Farm> update(int id, Json body) =>
-      call(() async => _data(await http.put('/farms/$id', data: body), Farm.fromJson));
+      call(() async => _data(await http.put<dynamic>('/farms/$id', data: body), Farm.fromJson));
 
-  static Future<void> remove(int id) => call(() => http.delete('/farms/$id'));
+  static Future<void> remove(int id) => call(() => http.delete<dynamic>('/farms/$id'));
 }
 
 abstract final class SellerApi {
-  static Future<User> get() => call(() async => _data(await http.get('/seller-profile'), User.fromJson));
+  static Future<User> get() => call(() async => _data(await http.get<dynamic>('/seller-profile'), User.fromJson));
 
   /// body: business_name, voen, category_ids.
   static Future<User> upsert(Json body) =>
-      call(() async => _data(await http.put('/seller-profile', data: body), User.fromJson));
+      call(() async => _data(await http.put<dynamic>('/seller-profile', data: body), User.fromJson));
 }
 
 abstract final class SectorApi {
-  static Future<List<Sector>> list() => call(() async => _list(await http.get('/sectors'), Sector.fromJson));
+  static Future<List<Sector>> list() => call(() async => _list(await http.get<dynamic>('/sectors'), Sector.fromJson));
 }
 
 // ---------------------------------------------------------------- Equipment
 abstract final class EquipmentApi {
-  static Future<List<Equipment>> list() => call(() async => _list(await http.get('/equipment'), Equipment.fromJson));
+  static Future<List<Equipment>> list() => call(() async => _list(await http.get<dynamic>('/equipment'), Equipment.fromJson));
 
   static Future<ApiPage<Equipment>> page([int page = 1]) =>
-      call(() async => ApiPage.parse((await http.get('/equipment', queryParameters: {'page': page})).data, Equipment.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/equipment', queryParameters: {'page': page})).data, Equipment.fromJson));
 
-  static Future<Equipment> get(int id) => call(() async => _data(await http.get('/equipment/$id'), Equipment.fromJson));
+  static Future<Equipment> get(int id) => call(() async => _data(await http.get<dynamic>('/equipment/$id'), Equipment.fromJson));
 
   static Future<Equipment> create(Json body) =>
-      call(() async => _data(await http.post('/equipment', data: body), Equipment.fromJson));
+      call(() async => _data(await http.post<dynamic>('/equipment', data: body), Equipment.fromJson));
 
   static Future<Equipment> update(int id, Json body) =>
-      call(() async => _data(await http.put('/equipment/$id', data: body), Equipment.fromJson));
+      call(() async => _data(await http.put<dynamic>('/equipment/$id', data: body), Equipment.fromJson));
 
-  static Future<void> remove(int id) => call(() => http.delete('/equipment/$id'));
+  static Future<void> remove(int id) => call(() => http.delete<dynamic>('/equipment/$id'));
 }
 
 // ---------------------------------------------------------------- Bookings
 abstract final class BookingApi {
   /// filters: status, role ("customer" | "provider"), page, per_page.
   static Future<ApiPage<Booking>> list([Json filters = const {}]) =>
-      call(() async => ApiPage.parse((await http.get('/bookings', queryParameters: _q(filters))).data, Booking.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/bookings', queryParameters: _q(filters))).data, Booking.fromJson));
 
-  static Future<Booking> get(int id) => call(() async => _data(await http.get('/bookings/$id'), Booking.fromJson));
+  static Future<Booking> get(int id) => call(() async => _data(await http.get<dynamic>('/bookings/$id'), Booking.fromJson));
 
   static Future<Booking> create(Json body) =>
-      call(() async => _data(await http.post('/bookings', data: body), Booking.fromJson));
+      call(() async => _data(await http.post<dynamic>('/bookings', data: body), Booking.fromJson));
 
   static Future<Booking> _patch(int id, String action, [Json body = const {}]) =>
-      call(() async => _data(await http.patch('/bookings/$id/$action', data: body), Booking.fromJson));
+      call(() async => _data(await http.patch<dynamic>('/bookings/$id/$action', data: body), Booking.fromJson));
 
   static Future<Booking> cancel(int id, [String? reason]) => _patch(id, 'cancel', {'reason': reason});
   static Future<Booking> claim(int id, {double? quotedPrice}) => _patch(id, 'claim', _q({'quoted_price': quotedPrice}));
@@ -236,40 +236,40 @@ abstract final class BookingApi {
   static Future<Booking> confirmDone(int id) => _patch(id, 'confirm-done');
 
   static Future<Review> review(int id, {required int rating, String? comment}) => call(() async =>
-      _data(await http.post('/bookings/$id/review', data: {'rating': rating, 'comment': comment}), Review.fromJson));
+      _data(await http.post<dynamic>('/bookings/$id/review', data: {'rating': rating, 'comment': comment}), Review.fromJson));
 
   /// body: amount, method, currency, provider_reference.
   static Future<Payment> pay(int id, Json body) => call(() async =>
-      _data(await http.post('/bookings/$id/payments', data: {'currency': 'AZN', ...body}), Payment.fromJson));
+      _data(await http.post<dynamic>('/bookings/$id/payments', data: {'currency': 'AZN', ...body}), Payment.fromJson));
 
   static Future<Payment> confirmPayment(int paymentId) =>
-      call(() async => _data(await http.post('/payments/$paymentId/confirm', data: {}), Payment.fromJson));
+      call(() async => _data(await http.post<dynamic>('/payments/$paymentId/confirm', data: {}), Payment.fromJson));
 }
 
 abstract final class RequestApi {
   /// params: lat, lng, radius_km, category_id, per_page, page.
   static Future<ApiPage<Booking>> openRequests([Json params = const {}]) =>
-      call(() async => ApiPage.parse((await http.get('/requests/open', queryParameters: _q(params))).data, Booking.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/requests/open', queryParameters: _q(params))).data, Booking.fromJson));
 }
 
 // ---------------------------------------------------------------- Provider listings
 abstract final class ProviderApi {
   /// One page of the member's own listings, newest first.
   static Future<ApiPage<Listing>> list([int page = 1]) => call(() async => ApiPage.parse(
-      (await http.get('/provider/listings', queryParameters: {'page': page, 'per_page': 20})).data, Listing.fromJson));
+      (await http.get<dynamic>('/provider/listings', queryParameters: {'page': page, 'per_page': 20})).data, Listing.fromJson));
 
-  static Future<Listing> get(int id) => call(() async => _data(await http.get('/provider/listings/$id'), Listing.fromJson));
+  static Future<Listing> get(int id) => call(() async => _data(await http.get<dynamic>('/provider/listings/$id'), Listing.fromJson));
 
   static Future<Listing> create(Json body) =>
-      call(() async => _data(await http.post('/provider/listings', data: body), Listing.fromJson));
+      call(() async => _data(await http.post<dynamic>('/provider/listings', data: body), Listing.fromJson));
 
   static Future<Listing> update(int id, Json body) =>
-      call(() async => _data(await http.put('/provider/listings/$id', data: body), Listing.fromJson));
+      call(() async => _data(await http.put<dynamic>('/provider/listings/$id', data: body), Listing.fromJson));
 
-  static Future<void> remove(int id) => call(() => http.delete('/provider/listings/$id'));
+  static Future<void> remove(int id) => call(() => http.delete<dynamic>('/provider/listings/$id'));
 
   static Future<Listing> makePremium(int id) =>
-      call(() async => _data(await http.post('/provider/listings/$id/premium', data: {}), Listing.fromJson));
+      call(() async => _data(await http.post<dynamic>('/provider/listings/$id/premium', data: {}), Listing.fromJson));
 }
 
 // ---------------------------------------------------------------- Auctions
@@ -282,46 +282,46 @@ class BidResult {
 abstract final class AuctionApi {
   /// params: status, segment, category_id, event_id, grade, buy_now, q, sort, per_page, page.
   static Future<ApiPage<Auction>> list([Json params = const {}]) =>
-      call(() async => ApiPage.parse((await http.get('/auctions', queryParameters: _q(params))).data, Auction.fromJson));
+      call(() async => ApiPage.parse((await http.get<dynamic>('/auctions', queryParameters: _q(params))).data, Auction.fromJson));
 
-  static Future<Auction> get(int id) => call(() async => _data(await http.get('/auctions/$id'), Auction.fromJson));
+  static Future<Auction> get(int id) => call(() async => _data(await http.get<dynamic>('/auctions/$id'), Auction.fromJson));
 
   static Future<ApiPage<AuctionBid>> bids(int id, [int page = 1]) => call(() async =>
-      ApiPage.parse((await http.get('/auctions/$id/bids', queryParameters: {'page': page})).data, AuctionBid.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/auctions/$id/bids', queryParameters: {'page': page})).data, AuctionBid.fromJson));
 
   /// The most you will pay; the server proxy-bids up to it.
   static Future<BidResult> bid(int id, int maxAmount) => call(() async {
-        final r = await http.post('/auctions/$id/bids', data: {'max_amount': maxAmount});
+        final r = await http.post<dynamic>('/auctions/$id/bids', data: {'max_amount': maxAmount});
         return BidResult(Auction.fromJson(J.map(_j(r)['data'])), BidOutcome.fromJson(J.map(_j(r)['outcome'])));
       });
 
-  static Future<Auction> watch(int id) => call(() async => _data(await http.post('/auctions/$id/watch', data: {}), Auction.fromJson));
-  static Future<Auction> unwatch(int id) => call(() async => _data(await http.delete('/auctions/$id/watch'), Auction.fromJson));
+  static Future<Auction> watch(int id) => call(() async => _data(await http.post<dynamic>('/auctions/$id/watch', data: {}), Auction.fromJson));
+  static Future<Auction> unwatch(int id) => call(() async => _data(await http.delete<dynamic>('/auctions/$id/watch'), Auction.fromJson));
 
   /// role: selling | bidding | watching.
   static Future<ApiPage<Auction>> mine(String role, [int page = 1]) => call(() async =>
-      ApiPage.parse((await http.get('/me/auctions', queryParameters: {'role': role, 'page': page})).data, Auction.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/me/auctions', queryParameters: {'role': role, 'page': page})).data, Auction.fromJson));
 
   static Future<Auction> _patch(int id, String action, [Json body = const {}]) =>
-      call(() async => _data(await http.patch('/auctions/$id/$action', data: body), Auction.fromJson));
+      call(() async => _data(await http.patch<dynamic>('/auctions/$id/$action', data: body), Auction.fromJson));
 
   static Future<Auction> cancel(int id, [String? reason]) => _patch(id, 'cancel', {'reason': reason});
   static Future<Auction> acceptReserve(int id) => _patch(id, 'accept-reserve');
   static Future<Auction> declineReserve(int id) => _patch(id, 'decline-reserve');
   static Future<Auction> relist(int id) => _patch(id, 'relist');
-  static Future<Auction> buyNow(int id) => call(() async => _data(await http.post('/auctions/$id/buy-now', data: {}), Auction.fromJson));
+  static Future<Auction> buyNow(int id) => call(() async => _data(await http.post<dynamic>('/auctions/$id/buy-now', data: {}), Auction.fromJson));
 }
 
 abstract final class AuctionEventApi {
   /// params: status (open | closed | all), per_page.
   static Future<ApiPage<AuctionEvent>> list([Json params = const {}]) => call(() async =>
-      ApiPage.parse((await http.get('/auction-events', queryParameters: _q(params))).data, AuctionEvent.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/auction-events', queryParameters: _q(params))).data, AuctionEvent.fromJson));
 
   static Future<AuctionEvent> get(String slug) =>
-      call(() async => _data(await http.get('/auction-events/$slug'), AuctionEvent.fromJson));
+      call(() async => _data(await http.get<dynamic>('/auction-events/$slug'), AuctionEvent.fromJson));
 
   static Future<ApiPage<Auction>> lots(String slug, {int page = 1, String? grade, String? q}) => call(() async => ApiPage.parse(
-      (await http.get('/auction-events/$slug/lots', queryParameters: _q({'page': page, 'grade': grade, 'q': q}))).data,
+      (await http.get<dynamic>('/auction-events/$slug/lots', queryParameters: _q({'page': page, 'grade': grade, 'q': q}))).data,
       Auction.fromJson));
 }
 
@@ -339,86 +339,86 @@ class SimaChallenge {
 
 abstract final class SimaApi {
   static Future<SimaChallenge> start() =>
-      call(() async => SimaChallenge.fromJson(_j(await http.post('/auth/sima/start', data: {}))));
+      call(() async => SimaChallenge.fromJson(_j(await http.post<dynamic>('/auth/sima/start', data: {}))));
 
   static Future<User> confirm(String reference) =>
-      call(() async => _data(await http.post('/auth/sima/confirm', data: {'reference': reference}), User.fromJson));
+      call(() async => _data(await http.post<dynamic>('/auth/sima/confirm', data: {'reference': reference}), User.fromJson));
 }
 
 // ---------------------------------------------------------------- Admin
 abstract final class AdminApi {
   static Future<ApiPage<Listing>> listingsPage([String status = 'pending', int page = 1]) => call(() async => ApiPage.parse(
-      (await http.get('/admin/listings', queryParameters: {if (status != 'pending') 'status': status, 'page': page})).data,
+      (await http.get<dynamic>('/admin/listings', queryParameters: {if (status != 'pending') 'status': status, 'page': page})).data,
       Listing.fromJson));
 
-  static Future<Listing> listing(int id) => call(() async => _data(await http.get('/admin/listings/$id'), Listing.fromJson));
+  static Future<Listing> listing(int id) => call(() async => _data(await http.get<dynamic>('/admin/listings/$id'), Listing.fromJson));
 
   /// opts: note, photos, photos_reason.
   static Future<Listing> approveListing(int id, [Json opts = const {}]) =>
-      call(() async => _data(await http.patch('/admin/listings/$id/approve', data: opts), Listing.fromJson));
+      call(() async => _data(await http.patch<dynamic>('/admin/listings/$id/approve', data: opts), Listing.fromJson));
 
   static Future<Listing> rejectListing(int id, [String? reason]) =>
-      call(() async => _data(await http.patch('/admin/listings/$id/reject', data: {'reason': reason}), Listing.fromJson));
+      call(() async => _data(await http.patch<dynamic>('/admin/listings/$id/reject', data: {'reason': reason}), Listing.fromJson));
 
   /// Raw stats map: users/listings/bookings/payments blocks.
-  static Future<Json> stats() => call(() async => _j(await http.get('/admin/stats')));
+  static Future<Json> stats() => call(() async => _j(await http.get<dynamic>('/admin/stats')));
 
   static Future<ApiPage<SupportThread>> supportThreadsPage([String status = 'open', int page = 1]) => call(() async => ApiPage.parse(
-      (await http.get('/admin/support', queryParameters: {if (status != 'open') 'status': status, 'page': page})).data,
+      (await http.get<dynamic>('/admin/support', queryParameters: {if (status != 'open') 'status': status, 'page': page})).data,
       SupportThread.fromJson));
 
   static Future<List<SupportThread>> supportThreads([String status = 'open']) =>
       supportThreadsPage(status).then((p) => p.data);
 
   static Future<SupportThread> supportThread(int id) =>
-      call(() async => _data(await http.get('/admin/support/$id'), SupportThread.fromJson));
+      call(() async => _data(await http.get<dynamic>('/admin/support/$id'), SupportThread.fromJson));
 
   static Future<SupportMessage> supportReply(int id, String body, [String? attachmentUrl]) => call(() async => _data(
-      await http.post('/admin/support/$id/messages', data: {'body': body, 'attachment_url': attachmentUrl}),
+      await http.post<dynamic>('/admin/support/$id/messages', data: {'body': body, 'attachment_url': attachmentUrl}),
       SupportMessage.fromJson));
 
   static Future<SupportThread> supportResolve(int id) =>
-      call(() async => _data(await http.patch('/admin/support/$id/resolve', data: {}), SupportThread.fromJson));
+      call(() async => _data(await http.patch<dynamic>('/admin/support/$id/resolve', data: {}), SupportThread.fromJson));
 
   static Future<ApiPage<Conversation>> conversationsPage([int page = 1]) => call(() async =>
-      ApiPage.parse((await http.get('/admin/conversations', queryParameters: {'page': page})).data, Conversation.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/admin/conversations', queryParameters: {'page': page})).data, Conversation.fromJson));
 
   static Future<Conversation> conversation(int id) =>
-      call(() async => _data(await http.get('/admin/conversations/$id'), Conversation.fromJson));
+      call(() async => _data(await http.get<dynamic>('/admin/conversations/$id'), Conversation.fromJson));
 
   static Future<List<Message>> conversationMessages(int id) =>
-      call(() async => _list(await http.get('/admin/conversations/$id/messages'), Message.fromJson));
+      call(() async => _list(await http.get<dynamic>('/admin/conversations/$id/messages'), Message.fromJson));
 }
 
 // ---------------------------------------------------------------- Support
 abstract final class SupportApi {
-  static Future<SupportThread> thread() => call(() async => _data(await http.get('/support'), SupportThread.fromJson));
+  static Future<SupportThread> thread() => call(() async => _data(await http.get<dynamic>('/support'), SupportThread.fromJson));
 
   static Future<SupportMessage> send(String body, [String? attachmentUrl]) => call(() async =>
-      _data(await http.post('/support/messages', data: {'body': body, 'attachment_url': attachmentUrl}), SupportMessage.fromJson));
+      _data(await http.post<dynamic>('/support/messages', data: {'body': body, 'attachment_url': attachmentUrl}), SupportMessage.fromJson));
 
   static Future<SupportThread> rate(int rating, [String? feedback]) => call(() async =>
-      _data(await http.post('/support/rate', data: {'rating': rating, 'feedback': feedback}), SupportThread.fromJson));
+      _data(await http.post<dynamic>('/support/rate', data: {'rating': rating, 'feedback': feedback}), SupportThread.fromJson));
 }
 
 // ---------------------------------------------------------------- Messaging
 abstract final class MessagingApi {
   static Future<ApiPage<Conversation>> conversationsPage([int page = 1]) => call(() async =>
-      ApiPage.parse((await http.get('/conversations', queryParameters: {'page': page})).data, Conversation.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/conversations', queryParameters: {'page': page})).data, Conversation.fromJson));
 
   static Future<List<Conversation>> conversations() => conversationsPage().then((p) => p.data);
 
   static Future<Conversation> conversation(int id) =>
-      call(() async => _data(await http.get('/conversations/$id'), Conversation.fromJson));
+      call(() async => _data(await http.get<dynamic>('/conversations/$id'), Conversation.fromJson));
 
   static Future<List<Message>> messages(int id) =>
-      call(() async => _list(await http.get('/conversations/$id/messages'), Message.fromJson));
+      call(() async => _list(await http.get<dynamic>('/conversations/$id/messages'), Message.fromJson));
 
   static Future<Message> send(int id, String body, [String? attachmentUrl]) => call(() async => _data(
-      await http.post('/conversations/$id/messages', data: {'body': body, 'attachment_url': attachmentUrl}),
+      await http.post<dynamic>('/conversations/$id/messages', data: {'body': body, 'attachment_url': attachmentUrl}),
       Message.fromJson));
 
-  static Future<void> markRead(int id) => call(() => http.patch('/conversations/$id/read', data: {}));
+  static Future<void> markRead(int id) => call(() => http.patch<dynamic>('/conversations/$id/read', data: {}));
 }
 
 // ---------------------------------------------------------------- Uploads
@@ -450,7 +450,7 @@ abstract final class UploadApi {
               filename: localPath.split('/').last, contentType: DioMediaType(mime[0], mime[1])),
           if (crop != null) ...{'crop_x': '${crop.x}', 'crop_y': '${crop.y}', 'crop_w': '${crop.w}', 'crop_h': '${crop.h}'},
         });
-        final r = await http.post(endpoint,
+        final r = await http.post<dynamic>(endpoint,
             data: form, options: Options(sendTimeout: timeout, receiveTimeout: timeout));
         final j = _j(r);
         return UploadResult(J.str(j['url']), J.str(j['path']));
@@ -475,44 +475,44 @@ abstract final class UploadApi {
 // ---------------------------------------------------------------- FermachiAI
 abstract final class AiApi {
   static Future<ApiPage<AiConversation>> page([int page = 1]) => call(() async =>
-      ApiPage.parse((await http.get('/ai/conversations', queryParameters: {'page': page})).data, AiConversation.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/ai/conversations', queryParameters: {'page': page})).data, AiConversation.fromJson));
 
   static Future<AiConversation> create([String? title]) => call(() async =>
-      _data(await http.post('/ai/conversations', data: title != null ? {'title': title} : {}), AiConversation.fromJson));
+      _data(await http.post<dynamic>('/ai/conversations', data: title != null ? {'title': title} : {}), AiConversation.fromJson));
 
   static Future<AiConversation> get(int id) =>
-      call(() async => _data(await http.get('/ai/conversations/$id'), AiConversation.fromJson));
+      call(() async => _data(await http.get<dynamic>('/ai/conversations/$id'), AiConversation.fromJson));
 
-  static Future<void> remove(int id) => call(() => http.delete('/ai/conversations/$id'));
+  static Future<void> remove(int id) => call(() => http.delete<dynamic>('/ai/conversations/$id'));
 
   /// 202: the reply streams back over the user channel (ai.reply.delta/done).
   static Future<AiConversation> send(int id, String content, [String? attachmentUrl]) => call(() async {
-        final r = await http.post('/ai/conversations/$id/messages',
-            data: {'content': content, if (attachmentUrl != null) 'attachment_url': attachmentUrl});
+        final r = await http.post<dynamic>('/ai/conversations/$id/messages',
+            data: {'content': content, 'attachment_url': ?attachmentUrl});
         return AiConversation.fromJson(J.map(_j(r)['conversation']));
       });
 
-  static Future<User> subscribe() => call(() async => _data(await http.post('/ai/subscribe', data: {}), User.fromJson));
+  static Future<User> subscribe() => call(() async => _data(await http.post<dynamic>('/ai/subscribe', data: {}), User.fromJson));
 }
 
 // ---------------------------------------------------------------- Notifications
 abstract final class NotificationApi {
   /// `extra['unread_count']` carries the badge count.
   static Future<ApiPage<AppNotification>> page([int page = 1]) => call(() async =>
-      ApiPage.parse((await http.get('/notifications', queryParameters: {'page': page})).data, AppNotification.fromJson));
+      ApiPage.parse((await http.get<dynamic>('/notifications', queryParameters: {'page': page})).data, AppNotification.fromJson));
 
-  static Future<void> markRead(String id) => call(() => http.patch('/notifications/$id/read', data: {}));
-  static Future<void> markAllRead() => call(() => http.patch('/notifications/read-all', data: {}));
+  static Future<void> markRead(String id) => call(() => http.patch<dynamic>('/notifications/$id/read', data: {}));
+  static Future<void> markAllRead() => call(() => http.patch<dynamic>('/notifications/read-all', data: {}));
 
   /// platform: ios | android | web.
   /// Registers this device for push; returns the row id (to remove it on sign-out).
   static Future<int?> registerDevice(String token, String platform, [String? deviceName]) => call(() async {
-        final res = await http.post('/device-tokens', data: {'token': token, 'platform': platform, 'device_name': deviceName});
+        final res = await http.post<dynamic>('/device-tokens', data: {'token': token, 'platform': platform, 'device_name': deviceName});
         final id = (res.data is Map ? res.data['data'] : null)?['id'];
         return id is num ? id.toInt() : null;
       });
 
-  static Future<void> removeDevice(int id) => call(() => http.delete('/device-tokens/$id'));
+  static Future<void> removeDevice(int id) => call(() => http.delete<dynamic>('/device-tokens/$id'));
 }
 
 // ---------------------------------------------------------------- Site settings
@@ -532,9 +532,9 @@ class ContactSettings {
 
 abstract final class SettingsApi {
   static Future<ContactSettings> contact() =>
-      call(() async => _data(await http.get('/settings/contact'), ContactSettings.fromJson));
+      call(() async => _data(await http.get<dynamic>('/settings/contact'), ContactSettings.fromJson));
 }
 
 abstract final class MetricsApi {
-  static Future<void> visit(Json body) => call(() => http.post('/metrics/visit', data: body));
+  static Future<void> visit(Json body) => call(() => http.post<dynamic>('/metrics/visit', data: body));
 }

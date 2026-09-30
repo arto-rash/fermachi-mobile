@@ -158,7 +158,7 @@ class Realtime {
         if (_wasConnected) onReconnect?.call();
         _wasConnected = true;
       case 'pusher:ping':
-        _send({'event': 'pusher:pong', 'data': {}});
+        _send({'event': 'pusher:pong', 'data': <String, dynamic>{}});
       case 'pusher:error':
         // 4000–4099: the server says don't reconnect (bad app key, etc.);
         // polling carries on.
@@ -190,7 +190,7 @@ class Realtime {
   void _armActivity(int seconds) {
     _activity?.cancel();
     _activity = Timer(Duration(seconds: seconds), () {
-      _send({'event': 'pusher:ping', 'data': {}});
+      _send({'event': 'pusher:ping', 'data': <String, dynamic>{}});
       _activity = Timer(const Duration(seconds: 30), () {
         try {
           _ws?.sink.close();
@@ -206,7 +206,7 @@ class Realtime {
     String? auth;
     if (channel.startsWith('private-') || channel.startsWith('presence-')) {
       try {
-        final r = await Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 15))).post(
+        final r = await Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 15))).post<dynamic>(
           Env.broadcastingAuth,
           data: {'socket_id': socketId, 'channel_name': channel},
           options: Options(headers: {

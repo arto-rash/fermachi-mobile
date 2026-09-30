@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -31,8 +33,8 @@ Future<void> main() async {
   final container = ProviderContainer(retry: queryRetry);
   // Restore persisted state before the first frame decides where to go.
   await container.read(localeProvider.notifier).restore();
-  container.read(onboardingProvider.notifier).restore();
-  container.read(authProvider.notifier).bootstrap();
+  unawaited(container.read(onboardingProvider.notifier).restore());
+  unawaited(container.read(authProvider.notifier).bootstrap());
 
   runApp(UncontrolledProviderScope(container: container, child: const FermachiApp()));
 }

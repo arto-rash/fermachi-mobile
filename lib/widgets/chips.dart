@@ -26,10 +26,12 @@ class Pill extends StatelessWidget {
       avatar: icon == null ? null : Icon(icon, size: small ? 13 : 15, color: active ? cs.onPrimary : context.palette.muted),
       labelStyle: (small ? context.tt.labelMedium!.copyWith(fontSize: AppFont.xs) : context.tt.labelMedium)!.copyWith(color: fg),
       labelPadding: EdgeInsets.only(left: icon == null ? 0 : 2),
-      padding: EdgeInsets.symmetric(vertical: small ? 5 : 7, horizontal: small ? 11 : 15),
+      // Standard density keeps the 48dp touch target; the smaller padding
+      // keeps the pill the same size it always was.
+      padding: EdgeInsets.symmetric(vertical: small ? 1 : 3, horizontal: small ? 11 : 15),
       side: BorderSide(color: active ? cs.primary : cs.outline),
-      visualDensity: VisualDensity.compact,
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      // A 48dp touch area around the pill (invisible padding, same look).
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }
 }

@@ -52,7 +52,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final scaffold = (Widget body) => Scaffold(appBar: AppBar(title: Text(t.nav.placeAnOrder)), body: body);
+    Widget scaffold(Widget body) => Scaffold(appBar: AppBar(title: Text(t.nav.placeAnOrder)), body: body);
     // Admins browse but don't order (also enforced server-side).
     if (ref.watch(authProvider).hasRole('admin')) {
       return scaffold(Center(
@@ -341,7 +341,7 @@ class _BookListingState extends State<_BookListing> {
                   StepTitle(t.book.whatDoYouNeed),
                   TextField(onChanged: (v) => setState(() => _search = v), decoration: fieldDecoration(hint: t.discover.searchPlaceholder)),
                   SizedBox(
-                    height: MediaQuery.textScalerOf(context).scale(36),
+                    height: MediaQuery.textScalerOf(context).scale(48), // pills' 48dp touch area
                     child: ListView(scrollDirection: Axis.horizontal, children: [
                       Pill(t.common.all, active: _pickCategoryId == null, onPressed: () => setState(() => _pickCategoryId = null)),
                       for (final c in cq.data ?? const <Category>[]) ...[

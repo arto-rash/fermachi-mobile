@@ -65,7 +65,7 @@ final Dio _nominatim = Dio(BaseOptions(
 /// A coarse region/locality name for a point, or null. Never throws.
 Future<String?> reverseGeocodeRegion(double lat, double lng, [String lang = 'az']) async {
   try {
-    final r = await _nominatim.get('/reverse',
+    final r = await _nominatim.get<dynamic>('/reverse',
         queryParameters: {'format': 'jsonv2', 'lat': lat, 'lon': lng, 'accept-language': lang});
     final a = (r.data is Map ? r.data['address'] : null) as Map? ?? const {};
     for (final k in const ['state', 'region', 'county', 'city', 'town', 'village', 'municipality']) {

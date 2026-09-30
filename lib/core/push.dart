@@ -24,6 +24,8 @@ class Push {
   bool _ready = false;
   final _local = FlutterLocalNotificationsPlugin();
   PushTap? _onTap;
+  // Lives as long as the app: one token-refresh listener for the process.
+  // ignore: cancel_subscriptions
   StreamSubscription<String>? _refreshSub;
   int? _deviceId;
 
