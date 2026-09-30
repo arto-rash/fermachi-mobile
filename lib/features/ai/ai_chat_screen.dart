@@ -294,7 +294,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
                       Container(color: AppColors.borderSoft),
                       if (_attachment != null) CachedNetworkImage(imageUrl: _attachment!, fit: BoxFit.cover),
                       if (_uploading)
-                        Container(color: Colors.black26, child: const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)))),
+                        Container(color: Colors.black26, child: const Center(child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: Colors.white)))),
                       if (_attachment != null && !_uploading)
                         Positioned(
                           top: 2,
@@ -351,7 +351,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
                     height: 44,
                     decoration: BoxDecoration(color: canSend ? AppColors.primary : AppColors.border, shape: BoxShape.circle),
                     child: busy
-                        ? const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)))
+                        ? const Center(child: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: Colors.white)))
                         : const Icon(Ionicons.send, size: 20, color: Colors.white),
                   ),
                 ),
@@ -514,7 +514,7 @@ class _ThinkingBubble extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.lg),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary)),
+            const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2, color: AppColors.primary)),
             const SizedBox(width: AppSpacing.sm),
             Text(context.t.ai.thinking, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
           ]),

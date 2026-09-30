@@ -2,6 +2,8 @@ import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'ui.dart';
+
 /// Inline product-video player (tap to play, native controls). Replaces the
 /// RN app's WebView `<video>`.
 class ListingVideo extends StatefulWidget {
@@ -45,7 +47,7 @@ class _ListingVideoState extends State<ListingVideo> {
         color: Colors.black,
         alignment: Alignment.center,
         child: _chewie == null
-            ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+            ? const SizedBox(width: 24, height: 24, child: AppSpinner(strokeWidth: 2, color: Colors.white))
             : Chewie(controller: _chewie!),
       );
 }

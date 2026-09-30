@@ -119,7 +119,7 @@ class AvatarPicker extends StatelessWidget {
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
-                child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                child: const Center(child: AppSpinner(color: Colors.white)),
               ),
             ),
           Positioned(

@@ -150,7 +150,7 @@ class _CitySheetState extends ConsumerState<_CitySheet> {
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
                 child: Row(children: [
                   if (_locating)
-                    const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    const SizedBox(width: 20, height: 20, child: AppSpinner(strokeWidth: 2))
                   else
                     const Icon(Ionicons.navigate, size: 20, color: AppColors.primary),
                   const SizedBox(width: AppSpacing.md),
@@ -165,7 +165,7 @@ class _CitySheetState extends ConsumerState<_CitySheet> {
               ),
             ),
           if (async.isLoading)
-            const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: CircularProgressIndicator()))
+            const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.lg), child: Center(child: AppSpinner()))
           else if (filtered.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),

@@ -2,6 +2,9 @@
 // weights, radii and colours, so screens read the same.
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:async';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ionicons/ionicons.dart';
@@ -217,9 +220,7 @@ class AppButton extends StatelessWidget {
       ButtonVariant.danger => (AppColors.danger, Colors.white, AppColors.danger),
     };
     final disabled = onPressed == null || loading;
-    final content = loading
-        ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
-        : Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+    final label = Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
             if (icon != null) ...[Icon(icon, size: small ? 15 : 17, color: fg), const SizedBox(width: AppSpacing.sm)],
             Flexible(
               child: Text(title,
@@ -227,6 +228,9 @@ class AppButton extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: small ? AppFont.sm : AppFont.base, color: fg)),
             ),
           ]);
+    // A quick request never flashes a spinner: the label stays until the wait
+    // passes AppSpinner's delay, then cross-fades to it.
+    final content = loading ? _DelayedSwap(delay: AppSpinner.defaultDelay, before: label, after: SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero))) : label;
     return Opacity(
       opacity: disabled ? 0.5 : 1,
       child: Pressable(
@@ -504,7 +508,7 @@ class LoadingView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const CircularProgressIndicator(color: AppColors.primary),
+            const SizedBox(width: 28, height: 28, child: AppSpinner(color: AppColors.primary)),
             if (label != null) ...[const SizedBox(height: AppSpacing.md), MutedText(label!)],
           ]),
         ),
@@ -519,7 +523,7 @@ class InfiniteFooter extends StatelessWidget {
   Widget build(BuildContext context) => loading
       ? const Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))),
+          child: Center(child: SizedBox(width: 22, height: 22, child: AppSpinner(strokeWidth: 2.4))),
         )
       : const SizedBox.shrink();
 }
@@ -638,4 +642,79 @@ class CountBadge extends StatelessWidget {
           style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
     );
   }
+}
+
+
+/// The app's loading indicator: the platform's own (iOS activity indicator,
+/// Android ring), shown only once a wait passes [delay] and faded in, so fast
+/// loads never flash a spinner. Sizes itself to its parent (default 24).
+class AppSpinner extends StatefulWidget {
+  const AppSpinner({super.key, this.color, this.strokeWidth = 2.4, this.delay = defaultDelay});
+  final Color? color;
+  final double strokeWidth;
+  final Duration delay;
+  static const defaultDelay = Duration(milliseconds: 300);
+
+  @override
+  State<AppSpinner> createState() => _AppSpinnerState();
+}
+
+class _AppSpinnerState extends State<AppSpinner> {
+  Timer? _timer;
+  late bool _visible = widget.delay == Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_visible) _timer = Timer(widget.delay, () => mounted ? setState(() => _visible = true) : null);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final platform = Theme.of(context).platform;
+    final cupertino = platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
+    return LayoutBuilder(builder: (context, c) {
+      final side = [c.maxWidth, c.maxHeight, 24.0].where((v) => v.isFinite).reduce((a, b) => a < b ? a : b);
+      final spinner = cupertino
+          ? CupertinoActivityIndicator(color: widget.color, radius: side / 2)
+          : SizedBox(width: side, height: side, child: CircularProgressIndicator(strokeWidth: widget.strokeWidth, color: widget.color));
+      return AnimatedOpacity(opacity: _visible ? 1 : 0, duration: const Duration(milliseconds: 180), child: Center(child: spinner));
+    });
+  }
+}
+
+/// Shows [before], then [after] once [delay] has passed (cross-faded).
+class _DelayedSwap extends StatefulWidget {
+  const _DelayedSwap({required this.delay, required this.before, required this.after});
+  final Duration delay;
+  final Widget before, after;
+  @override
+  State<_DelayedSwap> createState() => _DelayedSwapState();
+}
+
+class _DelayedSwapState extends State<_DelayedSwap> {
+  Timer? _timer;
+  bool _swapped = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(widget.delay, () => mounted ? setState(() => _swapped = true) : null);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      AnimatedSwitcher(duration: const Duration(milliseconds: 180), child: _swapped ? KeyedSubtree(key: const ValueKey(1), child: widget.after) : KeyedSubtree(key: const ValueKey(0), child: widget.before));
 }

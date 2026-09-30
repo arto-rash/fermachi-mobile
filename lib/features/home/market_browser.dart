@@ -436,7 +436,7 @@ class _Chip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (loading) ...[
-            SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: active ? Colors.white : AppColors.primary)),
+            SizedBox(width: 14, height: 14, child: AppSpinner(strokeWidth: 2, color: active ? Colors.white : AppColors.primary)),
             const SizedBox(width: 6),
           ],
           Text(

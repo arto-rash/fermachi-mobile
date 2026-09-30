@@ -465,7 +465,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             queryKey: const ['sectors'],
             fetch: SectorApi.list,
             builder: (context, q) => q.loading
-                ? const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl), child: Center(child: CircularProgressIndicator()))
+                ? const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.xxl), child: Center(child: AppSpinner()))
                 : _TileGrid(children: [
                     for (final s in q.data ?? const <Sector>[])
                       _PickTile(
@@ -500,7 +500,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             queryKey: const ['categories', 'goods'],
             fetch: () => CatalogApi.categories('goods'),
             builder: (context, q) => q.loading
-                ? const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.xl), child: Center(child: CircularProgressIndicator()))
+                ? const Padding(padding: EdgeInsets.symmetric(vertical: AppSpacing.xl), child: Center(child: AppSpinner()))
                 : _TileGrid(children: [
                     for (final c in q.data ?? const <Category>[])
                       _PickTile(
@@ -533,7 +533,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         return StepPane(children: [
           if (_locating)
             Row(children: [
-              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2)),
               const SizedBox(width: AppSpacing.sm),
               MutedText(t.auth.locating),
             ]),

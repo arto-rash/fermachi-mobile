@@ -166,7 +166,7 @@ class _ChatComposerState extends State<ChatComposer> {
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: _attachment != null
                     ? CachedNetworkImage(imageUrl: _attachment!, width: 72, height: 72, fit: BoxFit.cover)
-                    : Container(width: 72, height: 72, color: AppColors.background, child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
+                    : Container(width: 72, height: 72, color: AppColors.background, child: const Center(child: AppSpinner(strokeWidth: 2))),
               ),
               if (_attachment != null)
                 Positioned(
@@ -224,7 +224,7 @@ class _ChatComposerState extends State<ChatComposer> {
               height: 44,
               decoration: BoxDecoration(color: canSend ? AppColors.primary : AppColors.border, shape: BoxShape.circle),
               child: widget.sending
-                  ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const Padding(padding: EdgeInsets.all(12), child: AppSpinner(strokeWidth: 2, color: Colors.white))
                   : const Icon(Ionicons.send, size: 20, color: Colors.white),
             ),
           ),

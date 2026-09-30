@@ -174,7 +174,7 @@ class _ImagesFieldState extends State<ImagesField> {
               height: 96,
               fill: AppColors.borderSoft,
               child: _uploading
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
+                  ? const SizedBox(width: 22, height: 22, child: AppSpinner(strokeWidth: 2.4))
                   : Column(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Ionicons.cameraOutline, size: 24, color: AppColors.muted),
                       const SizedBox(height: 2),
@@ -263,7 +263,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
             CachedNetworkImage(imageUrl: widget.value!, width: double.infinity, height: 180, fit: BoxFit.cover),
             if (_uploading)
               Positioned.fill(
-                child: Container(color: Colors.black.withValues(alpha: 0.35), child: const Center(child: CircularProgressIndicator(color: Colors.white))),
+                child: Container(color: Colors.black.withValues(alpha: 0.35), child: const Center(child: AppSpinner(color: Colors.white))),
               ),
           ]),
         ),
@@ -283,7 +283,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
         radius: AppRadius.lg,
         fill: AppColors.borderSoft,
         child: _uploading
-            ? const CircularProgressIndicator()
+            ? const AppSpinner()
             : Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Ionicons.cameraOutline, size: 28, color: AppColors.muted),
                 const SizedBox(height: 6),
@@ -362,7 +362,7 @@ class _VideoFieldState extends State<VideoField> {
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (_uploading)
-                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  const SizedBox(width: 16, height: 16, child: AppSpinner(strokeWidth: 2))
                 else
                   const Icon(Ionicons.videocamOutline, size: 20, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.sm),
