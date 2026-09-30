@@ -36,7 +36,8 @@ The Flutter dictionaries add `common.ok` (az "Oldu", en "OK", ru "ОК").
 ## Phase 3 — delight & polish
 - ✅ all 24 pool delights (`widgets/delights/`: kit + core + groups A/B/C), boot loader, ambient travelers, admin demo panel
 - ✅ coach-mark tour overlay (`widgets/tour_overlay.dart`, targets via `TourTarget`), replay from Profile
-- ✅ Android debug APK builds (core library desugaring on)
-- ⬜ app icon / splash, tester builds
+- ✅ app icon (iOS + Android adaptive/monochrome) and launch screen from the RN brand assets
+- ✅ builds: iOS simulator; Android debug + release APK (`flutter build apk --release --no-tree-shake-icons --dart-define-from-file=env/prod.json`), run on an Android 15 emulator
+- ⬜ iOS device/TestFlight build (needs an Apple Developer account + signing) · Play-ready release signing (needs a keystore)
 
 `flutter test test/delight_shots_test.dart` renders every delight to `build/delight_shots/` for visual checks.
