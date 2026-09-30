@@ -147,7 +147,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 // Admins are unified accounts: let them dip into the marketplace
                 // or open their profile (sign out lives there).
                 Row(children: [
-                  Expanded(child: Bouncy(onPressed: () => context.go('/discover'), child: _NavLink(icon: Ionicons.storefrontOutline, label: t.tabs.discover))),
+                  Expanded(child: Bouncy(onPressed: () => context.go('/?browse=1'), child: _NavLink(icon: Ionicons.storefrontOutline, label: t.tabs.discover))),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(child: Bouncy(onPressed: () => context.go('/profile'), child: _NavLink(icon: Ionicons.personCircleOutline, label: t.tabs.profile))),
                 ]),

@@ -3,6 +3,8 @@
 // category filter and the infinite 2-column grid. Filters ride in the list
 // header so everything scrolls as one.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -49,6 +51,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   int? _categoryId;
   final _search = TextEditingController();
   String _q = '';
+  Timer? _debounce;
 
   bool _nearMe = false, _locating = false, _locateNote = false;
   double? _lat, _lng;
@@ -74,15 +77,24 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     super.dispose();
   }
 
-  /// Back on automatically for someone who allowed location and last left
-  /// the filter on. Only checks the permission — never prompts.
+  /// On automatically when location is already allowed, unless the member
+  /// last turned it off. Only checks the permission: never prompts.
   Future<void> _restoreNearMe() async {
     final choice = await SecureStore.instance.get(StoreKeys.nearMe);
-    if (choice == '1' && await hasLocationPermission()) _enableNearMe(silent: true);
+    if (choice != '0' && await hasLocationPermission()) _enableNearMe(silent: true);
+  }
+
+  /// Search 300 ms after typing stops, not on every keystroke.
+  void _onQuery(String v) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(() => _q = v);
+    });
   }
 
   Future<void> _enableNearMe({required bool silent}) async {
@@ -232,18 +244,36 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.headerTop != null) ...[widget.headerTop!, const SizedBox(height: AppSpacing.md)],
+        // Near me sits inside the search field as a quiet toggle: it narrows
+        // the search rather than picking a shelf.
         TourTarget(
-          id: 'discover.search',
+          id: 'home.search',
           child: TextField(
             controller: _search,
-            onChanged: (v) => setState(() => _q = v),
+            onChanged: _onQuery,
             style: const TextStyle(fontSize: AppFont.base),
-            decoration: fieldDecoration(hint: t.discover.searchPlaceholder),
+            decoration: fieldDecoration(
+              hint: t.discover.searchPlaceholder,
+              suffix: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: TourTarget(
+                  id: 'home.nearMe',
+                  child: _NearMeToggle(
+                    label: _locating ? t.discover.locating : t.discover.nearMe,
+                    active: _nearMe,
+                    busy: _locating,
+                    onPressed: _toggleNearMe,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
         // One rail that scrolls, instead of chips wrapping onto a second line.
-        SizedBox(
+        TourTarget(
+          id: 'home.shelves',
+          child: SizedBox(
           height: 36,
           child: ListView(
             scrollDirection: Axis.horizontal,
@@ -259,16 +289,16 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
-              _Chip(label: '📍 ${t.requests.nearMe}', active: _nearMe, loading: _locating, onPressed: _toggleNearMe),
-              const SizedBox(width: AppSpacing.lg),
+              const SizedBox(width: AppSpacing.md),
             ],
+          ),
           ),
         ),
         if (_locateNote) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            t.discover.locationUnavailable,
-            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.muted),
+            t.discover.nearMeFailed,
+            style: const TextStyle(fontSize: AppFont.xs, color: AppColors.danger),
           ),
         ],
         if (_segment != null) ...[
@@ -418,9 +448,9 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.active, this.loading = false, required this.onPressed});
+  const _Chip({required this.label, required this.active, required this.onPressed});
   final String label;
-  final bool active, loading;
+  final bool active;
   final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) => Pressable(
@@ -435,10 +465,6 @@ class _Chip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (loading) ...[
-            SizedBox(width: 14, height: 14, child: AppSpinner(strokeWidth: 2, color: active ? Colors.white : AppColors.primary)),
-            const SizedBox(width: 6),
-          ],
           Text(
             label,
             style: TextStyle(color: active ? Colors.white : AppColors.foreground, fontWeight: FontWeight.w600, fontSize: AppFont.sm),
@@ -447,4 +473,38 @@ class _Chip extends StatelessWidget {
       ),
     ),
   );
+}
+
+
+/// The near-me toggle inside the search field. Deliberately quiet: off it is
+/// just muted text with a pin; on it gets a faint green fill and border, not a
+/// solid chip (a solid one read as a second selected shelf).
+class _NearMeToggle extends StatelessWidget {
+  const _NearMeToggle({required this.label, required this.active, required this.busy, required this.onPressed});
+  final String label;
+  final bool active, busy;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) {
+    final fg = active ? AppColors.primary : AppColors.muted;
+    return Pressable(
+      onPressed: busy ? null : onPressed,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: active ? AppColors.primary.withValues(alpha: 0.1) : Colors.transparent,
+          border: Border.all(color: active ? AppColors.primary.withValues(alpha: 0.25) : Colors.transparent),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          busy
+              ? SizedBox(width: 14, height: 14, child: AppSpinner(strokeWidth: 2, color: fg, delay: Duration.zero))
+              : Icon(Ionicons.locationOutline, size: 14, color: fg),
+          const SizedBox(width: 5),
+          Text(label, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: fg)),
+        ]),
+      ),
+    );
+  }
 }

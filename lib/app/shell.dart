@@ -29,14 +29,19 @@ class AppShell extends StatelessWidget {
           onPressed: () => shell.goBranch(branch, initialLocation: branch == shell.currentIndex),
           child: Padding(
             padding: const EdgeInsets.only(top: 7, bottom: 4),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: 24, color: color),
-              const SizedBox(height: 2),
-              Text(label,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 24, color: color),
+                const SizedBox(height: 2),
+                Text(
+                  label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: color)),
-            ]),
+                  style: TextStyle(fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: color),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -52,13 +57,16 @@ class AppShell extends StatelessWidget {
         padding: EdgeInsets.only(bottom: bottom > 0 ? bottom - 6 : 6),
         child: SizedBox(
           height: 52,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            item(0, Ionicons.homeOutline, t.tabs.home),
-            item(1, Ionicons.pricetagsOutline, t.tabs.listings),
-            const Expanded(child: TourTarget(id: 'create', child: _CreateButton())),
-            item(2, Ionicons.receiptOutline, t.tabs.orders),
-            item(3, Ionicons.personCircleOutline, t.tabs.profile),
-          ]),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              item(0, Ionicons.homeOutline, t.tabs.home),
+              item(1, Ionicons.pricetagsOutline, t.tabs.listings),
+              const Expanded(child: _CreateButton()),
+              item(2, Ionicons.receiptOutline, t.tabs.orders),
+              item(3, Ionicons.personCircleOutline, t.tabs.profile),
+            ],
+          ),
         ),
       ),
     );
@@ -76,38 +84,41 @@ class _CreateButtonState extends State<_CreateButton> {
   bool _open = false;
   @override
   Widget build(BuildContext context) => OverflowBox(
-        maxHeight: 90,
-        alignment: Alignment.topCenter,
-        child: Transform.translate(
-          offset: const Offset(0, -20),
-          child: Pressable(
-            semanticLabel: '+',
-            pressedScale: 0.92,
-            pressedOpacity: 1,
-            onPressed: () async {
-              setState(() => _open = true);
-              await showServicesSheet(context);
-              if (mounted) setState(() => _open = false);
-            },
-            child: AnimatedRotation(
-              turns: _open ? 0.125 : 0,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutCubic,
-              child: Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.card, width: 4),
-                  boxShadow: AppShadow.primary,
-                ),
-                child: const Icon(Ionicons.add, size: 32, color: Colors.white),
+    maxHeight: 90,
+    alignment: Alignment.topCenter,
+    child: Transform.translate(
+      offset: const Offset(0, -20),
+      child: Pressable(
+        semanticLabel: '+',
+        pressedScale: 0.92,
+        pressedOpacity: 1,
+        onPressed: () async {
+          setState(() => _open = true);
+          await showServicesSheet(context);
+          if (mounted) setState(() => _open = false);
+        },
+        child: AnimatedRotation(
+          turns: _open ? 0.125 : 0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          child: TourTarget(
+            id: 'create',
+            child: Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.card, width: 4),
+                boxShadow: AppShadow.primary,
               ),
+              child: const Icon(Ionicons.add, size: 32, color: Colors.white),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Header used by tab screens: title + messages/notifications actions.
@@ -120,12 +131,19 @@ class TabScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(title),
-          centerTitle: false,
-          titleTextStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.foreground),
-          actions: tabHeaderActions(whatsapp: whatsapp),
-        ),
-        body: floating == null ? body : Stack(children: [Positioned.fill(child: body), floating!]),
-      );
+    appBar: AppBar(
+      title: Text(title),
+      centerTitle: false,
+      titleTextStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.foreground),
+      actions: tabHeaderActions(whatsapp: whatsapp),
+    ),
+    body: floating == null
+        ? body
+        : Stack(
+            children: [
+              Positioned.fill(child: body),
+              floating!,
+            ],
+          ),
+  );
 }

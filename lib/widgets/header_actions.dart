@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fermachi/core/tour.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -101,7 +102,7 @@ class WhatsAppHeaderButton extends StatelessWidget {
 /// The standard header actions on tab screens.
 List<Widget> tabHeaderActions({bool whatsapp = false}) => [
       if (whatsapp) const WhatsAppHeaderButton(),
-      const MessagesButton(),
+      const TourTarget(id: 'messages', child: MessagesButton()),
       const NotificationBell(),
       const SizedBox(width: 8),
     ];

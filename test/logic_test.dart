@@ -32,7 +32,7 @@ void main() {
   group('resolveAiLink', () {
     test('maps fermachi: tokens to routes', () {
       expect(resolveAiLink('fermachi:listing/42'), '/listing/42');
-      expect(resolveAiLink('fermachi://discover?type=rental'), '/discover?type=rental');
+      expect(resolveAiLink('fermachi://discover?type=rental'), '/?type=rental');
       expect(resolveAiLink('fermachi:orders'), '/bookings');
       expect(resolveAiLink('fermachi:farms'), '/farms');
       expect(resolveAiLink('fermachi:sell'), '/listings/new');

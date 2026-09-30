@@ -59,14 +59,18 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     }
     // Crossing to a new screen snaps the spotlight to the next target instead of
     // sliding across from the old screen's position.
+    // The old ring goes at once, so it never lingers on the previous screen
+    // while the next target is still being found.
     if (step.route != _lastRoute) {
       _lastRoute = step.route;
       _hadRect = false;
+      setState(() => _rect = null);
       try {
         ref.read(routerProvider).go(step.route);
       } catch (_) {}
     }
     if (step.target == null) {
+      _hadRect = false;
       _settle(null);
       return;
     }
@@ -84,7 +88,11 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       }
     }
 
-    _timer = Timer(Duration(milliseconds: _retryMs.first), tryMeasure);
+    // First measure once the navigation or tab switch has laid out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || gen != _gen) return;
+      WidgetsBinding.instance.endOfFrame.then((_) => tryMeasure());
+    });
   }
 
   /// The target's rect in overlay coordinates, scrolled into the comfortable
@@ -142,6 +150,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     if (step == null) return SizedBox.expand(key: _rootKey, child: const IgnorePointer(child: SizedBox.expand()));
 
     final size = MediaQuery.sizeOf(context);
+    final safe = MediaQuery.paddingOf(context);
     final rect = _rect;
     final dur = _hadRect ? _slide : Duration.zero;
     const curve = Curves.easeInOutCubic;
@@ -152,7 +161,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     double? cardTop, cardBottom;
     var centred = rect == null;
     if (rect != null) {
-      final above = rect.top, below = size.height - rect.bottom;
+      final above = rect.top - safe.top, below = size.height - safe.bottom - rect.bottom;
       if (above < _cardSpace && below < _cardSpace) {
         centred = true;
       } else if (below >= above) {
@@ -252,7 +261,8 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  // A round target (the "+" button) gets a round ring.
+                  borderRadius: BorderRadius.circular((hole.width - hole.height).abs() < 4 ? hole.shortestSide / 2 : AppRadius.md),
                   border: Border.all(color: AppColors.primary, width: 2),
                 ),
               ),

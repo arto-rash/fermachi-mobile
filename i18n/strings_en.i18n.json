@@ -15,18 +15,18 @@
   "tour": {
     "welcomeTitle": "Let's get you started",
     "welcomeBody": "We'll walk through the app's main areas together. Tap Skip anytime to stop.",
-    "servicesTitle": "Services",
-    "servicesBody": "The essentials in one place: machinery, services, produce and selling.",
+    "searchTitle": "Search",
+    "searchBody": "Find machinery, services or supplies by name.",
+    "nearMeTitle": "Near me",
+    "nearMeBody": "Turn this on to see the closest listings first.",
+    "shelvesTitle": "Sections",
+    "shelvesBody": "Switch between machinery, services and supplies.",
     "aiTitle": "FermachiAI assistant",
     "aiBody": "Ask about your farm and get an instant answer.",
-    "nearbyTitle": "Nearby requests",
-    "nearbyBody": "See open jobs around you and claim them.",
     "messagesTitle": "Messages",
     "messagesBody": "Chat directly with buyers and sellers here.",
     "createTitle": "The big '+' button",
     "createBody": "Orders, requests and listings start here. Everything in one list.",
-    "discoverTitle": "Market",
-    "discoverBody": "Search machinery, services or goods by name here.",
     "ordersTitle": "Your orders",
     "ordersBody": "All your orders live here. Filter by status.",
     "languageTitle": "Language",
@@ -278,7 +278,10 @@
     "allCategories": "All categories",
     "wholeCategory": "All {name}",
     "nothingFound": "Nothing found",
-    "tryDifferentSearch": "Try a different category or search term."
+    "tryDifferentSearch": "Try a different category or search term.",
+    "nearMe": "Near me",
+    "locating": "Locating…",
+    "nearMeFailed": "Couldn't get your location. Allow location in Settings."
   },
   "bookings": {
     "active": "Active",
@@ -1034,5 +1037,13 @@
     "formLocked": "A listing cannot be edited while its auction is running.",
     "lotQuantity": "Lot size",
     "sellByAuction": "Sell by auction"
+  },
+  "priceUnitOption": {
+    "per_hour": "Per hour",
+    "per_day": "Per day",
+    "per_hectare": "Per hectare",
+    "per_trip": "Per trip",
+    "per_item": "Per item",
+    "per_kg": "Per kg"
   }
 }

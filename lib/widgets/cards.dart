@@ -283,18 +283,19 @@ class ListingGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = listing;
     final t = context.t;
-    Widget? meta;
-    if (l.ratingCount > 0) {
-      meta = Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Ionicons.star, size: 11, color: AppColors.star),
-        const SizedBox(width: 2),
-        Text(l.ratingAvg.toStringAsFixed(1), style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.foreground)),
-      ]);
-    } else if (l.distanceKm != null) {
-      meta = _metaChip(Ionicons.locationOutline, '${l.distanceKm!.toStringAsFixed(0)} km');
-    } else if (l.location.cityName != null && l.location.cityName!.isNotEmpty) {
-      meta = _metaChip(Ionicons.locationOutline, l.location.cityName!);
-    }
+    // Rating stays beside the price; where it is sits on the photo.
+    final Widget? meta = l.ratingCount > 0
+        ? Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Ionicons.star, size: 11, color: AppColors.star),
+            const SizedBox(width: 2),
+            Text(l.ratingAvg.toStringAsFixed(1), style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.foreground)),
+          ])
+        : null;
+    final city = l.location.cityName ?? '';
+    final place = [
+      if (city.isNotEmpty) city,
+      if (l.distanceKm != null) '${l.distanceKm! < 10 ? l.distanceKm!.toStringAsFixed(1) : l.distanceKm!.toStringAsFixed(0)} km',
+    ].join(' · ');
     return Bouncy(
       onPressed: onPressed,
       child: Container(
@@ -303,12 +304,36 @@ class ListingGridCard extends StatelessWidget {
           color: AppColors.card,
           border: Border.all(color: AppColors.border),
           borderRadius: BorderRadius.circular(AppRadius.xl),
-          boxShadow: AppShadow.card,
+          boxShadow: AppShadow.listing,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
             ListingPhoto(type: l.type, photoUrl: l.photoUrl, aspectRatio: 4 / 3),
             if (l.isPremium ?? false) const Positioned(top: 8, left: 8, child: PremiumBadge()),
+            // Where it is: city and distance together, on the photo.
+            if (place.isNotEmpty)
+              Positioned(
+                left: 8,
+                bottom: 8,
+                right: 8,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Ionicons.location, size: 11, color: AppColors.danger),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(place,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.foreground)),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
             if (ownerBadges)
               Positioned(
                 top: 8,
@@ -320,7 +345,8 @@ class ListingGridCard extends StatelessWidget {
                 ]),
               ),
           ]),
-          Padding(
+          Expanded(
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
@@ -335,20 +361,18 @@ class ListingGridCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 3),
-              SizedBox(
-                height: 34,
-                child: Text(l.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground, height: 1.3)),
-              ),
+              // One line when it fits; the price sits at the bottom either way.
+              Text(l.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: AppColors.foreground, height: 1.3)),
               const SizedBox(height: 3),
               SizedBox(
                 height: 15,
                 child: Text(l.provider?.name ?? l.externalStoreName ?? '',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.xs, color: AppColors.mutedSoft)),
               ),
-              const SizedBox(height: 5),
+              const Spacer(),
               Row(children: [
                 // The price never truncates; the meta beside it gives way.
                 Text(priceLabel(l, t),
@@ -357,6 +381,7 @@ class ListingGridCard extends StatelessWidget {
                 if (meta != null) Expanded(child: Align(alignment: Alignment.centerRight, child: meta)),
               ]),
             ]),
+          ),
           ),
         ]),
       ),

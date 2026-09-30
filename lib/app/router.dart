@@ -98,9 +98,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (c, s, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: '/', builder: (c, s) => const HomeScreen(), routes: [
-              // Hidden tabs (href: null in the RN layout) live under Home.
-              GoRoute(path: 'discover', builder: (c, s) => DiscoverScreen(type: s.uri.queryParameters['type'])),
+            GoRoute(
+                path: '/',
+                builder: (c, s) => HomeScreen(type: s.uri.queryParameters['type'], browse: s.uri.queryParameters['browse'] == '1'),
+                routes: [
+              // Home is the marketplace. Old "/discover?type=…" links (banners,
+              // AI answers) land on Home with that shelf picked.
+              GoRoute(
+                path: 'discover',
+                redirect: (c, s) => Uri(path: '/', queryParameters: {'type': ?s.uri.queryParameters['type']}).toString(),
+              ),
               GoRoute(path: 'messages', builder: (c, s) => const MessagesScreen()),
               GoRoute(path: 'farms', builder: (c, s) => const FarmsScreen()),
             ]),

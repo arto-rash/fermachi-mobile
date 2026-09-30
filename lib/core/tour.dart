@@ -18,16 +18,16 @@ class TourStep {
   final String titleKey, bodyKey;
 }
 
-/// Deliberately short: home cards, the "+" button, the market, orders and
-/// language. Everything else is discoverable from those.
+/// Deliberately short: the home marketplace (search, near me, sections, the
+/// assistant), messages, the "+" button, orders and language.
 const kTourSteps = <TourStep>[
   TourStep('welcome', '/', null, 'tour.welcomeTitle', 'tour.welcomeBody'),
-  TourStep('services', '/', 'services', 'tour.servicesTitle', 'tour.servicesBody'),
-  TourStep('ai', '/', 'ai', 'tour.aiTitle', 'tour.aiBody'),
-  TourStep('nearby', '/', 'nearby', 'tour.nearbyTitle', 'tour.nearbyBody'),
+  TourStep('search', '/', 'home.search', 'tour.searchTitle', 'tour.searchBody'),
+  TourStep('nearMe', '/', 'home.nearMe', 'tour.nearMeTitle', 'tour.nearMeBody'),
+  TourStep('shelves', '/', 'home.shelves', 'tour.shelvesTitle', 'tour.shelvesBody'),
+  TourStep('ai', '/', 'home.ai', 'tour.aiTitle', 'tour.aiBody'),
   TourStep('messages', '/', 'messages', 'tour.messagesTitle', 'tour.messagesBody'),
   TourStep('create', '/', 'create', 'tour.createTitle', 'tour.createBody'),
-  TourStep('discoverSearch', '/discover', 'discover.search', 'tour.discoverTitle', 'tour.discoverBody'),
   TourStep('orders', '/bookings', 'bookings.filters', 'tour.ordersTitle', 'tour.ordersBody'),
   TourStep('language', '/profile', 'profile.language', 'tour.languageTitle', 'tour.languageBody'),
   TourStep('done', '/', null, 'tour.doneTitle', 'tour.doneBody'),
@@ -50,13 +50,15 @@ class TourController extends Notifier<TourState> {
     return const TourState();
   }
 
-  /// Arm a fresh account: replay the intro slides first when asked.
+  /// Arm a fresh account: replay the intro slides first when asked, then the
+  /// tour starts by itself (once; it can be replayed from Profile).
   void beginWelcome({required bool replayIntro}) {
-    state = TourState(welcomePending: replayIntro, stepIndex: -1, done: false);
+    state = TourState(welcomePending: replayIntro, stepIndex: replayIntro ? -1 : 0, done: false);
     SecureStore.instance.set(StoreKeys.tourDone, '0');
   }
 
-  void endWelcome() => state = TourState(welcomePending: false, stepIndex: state.stepIndex, done: state.done);
+  /// The intro slides ended: start the tour unless it was already completed.
+  void endWelcome() => state = TourState(welcomePending: false, stepIndex: state.done == true ? state.stepIndex : 0, done: state.done);
 
   /// Start (or replay) from the first step, ignoring the saved flag.
   void start() => state = TourState(welcomePending: false, stepIndex: 0, done: state.done);
@@ -83,10 +85,32 @@ class TourController extends Notifier<TourState> {
 
 final tourProvider = NotifierProvider<TourController, TourState>(TourController.new);
 
-/// Registry of on-screen spotlight targets, by id.
+/// Registry of on-screen spotlight targets, by id. Several widgets can carry
+/// the same id at once (every tab has its own header; offstage tabs stay
+/// mounted), so it keeps them all and hands out the one the user can see.
 abstract final class TourTargets {
-  static final Map<String, GlobalKey> _keys = {};
-  static GlobalKey? of(String id) => _keys[id];
+  static final Map<String, List<GlobalKey>> _keys = {};
+
+  /// The registration of [id] that is on the current route and onstage.
+  static GlobalKey? of(String id) {
+    final list = _keys[id];
+    if (list == null) return null;
+    for (final key in list.reversed) {
+      final ctx = key.currentContext;
+      if (ctx == null || !ctx.mounted) continue;
+      if (ModalRoute.of(ctx)?.isCurrent == false) continue; // under a pushed page
+      if (!TickerMode.valuesOf(ctx).enabled) continue; // an offstage tab
+      final box = ctx.findRenderObject();
+      if (box is RenderBox && box.attached && box.hasSize && !box.size.isEmpty) return key;
+    }
+    return null;
+  }
+
+  static void _add(String id, GlobalKey key) => (_keys[id] ??= []).add(key);
+  static void _remove(String id, GlobalKey key) {
+    _keys[id]?.remove(key);
+    if (_keys[id]?.isEmpty ?? false) _keys.remove(id);
+  }
 }
 
 /// Wrap any widget to make it a spotlight target for the tour step with [id].
@@ -104,13 +128,21 @@ class _TourTargetState extends State<TourTarget> {
   @override
   void initState() {
     super.initState();
-    TourTargets._keys[widget.id] = _key;
+    TourTargets._add(widget.id, _key);
+  }
+
+  @override
+  void didUpdateWidget(covariant TourTarget old) {
+    super.didUpdateWidget(old);
+    if (old.id != widget.id) {
+      TourTargets._remove(old.id, _key);
+      TourTargets._add(widget.id, _key);
+    }
   }
 
   @override
   void dispose() {
-    // Only drop it if a newer registration hasn't replaced it.
-    if (TourTargets._keys[widget.id] == _key) TourTargets._keys.remove(widget.id);
+    TourTargets._remove(widget.id, _key);
     super.dispose();
   }
 

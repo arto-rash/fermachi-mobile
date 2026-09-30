@@ -11,7 +11,7 @@ String? resolveAiLink(String? url) {
   if (segs.isEmpty) return null;
   final type = parts.length > 1 ? Uri.splitQueryString(parts[1])['type'] : null;
   return switch (segs.first) {
-    'discover' => type != null && type.isNotEmpty ? '/discover?type=${Uri.encodeQueryComponent(type)}' : '/discover',
+    'discover' => type != null && type.isNotEmpty ? '/?type=${Uri.encodeQueryComponent(type)}' : '/',
     'listing' => segs.length > 1 ? '/listing/${segs[1]}' : null,
     'orders' => '/bookings',
     'requests' => '/requests',

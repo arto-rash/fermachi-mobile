@@ -77,6 +77,13 @@ abstract final class AppShadow {
   static final card = [BoxShadow(color: _ink.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 3))];
 
   /// A stronger lift for premium surfaces (sheets, the gallery).
+  /// Product cards lift a little more than the rest of the UI: a soft,
+  /// green-tinted shadow (the same family as the web's `.card-listing`).
+  static final listing = [
+    BoxShadow(color: _ink.withValues(alpha: 0.05), blurRadius: 3, offset: const Offset(0, 1)),
+    BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 24, spreadRadius: -8, offset: const Offset(0, 12)),
+  ];
+
   static final raised = [BoxShadow(color: _ink.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 10))];
 
   /// Tinted green glow so the primary action reads as the hero control.

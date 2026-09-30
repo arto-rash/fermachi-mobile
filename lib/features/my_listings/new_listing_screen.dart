@@ -539,7 +539,7 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                   for (final u in _priceUnits)
-                    Pill(priceUnitLabel(u).replaceFirst('/', ''), small: true, active: _priceUnit == u, onPressed: () => setState(() => _priceUnit = u)),
+                    Pill(t.tr('priceUnitOption.$u'), small: true, active: _priceUnit == u, onPressed: () => setState(() => _priceUnit = u)),
                 ]),
               ]),
             ]),

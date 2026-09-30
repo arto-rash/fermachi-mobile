@@ -17,18 +17,18 @@ const Map<String, String> _az = {
   'onboarding.s4Body': 'Təsərrüfatınla bağlı sual ver, öz dilində məsləhət al.',
   'tour.welcomeTitle': 'Gəlin tanış olaq',
   'tour.welcomeBody': 'Tətbiqin əsas bölmələrini birlikdə gəzək. İstənilən vaxt \'Ötür\' ilə dayandıra bilərsən.',
-  'tour.servicesTitle': 'Xidmətlər',
-  'tour.servicesBody': 'Ən çox lazım olanlar bir yerdə: texnika, xidmət, məhsul və satış.',
-  'tour.aiTitle': 'FermachiAI köməkçi',
-  'tour.aiBody': 'Təsərrüfatınla bağlı sual ver, dərhal cavab al.',
-  'tour.nearbyTitle': 'Yaxınlıqdakı sorğular',
-  'tour.nearbyBody': 'Ətrafındakı açıq işləri gör və özünə götür.',
+  'tour.searchTitle': 'Axtarış',
+  'tour.searchBody': 'Texnika, xidmət və ya ləvazimatı adı ilə tapın.',
+  'tour.nearMeTitle': 'Yaxınlıqda',
+  'tour.nearMeBody': 'Bunu açın, elanlar sizə ən yaxından başlasın.',
+  'tour.shelvesTitle': 'Bölmələr',
+  'tour.shelvesBody': 'Texnika, xidmətlər və ləvazimat arasında keçin.',
+  'tour.aiTitle': 'FermachiAI köməkçisi',
+  'tour.aiBody': 'Təsərrüfatınızla bağlı soruşun, dərhal cavab alın.',
   'tour.messagesTitle': 'Mesajlar',
-  'tour.messagesBody': 'Alıcı və satıcılarla birbaşa burada yazış.',
+  'tour.messagesBody': 'Alıcı və satıcılarla burada birbaşa yazışın.',
   'tour.createTitle': 'Böyük \'+\' düyməsi',
   'tour.createBody': 'Sifariş, sorğu və elan buradan yaranır. Hər şey bir siyahıda.',
-  'tour.discoverTitle': 'Bazar',
-  'tour.discoverBody': 'Texnika, xidmət və ya məhsulu adı ilə burada axtar.',
   'tour.ordersTitle': 'Sifarişlərin',
   'tour.ordersBody': 'Bütün sifarişlərin burada. Statuslar üzrə süz.',
   'tour.languageTitle': 'Dil',
@@ -259,6 +259,9 @@ const Map<String, String> _az = {
   'discover.wholeCategory': 'Bütün {name}',
   'discover.nothingFound': 'Heç nə tapılmadı',
   'discover.tryDifferentSearch': 'Başqa kateqoriya və ya axtarış sözü sınayın.',
+  'discover.nearMe': 'Yaxınlıqda',
+  'discover.locating': 'Yerinizi axtarırıq…',
+  'discover.nearMeFailed': 'Yerinizi müəyyən etmək olmadı. Parametrlərdə məkana icazə verin.',
   'bookings.active': 'Aktiv',
   'bookings.completed': 'Tamamlanıb',
   'bookings.cancelled': 'Ləğv edilib',
@@ -970,6 +973,12 @@ const Map<String, String> _az = {
   'auction.formLocked': 'Hərrac gedərkən elan dəyişdirilə bilməz.',
   'auction.lotQuantity': 'Lot miqdarı',
   'auction.sellByAuction': 'Hərraca çıxar',
+  'priceUnitOption.per_hour': 'Saatlıq',
+  'priceUnitOption.per_day': 'Günlük',
+  'priceUnitOption.per_hectare': 'Hektara görə',
+  'priceUnitOption.per_trip': 'Reysə görə',
+  'priceUnitOption.per_item': 'Ədədə görə',
+  'priceUnitOption.per_kg': 'Kiloqrama görə',
 };
 
 const Map<String, String> _en = {
@@ -986,18 +995,18 @@ const Map<String, String> _en = {
   'onboarding.s4Body': 'Ask about your farm and get advice – in your own language.',
   'tour.welcomeTitle': 'Let\'s get you started',
   'tour.welcomeBody': 'We\'ll walk through the app\'s main areas together. Tap Skip anytime to stop.',
-  'tour.servicesTitle': 'Services',
-  'tour.servicesBody': 'The essentials in one place: machinery, services, produce and selling.',
+  'tour.searchTitle': 'Search',
+  'tour.searchBody': 'Find machinery, services or supplies by name.',
+  'tour.nearMeTitle': 'Near me',
+  'tour.nearMeBody': 'Turn this on to see the closest listings first.',
+  'tour.shelvesTitle': 'Sections',
+  'tour.shelvesBody': 'Switch between machinery, services and supplies.',
   'tour.aiTitle': 'FermachiAI assistant',
   'tour.aiBody': 'Ask about your farm and get an instant answer.',
-  'tour.nearbyTitle': 'Nearby requests',
-  'tour.nearbyBody': 'See open jobs around you and claim them.',
   'tour.messagesTitle': 'Messages',
   'tour.messagesBody': 'Chat directly with buyers and sellers here.',
   'tour.createTitle': 'The big \'+\' button',
   'tour.createBody': 'Orders, requests and listings start here. Everything in one list.',
-  'tour.discoverTitle': 'Market',
-  'tour.discoverBody': 'Search machinery, services or goods by name here.',
   'tour.ordersTitle': 'Your orders',
   'tour.ordersBody': 'All your orders live here. Filter by status.',
   'tour.languageTitle': 'Language',
@@ -1228,6 +1237,9 @@ const Map<String, String> _en = {
   'discover.wholeCategory': 'All {name}',
   'discover.nothingFound': 'Nothing found',
   'discover.tryDifferentSearch': 'Try a different category or search term.',
+  'discover.nearMe': 'Near me',
+  'discover.locating': 'Locating…',
+  'discover.nearMeFailed': 'Couldn\'t get your location. Allow location in Settings.',
   'bookings.active': 'Active',
   'bookings.completed': 'Completed',
   'bookings.cancelled': 'Cancelled',
@@ -1939,6 +1951,12 @@ const Map<String, String> _en = {
   'auction.formLocked': 'A listing cannot be edited while its auction is running.',
   'auction.lotQuantity': 'Lot size',
   'auction.sellByAuction': 'Sell by auction',
+  'priceUnitOption.per_hour': 'Per hour',
+  'priceUnitOption.per_day': 'Per day',
+  'priceUnitOption.per_hectare': 'Per hectare',
+  'priceUnitOption.per_trip': 'Per trip',
+  'priceUnitOption.per_item': 'Per item',
+  'priceUnitOption.per_kg': 'Per kg',
 };
 
 const Map<String, String> _ru = {
@@ -1955,18 +1973,18 @@ const Map<String, String> _ru = {
   'onboarding.s4Body': 'Спросите о вашей ферме и получите совет – на вашем языке.',
   'tour.welcomeTitle': 'Давайте начнём',
   'tour.welcomeBody': 'Пройдёмся по основным разделам приложения. Нажмите \'Пропустить\', чтобы выйти.',
-  'tour.servicesTitle': 'Услуги',
-  'tour.servicesBody': 'Самое нужное в одном месте: техника, услуги, товары и продажа.',
+  'tour.searchTitle': 'Поиск',
+  'tour.searchBody': 'Ищите технику, услуги или товары по названию.',
+  'tour.nearMeTitle': 'Рядом',
+  'tour.nearMeBody': 'Включите, чтобы сначала видеть ближайшие объявления.',
+  'tour.shelvesTitle': 'Разделы',
+  'tour.shelvesBody': 'Переключайтесь между техникой, услугами и товарами.',
   'tour.aiTitle': 'Помощник FermachiAI',
   'tour.aiBody': 'Спросите о вашей ферме и получите мгновенный ответ.',
-  'tour.nearbyTitle': 'Заявки рядом',
-  'tour.nearbyBody': 'Смотрите открытые работы рядом и берите их.',
   'tour.messagesTitle': 'Сообщения',
   'tour.messagesBody': 'Общайтесь с покупателями и продавцами прямо здесь.',
   'tour.createTitle': 'Большая кнопка \'+\'',
   'tour.createBody': 'Заказы, запросы и объявления начинаются здесь. Всё в одном списке.',
-  'tour.discoverTitle': 'Рынок',
-  'tour.discoverBody': 'Ищите технику, услуги или товары по названию здесь.',
   'tour.ordersTitle': 'Ваши заказы',
   'tour.ordersBody': 'Все ваши заказы здесь. Фильтруйте по статусу.',
   'tour.languageTitle': 'Язык',
@@ -2197,6 +2215,9 @@ const Map<String, String> _ru = {
   'discover.wholeCategory': 'Все: {name}',
   'discover.nothingFound': 'Ничего не найдено',
   'discover.tryDifferentSearch': 'Попробуйте другую категорию или запрос.',
+  'discover.nearMe': 'Рядом',
+  'discover.locating': 'Определяем…',
+  'discover.nearMeFailed': 'Не удалось определить место. Разрешите геолокацию в настройках.',
   'bookings.active': 'Активные',
   'bookings.completed': 'Завершённые',
   'bookings.cancelled': 'Отменённые',
@@ -2908,6 +2929,12 @@ const Map<String, String> _ru = {
   'auction.formLocked': 'Объявление нельзя изменить, пока идёт аукцион.',
   'auction.lotQuantity': 'Размер лота',
   'auction.sellByAuction': 'Продать на аукционе',
+  'priceUnitOption.per_hour': 'За час',
+  'priceUnitOption.per_day': 'За день',
+  'priceUnitOption.per_hectare': 'За гектар',
+  'priceUnitOption.per_trip': 'За рейс',
+  'priceUnitOption.per_item': 'За штуку',
+  'priceUnitOption.per_kg': 'За кг',
 };
 
 const Map<AppLocale, Map<String, String>> kStrings = {
@@ -2956,6 +2983,7 @@ class Strings {
   late final EquipmentStrings equipment = EquipmentStrings(table);
   late final WeatherStrings weather = WeatherStrings(table);
   late final AuctionStrings auction = AuctionStrings(table);
+  late final PriceUnitOptionStrings priceUnitOption = PriceUnitOptionStrings(table);
 
   /// Runtime key lookup for keys built from data (e.g. `listingStatus.$status`).
   String tr(String key, [Map<String, Object?> vars = const {}]) =>
@@ -2987,18 +3015,18 @@ class TourStrings {
 
   String get welcomeTitle => _t['tour.welcomeTitle']!;
   String get welcomeBody => _t['tour.welcomeBody']!;
-  String get servicesTitle => _t['tour.servicesTitle']!;
-  String get servicesBody => _t['tour.servicesBody']!;
+  String get searchTitle => _t['tour.searchTitle']!;
+  String get searchBody => _t['tour.searchBody']!;
+  String get nearMeTitle => _t['tour.nearMeTitle']!;
+  String get nearMeBody => _t['tour.nearMeBody']!;
+  String get shelvesTitle => _t['tour.shelvesTitle']!;
+  String get shelvesBody => _t['tour.shelvesBody']!;
   String get aiTitle => _t['tour.aiTitle']!;
   String get aiBody => _t['tour.aiBody']!;
-  String get nearbyTitle => _t['tour.nearbyTitle']!;
-  String get nearbyBody => _t['tour.nearbyBody']!;
   String get messagesTitle => _t['tour.messagesTitle']!;
   String get messagesBody => _t['tour.messagesBody']!;
   String get createTitle => _t['tour.createTitle']!;
   String get createBody => _t['tour.createBody']!;
-  String get discoverTitle => _t['tour.discoverTitle']!;
-  String get discoverBody => _t['tour.discoverBody']!;
   String get ordersTitle => _t['tour.ordersTitle']!;
   String get ordersBody => _t['tour.ordersBody']!;
   String get languageTitle => _t['tour.languageTitle']!;
@@ -3302,6 +3330,9 @@ class DiscoverStrings {
       interpolate(_t['discover.wholeCategory']!, {'name': name});
   String get nothingFound => _t['discover.nothingFound']!;
   String get tryDifferentSearch => _t['discover.tryDifferentSearch']!;
+  String get nearMe => _t['discover.nearMe']!;
+  String get locating => _t['discover.locating']!;
+  String get nearMeFailed => _t['discover.nearMeFailed']!;
 }
 
 class BookingsStrings {
@@ -4192,5 +4223,17 @@ class AuctionStrings {
   String get formLocked => _t['auction.formLocked']!;
   String get lotQuantity => _t['auction.lotQuantity']!;
   String get sellByAuction => _t['auction.sellByAuction']!;
+}
+
+class PriceUnitOptionStrings {
+  PriceUnitOptionStrings(this._t);
+  final Map<String, String> _t;
+
+  String get per_hour => _t['priceUnitOption.per_hour']!;
+  String get per_day => _t['priceUnitOption.per_day']!;
+  String get per_hectare => _t['priceUnitOption.per_hectare']!;
+  String get per_trip => _t['priceUnitOption.per_trip']!;
+  String get per_item => _t['priceUnitOption.per_item']!;
+  String get per_kg => _t['priceUnitOption.per_kg']!;
 }
 

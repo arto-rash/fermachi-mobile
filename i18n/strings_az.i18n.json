@@ -15,18 +15,18 @@
   "tour": {
     "welcomeTitle": "Gəlin tanış olaq",
     "welcomeBody": "Tətbiqin əsas bölmələrini birlikdə gəzək. İstənilən vaxt 'Ötür' ilə dayandıra bilərsən.",
-    "servicesTitle": "Xidmətlər",
-    "servicesBody": "Ən çox lazım olanlar bir yerdə: texnika, xidmət, məhsul və satış.",
-    "aiTitle": "FermachiAI köməkçi",
-    "aiBody": "Təsərrüfatınla bağlı sual ver, dərhal cavab al.",
-    "nearbyTitle": "Yaxınlıqdakı sorğular",
-    "nearbyBody": "Ətrafındakı açıq işləri gör və özünə götür.",
+    "searchTitle": "Axtarış",
+    "searchBody": "Texnika, xidmət və ya ləvazimatı adı ilə tapın.",
+    "nearMeTitle": "Yaxınlıqda",
+    "nearMeBody": "Bunu açın, elanlar sizə ən yaxından başlasın.",
+    "shelvesTitle": "Bölmələr",
+    "shelvesBody": "Texnika, xidmətlər və ləvazimat arasında keçin.",
+    "aiTitle": "FermachiAI köməkçisi",
+    "aiBody": "Təsərrüfatınızla bağlı soruşun, dərhal cavab alın.",
     "messagesTitle": "Mesajlar",
-    "messagesBody": "Alıcı və satıcılarla birbaşa burada yazış.",
+    "messagesBody": "Alıcı və satıcılarla burada birbaşa yazışın.",
     "createTitle": "Böyük '+' düyməsi",
     "createBody": "Sifariş, sorğu və elan buradan yaranır. Hər şey bir siyahıda.",
-    "discoverTitle": "Bazar",
-    "discoverBody": "Texnika, xidmət və ya məhsulu adı ilə burada axtar.",
     "ordersTitle": "Sifarişlərin",
     "ordersBody": "Bütün sifarişlərin burada. Statuslar üzrə süz.",
     "languageTitle": "Dil",
@@ -278,7 +278,10 @@
     "allCategories": "Bütün kateqoriyalar",
     "wholeCategory": "Bütün {name}",
     "nothingFound": "Heç nə tapılmadı",
-    "tryDifferentSearch": "Başqa kateqoriya və ya axtarış sözü sınayın."
+    "tryDifferentSearch": "Başqa kateqoriya və ya axtarış sözü sınayın.",
+    "nearMe": "Yaxınlıqda",
+    "locating": "Yerinizi axtarırıq…",
+    "nearMeFailed": "Yerinizi müəyyən etmək olmadı. Parametrlərdə məkana icazə verin."
   },
   "bookings": {
     "active": "Aktiv",
@@ -1034,5 +1037,13 @@
     "formLocked": "Hərrac gedərkən elan dəyişdirilə bilməz.",
     "lotQuantity": "Lot miqdarı",
     "sellByAuction": "Hərraca çıxar"
+  },
+  "priceUnitOption": {
+    "per_hour": "Saatlıq",
+    "per_day": "Günlük",
+    "per_hectare": "Hektara görə",
+    "per_trip": "Reysə görə",
+    "per_item": "Ədədə görə",
+    "per_kg": "Kiloqrama görə"
   }
 }
