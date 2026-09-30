@@ -13,6 +13,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/listing_video.dart';
+import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 import 'contact_reveal.dart';
 
@@ -59,7 +60,10 @@ class ListingDetailScreen extends ConsumerWidget {
         final bottom = MediaQuery.paddingOf(context).bottom;
 
         return Scaffold(
-          appBar: AppBar(title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          appBar: AppBar(
+            title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            actions: [ShareButton(title: l.title, webPath: '/marketplace/${l.id}')],
+          ),
           body: Stack(children: [
             ListView(padding: const EdgeInsets.only(bottom: 120), children: [
               ListingGallery(listing: l, height: 240),

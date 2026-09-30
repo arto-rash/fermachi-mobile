@@ -16,6 +16,7 @@ import '../../data/catalog.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/category_sheet.dart';
+import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 import '../my_listings/new_listing_screen.dart' show Pill;
 import 'auction_widgets.dart';
@@ -303,7 +304,10 @@ class SaleScreen extends StatelessWidget {
       builder: (context, sale) {
         final e = sale.data;
         return Scaffold(
-          appBar: AppBar(title: Text(e?.title ?? t.auction.saleTitle, overflow: TextOverflow.ellipsis)),
+          appBar: AppBar(
+            title: Text(e?.title ?? t.auction.saleTitle, overflow: TextOverflow.ellipsis),
+            actions: [if (e != null) ShareButton(title: e.title, webPath: '/auctions/sales/${e.slug}')],
+          ),
           body: e == null
               ? (sale.loading ? const LoadingView() : ErrorView(message: sale.error != null ? sale.errorMessage : t.common.notFound, onRetry: sale.refetch))
               : InfiniteQueryBuilder<Auction>(

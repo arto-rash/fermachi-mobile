@@ -167,7 +167,8 @@
     "km": "km",
     "ha": "ha",
     "location": "Location",
-    "ok": "OK"
+    "ok": "OK",
+    "share": "Share"
   },
   "brand": {
     "tagline": "Farm marketplace"

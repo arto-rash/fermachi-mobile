@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/deep_links.dart';
 import '../core/auth.dart';
 import '../core/i18n/locale.dart';
 import '../core/push.dart';
@@ -40,6 +41,8 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
         widget.router.push('/auction/${data['auction_id']}');
       }
     });
+    // fermachi.com links open the matching screen (held until signed in).
+    DeepLinks.instance.start((path) => widget.router.push(path));
     ref.listenManual<AuthState>(authProvider, (_, next) => _bind(next), fireImmediately: true);
     ref.listenManual(localeProvider, (_, l) {
       final u = ref.read(authProvider).user;
@@ -50,6 +53,7 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
   void _bind(AuthState auth) {
     final user = auth.user;
     final token = auth.token;
+    DeepLinks.instance.setReady(user != null && token != null);
     if (user == null || token == null) {
       for (final u in _unlisten) {
         u();

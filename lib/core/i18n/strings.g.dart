@@ -162,6 +162,7 @@ const Map<String, String> _az = {
   'common.ha': 'ha',
   'common.location': 'Məkan',
   'common.ok': 'Oldu',
+  'common.share': 'Paylaş',
   'brand.tagline': 'Fermer bazarı',
   'legal.privacy': 'Məxfilik siyasəti',
   'legal.terms': 'İstifadə şərtləri',
@@ -1189,6 +1190,7 @@ const Map<String, String> _en = {
   'common.ha': 'ha',
   'common.location': 'Location',
   'common.ok': 'OK',
+  'common.share': 'Share',
   'brand.tagline': 'Farm marketplace',
   'legal.privacy': 'Privacy Policy',
   'legal.terms': 'Terms of Service',
@@ -2216,6 +2218,7 @@ const Map<String, String> _ru = {
   'common.ha': 'га',
   'common.location': 'Местоположение',
   'common.ok': 'ОК',
+  'common.share': 'Поделиться',
   'brand.tagline': 'Аграрный маркетплейс',
   'legal.privacy': 'Политика конфиденциальности',
   'legal.terms': 'Условия использования',
@@ -3336,6 +3339,7 @@ class CommonStrings {
   String get ha => _t['common.ha']!;
   String get location => _t['common.location']!;
   String get ok => _t['common.ok']!;
+  String get share => _t['common.share']!;
 }
 
 class BrandStrings {

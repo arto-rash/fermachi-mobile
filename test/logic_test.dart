@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fermachi/core/ai_links.dart';
 import 'package:fermachi/core/cities.dart';
+import 'package:fermachi/core/deep_links.dart';
 import 'package:fermachi/core/format.dart';
 import 'package:fermachi/data/api.dart';
 import 'package:fermachi/data/models.g.dart';
@@ -91,6 +92,24 @@ void main() {
         'created_at': '2026-01-01T00:00:00Z',
       });
       expect(e.functionIds, [4, 7]);
+    });
+  });
+
+  group('web links → app paths', () {
+    String? p(String url) => appPathForWebUri(Uri.parse(url));
+    test('listing, lot, sale, news', () {
+      expect(p('https://fermachi.com/marketplace/42'), '/listing/42');
+      expect(p('https://fermachi.com/auctions/7'), '/auction/7');
+      expect(p('https://www.fermachi.az/auctions/sales/ganja-sept'), '/auctions/sale/ganja-sept');
+      expect(p('https://fermachi.com/auctions'), '/auctions');
+      expect(p('https://fermachi.com/blog/some-news-1'), '/news/some-news-1');
+      expect(p('https://fermachi.com/blog'), '/news');
+    });
+    test('anything else of ours opens Home; other hosts are ignored', () {
+      expect(p('https://fermachi.com/farmer/bookings/3'), '/');
+      expect(p('https://fermachi.com/marketplace/abc'), '/');
+      expect(p('https://example.com/marketplace/1'), null);
+      expect(p('fermachi://marketplace/1'), null);
     });
   });
 }

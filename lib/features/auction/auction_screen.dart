@@ -21,6 +21,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 import 'auction_widgets.dart';
 import '../../widgets/delights/celebrate.dart';
@@ -150,6 +151,7 @@ class _AuctionScreenState extends ConsumerState<AuctionScreen> {
           appBar: AppBar(
             title: Text(a.listing?.title ?? t.auction.title, overflow: TextOverflow.ellipsis),
             actions: [
+              ShareButton(title: a.listing?.title ?? t.auction.title, webPath: '/auctions/${a.id}'),
               if (a.isSeller != true && (live || a.status == 'scheduled'))
                 IconButton(
                   onPressed: () => _toggleWatch(a),

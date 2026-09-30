@@ -34,6 +34,23 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- fermachi.com links open the app (app_links routes them). Verified
+                 once web serves /.well-known/assetlinks.json with the release
+                 key's SHA-256 (ANDROID_CERT_SHA256 on Vercel). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="fermachi.com"/>
+                <data android:scheme="https" android:host="www.fermachi.com"/>
+                <data android:scheme="https" android:host="fermachi.az"/>
+                <data android:scheme="https" android:host="www.fermachi.az"/>
+                <data android:pathPrefix="/marketplace"/>
+                <data android:pathPrefix="/auctions"/>
+                <data android:pathPrefix="/blog"/>
+            </intent-filter>
+            <!-- app_links does the routing; keep Flutter's own deep linking off. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

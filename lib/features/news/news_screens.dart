@@ -15,6 +15,7 @@ import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/news.dart';
 import '../../widgets/cards.dart' show Bouncy;
+import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 
 /// Shared query: the list screen, the article and the Home card all read it.
@@ -64,7 +65,10 @@ class NewsArticleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     return Scaffold(
-      appBar: AppBar(title: Text(t.news.title)),
+      appBar: AppBar(
+        title: Text(t.news.title),
+        actions: [ShareButton(title: t.news.title, webPath: '/blog/$slug')],
+      ),
       body: newsQuery(builder: (context, q) {
         if (q.loading) return const LoadingView();
         if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);

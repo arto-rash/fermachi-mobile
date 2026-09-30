@@ -58,6 +58,27 @@ Firebase config files are not committed. Add `ios/Runner/GoogleService-Info.plis
 and `android/app/google-services.json` from the Firebase console; without them
 push is disabled and the app still updates live over the WebSocket.
 
+## Links and sharing
+
+Share buttons (listing, auction lot, sale, news article) share the public
+`https://fermachi.com/...` URL. Incoming links are routed by `lib/core/deep_links.dart`
+(`/marketplace/:id` → `/listing/:id`, `/auctions/:id`, `/auctions/sales/:slug`,
+`/blog/:slug` → `/news/:slug`); a link that arrives before sign-in opens after it.
+
+The app side is configured (Android intent filter with `autoVerify`, iOS
+`Runner.entitlements` associated domains). For the OS to hand links to the app,
+the web must serve the verification files, which it does once two Vercel env
+vars are set (until then they 404):
+
+- `APPLE_TEAM_ID`: the Apple Developer team that signs the app
+  (serves `/.well-known/apple-app-site-association`). The iOS target also needs
+  that team as its signing team.
+- `ANDROID_CERT_SHA256`: SHA-256 fingerprint of the **release** signing key
+  (serves `/.well-known/assetlinks.json`), e.g.
+  `keytool -list -v -keystore release.jks | grep SHA256`. Comma-separate several.
+
+Test without verification: `adb shell am start -a android.intent.action.VIEW -d https://fermachi.com/marketplace/1 com.fermachi.mobile`.
+
 ## Structure
 
 - `lib/core/` env, API client, auth, storage, i18n, theme, format, geo, cities, realtime, push, query cache
@@ -70,3 +91,4 @@ push is disabled and the app still updates live over the WebSocket.
 - iOS device / TestFlight builds need an Apple Developer account and signing.
 - Play-ready release signing needs a keystore (release APKs are debug-signed today).
 - Push needs the Firebase project files (see REALTIME.md in the workspace root).
+- App links need `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256` on Vercel (see Links and sharing).
