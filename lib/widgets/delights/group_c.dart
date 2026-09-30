@@ -49,14 +49,14 @@ extension on DelightScene {
 }
 
 /// A burst of soil crumbs thrown up by something breaking the ground.
-Widget _crumbs(double s, double x, double y, {int seed = 1, int count = 6, double spread = 70, Color color = _soilDk}) => Particles(
+Widget _crumbs(double s, double x, double y, {int seed = 1, int count = 6, double spread = 70, Color color = _soilDk, double life = 0.6}) => Particles(
       t: s,
       x: x,
       y: y,
       count: count,
       every: 0.006,
       until: 0.04,
-      life: 0.6,
+      life: life,
       vx: (-spread, spread),
       vy: (-200, -90),
       gravity: 720,
@@ -210,11 +210,12 @@ class _MushroomsState extends State<Mushrooms> with TickerProviderStateMixin, De
     t = clock(_total, widget.onDone);
   }
 
-  // Anticipation: the soil heaves up and trembles before the pop.
+  // Anticipation: the soil heaves up and trembles before the pop, then settles
+  // back to perfectly flat soil while the mushroom stands (no leftover lump).
   Widget _mound(_Mush m, double ms) {
     final t0 = m.delay;
     final e0 = 2700 + (2 - _mushSet.indexOf(m)) * 110.0;
-    final k = seq(ms, [(t0, 0), (t0 + 200, 0.9), (t0 + 250, 1.2), (t0 + 420, 0.4), (e0, 0.4), (e0 + 120, 0.8), (e0 + 400, 0)]);
+    final k = seq(ms, [(t0, 0), (t0 + 200, 0.9), (t0 + 250, 1.2), (t0 + 440, 0), (e0, 0), (e0 + 120, 0.8), (e0 + 400, 0)]);
     final shake = ms > t0 && ms < t0 + 250 ? math.sin(ms * 0.11) * 1.4 : 0.0;
     final w = m.capW * 0.95;
     return Box(
@@ -228,7 +229,7 @@ class _MushroomsState extends State<Mushrooms> with TickerProviderStateMixin, De
       origin: Alignment.bottomCenter,
       dx: shake,
       scaleY: k,
-      opacity: k > 0.02 ? 1 : 0,
+      opacity: k > 0.01 ? 1 : 0,
     );
   }
 
@@ -306,7 +307,7 @@ class _MushroomsState extends State<Mushrooms> with TickerProviderStateMixin, De
             Box(left: 0, top: 0, w: 200, h: _mushGround + 1.5, clip: true, children: [
               for (final (i, m) in _mushSet.indexed) _mushroom(m, i, ms, s),
             ]),
-            for (final (i, m) in _mushSet.indexed) _crumbs(s - (m.delay + 240) / 1000, m.x, _mushGround, seed: 11 + i, spread: 60),
+            for (final (i, m) in _mushSet.indexed) _crumbs(s - (m.delay + 240) / 1000, m.x, _mushGround, seed: 11 + i, spread: 60, life: 0.4),
           ]),
         ]);
       });
@@ -421,25 +422,7 @@ class _SeedSproutState extends State<SeedSprout> with TickerProviderStateMixin, 
     t = clock(_total, widget.onDone);
   }
 
-  Widget _leaf({required bool left, required double u, required double flutter}) {
-    final open = left ? _lerp(12, -38, u) : _lerp(-12, 38, u);
-    return Box(
-      top: -4,
-      left: left ? -22 : null,
-      right: left ? null : -22,
-      w: 30,
-      h: 18,
-      color: Pal.leaf,
-      bw: 2,
-      radius: left
-          ? const BorderRadius.only(topLeft: Radius.circular(18), bottomRight: Radius.circular(18), topRight: Radius.circular(4), bottomLeft: Radius.circular(4))
-          : const BorderRadius.only(topRight: Radius.circular(18), bottomLeft: Radius.circular(18), topLeft: Radius.circular(4), bottomRight: Radius.circular(4)),
-      origin: left ? Alignment.bottomRight : Alignment.bottomLeft,
-      opacity: (u * 4).clamp(0.0, 1.0),
-      scale: 0.15 + 0.85 * u,
-      deg: open + flutter,
-    );
-  }
+  static const _stemH = 64.0;
 
   @override
   Widget build(BuildContext context) => animate((_) {
@@ -449,16 +432,21 @@ class _SeedSproutState extends State<SeedSprout> with TickerProviderStateMixin, 
         final sinkIn = _seg(ms, 760, 1000, Curves.easeInOutCubic);
         final sv = seq(ms, const [(0, -0.2), (420, -0.9), (470, 1.3), (560, -0.4), (650, 0.2), (740, 0)]);
         final (ssx, ssy) = squash(sv, amount: 0.25);
-        // Soil heaves before the shoot breaks through.
-        final mound = seq(ms, const [(900, 0), (1100, 1), (1170, 1.25), (1380, 0.5)]);
+        // Soil heaves before the shoot breaks through, then settles flat.
+        final mound = seq(ms, const [(900, 0), (1100, 1), (1170, 1.25), (1400, 0)]);
         final shake = ms > 950 && ms < 1170 ? math.sin(ms * 0.12) * 1.3 : 0.0;
-        // Shoot: springs up, starts hooked and straightens with follow-through.
-        final grow = _seg(ms, 1150, 1650, const SpringOut(bounce: 0.35, cycles: 1.5));
-        final hook = -20 * (1 - _seg(ms, 1250, 1850, const SpringOut(bounce: 0.5)));
+        // Shoot: springs up, starts a little hooked and straightens upright.
+        final grow = _seg(ms, 1150, 1600, const SpringOut(bounce: 0.3, cycles: 1.4));
+        final hook = -14 * (1 - _seg(ms, 1200, 1700, const SpringOut(bounce: 0.4)));
         final idle = _seg(ms, 1900, 2300);
-        final sway = 2.5 * _wave(s, 1.8) * idle;
-        final ul = _seg(ms, 1450, 2000, const SpringOut(bounce: 0.5));
-        final ur = _seg(ms, 1580, 2130, const SpringOut(bounce: 0.5));
+        final sway = 2 * _wave(s, 1.8) * idle;
+        // Leaves open upward into a V, both together with a springy overshoot.
+        final open = _seg(ms, 1480, 2000, const SpringOut(bounce: 0.5, cycles: 1.6));
+        // A happy bounce as they open: dip, stretch up, settle.
+        final bv = seq(ms, const [(1440, 0), (1520, 0.7), (1640, -0.9), (1780, 0.3), (1900, 0)]);
+        final (bsx, bsy) = squash(bv, amount: 0.12);
+        final flutter = 4 * _wave(s, 1.1) * idle;
+        final stemH = math.max(2.0, _stemH * grow);
         final exit = _seg(ms, 2600, 3060, Curves.easeInOutQuad);
         return DelightLayer(alignment: Alignment.center, children: [
           Box(w: 140, h: 150, center: true, opacity: 1 - exit, scale: 1 - 0.1 * exit, origin: Alignment.bottomCenter, children: [
@@ -477,22 +465,22 @@ class _SeedSproutState extends State<SeedSprout> with TickerProviderStateMixin, 
               scaleX: ssx,
               scaleY: ssy,
             ),
-            // the sprout, growing from under the soil line
+            // the sprout: an upright stem with two leaves at the tip
             Box(
-              bottom: 16,
-              w: 8,
-              h: 78,
-              color: Pal.leaf,
-              bw: 2,
-              r: 4,
-              center: true,
+              bottom: 14,
+              w: 80,
+              h: _stemH + 40,
               origin: Alignment.bottomCenter,
-              scaleY: grow,
               deg: hook + sway,
+              scaleX: bsx,
+              scaleY: bsy,
               opacity: grow > 0.01 ? 1 : 0,
               children: [
-                _leaf(left: true, u: ul, flutter: 5 * _wave(s, 1.1) * idle),
-                _leaf(left: false, u: ur, flutter: 5 * _wave(s, 1.1, -0.9) * idle),
+                Box(bottom: 0, left: 36, w: 8, h: stemH, color: Pal.leaf, bw: 2, r: 4),
+                Box(bottom: stemH - 6, left: 0, w: 80, h: 18, children: [
+                  _sproutLeaf(left: true, base: const Offset(40, 9), open: open, flutter: flutter),
+                  _sproutLeaf(left: false, base: const Offset(40, 9), open: open, flutter: -flutter),
+                ]),
               ],
             ),
             const Box(
@@ -513,13 +501,49 @@ class _SeedSproutState extends State<SeedSprout> with TickerProviderStateMixin, 
               origin: Alignment.bottomCenter,
               dx: shake,
               scaleY: mound,
-              opacity: mound > 0.02 ? 1 : 0,
+              opacity: mound > 0.01 ? 1 : 0,
             ),
-            _crumbs(s - 0.47, 70, 128, seed: 5, count: 5, spread: 55),
-            _crumbs(s - 1.17, 70, 124, seed: 9, count: 6, spread: 70),
+            _crumbs(s - 0.47, 70, 128, seed: 5, count: 5, spread: 55, life: 0.4),
+            _crumbs(s - 1.17, 70, 124, seed: 9, count: 6, spread: 70, life: 0.4),
           ]),
         ]);
       });
+}
+
+const _sproutLeafC = Color(0xFF6CC644);
+
+/// A cheerful seedling leaf: a rounded oval with a pointed tip and a midrib,
+/// hinged at [base] (the stem tip). [open] 0 = folded straight up, 1 = open
+/// into an upward V at about 35 degrees above the horizontal.
+Widget _sproutLeaf({required bool left, required Offset base, required double open, double flutter = 0}) {
+  const w = 34.0, h = 19.0;
+  const round = Radius.circular(h / 2 + 2), tip = Radius.circular(3);
+  final deg = (left ? 1 : -1) * (_lerp(84, 35, open) + flutter);
+  return Box(
+    left: left ? base.dx - w : base.dx,
+    top: base.dy - h / 2,
+    w: w,
+    h: h,
+    origin: left ? Alignment.centerRight : Alignment.centerLeft,
+    deg: deg,
+    scale: 0.3 + 0.7 * open.clamp(0.0, 1.0),
+    opacity: open > 0.02 ? 1 : 0,
+    children: [
+      Box(
+        left: 0,
+        top: 0,
+        w: w,
+        h: h,
+        color: _sproutLeafC,
+        bw: 2,
+        // the tip is the far end: sharp on top, round below, so it reads as a leaf
+        radius: left
+            ? const BorderRadius.only(topLeft: tip, bottomLeft: round, topRight: round, bottomRight: round)
+            : const BorderRadius.only(topRight: tip, bottomRight: round, topLeft: round, bottomLeft: round),
+      ),
+      Box(left: 5, top: h / 2 - 0.75, w: w - 10, h: 1.5, color: Pal.ink, opacity: 0.45),
+    ],
+  );
 }
 
 // ---- HoneyDrip: a drop swells on the dipper, stretches, lets go, falls and
@@ -596,16 +620,15 @@ class _HoneyDripState extends State<HoneyDrip> with TickerProviderStateMixin, De
                 Box(top: 8, left: 2, w: 30, h: 2, color: _honeyDk),
                 Box(top: 16, left: 2, w: 30, h: 2, color: _honeyDk),
               ]),
-              // the jar
-              Box(bottom: 0, w: 64, h: 56, color: _honeyDk, bw: 3, r: 12, center: true, origin: Alignment.bottomCenter, scaleX: jsx, scaleY: jsy, children: const [
-                Box(top: -8, w: 42, h: 12, color: Pal.paper, bw: 2.5, r: 5),
-                Box(top: 16, left: 9, w: 8, h: 24, r: 4, color: Color(0x40FFFFFF)),
+              // the honey pot (the drop falls behind it, into the mouth)
+              Box(bottom: 0, w: 96, h: 84, origin: Alignment.bottomCenter, scaleX: jsx, scaleY: jsy, children: const [
+                CustomPaint(size: Size(96, 84), painter: _HoneyPotPainter()),
               ]),
-              // splash out of the jar mouth
+              // splash out of the pot mouth
               Particles(
                 t: s - 1.6,
                 x: 75,
-                y: 118,
+                y: 102,
                 count: 7,
                 every: 0.006,
                 until: 0.04,
@@ -622,238 +645,102 @@ class _HoneyDripState extends State<HoneyDrip> with TickerProviderStateMixin, De
       });
 }
 
-// ---- SunflowerGrow (hero): the soil heaves, a shoot pushes up on an S-curve
-// stem, leaves unfurl in turn, the bud turns to face you, petals fan out one by
-// one, it blinks, breathes and sheds a little pollen --------------------------
-const _sunPetal = Color(0xFFF4C430);
-const _sunPetalBack = Color(0xFFE39A1E);
-const _sunCenter = Color(0xFF7A4A28);
-const _sunSeed = Color(0xFF5A3419);
-const _sunLeaf = Color(0xFF5FB83D);
-const _sunW = 180.0, _sunH = 236.0;
-const _sunBase = Offset(90, 214); // stem foot, just under the soil line
-const _sunStemLen = 128.0;
+const _pot = Color(0xFFC9803A);
+const _cloth = Color(0xFFD6473C);
 
-class SunflowerGrow extends StatefulWidget {
-  const SunflowerGrow({super.key, this.onDone});
-  final VoidCallback? onDone;
-  @override
-  State<SunflowerGrow> createState() => _SunflowerGrowState();
-}
+/// A classic honey pot: squat round belly, wide neck and rim with honey at
+/// the mouth, a red polka-dot cloth gathered under the rim and tied with a
+/// string and bow, a honeycomb hexagon label, and a drip over the rim.
+/// Drawn in a 96x84 box.
+class _HoneyPotPainter extends CustomPainter {
+  const _HoneyPotPainter();
 
-class _SunflowerGrowState extends State<SunflowerGrow> with TickerProviderStateMixin, DelightScene {
-  static const _total = 3300;
-  late final Timeline t;
-
-  @override
-  void initState() {
-    super.initState();
-    t = clock(_total, widget.onDone);
+  static Path _hex(Offset c, double r) {
+    final p = Path();
+    for (var i = 0; i < 6; i++) {
+      final a = math.pi / 3 * i - math.pi / 2; // pointy top
+      final v = c + Offset(math.cos(a), math.sin(a)) * r;
+      i == 0 ? p.moveTo(v.dx, v.dy) : p.lineTo(v.dx, v.dy);
+    }
+    return p..close();
   }
-
-  Widget _leaf(Offset p, double lean, {required bool left, required double u, required double flutter}) {
-    const w = 40.0, h = 21.0;
-    // Folded up along the stem, then springs open and settles.
-    final deg = (left ? _lerp(80, 22, u) : _lerp(-80, -22, u)) + lean + flutter;
-    return Box(
-      left: left ? p.dx - w : p.dx,
-      top: p.dy - h,
-      w: w,
-      h: h,
-      color: _sunLeaf,
-      bw: 2.2,
-      radius: left
-          ? const BorderRadius.only(topLeft: Radius.circular(21), bottomRight: Radius.circular(21), topRight: Radius.circular(4), bottomLeft: Radius.circular(4))
-          : const BorderRadius.only(topRight: Radius.circular(21), bottomLeft: Radius.circular(21), topLeft: Radius.circular(4), bottomRight: Radius.circular(4)),
-      origin: left ? Alignment.bottomRight : Alignment.bottomLeft,
-      deg: deg,
-      scale: 0.2 + 0.8 * u,
-      opacity: (u * 5).clamp(0.0, 1.0),
-      children: [
-        // midrib
-        Box(left: 6, top: h / 2 - 0.8, w: w - 12, h: 1.6, color: Pal.ink, opacity: 0.4, deg: left ? 14 : -14),
-      ],
-    );
-  }
-
-  Widget _petal(int i, double u, {required bool back}) => Box(
-        w: 112,
-        h: 112,
-        deg: i * 30.0 + (back ? 15 : 0),
-        center: true,
-        children: [
-          Box(
-            top: back ? 2 : 6,
-            w: back ? 17 : 18,
-            h: back ? 34 : 33,
-            color: back ? _sunPetalBack : _sunPetal,
-            bw: 2,
-            radius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(4)),
-            origin: Alignment.bottomCenter,
-            scale: math.max(0, u),
-            opacity: u > 0.01 ? 1 : 0,
-          ),
-        ],
-      );
-
-  @override
-  Widget build(BuildContext context) => animate((_) {
-        final ms = t.raw * _total, s = ms / 1000;
-        // 1. Soil heaves and trembles (anticipation), then the shoot breaks out.
-        final mound = seq(ms, const [(60, 0), (280, 1), (360, 1.3), (560, 0.5)]);
-        final shake = ms > 100 && ms < 360 ? math.sin(ms * 0.12) * 1.5 : 0.0;
-        // 2. Stem grows on an S-curve that wiggles while growing, then sways.
-        final grow = _seg(ms, 340, 1180, const BackOut(1.1));
-        final len = _sunStemLen * grow;
-        final idle = _seg(ms, 1300, 1900);
-        final wiggle = 12 * _wave(s, 0.6) * (4 * grow * (1 - grow)).clamp(0.0, 1.0);
-        final sway = 5 * _wave(s - 1.3, 2.2) * idle;
-        final bend = wiggle + sway * 0.8;
-        final tipX = _sunBase.dx + wiggle * 0.3 + sway;
-        final p0 = _sunBase;
-        final p1 = Offset(_sunBase.dx + bend, _sunBase.dy - len * 0.36);
-        final p2 = Offset(tipX - bend * 0.9, _sunBase.dy - len * 0.72);
-        final p3 = Offset(tipX, _sunBase.dy - len);
-        Offset at(double u) {
-          final a = 1 - u;
-          return p0 * (a * a * a) + p1 * (3 * a * a * u) + p2 * (3 * a * u * u) + p3 * (u * u * u);
-        }
-
-        double leanAt(double u) {
-          final a = 1 - u;
-          final d = (p1 - p0) * (3 * a * a) + (p2 - p1) * (6 * a * u) + (p3 - p2) * (3 * u * u);
-          return d.distance < 0.01 ? 0 : math.atan2(d.dx, -d.dy) * 180 / math.pi;
-        }
-
-        // 3. Leaves unfurl one after the other, with spring follow-through.
-        final ul = _seg(ms, 760, 1320, const SpringOut(bounce: 0.5, cycles: 1.8));
-        final ur = _seg(ms, 920, 1480, const SpringOut(bounce: 0.5, cycles: 1.8));
-        // 4. Head: a bud that rises, swells, turns to face you (fake 3D).
-        final bud = seq(ms, const [(380, 0), (620, 0.38), (950, 0.5), (1250, 1)]);
-        final turn = _seg(ms, 1120, 1560, const SpringOut(bounce: 0.4, cycles: 1.4));
-        final disc = _seg(ms, 1080, 1440, const SpringOut(bounce: 0.5, cycles: 1.6));
-        final breathe = 1 + 0.03 * _wave(s - 2.0, 1.3) * _seg(ms, 2000, 2250);
-        final headDeg = _lerp(-32, 0, turn) + leanAt(1) * 0.6 + 2.5 * _wave(s - 1.3, 2.2, -0.8) * idle;
-        final face = _seg(ms, 1450, 1650);
-        final blink = 1 - 0.9 * seq(ms, const [(2350, 0), (2410, 1), (2480, 0)]);
-        // 6. Exit: a small nod, then fade and settle down.
-        final exit = _seg(ms, 2850, 3300, Curves.easeInOutQuad);
-        final head = p3;
-        return DelightLayer(alignment: Alignment.center, children: [
-          Box(w: _sunW, h: _sunH, origin: Alignment.bottomCenter, opacity: _seg(ms, 0, 160) * (1 - exit), scale: 1 - 0.08 * exit, children: [
-            if (len > 1) Positioned.fill(child: CustomPaint(painter: _StemPainter(p0, p1, p2, p3))),
-            _leaf(at(0.3), leanAt(0.3), left: true, u: ul, flutter: 5 * _wave(s - 1.3, 2.2, -1.4) * idle),
-            _leaf(at(0.47), leanAt(0.47), left: false, u: ur, flutter: 5 * _wave(s - 1.3, 2.2, -1.9) * idle),
-            // flower head
-            Box(
-              left: head.dx - 56,
-              top: head.dy - 56 - 8 * exit,
-              w: 112,
-              h: 112,
-              center: true,
-              deg: headDeg + 10 * exit,
-              scaleX: _lerp(0.5, 1, turn) * breathe,
-              scaleY: breathe,
-              children: [
-                // green calyx: the closed bud, later the back of the flower
-                Box(w: 60, h: 60, r: 30, color: _sunLeaf, bw: 2.5, scale: bud),
-                for (var i = 0; i < 12; i++) _petal(i, _seg(ms, 1380 + i * 40, 1800 + i * 40, const SpringOut(bounce: 0.5, cycles: 1.7)), back: true),
-                for (var i = 0; i < 12; i++) _petal(i, _seg(ms, 1120 + i * 50, 1560 + i * 50, const SpringOut(bounce: 0.55, cycles: 1.8)), back: false),
-                Box(w: 52, h: 52, r: 26, color: _sunCenter, bw: 3, scale: disc, children: [
-                  for (final (x, y) in const [(9.0, 13.0), (37.0, 11.0), (7.0, 30.0), (39.0, 30.0), (23.0, 5.0)])
-                    Box(left: x - 1.5, top: y - 1.5, w: 3, h: 3, r: 2, color: _sunSeed),
-                  Box(left: 14, top: 18, w: 6, h: 6, r: 3, color: Pal.paper, opacity: face, scaleY: blink),
-                  Box(left: 26, top: 18, w: 6, h: 6, r: 3, color: Pal.paper, opacity: face, scaleY: blink),
-                  Box(left: 16, top: 27, w: 14, h: 8, opacity: face, children: [
-                    Positioned.fill(child: CustomPaint(painter: _SmilePainter())),
-                  ]),
-                ]),
-              ],
-            ),
-            // soil in front of the stem foot, with the heaving mound
-            const Box(
-              bottom: 0,
-              left: 25,
-              w: 130,
-              h: 24,
-              color: _soil,
-              bw: 2.5,
-              radius: BorderRadius.vertical(top: Radius.circular(12)),
-            ),
-            Box(
-              bottom: 20,
-              left: _sunBase.dx - 20,
-              w: 40,
-              h: 15,
-              color: _soil,
-              bw: 2.5,
-              radius: const BorderRadius.vertical(top: Radius.circular(14)),
-              origin: Alignment.bottomCenter,
-              dx: shake,
-              scaleY: mound,
-              opacity: mound > 0.02 ? 1 : 0,
-            ),
-            _crumbs(s - 0.36, _sunBase.dx, _sunH - 30, seed: 17, count: 7, spread: 80),
-            // pollen drifting up off the open flower
-            Particles(
-              t: s - 1.85,
-              x: head.dx,
-              y: head.dy - 6,
-              count: 12,
-              every: 0.09,
-              until: 1.0,
-              life: 1.1,
-              vx: (-34, 34),
-              vy: (-70, -30),
-              gravity: -10,
-              seed: 31,
-              style: const ParticleStyle(color: _sunPetal, size: 5, grow: 0.2, border: Color(0xFFB9800F)),
-            ),
-          ]),
-        ]);
-      });
-}
-
-/// The sunflower stem: a cubic S-curve, ink outline under a green stroke.
-class _StemPainter extends CustomPainter {
-  _StemPainter(this.p0, this.p1, this.p2, this.p3);
-  final Offset p0, p1, p2, p3;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(p0.dx, p0.dy)
-      ..cubicTo(p1.dx, p1.dy, p2.dx, p2.dy, p3.dx, p3.dy);
-    final paint = Paint()
+    final fill = Paint()..style = PaintingStyle.fill;
+    final line = Paint()
       ..style = PaintingStyle.stroke
+      ..color = Pal.ink
+      ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
-    canvas.drawPath(path, paint..color = Pal.ink..strokeWidth = 11);
-    canvas.drawPath(path, paint..color = _sunLeaf..strokeWidth = 6.5);
-  }
+    void shape(Path p, Color c, [double w = 2.5]) {
+      canvas.drawPath(p, fill..color = c);
+      canvas.drawPath(p, line..strokeWidth = w);
+    }
 
-  @override
-  bool shouldRepaint(_StemPainter old) => old.p0 != p0 || old.p1 != p1 || old.p2 != p2 || old.p3 != p3;
-}
-
-/// A little paper-coloured smile arc for the sunflower face.
-class _SmilePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawArc(
-      Rect.fromLTWH(0, -size.height, size.width, size.height * 2),
-      math.pi * 0.15,
-      math.pi * 0.7,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round
-        ..color = Pal.paper,
+    // neck (behind the belly), then the round belly
+    shape(Path()..addRRect(RRect.fromLTRBR(26, 12, 70, 36, const Radius.circular(4))), _pot);
+    shape(Path()..addOval(const Rect.fromLTRB(4, 28, 92, 83)), _pot);
+    // soft highlight on the belly
+    canvas.drawRRect(RRect.fromLTRBR(14, 44, 21, 62, const Radius.circular(4)), fill..color = const Color(0x40FFFFFF));
+    // honeycomb label: a cream hexagon with three little honey cells
+    shape(_hex(const Offset(48, 58), 15), Pal.paper, 2.2);
+    const r = 4.3, hx = 3.72; // hx = r * sqrt(3) / 2
+    for (final o in const [Offset(-hx, -3.2), Offset(hx, -3.2), Offset(0, 3.25)]) {
+      shape(_hex(const Offset(48, 58) + o, r), _honey, 1.3);
+    }
+    // the cloth: gathered under the rim, flaring to a scalloped hem
+    final cloth = Path()
+      ..moveTo(27, 17)
+      ..lineTo(69, 17)
+      ..lineTo(84, 38);
+    const n = 5;
+    const hemL = 12.0, hemR = 84.0, sw = (hemR - hemL) / n;
+    for (var i = 0; i < n; i++) {
+      final x1 = hemR - sw * i, x0 = x1 - sw;
+      cloth.quadraticBezierTo((x0 + x1) / 2, 46, x0, 38);
+    }
+    cloth.close();
+    canvas.drawPath(cloth, fill..color = _cloth);
+    canvas.save();
+    canvas.clipPath(cloth);
+    for (var row = 0; row < 4; row++) {
+      for (var col = 0; col < 12; col++) {
+        final x = 10 + col * 7.5 + (row.isOdd ? 3.75 : 0), y = 21 + row * 6.5;
+        canvas.drawCircle(Offset(x, y), 1.5, fill..color = Colors.white);
+      }
+    }
+    canvas.restore();
+    canvas.drawPath(cloth, line..strokeWidth = 2.2);
+    // rim, with honey right up to the mouth
+    shape(Path()..addRRect(RRect.fromLTRBR(20, 5, 76, 17, const Radius.circular(5))), _pot);
+    shape(Path()..addOval(const Rect.fromLTRB(27, 2, 69, 11)), _honey, 1.8);
+    // the string tied round the gather, with a bow at the front
+    shape(Path()..addRRect(RRect.fromLTRBR(25, 17, 71, 21.5, const Radius.circular(2))), Pal.paper, 1.6);
+    for (final (dx, deg) in const [(-6.5, -18.0), (6.5, 18.0)]) {
+      canvas.save();
+      canvas.translate(48 + dx, 17.5);
+      canvas.rotate(rad(deg));
+      shape(Path()..addOval(Rect.fromCenter(center: Offset.zero, width: 11, height: 7)), Pal.paper, 1.6);
+      canvas.restore();
+    }
+    shape(Path()..moveTo(46, 20)..lineTo(42, 29)..lineTo(45, 29.5)..lineTo(48, 21)..close(), Pal.paper, 1.4);
+    shape(Path()..moveTo(50, 20)..lineTo(54, 29)..lineTo(51, 29.5)..lineTo(48, 21)..close(), Pal.paper, 1.4);
+    shape(Path()..addOval(Rect.fromCenter(center: const Offset(48, 19), width: 6, height: 5.5)), Pal.paper, 1.6);
+    // a honey drip running over the rim and down the cloth
+    final drip = Path.combine(
+      PathOperation.union,
+      Path()..addRRect(RRect.fromLTRBR(59, 5, 66, 27, const Radius.circular(3.5))),
+      Path()..addOval(Rect.fromCircle(center: const Offset(62.5, 28), radius: 4.8)),
     );
+    shape(Path.combine(PathOperation.union, drip, Path()..addOval(const Rect.fromLTRB(52, 2, 69, 11))), _honey, 1.8);
+    // redraw the mouth line so the drip reads as spilling over the lip
+    canvas.drawArc(const Rect.fromLTRB(27, 2, 69, 11), 1.12, math.pi - 1.12, false, line..strokeWidth = 1.8);
+    canvas.drawArc(const Rect.fromLTRB(27, 2, 69, 11), 0, 0.5, false, line);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(_HoneyPotPainter old) => false;
 }
 
 // ---- LeafBurst ------------------------------------------------------------------
@@ -1094,11 +981,10 @@ class _GrowingPlantState extends State<GrowingPlant> with TickerProviderStateMix
 
 final List<DelightEntry> kGroupC = [
   DelightEntry('Pumpkin', ({onDone}) => Pumpkin(onDone: onDone), shotsAt: const [200, 410, 640, 1600, 2860]),
-  DelightEntry('Mushrooms', ({onDone}) => Mushrooms(onDone: onDone), shotsAt: const [360, 460, 700, 1800, 2900]),
+  DelightEntry('Mushrooms', ({onDone}) => Mushrooms(onDone: onDone), shotsAt: const [360, 460, 700, 1000, 1500, 1800, 2600, 2900]),
   DelightEntry('Wheat', ({onDone}) => Wheat(onDone: onDone), shotsAt: const [300, 900, 1400, 2000]),
-  DelightEntry('SeedSprout', ({onDone}) => SeedSprout(onDone: onDone), shotsAt: const [300, 480, 1120, 1500, 2200]),
-  DelightEntry('HoneyDrip', ({onDone}) => HoneyDrip(onDone: onDone), shotsAt: const [900, 1240, 1310, 1650, 2200]),
-  DelightEntry('SunflowerGrow', ({onDone}) => SunflowerGrow(onDone: onDone), shotsAt: const [300, 700, 1100, 1300, 1600, 2400]),
+  DelightEntry('SeedSprout', ({onDone}) => SeedSprout(onDone: onDone), shotsAt: const [300, 480, 1120, 1400, 1560, 1700, 2000, 2400]),
+  DelightEntry('HoneyDrip', ({onDone}) => HoneyDrip(onDone: onDone), shotsAt: const [900, 1240, 1310, 1500, 1650, 2200]),
   DelightEntry('LeafBurst', ({onDone}) => LeafBurst(onDone: onDone), shotsAt: const [400, 900, 1500]),
   DelightEntry('GrowingPlant', ({onDone}) => GrowingPlant(onDone: onDone), shotsAt: const [600, 1150, 1700]),
 ];

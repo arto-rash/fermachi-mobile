@@ -231,7 +231,9 @@ class Box extends StatelessWidget {
     Widget inner = children.isEmpty
         ? const SizedBox.expand()
         : Stack(clipBehavior: clip ? Clip.hardEdge : Clip.none, alignment: center ? Alignment.center : AlignmentDirectional.topStart, children: children);
-    if (clip && br != null) inner = ClipRRect(borderRadius: br, child: inner);
+    // Always clip explicitly: a Stack only clips when its layout overflows, and
+    // children moved by a transform never count, so they would escape.
+    if (clip) inner = br != null ? ClipRRect(borderRadius: br, child: inner) : ClipRect(child: inner);
     Widget box = Container(
       width: w,
       height: h,

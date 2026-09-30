@@ -16,11 +16,9 @@ import 'pool.dart';
 
 final List<DelightEntry> kGroupA = [
   DelightEntry('Butterfly', ({onDone}) => Butterfly(onDone: onDone), shotsAt: const [700, 1150, 1500, 2000]),
-  DelightEntry('WateringCan', ({onDone}) => WateringCan(onDone: onDone), shotsAt: const [300, 780, 1000, 1800, 2700, 2960]),
   DelightEntry('Drone', ({onDone}) => Drone(onDone: onDone), shotsAt: const [800, 1150, 1700, 2250, 2700]),
   DelightEntry('Windmill', ({onDone}) => Windmill(onDone: onDone), shotsAt: const [160, 330, 1500, 2950]),
-  DelightEntry('RainCloud', ({onDone}) => RainCloud(onDone: onDone), shotsAt: const [500, 860, 1000, 1900, 2800, 3150]),
-  DelightEntry('Ladybug', ({onDone}) => Ladybug(onDone: onDone), shotsAt: const [900, 1620, 1820, 2050, 2400, 3000]),
+  DelightEntry('RainCloud', ({onDone}) => RainCloud(onDone: onDone), shotsAt: const [500, 860, 1000, 1500, 1900, 2400, 2800, 3150, 3350]),
 ];
 
 // ---------------------------------------------------------------- local motion helpers
@@ -174,240 +172,6 @@ class _ButterflyState extends State<Butterfly> with TickerProviderStateMixin, De
     final s = 5.5 * (1 - 0.4 * age / life) * (0.8 + 0.4 * _rnd(k, 2));
     yield Box(left: x - s / 2, top: y - s / 2, w: s, h: s, r: s, color: _pollen, bw: 1, bc: const Color(0x662B2A26), opacity: 1 - age / life);
   }
-}
-
-// ---- Watering can: swings in, leans back, tips and pours, the sprout drinks --
-const _can = Color(0xFF3A945A);
-const _canDk = Color(0xFF2F7D4B);
-const _soil = Color(0xFF7A4A28);
-const _soilDk = Color(0xFF5F3A20);
-const _sprout = Color(0xFF3F9A57);
-
-class WateringCan extends StatefulWidget {
-  const WateringCan({super.key, this.onDone});
-  final VoidCallback? onDone;
-  @override
-  State<WateringCan> createState() => _WateringCanState();
-}
-
-class _WateringCanState extends State<WateringCan> with TickerProviderStateMixin, DelightScene {
-  static const _ms = 3400;
-  late final m = once(_ms, onDone: () => finish(widget.onDone));
-
-  // Scene 220x190. The can (104x110) pivots about its handle, where a hand
-  // would hold it; the rose outlet is where the water leaves.
-  static const double _canL = 23, _canT = 4, _pour = 44, _ground = 161, _stemX = 137, _landX = 126;
-  static const _grip = Offset(50, 18);
-  static const _outlet = Offset(100.7, 26.8);
-  static const _gripAlign = Alignment(50 / 52 - 1, 18 / 55 - 1);
-
-  /// Can pose (dx, dy, deg) at [t] ms.
-  static (double, double, double) _pose(double t) {
-    double deg;
-    if (t < 600) {
-      deg = seq(t, const [(0, -30), (380, 9), (600, -1)]); // swings in, overshoots
-    } else if (t < 820) {
-      deg = seq(t, const [(600, -1), (820, -12)]); // anticipation: leans back
-    } else if (t < 1300) {
-      deg = -12 + (_pour + 12) * _spring((t - 820) / 480, bounce: 0.3); // tips, overshoots, settles
-    } else if (t < 2480) {
-      deg = _pour + math.sin((t - 1300) / 1180 * math.pi * 3) * 3; // gentle pouring rock
-    } else if (t < 2800) {
-      deg = _pour - (_pour + 4) * _spring((t - 2480) / 320, bounce: 0.25, cycles: 1.2); // rights itself
-    } else if (t < 2920) {
-      deg = seq(t, const [(2800, -4), (2920, 3)]);
-    } else {
-      deg = seq(t, const [(2920, 3), (3400, -20)], curve: Curves.easeInCubic);
-    }
-
-    final dx = t < 520
-        ? seq(t, const [(0, -90), (520, 0)], curve: Curves.easeOutCubic)
-        : t < 2920
-            ? 0.0
-            : seq(t, const [(2920, 0), (3400, 60)], curve: Curves.easeInCubic);
-
-    double dy;
-    if (t < 700) {
-      dy = seq(t, const [(0, -70), (480, 5), (700, 0)]); // arc in, dips past, settles
-    } else if (t < 820) {
-      dy = seq(t, const [(700, 0), (820, -7)]); // lifts as it leans back
-    } else if (t < 1000) {
-      dy = seq(t, const [(820, -7), (1000, 3)]);
-    } else if (t < 2480) {
-      dy = 3 + math.sin((t - 1000) / 1480 * math.pi * 4) * 1.5;
-    } else if (t < 2800) {
-      dy = seq(t, const [(2480, 3), (2800, 0)]);
-    } else if (t < 2920) {
-      dy = seq(t, const [(2800, 0), (2920, 6)]); // anticipation dip before the lift
-    } else {
-      dy = seq(t, const [(2920, 6), (3400, -110)], curve: Curves.easeInCubic);
-    }
-    return (dx, dy, deg);
-  }
-
-  /// Rose outlet in scene coords, and the spout direction (deg) at [t].
-  static (Offset, double) _nozzle(double t) {
-    final (dx, dy, deg) = _pose(t);
-    final grip = const Offset(_canL, _canT) + _grip;
-    return (_rot(const Offset(_canL, _canT) + _outlet, grip, deg) + Offset(dx, dy), -28 + deg);
-  }
-
-  // Drops leave every 44 ms while the can is tipped; two slow drips follow.
-  static const _pours = 38;
-  static const _drips = [2700.0, 2880.0];
-
-  Iterable<Widget> _water(double t) sync* {
-    for (var k = 0; k < _pours + _drips.length; k++) {
-      final drip = k >= _pours;
-      final te = drip ? _drips[k - _pours] : 880 + k * 44.0;
-      if (t < te) continue;
-      final (o, dir) = _nozzle(te);
-      if (!drip && _pose(te).$3 < 22) continue;
-      final speed = drip ? 6.0 : 60 + (_rnd(k, 3) - 0.5) * 24;
-      final a = rad(dir + (_rnd(k, 5) - 0.5) * 8);
-      yield* _drop(
-        (t - te) / 1000,
-        o: o,
-        v: Offset(math.cos(a) * speed, drip ? 0 : math.sin(a) * speed),
-        ground: _ground,
-        w: drip ? 5 : 6,
-        hops: k.isEven,
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => animate((_) {
-        final t = m.raw * _ms;
-        final (dx, dy, deg) = _pose(t);
-        final canO = _win(t, 0, 180) * (1 - _win(t, 3180, 3400));
-        final sceneO = _win(t, 0, 260) * (1 - _win(t, 3150, 3400));
-        final grow = Curves.easeOutCubic.transform(_win(t, 1250, 2500));
-        final wet = Curves.easeOutQuad.transform(_win(t, 1250, 2400));
-        // Once it has had its fill the sprout perks up: a springy stretch,
-        // and the leaves fling open a beat later (overlapping action).
-        final perk = _ring(_win(t, 2380, 3200), cycles: 1.6, decay: 3.2);
-        final spread = _ring(_win(t, 2470, 3300), cycles: 1.3, decay: 3.2);
-        final drinking = _win(t, 1250, 1600) * (1 - _win(t, 2450, 2900));
-        final sway = math.sin(t / 150) * 0.35 * drinking + perk * 0.4;
-        final alt = (0.5 - dy / 110).clamp(0.0, 1.0);
-
-        return DelightLayer(alignment: Alignment.center, children: [
-          Box(w: 220, h: 190, children: [
-            Box(left: 0, top: 0, w: 220, h: 190, opacity: sceneO, children: [
-              // soil mound
-              const Box(bottom: 0, left: 44, w: 132, h: 30, color: _soil, bw: 2.5, radius: BorderRadius.vertical(top: Radius.circular(22))),
-              const Box(bottom: 17, left: 62, w: 96, h: 7, color: _soilDk, r: 4, opacity: 0.55),
-              // dark wet patch spreading where the water soaks in
-              Box(left: _landX - (8 + 22 * wet), top: _ground + 3, w: 16 + 44 * wet, h: 6, r: 40, color: _soilDk, opacity: 0.7 * math.min(1, wet * 3)),
-              // the can's shadow on the soil
-              GroundShadow(left: _canL + 14, top: _ground + 2, w: 70, altitude: alt, dx: dx + deg * 0.35, opacity: canO),
-              // the seedling that drinks the water in
-              _seedling(grow, sway, left: _stemX - 28, bottom: 22, stretch: 1 + 0.16 * perk, spread: spread),
-            ]),
-            // the stream and its splashes
-            ..._water(t),
-            // the watering can, pivoting about its handle
-            Box(
-              left: _canL,
-              top: _canT,
-              w: 104,
-              h: 110,
-              origin: _gripAlign,
-              dx: dx,
-              dy: dy,
-              deg: deg,
-              opacity: canO,
-              children: const [
-                // handle arc (RN: borderBottomWidth 0, so clip the bottom edge off)
-                Box(left: 28, top: 4, w: 44, h: 30, clip: true, children: [
-                  Box(left: 0, top: 0, w: 44, h: 34, bw: 4, radius: BorderRadius.vertical(top: Radius.circular(22))),
-                ]),
-                // body
-                Box(left: 12, top: 30, w: 60, h: 54, color: _can, bw: 3, r: 14, clip: true, children: [
-                  Box(left: 11, top: 0, w: 7, h: 54, color: Color(0x33FFFFFF)),
-                  Box(left: 0, bottom: 0, w: 60, h: 15, color: _canDk),
-                ]),
-                // top rim
-                Box(left: 14, top: 24, w: 56, h: 14, color: _canDk, bw: 3, r: 7),
-                // spout
-                Box(left: 60, top: 44, w: 38, h: 12, color: _can, bw: 3, r: 6, origin: Alignment.centerLeft, deg: -28),
-                // rose (sprinkler head)
-                Box(left: 80, top: 24, w: 22, h: 16, color: _canDk, bw: 3, r: 6, deg: -28, children: [
-                  Box(left: 4, top: 4, w: 3, h: 3, r: 2, color: Pal.ink),
-                  Box(left: 10, top: 6, w: 3, h: 3, r: 2, color: Pal.ink),
-                ]),
-              ],
-            ),
-          ]),
-        ]);
-      });
-}
-
-// A little plant: stem grows, a lower pair then an upper pair of leaves unfurl,
-// so the full-grown sprout reads as a complete plant (not two bare leaves).
-// [stretch] scales it up from the base (volume kept), [spread] flings the
-// leaves open (follow-through after a perk).
-const double _seedStem = 46;
-
-Widget _seedling(double grow, double sway, {required double left, required double bottom, double stretch = 1, double spread = 0}) {
-  double s(double a, double b) => interp(grow, [a, b], const [0, 1], clamp: true);
-  final lLow = s(0.26, 0.56), rLow = s(0.34, 0.64), lTop = s(0.54, 0.84), rTop = s(0.66, 0.96);
-  final fl = spread * 16;
-  return Box(
-    bottom: bottom,
-    left: left,
-    w: 56,
-    h: _seedStem + 28,
-    origin: Alignment.bottomCenter,
-    deg: sway * 5 * math.min(1, grow * 1.6),
-    scaleY: stretch,
-    scaleX: 1 / math.sqrt(stretch),
-    children: [
-      // stem (RN alignItems center)
-      Box(bottom: 0, left: 25.5, w: 5, h: interp(grow, const [0, 1], const [2, _seedStem], clamp: true), color: _sprout, bw: 2, r: 3),
-      // lower pair of leaves, a little smaller
-      Box(bottom: 0, left: 0, w: 56, h: 18, dy: -interp(grow, const [0, 1], const [2, _seedStem * 0.46], clamp: true), children: [
-        _seedLeaf(right: 27, origin: Alignment.bottomRight, s: lLow, deg: -52 - fl * 0.6, flip: true, small: true),
-        _seedLeaf(left: 27, origin: Alignment.bottomLeft, s: rLow, deg: 52 + fl * 0.6, small: true),
-      ]),
-      // upper pair at the tip, the main V
-      Box(bottom: 0, left: 0, w: 56, h: 20, dy: -interp(grow, const [0, 1], const [2, _seedStem], clamp: true), children: [
-        _seedLeaf(right: 27, origin: Alignment.bottomRight, s: lTop, deg: -36 - fl, flip: true),
-        _seedLeaf(left: 27, origin: Alignment.bottomLeft, s: rTop, deg: 36 + fl),
-      ]),
-    ],
-  );
-}
-
-Widget _seedLeaf({double? left, double? right, required Alignment origin, required double s, required double deg, bool flip = false, bool small = false}) {
-  final w = small ? 19.0 : 25.0;
-  final h = small ? 13.0 : 16.0;
-  final r = Radius.circular(h - 2);
-  const k = Radius.circular(5);
-  return Box(
-    bottom: 0,
-    left: left,
-    right: right,
-    w: w,
-    h: h,
-    origin: origin,
-    opacity: s,
-    scale: s,
-    deg: deg,
-    children: [
-      Box(
-        left: 0,
-        top: 0,
-        w: w,
-        h: h,
-        color: Pal.leaf,
-        bw: 2,
-        radius: BorderRadius.only(topLeft: flip ? k : r, topRight: flip ? r : k, bottomLeft: flip ? k : r, bottomRight: flip ? r : k),
-      ),
-      Box(left: 3.5, top: h / 2 - 0.75, w: w - 7, h: 1.5, color: Pal.ink, opacity: 0.5),
-    ],
-  );
 }
 
 // ---- Crop-spraying drone: flies in, brakes, hovers and mists, dashes off ----
@@ -627,9 +391,69 @@ class _WindmillState extends State<Windmill> with TickerProviderStateMixin, Deli
 }
 
 // ---- Rain cloud: drifts in, swells and wrings out rain, the sprout perks ---
-const _cloud = Color(0xFFEEF1F5);
-const _cloudDk = Color(0xFFD4DAE2);
-const _cloudRain = Color(0xFFDCE2EA);
+const _soil = Color(0xFF7A4A28);
+const _cloud = Color(0xFFFFFFFF);
+const _rainLeaf = Color(0xFF6CC644);
+
+/// The seedling that grows under the rain: vivid from its first frame, an
+/// upright stem and two rounded leaves opening upward into a V (the same leaf
+/// as SeedSprout). [grow] 0..1, [sway] about -1..1, [spread] a follow-through
+/// kick that opens the leaves a little wider.
+Widget _rainSprout(double grow, double sway, {required double left, required double bottom, double stretch = 1, double spread = 0}) {
+  const stemH = 50.0;
+  final stem = math.max(2.0, stemH * Curves.easeOutCubic.transform(_win(grow, 0, 0.7)));
+  final open = _spring(_win(grow, 0.45, 1), bounce: 0.45);
+  return Box(
+    bottom: bottom,
+    left: left,
+    w: 80,
+    h: stemH + 40,
+    origin: Alignment.bottomCenter,
+    deg: sway * 4,
+    scaleY: stretch,
+    scaleX: 1 / math.sqrt(stretch),
+    opacity: grow > 0.005 ? 1 : 0,
+    children: [
+      Box(bottom: 0, left: 36.5, w: 7, h: stem, color: Pal.leaf, bw: 2, r: 3.5),
+      Box(bottom: stem - 6, left: 0, w: 80, h: 18, children: [
+        _rainLeaf2(left: true, open: open, kick: spread * 10),
+        _rainLeaf2(left: false, open: open, kick: spread * 10),
+      ]),
+    ],
+  );
+}
+
+/// One rounded seedling leaf hinged at the stem tip (40, 9): folded straight up
+/// at [open] 0, an upward V at 1.
+Widget _rainLeaf2({required bool left, required double open, double kick = 0}) {
+  const w = 30.0, h = 17.0;
+  const round = Radius.circular(h / 2 + 2), tip = Radius.circular(3);
+  final deg = (left ? 1 : -1) * (84 - 49 * open - kick);
+  return Box(
+    left: left ? 40 - w : 40,
+    top: 9 - h / 2,
+    w: w,
+    h: h,
+    origin: left ? Alignment.centerRight : Alignment.centerLeft,
+    deg: deg,
+    scale: 0.3 + 0.7 * open.clamp(0.0, 1.0),
+    opacity: open > 0.02 ? 1 : 0,
+    children: [
+      Box(
+        left: 0,
+        top: 0,
+        w: w,
+        h: h,
+        color: _rainLeaf,
+        bw: 2,
+        radius: left
+            ? const BorderRadius.only(topLeft: tip, bottomLeft: round, topRight: round, bottomRight: round)
+            : const BorderRadius.only(topRight: tip, bottomRight: round, topLeft: round, bottomLeft: round),
+      ),
+      Box(left: 5, top: h / 2 - 0.75, w: w - 10, h: 1.5, color: Pal.ink, opacity: 0.45),
+    ],
+  );
+}
 
 class RainCloud extends StatefulWidget {
   const RainCloud({super.key, this.onDone});
@@ -702,158 +526,36 @@ class _RainCloudState extends State<RainCloud> with TickerProviderStateMixin, De
         final (csx, csy) = _cloudScale(t);
         final sceneO = _win(t, 0, 280) * (1 - _win(t, 3180, 3500));
         final raining = _win(t, 700, 980) * (1 - _win(t, 2700, 3000));
-        final fill = Color.lerp(_cloud, _cloudRain, raining)!;
         final grow = Curves.easeOutCubic.transform(_win(t, 1350, 2700));
         final perk = _ring(_win(t, 2650, 3350), cycles: 1.6, decay: 3.2);
         final spread = _ring(_win(t, 2730, 3450), cycles: 1.3, decay: 3.2);
         final sway = math.sin(t / 170) * 0.3 * raining + perk * 0.4;
-        Widget puff(int i, double left, double top, double w, double h, double r) =>
-            Box(left: left, top: top, w: w, h: h, r: r, color: fill, bw: 3, dy: math.sin(t / 380 + i * 1.7) * 1.8);
+        // The cloud is drawn in two passes so only its silhouette is outlined:
+        // every shape first grown by the line width in the outline colour, then
+        // the same shapes in white on top (no inner seams).
+        const lw = 2.2;
+        final puffs = [(0, 0.0, 26.0, 50.0, 44.0), (1, 30.0, 4.0, 60.0, 58.0), (2, 72.0, 22.0, 52.0, 46.0)];
+        List<Widget> cloudPass(double g, Color c) => [
+              for (final (i, l, tp, w, h) in puffs)
+                Box(left: l - g, top: tp - g, w: w + 2 * g, h: h + 2 * g, r: (h + 2 * g) / 2, color: c, dy: i == 1 ? math.sin(t / 380) * 1.8 : 0),
+              // flat-ish underbelly
+              Box(left: 8 - g, top: 44, w: 108 + 2 * g, h: 26 + g, color: c, radius: BorderRadius.vertical(bottom: Radius.circular(20 + g))),
+            ];
         return DelightLayer(alignment: Alignment.center, children: [
           Box(w: 200, h: 210, opacity: sceneO, children: [
             // soil the rain lands on
             const Box(bottom: -4, left: 36, w: 128, h: 22, color: _soil, bw: 2.5, radius: BorderRadius.vertical(top: Radius.circular(18))),
             GroundShadow(left: 50, top: _ground + 1, w: 100, altitude: 0.85, dx: cdx),
             // seedling drinking the rain
-            _seedling(grow, sway, left: 72, bottom: 14, stretch: 1 + 0.16 * perk, spread: spread),
+            _rainSprout(grow, sway, left: 60, bottom: 14, stretch: 1 + 0.16 * perk, spread: spread),
             // rain with splashes on the soil
             ..._rain(t),
-            // the cloud; puffs bob out of phase so it breathes
+            // the cloud; the top puff bobs so it breathes
             Box(top: 6, left: 38, w: 124, h: 70, dx: cdx, dy: cdy, origin: Alignment.bottomCenter, scaleX: csx, scaleY: csy, children: [
-              puff(0, 0, 26, 50, 44, 24),
-              puff(1, 30, 4, 60, 58, 30),
-              puff(2, 72, 22, 52, 46, 25),
-              // flat-ish underbelly to hide the inner outlines (RN borderTopWidth 0: clip the top edge off)
-              Box(left: 8, top: 44, w: 108, h: 26, clip: true, children: [
-                Box(left: 0, top: -3, w: 108, h: 29, color: Color.lerp(_cloudDk, const Color(0xFFC3CBD6), raining), bw: 3, radius: const BorderRadius.vertical(bottom: Radius.circular(20))),
-              ]),
+              ...cloudPass(lw, Pal.ink),
+              ...cloudPass(0, _cloud),
             ]),
           ]),
         ]);
       });
-}
-
-// ---- Ladybug: scuttles in, crouches, pops its shell and hops, scuttles off --
-const _lady = Color(0xFFD6473C);
-const _ladyDk = Color(0xFFB8392F);
-
-class Ladybug extends StatefulWidget {
-  const Ladybug({super.key, this.onDone});
-  final VoidCallback? onDone;
-  @override
-  State<Ladybug> createState() => _LadybugState();
-}
-
-class _LadybugState extends State<Ladybug> with TickerProviderStateMixin, DelightScene {
-  static const _ms = 3600;
-  late final m = once(_ms, onDone: () => finish(widget.onDone));
-
-  static double _x(double t, double sw) {
-    final cx = sw / 2 - 23;
-    if (t < 1250) return seq(t, [(0, -90), (1250, cx)], curve: Curves.easeOutCubic);
-    if (t < 1720) return cx;
-    if (t < 2350) return seq(t, [(1720, cx), (2350, cx + 34)]);
-    if (t < 2600) return cx + 34;
-    return seq(t, [(2600, cx + 34), (3600, sw + 90)], curve: Curves.easeInCubic);
-  }
-
-  /// Shell opening 0..1: springs open, holds while the wings buzz, snaps shut.
-  static double _open(double t) {
-    if (t < 1680) return 0;
-    if (t < 2280) return _spring((t - 1680) / 320, bounce: 0.3, cycles: 1.2);
-    return math.max(-0.06, 1 - _spring((t - 2280) / 360, bounce: 0.35, cycles: 1.3));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final sw = screenW(context), sh = screenH(context);
-    return animate((_) {
-      final t = m.raw * _ms;
-      final x = _x(t, sw);
-      // Legs step with distance travelled, so they stop when the bug stops.
-      final step = x * 0.3;
-      final leg = math.sin(step) * 15;
-      final moving = ((_x(t + 10, sw) - _x(t - 10, sw)).abs() / 3).clamp(0.0, 1.0);
-      // Top-down hop: higher = bigger, and the shadow slides away.
-      final hop = t > 1720 && t < 2350 ? 4 * _win(t, 1720, 2350) * (1 - _win(t, 1720, 2350)) : 0.0;
-      final crouch = seq(t, const [(1440, 1), (1680, 0.9), (1780, 1)]); // anticipation
-      final landing = 1 - 0.1 * (t >= 2350 ? math.exp(-6 * _win(t, 2350, 2750)) * math.cos(_win(t, 2350, 2750) * math.pi * 3) : 0);
-      final scale = crouch * landing * (1 + 0.3 * hop);
-      final o = _open(t);
-      final f = 0.55 + 0.45 * math.sin(t / 26);
-      // Antennae trail the stops and the landing, and bounce with each step.
-      final antenna = 18 * _ring(_win(t, 1150, 1750), cycles: 1.5, decay: 3.5) + 14 * _ring(_win(t, 2350, 2900), cycles: 1.5) + math.sin(step * 2) * 5 * moving;
-      final heading = 90 + math.sin(step * 0.5) * 4 * moving + 5 * _ring(_win(t, 1150, 1700), cycles: 1, decay: 3);
-      final baseY = sh * 0.55;
-      const wingBc = Color(0x662B2A26);
-      final landT = (t - 2350) / 1000;
-      return DelightLayer(children: [
-        // soft top-down shadow, drifting off as the bug rises
-        Box(left: 0, top: 0, w: 42, h: 52, r: 22, color: Color.fromRGBO(20, 26, 20, 0.16 * (1 - 0.5 * hop)), dx: x + 2 + 12 * hop, dy: baseY + 6 + 18 * hop, deg: heading, scale: crouch * (1 - 0.2 * hop)),
-        // dust kicked up on landing
-        if (landT > 0 && landT < 0.6)
-          Particles(t: landT, x: x + 23, y: baseY + 29, count: 6, every: 0.001, life: 0.5, vx: const (-70, 70), vy: const (-45, 45), seed: 4, style: const ParticleStyle(color: Color(0x40A89A80), size: 8, grow: 1.1)),
-        Box(left: 0, top: 0, w: 46, h: 58, dx: x, dy: baseY - 10 * hop, deg: heading, scale: scale, children: [
-          // legs, 3 per side, stepping
-          Box(left: 0, top: 22, w: 16, h: 26, origin: Alignment.topRight, deg: leg, children: [
-            for (final ly in const [0.0, 9.0, 18.0])
-              Box(right: 0, top: ly, w: 16, h: 2.5, r: 2, color: Pal.ink, origin: Alignment.centerRight, deg: -20),
-          ]),
-          Box(left: 30, top: 22, w: 16, h: 26, origin: Alignment.topLeft, deg: leg, children: [
-            for (final ly in const [0.0, 9.0, 18.0])
-              Box(left: 0, top: ly, w: 16, h: 2.5, r: 2, color: Pal.ink, origin: Alignment.centerLeft, deg: 20),
-          ]),
-
-          // translucent underwings (revealed when the shell opens)
-          Box(left: 5, top: 18, w: 17, h: 34, r: 10, color: Pal.wing, bw: 1, bc: wingBc, origin: Alignment.topRight, opacity: o.clamp(0.0, 1.0), scaleY: o.clamp(0.0, 1.0) * f, deg: 16 * o),
-          Box(left: 24, top: 18, w: 17, h: 34, r: 10, color: Pal.wing, bw: 1, bc: wingBc, origin: Alignment.topLeft, opacity: o.clamp(0.0, 1.0), scaleY: o.clamp(0.0, 1.0) * f, deg: -16 * o),
-
-          // antennae reach up from the head
-          Box(left: 16, top: 0, w: 2, h: 9, r: 1, color: Pal.ink, origin: Alignment.bottomCenter, deg: -26 + antenna),
-          Box(left: 28, top: 0, w: 2, h: 9, r: 1, color: Pal.ink, origin: Alignment.bottomCenter, deg: 26 + antenna * 0.8),
-
-          // head at the top, centred on the seam (drawn before the shell so it overlaps)
-          const Box(left: 12, top: 4, w: 22, h: 16, color: Color(0xFF23221F), bw: 2, radius: BorderRadius.vertical(top: Radius.circular(11), bottom: Radius.circular(5)), children: [
-            Box(left: 4, top: 6, w: 4, h: 4, r: 2, color: Pal.paper),
-            Box(right: 4, top: 6, w: 4, h: 4, r: 2, color: Pal.paper),
-          ]),
-
-          // shell halves meet at the seam under the head; hinged at the front, their
-          // tails swing out like real elytra
-          Box(
-            left: 3,
-            top: 14,
-            w: 20,
-            h: 40,
-            color: _lady,
-            bw: 2.5,
-            radius: const BorderRadius.horizontal(left: Radius.circular(18), right: Radius.circular(4)),
-            origin: Alignment.topRight,
-            deg: o * 34,
-            children: const [
-              Box(left: 4, top: 8, w: 5, h: 5, r: 3, color: Pal.ink),
-              Box(left: 8, top: 20, w: 5, h: 5, r: 3, color: Pal.ink),
-              Box(left: 3, top: 30, w: 4, h: 4, r: 2, color: Pal.ink),
-            ],
-          ),
-          Box(
-            left: 23,
-            top: 14,
-            w: 20,
-            h: 40,
-            color: _ladyDk,
-            bw: 2.5,
-            radius: const BorderRadius.horizontal(right: Radius.circular(18), left: Radius.circular(4)),
-            origin: Alignment.topLeft,
-            deg: -o * 34,
-            children: const [
-              Box(right: 4, top: 8, w: 5, h: 5, r: 3, color: Pal.ink),
-              Box(right: 8, top: 20, w: 5, h: 5, r: 3, color: Pal.ink),
-              Box(right: 3, top: 30, w: 4, h: 4, r: 2, color: Pal.ink),
-            ],
-          ),
-        ]),
-      ]);
-    });
-  }
 }

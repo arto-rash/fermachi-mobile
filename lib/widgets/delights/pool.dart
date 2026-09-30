@@ -9,6 +9,7 @@ import 'core.dart';
 import 'group_a.dart';
 import 'group_b.dart';
 import 'group_c.dart';
+import 'heroes.dart';
 
 class DelightEntry {
   const DelightEntry(this.name, this.build, {this.shotsAt = const [300, 1200, 2200]});
@@ -23,6 +24,9 @@ final List<DelightEntry> kCoreDelights = [
   DelightEntry('TractorDriveBy', ({onDone}) => TractorDriveBy(onDone: onDone), shotsAt: const [250, 900, 1450, 1650, 2400]),
   DelightEntry('Bee', ({onDone}) => Bee(onDone: onDone), shotsAt: const [600, 1200, 1450, 1700, 2300]),
   DelightEntry('Sun', ({onDone}) => Sun(onDone: onDone), shotsAt: const [200, 1200]),
+  DelightEntry('WateringCan', ({onDone}) => WateringCan(onDone: onDone), shotsAt: const [1000, 1800, 2200, 2600]),
+  DelightEntry('Ladybug', ({onDone}) => Ladybug(onDone: onDone), shotsAt: const [1000, 1800, 2200, 2600]),
+  DelightEntry('SunflowerGrow', ({onDone}) => SunflowerGrow(onDone: onDone), shotsAt: const [1000, 1800, 2200, 2600]),
 ];
 
 /// Everything, in RN pool order where it matters little: picks are random.
