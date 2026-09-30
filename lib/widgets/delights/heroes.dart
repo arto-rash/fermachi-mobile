@@ -159,128 +159,100 @@ class _HeroWateringCanState extends State<WateringCan> with TickerProviderStateM
 }
 
 // ============================================================ Ladybug
-// Top-down seven-spot ladybug: walks in on a curve, stops, looks around,
-// opens its shell and flutters, then lifts off and flies away.
+// The original ladybug (straight port of the RN one), restored at the owner's
+// request: it scuttles across, pops its shell open and flutters mid-way.
+
+// ---- Ladybug: scuttles across, pops its shell open and flutters mid-way -----
+const _lady = Color(0xFFD6473C);
+const _ladyDk = Color(0xFFB8392F);
+
+/// Elytra open + flutter during the middle of the crossing.
+double _openAmt(double v) {
+  final a = (v - 0.4) / 0.22;
+  if (a <= 0 || a >= 1) return 0;
+  return math.sin(a * math.pi);
+}
 
 class Ladybug extends StatefulWidget {
   const Ladybug({super.key, this.onDone});
   final VoidCallback? onDone;
   @override
-  State<Ladybug> createState() => _HeroLadybugState();
+  State<Ladybug> createState() => _LadybugState();
 }
 
-class _HeroLadybugState extends State<Ladybug> with TickerProviderStateMixin, DelightScene {
-  static const _ms = 3400;
-  static const _red = Color(0xFFD6473C), _redDark = Color(0xFFB8392F);
-  late final clock = once(_ms, onDone: () => finish(widget.onDone));
-  late final flap = loop(60, reverse: true);
-
-  // Walk path (t in 0..0.36): an eased curve from off-screen left to the stop.
-  Offset _walk(double u, double sw, double sh) {
-    final x = -70 + (sw * 0.46 + 70) * u;
-    final y = sh * 0.56 - math.sin(u * math.pi) * 46;
-    return Offset(x, y);
-  }
+class _LadybugState extends State<Ladybug> with TickerProviderStateMixin, DelightScene {
+  late final legs = loop(150, curve: Curves.easeInOutQuad, reverse: true); // scuttle
+  late final p = once(3600, curve: Curves.easeInOutQuad, onDone: () => finish(widget.onDone)); // crawl across
 
   @override
   Widget build(BuildContext context) {
     final sw = screenW(context), sh = screenH(context);
     return animate((_) {
-      final t = clock.raw;
-      final u = _win(t, 0, 0.36, Curves.easeOutCubic);
-      var pos = _walk(u, sw, sh);
-      // Heading from the path's tangent; settles facing right at the stop.
-      final ahead = _walk((u + 0.01).clamp(0.0, 1.0), sw, sh);
-      var heading = u < 0.995 ? math.atan2(ahead.dy - pos.dy, ahead.dx - pos.dx) * 180 / math.pi : 0.0;
-      heading *= 1 - _win(t, 0.3, 0.4);
-
-      // Legs tick with distance walked; still once stopped.
-      final walked = u * (sw * 0.46 + 70);
-      final step = math.sin(walked / 5) * 22 * (1 - _win(t, 0.34, 0.38));
-
-      // Look around: head turns left, right, back.
-      final look = seq(t, const [(0.40, 0), (0.46, -22), (0.52, 22), (0.57, 0)]);
-
-      // Shell opens, wings flutter, then lift-off.
-      final open = _win(t, 0.58, 0.64, const BackOut(1.4));
-      final lift = _win(t, 0.72, 1, Curves.easeInCubic);
-      final hover = _win(t, 0.64, 0.72);
-      pos = pos + Offset(sw * 0.7 * lift, -sh * 0.32 * lift - 4 * hover + math.sin(t * math.pi * 14) * 2 * hover);
-      final scale = 1 + 0.35 * lift + 0.06 * hover;
-      final altitude = (0.15 * hover + lift).clamp(0.0, 1.0);
-      final wing = 26 + 18 * flap.value;
-
-      Widget leg(double left, double top, double base, double phase) =>
-          Box(left: left, top: top, w: 12, h: 2.6, r: 1.3, color: Pal.ink, deg: base + step * phase, origin: base < 0 ? Alignment.centerLeft : Alignment.centerLeft);
-
-      // Shell halves are drawn as upper and lower halves of an ellipse, each
-      // hinged at the front (by the head), so they swing apart like wing cases.
-      Widget half({required bool upper}) {
-        final spots = upper ? const [Offset(10, 8), Offset(22, 4), Offset(24, 13)] : const [Offset(10, 6), Offset(22, 11), Offset(24, 2)];
-        return Box(
-          left: 4,
-          top: upper ? 3 : 23,
-          w: 44,
-          h: 20,
-          color: _red,
-          bw: 2,
-          radius: upper
-              ? const BorderRadius.only(topLeft: Radius.elliptical(22, 20), topRight: Radius.elliptical(22, 20))
-              : const BorderRadius.only(bottomLeft: Radius.elliptical(22, 20), bottomRight: Radius.elliptical(22, 20)),
-          deg: (upper ? 1 : -1) * 34 * open,
-          origin: upper ? Alignment.bottomRight : Alignment.topRight,
-          clip: true,
-          children: [
-            for (final s in spots) Box(left: s.dx, top: s.dy, w: 7, h: 7, r: 4, color: Pal.ink),
-            Box(left: 0, top: upper ? 14 : 0, w: 44, h: 6, color: _redDark, opacity: 0.35),
-          ],
-        );
-      }
-
-      // Hind wings unfold from under the shell: long, translucent, hinged at
-      // the front and swept back and out, beating fast once open.
-      Widget wingPair() => Box(left: 0, top: 0, w: 56, h: 46, opacity: open, children: [
-            Box(left: -8, top: 2, w: 48, h: 18, r: 9, color: Pal.wing, bw: 1.3, deg: -wing * open, origin: Alignment.centerRight, children: const [
-              Box(left: 8, top: 8, w: 30, h: 1.2, color: Color(0x662B2A26)),
-            ]),
-            Box(left: -8, top: 26, w: 48, h: 18, r: 9, color: Pal.wing, bw: 1.3, deg: wing * open, origin: Alignment.centerRight, children: const [
-              Box(left: 8, top: 8, w: 30, h: 1.2, color: Color(0x662B2A26)),
-            ]),
-          ]);
-
+      final pv = p.value, lv = legs.value;
+      final x = interp(pv, const [0, 1], [-90, sw + 90]);
+      final bob = math.sin(pv * math.pi * 16) * 2.5;
+      final o = _openAmt(pv);
+      final f = 0.55 + 0.45 * math.sin(lv * math.pi * 2);
+      const wingBc = Color(0x662B2A26);
       return DelightLayer(children: [
-        // Shadow: tight under the bug on the ground, falls away as it rises.
-        Box(
-          left: pos.dx + 6 - 20 * altitude,
-          top: pos.dy + 8 + 60 * altitude,
-          w: 46,
-          h: 38,
-          r: 23,
-          color: Color.fromRGBO(20, 26, 20, 0.16 * (1 - 0.8 * altitude)),
-          scale: 1 - 0.35 * altitude,
-        ),
-        Box(left: pos.dx, top: pos.dy, w: 60, h: 46, deg: heading, scale: scale, children: [
-          // legs (three a side)
-          leg(14, 1, -120, 1), leg(24, 0, -95, -1), leg(34, 1, -70, 1),
-          leg(14, 43, 120, -1), leg(24, 44, 95, 1), leg(34, 43, 70, -1),
-          // body beneath the shell (small, so the open wings read, not a black blob)
-          const Box(left: 14, top: 13, w: 28, h: 20, r: 10, color: Color(0xFF4A4640)),
-          wingPair(),
-          half(upper: true),
-          half(upper: false),
-          // pronotum: black band with two white patches
-          const Box(left: 40, top: 9, w: 11, h: 28, r: 6, color: Pal.ink, children: [
-            Box(left: 3, top: 4, w: 5, h: 5, r: 3, color: Color(0xFFF4F1E8)),
-            Box(left: 3, top: 19, w: 5, h: 5, r: 3, color: Color(0xFFF4F1E8)),
+        Box(left: 0, top: 0, w: 46, h: 58, dx: x, dy: sh * 0.55 + bob, deg: math.sin(pv * math.pi * 8) * 3, children: [
+          // legs, 3 per side, sticking out and scuttling
+          Box(left: 0, top: 22, w: 16, h: 26, origin: Alignment.topRight, deg: (lv - 0.5) * 30, children: [
+            for (final ly in const [0.0, 9.0, 18.0])
+              Box(right: 0, top: ly, w: 16, h: 2.5, r: 2, color: Pal.ink, origin: Alignment.centerRight, deg: -20),
           ]),
-          // head (turns to look around), eyes and antennae
-          Box(left: 47, top: 13, w: 13, h: 20, deg: look, origin: Alignment.centerLeft, children: const [
-            Box(left: 0, top: 0, w: 13, h: 20, r: 7, color: Pal.ink),
-            Box(left: 7, top: 3, w: 3.5, h: 3.5, r: 2, color: Colors.white),
-            Box(left: 7, top: 13.5, w: 3.5, h: 3.5, r: 2, color: Colors.white),
-            Box(left: 10, top: 1, w: 9, h: 2, r: 1, color: Pal.ink, deg: -30, origin: Alignment.centerLeft),
-            Box(left: 10, top: 17, w: 9, h: 2, r: 1, color: Pal.ink, deg: 30, origin: Alignment.centerLeft),
+          Box(left: 30, top: 22, w: 16, h: 26, origin: Alignment.topLeft, deg: (0.5 - lv) * 30, children: [
+            for (final ly in const [0.0, 9.0, 18.0])
+              Box(left: 0, top: ly, w: 16, h: 2.5, r: 2, color: Pal.ink, origin: Alignment.centerLeft, deg: 20),
           ]),
+
+          // translucent underwings (revealed when the shell opens)
+          Box(left: 5, top: 18, w: 17, h: 34, r: 10, color: Pal.wing, bw: 1, bc: wingBc, origin: Alignment.topRight, opacity: o, scaleY: o * f),
+          Box(left: 24, top: 18, w: 17, h: 34, r: 10, color: Pal.wing, bw: 1, bc: wingBc, origin: Alignment.topLeft, opacity: o, scaleY: o * f),
+
+          // antennae reach up from the head
+          const Box(left: 16, top: 0, w: 2, h: 9, r: 1, color: Pal.ink, origin: Alignment.bottomCenter, deg: -26),
+          const Box(left: 28, top: 0, w: 2, h: 9, r: 1, color: Pal.ink, origin: Alignment.bottomCenter, deg: 26),
+
+          // head at the top, centred on the seam (drawn before the shell so it overlaps)
+          const Box(left: 12, top: 4, w: 22, h: 16, color: Color(0xFF23221F), bw: 2, radius: BorderRadius.vertical(top: Radius.circular(11), bottom: Radius.circular(5)), children: [
+            Box(left: 4, top: 6, w: 4, h: 4, r: 2, color: Pal.paper),
+            Box(right: 4, top: 6, w: 4, h: 4, r: 2, color: Pal.paper),
+          ]),
+
+          // shell halves meet at the vertical seam under the head, open outward
+          Box(
+            left: 3,
+            top: 14,
+            w: 20,
+            h: 40,
+            color: _lady,
+            bw: 2.5,
+            radius: const BorderRadius.horizontal(left: Radius.circular(18), right: Radius.circular(4)),
+            origin: Alignment.centerRight,
+            deg: -o * 58,
+            children: const [
+              Box(left: 4, top: 8, w: 5, h: 5, r: 3, color: Pal.ink),
+              Box(left: 8, top: 20, w: 5, h: 5, r: 3, color: Pal.ink),
+              Box(left: 3, top: 30, w: 4, h: 4, r: 2, color: Pal.ink),
+            ],
+          ),
+          Box(
+            left: 23,
+            top: 14,
+            w: 20,
+            h: 40,
+            color: _ladyDk,
+            bw: 2.5,
+            radius: const BorderRadius.horizontal(right: Radius.circular(18), left: Radius.circular(4)),
+            origin: Alignment.centerLeft,
+            deg: o * 58,
+            children: const [
+              Box(right: 4, top: 8, w: 5, h: 5, r: 3, color: Pal.ink),
+              Box(right: 8, top: 20, w: 5, h: 5, r: 3, color: Pal.ink),
+              Box(right: 3, top: 30, w: 4, h: 4, r: 2, color: Pal.ink),
+            ],
+          ),
         ]),
       ]);
     });
