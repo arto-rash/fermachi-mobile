@@ -328,15 +328,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.push('/admin'))]),
               ],
               gap,
-              linkCard([
+              TourTarget(id: 'profile.links', child: linkCard([
                 _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, onPressed: () => context.go('/listings')),
                 _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push('/farms')),
                 _LinkRow(icon: Ionicons.construct, label: t.equipment.myEquipment, onPressed: () => context.push('/equipment')),
                 _LinkRow(icon: Ionicons.card, label: t.profile.billing, onPressed: () => context.push('/billing')),
                 _LinkRow(icon: Ionicons.notifications, label: t.profile.notifications, onPressed: () => context.push('/notifications')),
-              ]),
+              ])),
               gap,
-              linkCard([
+              TourTarget(id: 'profile.support', child: linkCard([
                 _LinkRow(icon: Ionicons.chatbubbleEllipses, label: t.support.title, onPressed: () => context.push('/support')),
                 _LinkRow(
                   icon: Ionicons.compass,
@@ -348,7 +348,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
                 _LinkRow(icon: Ionicons.documentText, label: t.legal.terms, onPressed: () => context.push('/legal/terms')),
                 _LinkRow(icon: Ionicons.shieldCheckmark, label: t.legal.privacy, onPressed: () => context.push('/legal/privacy')),
-              ]),
+              ])),
               if (isAdmin) ...[
                 gap,
                 linkCard([

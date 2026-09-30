@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fermachi/core/tour.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 
@@ -21,7 +22,7 @@ class MyListingsScreen extends StatelessWidget {
     final t = context.t;
     return TabScaffold(
       title: t.tabs.listings,
-      floating: Fab(onPressed: () => context.push('/listings/new'), semanticLabel: t.home.postListing),
+      floating: TourTarget(id: 'listings.add', child: Fab(onPressed: () => context.push('/listings/new'), semanticLabel: t.home.postListing)),
       body: QueryBuilder<List<Listing>>(
         queryKey: Qk.providerListings,
         fetch: ProviderApi.list,

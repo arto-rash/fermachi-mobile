@@ -51,7 +51,9 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
           // Open requests near you: the work feed one tap away.
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
-            child: Pressable(
+            child: TourTarget(
+              id: 'bookings.requests',
+              child: Pressable(
               onPressed: () => context.push('/requests'),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: AppSpacing.md),
@@ -70,6 +72,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                   ],
                 ),
               ),
+            ),
             ),
           ),
           TourTarget(

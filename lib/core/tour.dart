@@ -6,8 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'storage.dart';
 
+/// Something the tour does on a step besides navigating.
+enum TourAction { none, servicesSheet }
+
 class TourStep {
-  const TourStep(this.id, this.route, this.target, this.titleKey, this.bodyKey);
+  const TourStep(this.id, this.route, this.target, this.titleKey, this.bodyKey, {this.optional = false, this.action = TourAction.none});
   final String id;
 
   /// The screen this step lives on; the overlay navigates there first.
@@ -16,21 +19,45 @@ class TourStep {
   /// A [TourTarget] id to spotlight, or null for a centred card.
   final String? target;
   final String titleKey, bodyKey;
+
+  /// Skipped silently when its target isn't on screen (weather without
+  /// location, no WhatsApp number, an empty marketplace).
+  final bool optional;
+
+  /// [TourAction.servicesSheet]: the "+" menu is held open for this step.
+  final TourAction action;
 }
 
-/// Deliberately short: the home marketplace (search, near me, sections, the
-/// assistant), messages, the "+" button, orders and language.
-const kTourSteps = <TourStep>[
-  TourStep('welcome', '/', null, 'tour.welcomeTitle', 'tour.welcomeBody'),
-  TourStep('search', '/', 'home.search', 'tour.searchTitle', 'tour.searchBody'),
-  TourStep('nearMe', '/', 'home.nearMe', 'tour.nearMeTitle', 'tour.nearMeBody'),
-  TourStep('shelves', '/', 'home.shelves', 'tour.shelvesTitle', 'tour.shelvesBody'),
-  TourStep('ai', '/', 'home.ai', 'tour.aiTitle', 'tour.aiBody'),
-  TourStep('messages', '/', 'messages', 'tour.messagesTitle', 'tour.messagesBody'),
-  TourStep('create', '/', 'create', 'tour.createTitle', 'tour.createBody'),
-  TourStep('orders', '/bookings', 'bookings.filters', 'tour.ordersTitle', 'tour.ordersBody'),
-  TourStep('language', '/profile', 'profile.language', 'tour.languageTitle', 'tour.languageBody'),
-  TourStep('done', '/', null, 'tour.doneTitle', 'tour.doneBody'),
+// Home steps carry ?browse=1 so an admin isn't bounced to the console.
+const _home = '/?browse=1';
+
+TourStep _s(String id, String route, String? target, String key, {bool optional = false, TourAction action = TourAction.none}) =>
+    TourStep(id, route, target, 'tour.${key}Title', 'tour.${key}Body', optional: optional, action: action);
+
+/// The whole app in screen order: Home top to bottom, the header, the "+"
+/// menu, then the other tabs.
+final kTourSteps = <TourStep>[
+  _s('welcome', _home, null, 'welcome'),
+  _s('ai', _home, 'home.ai', 'ai'),
+  _s('weather', _home, 'home.weather', 'weather', optional: true),
+  _s('auctions', _home, 'home.auctions', 'auctions'),
+  _s('search', _home, 'home.search', 'search'),
+  _s('nearMe', _home, 'home.nearMe', 'nearMe'),
+  _s('shelves', _home, 'home.shelves', 'shelves'),
+  _s('card', _home, 'home.firstCard', 'card', optional: true),
+  _s('messages', _home, 'messages', 'messages'),
+  _s('notifications', _home, 'notifications', 'notifications'),
+  _s('whatsapp', _home, 'whatsapp', 'whatsapp', optional: true),
+  _s('create', _home, 'create', 'create'),
+  _s('servicesCreate', _home, 'services.create', 'servicesCreate', action: TourAction.servicesSheet),
+  _s('servicesMore', _home, 'services.more', 'servicesMore', action: TourAction.servicesSheet),
+  _s('listings', '/listings', 'listings.add', 'listings'),
+  _s('requests', '/bookings', 'bookings.requests', 'requests'),
+  _s('orders', '/bookings', 'bookings.filters', 'orders'),
+  _s('language', '/profile', 'profile.language', 'language'),
+  _s('profileLinks', '/profile', 'profile.links', 'profileLinks'),
+  _s('support', '/profile', 'profile.support', 'support'),
+  _s('done', _home, null, 'done'),
 ];
 
 /// First-run state: the post-sign-up intro replay and the coach-mark tour.

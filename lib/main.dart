@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/router.dart';
 import 'app/session_effects.dart';
 import 'app/welcome_intro.dart';
+import 'core/tour.dart';
 import 'core/auth.dart';
 import 'core/i18n/locale.dart';
 import 'core/onboarding.dart';
@@ -49,7 +50,8 @@ class FermachiApp extends ConsumerWidget {
             children: [
               child!,
               // Background life for members (never intercepts touches).
-              if (ref.watch(authProvider).signedIn) const AmbientDelights(),
+              // Paused while the tour runs, so nothing crosses the spotlight.
+              if (ref.watch(authProvider).signedIn && !ref.watch(tourProvider.select((s) => s.running))) const AmbientDelights(),
               const CelebrationLayer(),
               const WelcomeIntro(),
               const TourOverlay(),

@@ -14,6 +14,7 @@ import '../core/auth.dart';
 import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
 import '../core/tour.dart';
+import 'services_sheet.dart';
 import 'ui.dart';
 
 const _dim = Color(0xB80F1713); // rgba(15,23,19,0.72)
@@ -50,6 +51,7 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     _timer?.cancel();
     final gen = ++_gen;
     if (step == null) {
+      closeServicesSheet();
       setState(() {
         _rect = null;
         _hadRect = false;
@@ -61,6 +63,11 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     // sliding across from the old screen's position.
     // The old ring goes at once, so it never lingers on the previous screen
     // while the next target is still being found.
+    // The "+" menu is open only on its own steps.
+    var sheetOpening = false;
+    if (step.action != TourAction.servicesSheet) {
+      closeServicesSheet();
+    }
     if (step.route != _lastRoute) {
       _lastRoute = step.route;
       _hadRect = false;
@@ -68,6 +75,14 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       try {
         ref.read(routerProvider).go(step.route);
       } catch (_) {}
+    }
+    if (step.action == TourAction.servicesSheet && !servicesSheetOpen) {
+      final nav = ref.read(routerProvider).routerDelegate.navigatorKey.currentContext;
+      if (nav != null) {
+        showServicesSheet(nav);
+        sheetOpening = true;
+        _hadRect = false; // snap into the sheet rather than slide up from "+"
+      }
     }
     if (step.target == null) {
       _hadRect = false;
@@ -81,8 +96,13 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       if (!mounted || gen != _gen) return;
       if (r != null) return _settle(r);
       attempt++;
-      if (attempt < _retryMs.length) {
+      // Optional steps give up quickly: their target is simply not there
+      // (no weather without location, no WhatsApp number).
+      final retries = step.optional ? 3 : _retryMs.length;
+      if (attempt < retries) {
         _timer = Timer(Duration(milliseconds: _retryMs[attempt]), tryMeasure);
+      } else if (step.optional) {
+        ref.read(tourProvider.notifier).next(); // skip it silently
       } else {
         _settle(null); // give up: centred explanation
       }
@@ -91,7 +111,12 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     // First measure once the navigation or tab switch has laid out.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || gen != _gen) return;
-      WidgetsBinding.instance.endOfFrame.then((_) => tryMeasure());
+      // Measuring mid-slide would catch the sheet on its way up.
+      if (sheetOpening) {
+        _timer = Timer(const Duration(milliseconds: 320), tryMeasure);
+      } else {
+        WidgetsBinding.instance.endOfFrame.then((_) => tryMeasure());
+      }
     });
   }
 
@@ -172,18 +197,6 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
     }
 
     final hole = rect?.inflate(_pad);
-    Widget dimBox({double? left, double? top, double? right, double? bottom, double? width, double? height}) => AnimatedPositioned(
-          duration: dur,
-          curve: curve,
-          left: left,
-          top: top,
-          right: right,
-          bottom: bottom,
-          width: width,
-          height: height,
-          child: const ColoredBox(color: _dim),
-        );
-
     final card = TweenAnimationBuilder<double>(
       key: ValueKey(_cardRun),
       tween: Tween(begin: 8, end: 0),
@@ -201,22 +214,20 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
             boxShadow: const [BoxShadow(color: Color(0x2E000000), blurRadius: 14, offset: Offset(0, 6))],
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t.tr(step.titleKey), style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: Text(t.tr(step.titleKey), style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              // Progress: "5 / 21" reads better than 21 dots.
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Text('${tour.stepIndex + 1} / ${kTourSteps.length}',
+                    style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.mutedSoft, fontFeatures: [FontFeature.tabularFigures()])),
+              ),
+            ]),
             const SizedBox(height: AppSpacing.sm),
             Text(t.tr(step.bodyKey), style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, height: 1.45)),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(spacing: 5, runSpacing: 5, children: [
-              for (var i = 0; i < kTourSteps.length; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: i == tour.stepIndex ? 16 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: i == tour.stepIndex ? AppColors.primary : AppColors.border,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-            ]),
             const SizedBox(height: AppSpacing.md),
             Row(children: [
               if (!isLast)
@@ -238,37 +249,26 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       child: Stack(children: [
         // Full-screen dim for centred steps (also swallows taps on the app).
         Positioned.fill(
-          child: AnimatedOpacity(
-            opacity: hole == null ? 1 : 0,
-            duration: _fade,
-            child: const ColoredBox(color: _dim),
-          ),
-        ),
-        // Spotlight: four dims around the hole, then a ring. The hole itself
-        // lets taps through to the real control, as in RN.
-        if (hole != null) ...[
-          dimBox(left: 0, right: 0, top: 0, height: hole.top.clamp(0, size.height)),
-          dimBox(left: 0, right: 0, top: hole.bottom, bottom: 0),
-          dimBox(left: 0, top: hole.top, width: hole.left.clamp(0, size.width), height: hole.height),
-          dimBox(left: hole.right, right: 0, top: hole.top, height: hole.height),
-          AnimatedPositioned(
-            duration: dur,
-            curve: curve,
-            left: hole.left,
-            top: hole.top,
-            width: hole.width,
-            height: hole.height,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  // A round target (the "+" button) gets a round ring.
-                  borderRadius: BorderRadius.circular((hole.width - hole.height).abs() < 4 ? hole.shortestSide / 2 : AppRadius.md),
-                  border: Border.all(color: AppColors.primary, width: 2),
-                ),
-              ),
+          child: IgnorePointer(
+            ignoring: hole != null, // the spotlight layer handles taps then
+            child: AnimatedOpacity(
+              opacity: hole == null ? 1 : 0,
+              duration: _fade,
+              child: const ColoredBox(color: _dim),
             ),
           ),
-        ],
+        ),
+        // Spotlight: one dim with the target cut out (round for round
+        // targets), then a ring. The hole lets taps through to the control.
+        if (hole != null)
+          Positioned.fill(
+            child: TweenAnimationBuilder<Rect?>(
+              tween: RectTween(end: hole),
+              duration: dur,
+              curve: curve,
+              builder: (_, r, _) => CustomPaint(painter: _Spotlight(r ?? hole)),
+            ),
+          ),
         if (centred)
           Positioned.fill(
             child: Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg), child: card)),
@@ -278,4 +278,39 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
       ]),
     );
   }
+}
+
+/// The dim layer with the spotlit target cut out, plus its ring.
+class _Spotlight extends CustomPainter {
+  _Spotlight(this.hole);
+  final Rect hole;
+
+  RRect get _shape {
+    final round = (hole.width - hole.height).abs() < 4;
+    return RRect.fromRectAndRadius(hole, Radius.circular(round ? hole.shortestSide / 2 : AppRadius.md));
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = _shape;
+    final dim = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addRRect(shape);
+    canvas.drawPath(dim, Paint()..color = _dim);
+    canvas.drawRRect(
+      shape,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = AppColors.primary,
+    );
+  }
+
+  // Taps inside the hole reach the real control; the dim swallows the rest.
+  @override
+  bool? hitTest(Offset position) => !_shape.contains(position);
+
+  @override
+  bool shouldRepaint(_Spotlight old) => old.hole != hole;
 }

@@ -16,23 +16,45 @@ const Map<String, String> _az = {
   'onboarding.s4Title': 'FermachiAI köməkçin',
   'onboarding.s4Body': 'Təsərrüfatınla bağlı sual ver, öz dilində məsləhət al.',
   'tour.welcomeTitle': 'Gəlin tanış olaq',
-  'tour.welcomeBody': 'Tətbiqin əsas bölmələrini birlikdə gəzək. İstənilən vaxt \'Ötür\' ilə dayandıra bilərsən.',
+  'tour.welcomeBody': 'Tətbiqin əsas yerlərini birlikdə gəzək. İstədiyiniz vaxt "Ötür" ilə dayandıra bilərsiniz.',
+  'tour.aiTitle': 'FermachiAI köməkçisi',
+  'tour.aiBody': 'Təsərrüfatınızla bağlı soruşun, dərhal cavab alın.',
+  'tour.weatherTitle': 'Hava və məsləhət',
+  'tour.weatherBody': 'Yerinizə görə hava proqnozu və sahə işləri üçün məsləhət.',
+  'tour.auctionsTitle': 'Hərrac',
+  'tour.auctionsBody': 'Canlı lotlara baxın və təklif verin.',
   'tour.searchTitle': 'Axtarış',
   'tour.searchBody': 'Texnika, xidmət və ya ləvazimatı adı ilə tapın.',
   'tour.nearMeTitle': 'Yaxınlıqda',
   'tour.nearMeBody': 'Bunu açın, elanlar sizə ən yaxından başlasın.',
   'tour.shelvesTitle': 'Bölmələr',
   'tour.shelvesBody': 'Texnika, xidmətlər və ləvazimat arasında keçin.',
-  'tour.aiTitle': 'FermachiAI köməkçisi',
-  'tour.aiBody': 'Təsərrüfatınızla bağlı soruşun, dərhal cavab alın.',
+  'tour.cardTitle': 'Elanlar',
+  'tour.cardBody': 'Elana toxunun: təfərrüatlar, qiymət və sifariş.',
   'tour.messagesTitle': 'Mesajlar',
   'tour.messagesBody': 'Alıcı və satıcılarla burada birbaşa yazışın.',
-  'tour.createTitle': 'Böyük \'+\' düyməsi',
-  'tour.createBody': 'Sifariş, sorğu və elan buradan yaranır. Hər şey bir siyahıda.',
-  'tour.ordersTitle': 'Sifarişlərin',
-  'tour.ordersBody': 'Bütün sifarişlərin burada. Statuslar üzrə süz.',
+  'tour.notificationsTitle': 'Bildirişlər',
+  'tour.notificationsBody': 'Sifariş və təkliflərlə bağlı yeniliklər burada görünür.',
+  'tour.whatsappTitle': 'Bizə yazın',
+  'tour.whatsappBody': 'Sualınız varsa, WhatsApp-da bizə birbaşa yazın.',
+  'tour.createTitle': '"+" düyməsi',
+  'tour.createBody': 'Bütün əməliyyatların menyusu buradan açılır.',
+  'tour.servicesCreateTitle': 'Sifariş, sorğu, elan',
+  'tour.servicesCreateBody': 'Texnika sifariş edin, iş üçün sorğu yerləşdirin və ya öz elanınızı paylaşın.',
+  'tour.servicesMoreTitle': 'Digər xidmətlər',
+  'tour.servicesMoreBody': 'Hərrac, hava, FermachiAI, sahələriniz, texnikanız və dəstək.',
+  'tour.listingsTitle': 'Elanlarım',
+  'tour.listingsBody': 'Öz elanlarınız burada. Yenisini bu düymə ilə əlavə edin.',
+  'tour.requestsTitle': 'Yaxınlıqdakı sorğular',
+  'tour.requestsBody': 'Ətrafdakı açıq işləri görün və özünüzə götürün.',
+  'tour.ordersTitle': 'Sifarişləriniz',
+  'tour.ordersBody': 'Bütün sifarişləriniz burada. Statusa görə süzün.',
   'tour.languageTitle': 'Dil',
   'tour.languageBody': 'Tətbiqin dilini istənilən vaxt dəyiş: Azərbaycan, İngilis, Rus.',
+  'tour.profileLinksTitle': 'Hesabınız',
+  'tour.profileLinksBody': 'Sahələr, texnika, ödənişlər və bildiriş ayarları.',
+  'tour.supportTitle': 'Dəstək',
+  'tour.supportBody': 'Suala görə bizə yazın. Bu turu da buradan yenidən baxa bilərsiniz.',
   'tour.doneTitle': 'Hazırdır',
   'tour.doneBody': 'Hamısı budur. Turu istənilən vaxt Profildən yenidən başlada bilərsən.',
   'tour.welcomeStart': 'Başlayaq',
@@ -994,23 +1016,45 @@ const Map<String, String> _en = {
   'onboarding.s4Title': 'Your FermachiAI assistant',
   'onboarding.s4Body': 'Ask about your farm and get advice – in your own language.',
   'tour.welcomeTitle': 'Let\'s get you started',
-  'tour.welcomeBody': 'We\'ll walk through the app\'s main areas together. Tap Skip anytime to stop.',
+  'tour.welcomeBody': 'Let\'s walk through the main parts of the app. Tap Skip anytime to stop.',
+  'tour.aiTitle': 'FermachiAI assistant',
+  'tour.aiBody': 'Ask about your farm and get an instant answer.',
+  'tour.weatherTitle': 'Weather and advice',
+  'tour.weatherBody': 'The forecast for your place, with advice for field work.',
+  'tour.auctionsTitle': 'Auctions',
+  'tour.auctionsBody': 'Browse live lots and place bids.',
   'tour.searchTitle': 'Search',
   'tour.searchBody': 'Find machinery, services or supplies by name.',
   'tour.nearMeTitle': 'Near me',
   'tour.nearMeBody': 'Turn this on to see the closest listings first.',
   'tour.shelvesTitle': 'Sections',
   'tour.shelvesBody': 'Switch between machinery, services and supplies.',
-  'tour.aiTitle': 'FermachiAI assistant',
-  'tour.aiBody': 'Ask about your farm and get an instant answer.',
+  'tour.cardTitle': 'Listings',
+  'tour.cardBody': 'Tap a listing for details, price and ordering.',
   'tour.messagesTitle': 'Messages',
   'tour.messagesBody': 'Chat directly with buyers and sellers here.',
-  'tour.createTitle': 'The big \'+\' button',
-  'tour.createBody': 'Orders, requests and listings start here. Everything in one list.',
+  'tour.notificationsTitle': 'Notifications',
+  'tour.notificationsBody': 'Updates on your orders and bids show up here.',
+  'tour.whatsappTitle': 'Write to us',
+  'tour.whatsappBody': 'Questions? Message us directly on WhatsApp.',
+  'tour.createTitle': 'The "+" button',
+  'tour.createBody': 'Opens the menu of everything you can do.',
+  'tour.servicesCreateTitle': 'Order, request, listing',
+  'tour.servicesCreateBody': 'Order machinery, post a request for a job, or share your own listing.',
+  'tour.servicesMoreTitle': 'More services',
+  'tour.servicesMoreBody': 'Auctions, weather, FermachiAI, your farms, your equipment and support.',
+  'tour.listingsTitle': 'My listings',
+  'tour.listingsBody': 'Your own listings live here. Add a new one with this button.',
+  'tour.requestsTitle': 'Nearby requests',
+  'tour.requestsBody': 'See open jobs around you and claim them.',
   'tour.ordersTitle': 'Your orders',
   'tour.ordersBody': 'All your orders live here. Filter by status.',
   'tour.languageTitle': 'Language',
   'tour.languageBody': 'Switch the app language anytime: Azerbaijani, English, Russian.',
+  'tour.profileLinksTitle': 'Your account',
+  'tour.profileLinksBody': 'Farms, equipment, payments and notification settings.',
+  'tour.supportTitle': 'Support',
+  'tour.supportBody': 'Message us with any question. You can replay this tour here too.',
   'tour.doneTitle': 'All set',
   'tour.doneBody': 'That\'s everything. Replay the tour anytime from Profile.',
   'tour.welcomeStart': 'Let\'s start',
@@ -1972,23 +2016,45 @@ const Map<String, String> _ru = {
   'onboarding.s4Title': 'Помощник FermachiAI',
   'onboarding.s4Body': 'Спросите о вашей ферме и получите совет – на вашем языке.',
   'tour.welcomeTitle': 'Давайте начнём',
-  'tour.welcomeBody': 'Пройдёмся по основным разделам приложения. Нажмите \'Пропустить\', чтобы выйти.',
+  'tour.welcomeBody': 'Пройдёмся по главным разделам приложения. Нажмите «Пропустить», чтобы остановить.',
+  'tour.aiTitle': 'Помощник FermachiAI',
+  'tour.aiBody': 'Спросите о вашей ферме и получите мгновенный ответ.',
+  'tour.weatherTitle': 'Погода и советы',
+  'tour.weatherBody': 'Прогноз для вашего места и советы для полевых работ.',
+  'tour.auctionsTitle': 'Аукционы',
+  'tour.auctionsBody': 'Смотрите живые лоты и делайте ставки.',
   'tour.searchTitle': 'Поиск',
   'tour.searchBody': 'Ищите технику, услуги или товары по названию.',
   'tour.nearMeTitle': 'Рядом',
   'tour.nearMeBody': 'Включите, чтобы сначала видеть ближайшие объявления.',
   'tour.shelvesTitle': 'Разделы',
   'tour.shelvesBody': 'Переключайтесь между техникой, услугами и товарами.',
-  'tour.aiTitle': 'Помощник FermachiAI',
-  'tour.aiBody': 'Спросите о вашей ферме и получите мгновенный ответ.',
+  'tour.cardTitle': 'Объявления',
+  'tour.cardBody': 'Нажмите на объявление: детали, цена и заказ.',
   'tour.messagesTitle': 'Сообщения',
   'tour.messagesBody': 'Общайтесь с покупателями и продавцами прямо здесь.',
-  'tour.createTitle': 'Большая кнопка \'+\'',
-  'tour.createBody': 'Заказы, запросы и объявления начинаются здесь. Всё в одном списке.',
+  'tour.notificationsTitle': 'Уведомления',
+  'tour.notificationsBody': 'Новости по заказам и ставкам появляются здесь.',
+  'tour.whatsappTitle': 'Напишите нам',
+  'tour.whatsappBody': 'Есть вопросы? Пишите нам прямо в WhatsApp.',
+  'tour.createTitle': 'Кнопка «+»',
+  'tour.createBody': 'Открывает меню всех действий.',
+  'tour.servicesCreateTitle': 'Заказ, заявка, объявление',
+  'tour.servicesCreateBody': 'Закажите технику, разместите заявку на работу или своё объявление.',
+  'tour.servicesMoreTitle': 'Другие сервисы',
+  'tour.servicesMoreBody': 'Аукционы, погода, FermachiAI, ваши поля, техника и поддержка.',
+  'tour.listingsTitle': 'Мои объявления',
+  'tour.listingsBody': 'Здесь ваши объявления. Новое добавляется этой кнопкой.',
+  'tour.requestsTitle': 'Заявки рядом',
+  'tour.requestsBody': 'Смотрите открытые работы рядом и берите их.',
   'tour.ordersTitle': 'Ваши заказы',
   'tour.ordersBody': 'Все ваши заказы здесь. Фильтруйте по статусу.',
   'tour.languageTitle': 'Язык',
   'tour.languageBody': 'Меняйте язык приложения в любое время: азербайджанский, английский, русский.',
+  'tour.profileLinksTitle': 'Ваш аккаунт',
+  'tour.profileLinksBody': 'Поля, техника, платежи и настройки уведомлений.',
+  'tour.supportTitle': 'Поддержка',
+  'tour.supportBody': 'Пишите нам с любым вопросом. Здесь же можно повторить этот тур.',
   'tour.doneTitle': 'Готово',
   'tour.doneBody': 'Это всё. Повторить тур можно в любое время из Профиля.',
   'tour.welcomeStart': 'Начнём',
@@ -3015,22 +3081,44 @@ class TourStrings {
 
   String get welcomeTitle => _t['tour.welcomeTitle']!;
   String get welcomeBody => _t['tour.welcomeBody']!;
+  String get aiTitle => _t['tour.aiTitle']!;
+  String get aiBody => _t['tour.aiBody']!;
+  String get weatherTitle => _t['tour.weatherTitle']!;
+  String get weatherBody => _t['tour.weatherBody']!;
+  String get auctionsTitle => _t['tour.auctionsTitle']!;
+  String get auctionsBody => _t['tour.auctionsBody']!;
   String get searchTitle => _t['tour.searchTitle']!;
   String get searchBody => _t['tour.searchBody']!;
   String get nearMeTitle => _t['tour.nearMeTitle']!;
   String get nearMeBody => _t['tour.nearMeBody']!;
   String get shelvesTitle => _t['tour.shelvesTitle']!;
   String get shelvesBody => _t['tour.shelvesBody']!;
-  String get aiTitle => _t['tour.aiTitle']!;
-  String get aiBody => _t['tour.aiBody']!;
+  String get cardTitle => _t['tour.cardTitle']!;
+  String get cardBody => _t['tour.cardBody']!;
   String get messagesTitle => _t['tour.messagesTitle']!;
   String get messagesBody => _t['tour.messagesBody']!;
+  String get notificationsTitle => _t['tour.notificationsTitle']!;
+  String get notificationsBody => _t['tour.notificationsBody']!;
+  String get whatsappTitle => _t['tour.whatsappTitle']!;
+  String get whatsappBody => _t['tour.whatsappBody']!;
   String get createTitle => _t['tour.createTitle']!;
   String get createBody => _t['tour.createBody']!;
+  String get servicesCreateTitle => _t['tour.servicesCreateTitle']!;
+  String get servicesCreateBody => _t['tour.servicesCreateBody']!;
+  String get servicesMoreTitle => _t['tour.servicesMoreTitle']!;
+  String get servicesMoreBody => _t['tour.servicesMoreBody']!;
+  String get listingsTitle => _t['tour.listingsTitle']!;
+  String get listingsBody => _t['tour.listingsBody']!;
+  String get requestsTitle => _t['tour.requestsTitle']!;
+  String get requestsBody => _t['tour.requestsBody']!;
   String get ordersTitle => _t['tour.ordersTitle']!;
   String get ordersBody => _t['tour.ordersBody']!;
   String get languageTitle => _t['tour.languageTitle']!;
   String get languageBody => _t['tour.languageBody']!;
+  String get profileLinksTitle => _t['tour.profileLinksTitle']!;
+  String get profileLinksBody => _t['tour.profileLinksBody']!;
+  String get supportTitle => _t['tour.supportTitle']!;
+  String get supportBody => _t['tour.supportBody']!;
   String get doneTitle => _t['tour.doneTitle']!;
   String get doneBody => _t['tour.doneBody']!;
   String get welcomeStart => _t['tour.welcomeStart']!;

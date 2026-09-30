@@ -37,9 +37,9 @@ class HomeScreen extends ConsumerWidget {
           const BannerCarousel(),
           TourTarget(id: 'home.ai', child: AiBanner(onPressed: () => context.push('/ai?new=1'))),
           const SizedBox(height: AppSpacing.md),
-          WeatherBanner(onPressed: () => context.push('/weather')),
+          TourTarget(id: 'home.weather', child: WeatherBanner(onPressed: () => context.push('/weather'))),
           const SizedBox(height: AppSpacing.md),
-          AuctionBanner(onPressed: () => context.push('/auctions')),
+          TourTarget(id: 'home.auctions', child: AuctionBanner(onPressed: () => context.push('/auctions'))),
         ]),
       ),
     );

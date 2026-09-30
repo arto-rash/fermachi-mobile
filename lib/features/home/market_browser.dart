@@ -216,7 +216,8 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
                           ),
                           delegate: SliverChildBuilderDelegate((context, i) {
                             final l = q.items[i];
-                            return ListingGridCard(listing: l, onPressed: () => context.push('/listing/${l.id}'));
+                            final card = ListingGridCard(listing: l, onPressed: () => context.push('/listing/${l.id}'));
+                            return i == 0 ? TourTarget(id: 'home.firstCard', child: card) : card;
                           }, childCount: q.items.length),
                         ),
                       ),

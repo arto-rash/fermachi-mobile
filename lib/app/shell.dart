@@ -101,18 +101,24 @@ class _CreateButtonState extends State<_CreateButton> {
           turns: _open ? 0.125 : 0,
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
-          child: TourTarget(
-            id: 'create',
-            child: Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.card, width: 4),
-                boxShadow: AppShadow.primary,
+          // Sized to the circle itself (the tab cell is wider), so the tour's
+          // ring and cut-out are round.
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: TourTarget(
+              id: 'create',
+              child: Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.card, width: 4),
+                  boxShadow: AppShadow.primary,
+                ),
+                child: const Icon(Ionicons.add, size: 32, color: Colors.white),
               ),
-              child: const Icon(Ionicons.add, size: 32, color: Colors.white),
             ),
           ),
         ),

@@ -101,8 +101,8 @@ class WhatsAppHeaderButton extends StatelessWidget {
 
 /// The standard header actions on tab screens.
 List<Widget> tabHeaderActions({bool whatsapp = false}) => [
-      if (whatsapp) const WhatsAppHeaderButton(),
+      if (whatsapp) const TourTarget(id: 'whatsapp', child: WhatsAppHeaderButton()),
       const TourTarget(id: 'messages', child: MessagesButton()),
-      const NotificationBell(),
+      const TourTarget(id: 'notifications', child: NotificationBell()),
       const SizedBox(width: 8),
     ];
