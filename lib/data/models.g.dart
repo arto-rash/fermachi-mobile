@@ -1,4 +1,4 @@
-// GENERATED from mobile/lib/types.ts by tool/gen_models.cjs. Do not edit by hand.
+// GENERATED from tool/wire_types.ts by tool/gen_models.cjs. Do not edit by hand.
 // ignore_for_file: prefer_const_constructors, lines_longer_than_80_chars
 
 import 'json.dart';

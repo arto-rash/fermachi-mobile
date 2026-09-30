@@ -1,4 +1,4 @@
-// Place an order — port of app/book.tsx. Two flows: book an existing listing
+// Place an order. Two flows: book an existing listing
 // (3 steps: pick, details, confirm) or post an open request (category,
 // where & when, confirm).
 

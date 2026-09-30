@@ -1,7 +1,6 @@
 // Delights of group C: Pumpkin, Mushrooms, Wheat, SeedSprout, HoneyDrip,
-// SunflowerGrow, plus LeafBurst and GrowingPlant. First ported from the RN
-// app (components/Delights.tsx, LeafBurst.tsx, GrowingPlant.tsx), then pushed
-// further with classic animation principles: anticipation, squash & stretch,
+// SunflowerGrow, plus LeafBurst and GrowingPlant, animated with classic
+// principles: anticipation, squash & stretch,
 // follow-through, overlapping action and secondary motion.
 //
 // How they are built: each delight runs ONE linear master clock (`once()` over
@@ -888,7 +887,7 @@ Widget _drawnLeaf(double size, Color color) {
   ]);
 }
 
-// ---- GrowingPlant (components/GrowingPlant.tsx) --------------------------------
+// ---- GrowingPlant ---------------------------------------------------------------
 // A potted sunflower: the pot pops in, the stem pushes up through the soil,
 // leaves spring open, petals pop one by one around the core, and the head
 // bobs a beat behind the stem's sway.

@@ -9,7 +9,7 @@ import 'ui.dart';
 
 /// The 6-digit SMS code. The boxes are painted from the value; one real
 /// (transparent) TextField covers the row so paste, iOS one-time-code
-/// suggestions and Android SMS autofill all work. Port of OtpField.tsx.
+/// suggestions and Android SMS autofill all work.
 class OtpField extends StatefulWidget {
   const OtpField({super.key, required this.value, required this.onChange, this.length = 6, this.error, this.onComplete, this.autofocus = true});
   final String value;

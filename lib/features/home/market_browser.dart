@@ -1,4 +1,4 @@
-// The marketplace browser — port of components/MarketBrowser.tsx: search,
+// The marketplace browser: search,
 // shelf chips, near-me (the phone's current location), the drill-down
 // category filter and the infinite 2-column grid. Filters ride in the list
 // header so everything scrolls as one.

@@ -1,6 +1,5 @@
 // Presentational support chat (member screen + admin thread screen); the caller
-// owns data and mutations. Port of components/SupportChat.tsx +
-// SupportRateModal.tsx.
+// owns data and mutations. Also the rating dialog shown after a resolve.
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';

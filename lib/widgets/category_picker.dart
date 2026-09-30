@@ -10,7 +10,7 @@ import 'ui.dart';
 
 /// The taxonomy chooser: search first (full-path rows, one tap from any
 /// depth), else drill one level at a time; a branch is pickable via its
-/// "Hamısı: X" row. Port of CategoryPicker.tsx.
+/// "Hamısı: X" row.
 class CategoryPicker extends StatefulWidget {
   const CategoryPicker({super.key, required this.categories, required this.selectedId, required this.onPick});
   final List<Category> categories;

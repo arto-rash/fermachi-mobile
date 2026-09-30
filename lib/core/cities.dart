@@ -1,5 +1,5 @@
 // Cities/districts a listing can be placed in: localized names, forgiving
-// search and "which one am I in". Port of the RN lib/cities.ts.
+// search and "which one am I in".
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

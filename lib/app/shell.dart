@@ -10,7 +10,7 @@ import '../widgets/ui.dart';
 import '../core/tour.dart';
 
 /// The tab layout: Home, Listings, the raised "+", Orders, Profile.
-/// Port of app/(tabs)/_layout.tsx.
+///
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;

@@ -1,6 +1,5 @@
 // Wizard chrome shared by sign-up, ordering and create-listing: dot progress
-// on top, one decision per screen, a big Continue bar below. Port of
-// components/Stepper.tsx.
+// on top, one decision per screen, a big Continue bar below.
 
 import 'package:flutter/material.dart';
 import 'package:ionicons/ionicons.dart';

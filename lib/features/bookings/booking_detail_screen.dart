@@ -1,4 +1,4 @@
-// Booking / order detail — port of app/booking/[id].tsx: status banner,
+// Booking / order detail: status banner,
 // "what to do next", price negotiation, escrow, details, counterparty,
 // timeline, and the action panels. Client rules only MIRROR the server's
 // state machine (FLOWS.md) to hide actions it would reject.

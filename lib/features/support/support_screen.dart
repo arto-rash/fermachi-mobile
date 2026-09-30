@@ -1,5 +1,4 @@
-// Dəstək: answers first (an FAQ accordion), the live chat one tap away. Port of
-// app/support.tsx.
+// Dəstək: answers first (an FAQ accordion), the live chat one tap away.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

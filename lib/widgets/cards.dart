@@ -1,4 +1,4 @@
-// Shared cards — port of components/cards.tsx (+ Bouncy.tsx).
+// Shared cards.
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';

@@ -1,4 +1,4 @@
-// Display formatters — a port of the RN app's lib/format.ts.
+// Display formatters.
 //
 // Plain helpers (not widgets), so the active locale lives in [Fmt.locale]; the
 // locale controller keeps it in sync. Month/weekday names come from our own

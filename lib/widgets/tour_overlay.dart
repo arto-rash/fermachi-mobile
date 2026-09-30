@@ -1,4 +1,4 @@
-// Full-screen coach-mark overlay: port of components/TourOverlay.tsx. Mounted
+// Full-screen coach-mark overlay. Mounted
 // once above the router. It drives navigation itself (each step's route), then
 // spotlights a measured target there; transitions slide the spotlight and lift
 // the card in. Off-screen or missing targets degrade to a centred card.

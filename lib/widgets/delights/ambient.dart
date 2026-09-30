@@ -1,4 +1,4 @@
-// Background life (RN components/AmbientDelights.tsx + LoadingDelight.tsx).
+// Background life: ambient travelers for members, and the boot loader.
 
 import 'dart:async';
 import 'dart:math' as math;

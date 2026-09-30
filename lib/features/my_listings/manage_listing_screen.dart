@@ -21,7 +21,7 @@ const _statuses = ['available', 'busy', 'maintenance', 'inactive', 'out_of_stock
 String _num(num n) => n == n.roundToDouble() ? n.round().toString() : n.toString();
 
 /// The seller's own listing: photos, availability, premium, edit/delete.
-/// Port of app/listings/[id].tsx.
+///
 class ManageListingScreen extends StatefulWidget {
   const ManageListingScreen({super.key, required this.id});
   final int id;

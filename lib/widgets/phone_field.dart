@@ -47,7 +47,7 @@ String _formatNational(String raw, String country) {
 
 /// International phone input: a country button (flag + dial code) opening a
 /// searchable picker, and a national field formatted as-you-type. Emits the
-/// E.164 string via [onChangeE164]. Port of PhoneField.tsx.
+/// E.164 string via [onChangeE164].
 class PhoneField extends StatefulWidget {
   const PhoneField({super.key, this.label, required this.value, required this.onChangeE164, this.error, this.defaultCountry = 'AZ'});
   final String? label;

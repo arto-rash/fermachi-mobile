@@ -1,8 +1,6 @@
-// The toolkit the farm "delights" are drawn with: a thin mirror of how the RN
-// app builds them (components/Delights.tsx): absolutely positioned Views with a
-// border, a radius and an optional clip, animated by a few Reanimated timelines
-// through `interpolate`. Keeping the same shape here lets every delight port
-// close to line for line.
+// The toolkit the farm "delights" are drawn with: absolutely positioned boxes
+// with a border, a radius and an optional clip, driven by a few timelines
+// through `interp` (the names below follow Reanimated, which they came from).
 //
 // RN → Flutter cheatsheet:
 //   <View style={{position:'absolute', left, top, width, height, backgroundColor,

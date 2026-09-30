@@ -23,3 +23,6 @@ ios/Runner/GoogleService-Info.plist
 *.jks
 key.properties
 .DS_Store
+
+# Node tooling for the generators
+tool/node_modules/

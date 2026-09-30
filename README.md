@@ -1,7 +1,7 @@
-# Fermachi — Flutter app
+# Fermachi mobile app (Flutter)
 
-The Flutter port of the Expo/React Native app in `../mobile`. Same backend,
-same screens, same strings (az / en / ru), same design tokens.
+The Fermachi phone app for iOS and Android, on the same Laravel backend as the
+web dashboard. Azerbaijani first, with English and Russian (az / en / ru).
 
 ## Run
 
@@ -41,10 +41,10 @@ for the same reason.
 
 ## Generated code
 
-Regenerate after changing the sources (Node needed, uses the RN app's TypeScript):
+Regenerate after changing the sources (Node needed; run `npm install` in `tool/` once):
 
 ```bash
-node tool/gen_models.cjs ../mobile/lib/types.ts lib/data/models.g.dart   # wire types
+node tool/gen_models.cjs tool/wire_types.ts lib/data/models.g.dart   # wire types (edit tool/wire_types.ts)
 node tool/gen_i18n.cjs                                                      # i18n/*.json → strings.g.dart
 node tool/gen_mdi.cjs <pub-cache>/material_design_icons_flutter-*/lib/icon_map.dart  # MDI codepoints
 ```
@@ -62,6 +62,11 @@ push is disabled and the app still updates live over the WebSocket.
 
 - `lib/core/` env, API client, auth, storage, i18n, theme, format, geo, cities, realtime, push, query cache
 - `lib/data/` models (generated) and endpoints (`api.dart`)
-- `lib/features/<area>/` screens, mirroring the RN `app/` routes
+- `lib/features/<area>/` screens, one folder per area of the app
 - `lib/widgets/` the design system and shared components
-- `PARITY.md` what is ported and what is not yet
+
+## Not done yet
+
+- iOS device / TestFlight builds need an Apple Developer account and signing.
+- Play-ready release signing needs a keystore (release APKs are debug-signed today).
+- Push needs the Firebase project files (see REALTIME.md in the workspace root).

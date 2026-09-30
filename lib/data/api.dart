@@ -1,4 +1,4 @@
-// Typed endpoints — a 1:1 port of the RN app's lib/services.ts.
+// Typed endpoints.
 //
 // Request bodies are plain maps with the API's own snake_case keys (exactly
 // what the RN app sent); responses are parsed into the generated models.

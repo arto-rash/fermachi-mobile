@@ -1,4 +1,4 @@
-// Delights ported from components/Delights.tsx (group B): Snail, Dragonfly,
+// Delights, group B: Snail, Dragonfly,
 // CarrotPull, Beehive, AppleWorm, Corn, Grapes.
 //
 // The drawings follow the RN originals; the motion goes further, using the

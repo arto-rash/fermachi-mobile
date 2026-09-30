@@ -1,6 +1,6 @@
-// Generates Dart model classes from the RN app's wire types (mobile/lib/types.ts).
-// Usage: node gen_models.cjs <types.ts> <out.dart>
-const ts = require(require("path").resolve(process.env.TS_PATH || "../mobile/node_modules/typescript"));
+// Generates Dart model classes from the wire types in tool/wire_types.ts.
+// Usage: node tool/gen_models.cjs tool/wire_types.ts lib/data/models.g.dart
+const ts = require(require("path").resolve(__dirname, "node_modules/typescript"));
 const fs = require("fs");
 
 const [, , src, out] = process.argv;
@@ -122,7 +122,7 @@ for (const [name, members] of interfaces) {
 // Nested inline object types discovered while emitting (may nest further).
 for (let i = 0; i < extraClasses.length; i++) body += emitClass(extraClasses[i][0], extraClasses[i][1]) + "\n";
 
-const header = `// GENERATED from mobile/lib/types.ts by tool/gen_models.cjs. Do not edit by hand.
+const header = `// GENERATED from tool/wire_types.ts by tool/gen_models.cjs. Do not edit by hand.
 // ignore_for_file: prefer_const_constructors, lines_longer_than_80_chars
 
 import 'json.dart';

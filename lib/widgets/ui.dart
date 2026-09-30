@@ -1,4 +1,4 @@
-// The design system — a port of the RN app's components/ui.tsx. Same sizes,
+// The design system. Same sizes,
 // weights, radii and colours, so screens read the same.
 
 import 'package:cached_network_image/cached_network_image.dart';

@@ -16,7 +16,7 @@ import 'farm_weather.dart';
 
 String _deg(double v) => '${v.round()}°';
 
-/// The forecast in full for the member's land — port of app/weather.tsx.
+/// The forecast in full for the member's land.
 class WeatherScreen extends ConsumerWidget {
   const WeatherScreen({super.key});
   @override

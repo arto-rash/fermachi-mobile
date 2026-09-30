@@ -1,4 +1,4 @@
-// Delights ported from components/Delights.tsx (group A): Butterfly,
+// Delights, group A: Butterfly,
 // WateringCan, Drone, Windmill, RainCloud, Ladybug.
 //
 // Past the RN originals, each one is driven by a single master timeline

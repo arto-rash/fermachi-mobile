@@ -13,7 +13,7 @@ import '../../data/models.g.dart';
 import '../../widgets/chat.dart';
 import '../../widgets/ui.dart';
 
-/// A user-to-user thread — port of app/conversation/[id].tsx.
+/// A user-to-user thread.
 class ConversationScreen extends ConsumerStatefulWidget {
   const ConversationScreen({super.key, required this.id});
   final int id;

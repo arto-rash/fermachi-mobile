@@ -1,5 +1,5 @@
-// Reference ports: TractorDriveBy (components/TractorDriveBy.tsx), Bee and Sun
-// (components/Delights.tsx). The rest of the pool follows the same shape.
+// The hero travelers (TractorDriveBy, Bee) and the Sun. The rest of the pool
+// follows the same shape.
 
 import 'dart:math' as math;
 

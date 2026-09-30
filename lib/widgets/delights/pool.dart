@@ -1,4 +1,4 @@
-// The celebration pool (RN DELIGHT_POOL in components/Delights.tsx): what the
+// The celebration pool: what the
 // boot screen, the ambient layer and the admin demo panel draw from.
 
 import 'dart:math' as math;

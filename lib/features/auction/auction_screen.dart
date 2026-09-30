@@ -1,5 +1,4 @@
-// One lot — port of app/auction/[id].tsx (+ BidSheet, SimaGate,
-// useAuctionChannel). Live over the lot's public channel, with a slow poll
+// One lot. Live over the lot's public channel, with a slow poll
 // behind it so a Reverb outage only costs a few seconds.
 
 import 'dart:async';

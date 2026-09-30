@@ -14,7 +14,7 @@ bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month 
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Tap-to-expand date + time picker: an inline month calendar (past days
-/// disabled) and a custom time row. Port of WhenPicker.tsx.
+/// disabled) and a custom time row.
 class WhenPicker extends StatefulWidget {
   const WhenPicker({super.key, required this.value, required this.onChange});
   final DateTime value;

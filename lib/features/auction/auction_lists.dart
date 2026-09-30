@@ -1,4 +1,4 @@
-// Hərrac lists — ports of app/auctions/index.tsx, mine.tsx and sale/[slug].tsx.
+// Hərrac lists: the catalogue, my auctions, and one sale.
 // Filters ride in the scroll header so the screen scrolls as one, and loading,
 // error and empty land below them so the filters never vanish.
 

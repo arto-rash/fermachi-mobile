@@ -1,6 +1,5 @@
 // Read-only demo of the first-run experience (intro slides + sign-up form) for
-// a signed-in user. Touches no auth state or onboarding flags. Port of
-// app/demo-walkthrough.tsx.
+// a signed-in user. Touches no auth state or onboarding flags.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';

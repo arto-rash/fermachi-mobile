@@ -18,7 +18,7 @@ import 'contact_reveal.dart';
 
 String _num(num n) => n == n.roundToDouble() ? n.round().toString() : n.toString();
 
-/// Public listing detail — port of app/listing/[id].tsx.
+/// Public listing detail.
 class ListingDetailScreen extends ConsumerWidget {
   const ListingDetailScreen({super.key, required this.id});
   final int id;

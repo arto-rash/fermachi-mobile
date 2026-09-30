@@ -1,4 +1,4 @@
-// Create / edit a listing — port of app/listings/new.tsx. Four steps:
+// Create / edit a listing. Four steps:
 // 1) what (type + category), 2) photos, video, name, 3) price (or auction
 // terms + condition report), 4) city + confirm. Editing: dots are tappable.
 

@@ -1,4 +1,4 @@
-// Create / edit a farm — port of components/FarmForm.tsx. The map is the
+// Create / edit a farm. The map is the
 // source of truth for location: a point at the device's position by default,
 // or a traced field boundary when "draw boundary" is on.
 

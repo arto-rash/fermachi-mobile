@@ -7,7 +7,7 @@ import '../core/theme/tokens.dart';
 import 'ui.dart';
 
 /// Everything you can do in the app, opened by the big "+" in the tab bar.
-/// One tap per row, one destination per tap. Port of ServicesSheet.tsx.
+/// One tap per row, one destination per tap.
 Future<void> showServicesSheet(BuildContext context) {
   return showGeneralDialog<void>(
     context: context,

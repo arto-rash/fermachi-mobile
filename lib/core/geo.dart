@@ -1,4 +1,4 @@
-// Geolocation + reverse geocoding. Port of the RN lib/geo.ts.
+// Geolocation + reverse geocoding.
 
 import 'dart:async';
 

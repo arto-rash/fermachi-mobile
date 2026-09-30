@@ -23,7 +23,7 @@ const _filters = <(String, List<String>?)>[
 ];
 
 /// Orders: status chips, and the orders that need MY action float to the
-/// top. Port of app/(tabs)/bookings.tsx.
+/// top.
 class BookingsScreen extends ConsumerStatefulWidget {
   const BookingsScreen({super.key});
   @override

@@ -1,4 +1,4 @@
-// Profile — port of app/(tabs)/profile.tsx, including the admin-only panel
+// Profile, including the admin-only panel
 // that plays any farm delight on demand.
 
 import 'dart:math' as math;

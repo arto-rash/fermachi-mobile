@@ -1,4 +1,4 @@
-// FermachiAI chat — port of app/ai/[id].tsx. Sending is a 202; the reply
+// FermachiAI chat. Sending is a 202; the reply
 // streams over the user's private channel as ai.reply.delta chunks and ends
 // with ai.reply.done. A timer refetches the thread if the stream never finishes
 // (Reverb down or a very slow model).

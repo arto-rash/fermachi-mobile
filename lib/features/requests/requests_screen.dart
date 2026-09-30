@@ -1,4 +1,4 @@
-// Open requests nearby (or all) that a provider can claim — port of app/requests.tsx.
+// Open requests nearby (or all) that a provider can claim.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

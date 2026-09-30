@@ -1,0 +1,8 @@
+{
+  "name": "fermachi-mobile-tools",
+  "private": true,
+  "description": "Code generators for the Flutter app (models from tool/wire_types.ts, i18n, MDI codepoints).",
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

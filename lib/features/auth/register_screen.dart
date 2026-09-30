@@ -1,4 +1,4 @@
-// Sign-up wizard — port of app/(auth)/register.tsx. The steps are dynamic:
+// Sign-up wizard. The steps are dynamic:
 // the role step decides whether the farming and/or seller panes appear. The
 // account is created only at the end; photo, seller profile and farm follow
 // in the background (all non-fatal).

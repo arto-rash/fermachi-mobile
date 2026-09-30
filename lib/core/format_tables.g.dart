@@ -1,4 +1,4 @@
-// GENERATED from mobile/lib/format.ts label tables. Do not edit by hand.
+// Display label tables (status, price unit, category and sector names per locale).
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'i18n/i18n_runtime.dart';

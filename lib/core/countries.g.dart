@@ -1,4 +1,4 @@
-// GENERATED from mobile/lib/countries.ts + libphonenumber-js metadata. Do not edit by hand.
+// Countries for the phone field (dial codes, flags, national number lengths).
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'i18n/i18n_runtime.dart';
