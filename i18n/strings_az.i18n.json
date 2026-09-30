@@ -64,7 +64,9 @@
     "demoSeeSignup": "Qeydiyyata bax",
     "demoSignupTitle": "Qeydiyyat",
     "demoSignupNote": "Yeni istifadəçi belə qeydiyyatdan keçir. Bu yalnız nümayişdir.",
-    "demoClose": "Bağla"
+    "demoClose": "Bağla",
+    "newsTitle": "Aqrar xəbərlər",
+    "newsBody": "Nazirlik və sektor xəbərləri, hər gün yenilənir."
   },
   "listingModeration": {
     "pending": "Gözləyir",
@@ -1088,5 +1090,13 @@
   },
   "card": {
     "order": "Sifariş"
+  },
+  "news": {
+    "title": "Aqrar xəbərlər",
+    "subtitle": "Kənd təsərrüfatı xəbərləri",
+    "empty": "Hələ xəbər yoxdur.",
+    "notFound": "Xəbər tapılmadı.",
+    "source": "Mənbə",
+    "more": "Digər xəbərlər"
   }
 }

@@ -67,6 +67,8 @@ const Map<String, String> _az = {
   'tour.demoSignupTitle': 'Qeydiyyat',
   'tour.demoSignupNote': 'Yeni istifadəçi belə qeydiyyatdan keçir. Bu yalnız nümayişdir.',
   'tour.demoClose': 'Bağla',
+  'tour.newsTitle': 'Aqrar xəbərlər',
+  'tour.newsBody': 'Nazirlik və sektor xəbərləri, hər gün yenilənir.',
   'listingModeration.pending': 'Gözləyir',
   'listingModeration.approved': 'Təsdiqləndi',
   'listingModeration.rejected': 'Rədd edildi',
@@ -1020,6 +1022,12 @@ const Map<String, String> _az = {
   'priceUnitOption.per_item': 'Ədədə görə',
   'priceUnitOption.per_kg': 'Kiloqrama görə',
   'card.order': 'Sifariş',
+  'news.title': 'Aqrar xəbərlər',
+  'news.subtitle': 'Kənd təsərrüfatı xəbərləri',
+  'news.empty': 'Hələ xəbər yoxdur.',
+  'news.notFound': 'Xəbər tapılmadı.',
+  'news.source': 'Mənbə',
+  'news.more': 'Digər xəbərlər',
 };
 
 const Map<String, String> _en = {
@@ -1086,6 +1094,8 @@ const Map<String, String> _en = {
   'tour.demoSignupTitle': 'Sign up',
   'tour.demoSignupNote': 'This is how a new user registers. Preview only.',
   'tour.demoClose': 'Close',
+  'tour.newsTitle': 'Farming news',
+  'tour.newsBody': 'Ministry and sector news, updated daily.',
   'listingModeration.pending': 'Pending',
   'listingModeration.approved': 'Approved',
   'listingModeration.rejected': 'Rejected',
@@ -2039,6 +2049,12 @@ const Map<String, String> _en = {
   'priceUnitOption.per_item': 'Per item',
   'priceUnitOption.per_kg': 'Per kg',
   'card.order': 'Order',
+  'news.title': 'Farming news',
+  'news.subtitle': 'Agriculture news',
+  'news.empty': 'No news yet.',
+  'news.notFound': 'News item not found.',
+  'news.source': 'Source',
+  'news.more': 'More news',
 };
 
 const Map<String, String> _ru = {
@@ -2105,6 +2121,8 @@ const Map<String, String> _ru = {
   'tour.demoSignupTitle': 'Регистрация',
   'tour.demoSignupNote': 'Так регистрируется новый пользователь. Только просмотр.',
   'tour.demoClose': 'Закрыть',
+  'tour.newsTitle': 'Аграрные новости',
+  'tour.newsBody': 'Новости министерства и отрасли, обновляются каждый день.',
   'listingModeration.pending': 'На проверке',
   'listingModeration.approved': 'Одобрено',
   'listingModeration.rejected': 'Отклонено',
@@ -3058,6 +3076,12 @@ const Map<String, String> _ru = {
   'priceUnitOption.per_item': 'За штуку',
   'priceUnitOption.per_kg': 'За кг',
   'card.order': 'Заказ',
+  'news.title': 'Аграрные новости',
+  'news.subtitle': 'Новости сельского хозяйства',
+  'news.empty': 'Новостей пока нет.',
+  'news.notFound': 'Новость не найдена.',
+  'news.source': 'Источник',
+  'news.more': 'Другие новости',
 };
 
 const Map<AppLocale, Map<String, String>> kStrings = {
@@ -3108,6 +3132,7 @@ class Strings {
   late final AuctionStrings auction = AuctionStrings(table);
   late final PriceUnitOptionStrings priceUnitOption = PriceUnitOptionStrings(table);
   late final CardStrings card = CardStrings(table);
+  late final NewsStrings news = NewsStrings(table);
 
   /// Runtime key lookup for keys built from data (e.g. `listingStatus.$status`).
   String tr(String key, [Map<String, Object?> vars = const {}]) =>
@@ -3189,6 +3214,8 @@ class TourStrings {
   String get demoSignupTitle => _t['tour.demoSignupTitle']!;
   String get demoSignupNote => _t['tour.demoSignupNote']!;
   String get demoClose => _t['tour.demoClose']!;
+  String get newsTitle => _t['tour.newsTitle']!;
+  String get newsBody => _t['tour.newsBody']!;
 }
 
 class ListingModerationStrings {
@@ -4406,5 +4433,17 @@ class CardStrings {
   final Map<String, String> _t;
 
   String get order => _t['card.order']!;
+}
+
+class NewsStrings {
+  NewsStrings(this._t);
+  final Map<String, String> _t;
+
+  String get title => _t['news.title']!;
+  String get subtitle => _t['news.subtitle']!;
+  String get empty => _t['news.empty']!;
+  String get notFound => _t['news.notFound']!;
+  String get source => _t['news.source']!;
+  String get more => _t['news.more']!;
 }
 

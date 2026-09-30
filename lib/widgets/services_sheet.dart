@@ -62,6 +62,7 @@ final _rows = <_Row>[
   _Row((c) => c.t.home.postListing, Ionicons.pricetag, '/listings/new'),
   _Row((c) => c.t.auction.title, Icons.gavel, '/auctions'),
   _Row((c) => c.t.weather.title, Ionicons.partlySunny, '/weather'),
+  _Row((c) => c.t.news.title, Ionicons.newspaper, '/news'),
   _Row((c) => c.t.auction.mine, Ionicons.ribbon, '/auctions/mine'),
   _Row((c) => c.t.ai.title, Ionicons.sparkles, '/ai?new=1'),
   _Row((c) => c.t.tabs.farms, Ionicons.map, '/farms'),

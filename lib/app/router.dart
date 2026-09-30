@@ -33,6 +33,7 @@ import '../features/misc/notifications_screen.dart';
 import '../features/my_listings/manage_listing_screen.dart';
 import '../features/my_listings/my_listings_screen.dart';
 import '../features/my_listings/new_listing_screen.dart';
+import '../features/news/news_screens.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/weather/weather_screen.dart';
 import 'boot_screen.dart';
@@ -136,6 +137,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/listings/new', (s) => NewListingScreen(editingId: int.tryParse(s.uri.queryParameters['id'] ?? ''), mode: s.uri.queryParameters['mode']), modal: true),
       _screen('/listings/:id', (s) => ManageListingScreen(id: _id(s))),
       _screen('/auctions', (s) => const AuctionsScreen()),
+      _screen('/news', (s) => const NewsScreen()),
+      _screen('/news/:slug', (s) => NewsArticleScreen(slug: s.pathParameters['slug']!)),
       _screen('/auctions/mine', (s) => const MyAuctionsScreen()),
       _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? '')),
       _screen('/auction/:id', (s) => AuctionScreen(id: _id(s))),

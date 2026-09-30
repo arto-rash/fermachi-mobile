@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../news/news_screens.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
 import '../../core/query_keys.dart';
@@ -163,6 +164,51 @@ class AuctionBanner extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// The latest agrarian headline, and a tap to the news.
+class NewsBanner extends StatelessWidget {
+  const NewsBanner({super.key, required this.onPressed});
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return newsQuery(builder: (context, q) {
+      final latest = q.data?.firstOrNull;
+      // Nothing to show when the feed is down: the card just steps aside.
+      if (q.error != null || (!q.loading && latest == null)) return const SizedBox.shrink();
+      return Bouncy(
+        onPressed: onPressed,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            border: Border.all(color: AppColors.border),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            boxShadow: AppShadow.card,
+          ),
+          child: Row(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+              child: const Icon(Ionicons.newspaperOutline, size: 22, color: AppColors.primary),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t.news.title, style: const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                const SizedBox(height: 2),
+                Text(latest?.title ?? t.news.subtitle,
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted)),
+              ]),
+            ),
+            const Icon(Ionicons.chevronForward, size: 20, color: AppColors.mutedSoft),
+          ]),
+        ),
+      );
+    });
   }
 }
 

@@ -64,7 +64,9 @@
     "demoSeeSignup": "See sign-up",
     "demoSignupTitle": "Sign up",
     "demoSignupNote": "This is how a new user registers. Preview only.",
-    "demoClose": "Close"
+    "demoClose": "Close",
+    "newsTitle": "Farming news",
+    "newsBody": "Ministry and sector news, updated daily."
   },
   "listingModeration": {
     "pending": "Pending",
@@ -1088,5 +1090,13 @@
   },
   "card": {
     "order": "Order"
+  },
+  "news": {
+    "title": "Farming news",
+    "subtitle": "Agriculture news",
+    "empty": "No news yet.",
+    "notFound": "News item not found.",
+    "source": "Source",
+    "more": "More news"
   }
 }

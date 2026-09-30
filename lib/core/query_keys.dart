@@ -34,6 +34,7 @@ abstract final class Qk {
   static const providerListings = ['provider-listings'];
   static List<Object?> providerListing(int id) => ['provider-listing', id];
   static const conversations = ['conversations'];
+  static const news = ['news'];
   static List<Object?> conversation(int id) => ['conversation', id];
   static List<Object?> messages(int id) => ['messages', id];
   static const notifications = ['notifications'];
