@@ -11,6 +11,7 @@ import 'core/auth.dart';
 import 'core/i18n/i18n_runtime.dart' show AppLocale;
 import 'core/i18n/locale.dart';
 import 'core/onboarding.dart';
+import 'core/query.dart' show queryRetry;
 import 'core/theme/tokens.dart';
 import 'widgets/delights/ambient.dart';
 import 'widgets/tour_overlay.dart';
@@ -24,7 +25,8 @@ Future<void> main() async {
   if (shortest < 600) await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.dark);
 
-  final container = ProviderContainer();
+  // Failed fetches retry on network trouble only (see queryRetry).
+  final container = ProviderContainer(retry: queryRetry);
   // Restore persisted state before the first frame decides where to go.
   await container.read(localeProvider.notifier).restore();
   container.read(onboardingProvider.notifier).restore();

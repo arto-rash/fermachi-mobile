@@ -1,93 +1,262 @@
-// A small TanStack-Query equivalent, so screens port 1:1 from the RN app:
-// cached results by key, stale time, invalidation by key prefix, polling and
-// infinite (paged) lists.
+// Server data on Riverpod.
+//
+// Every query key is one provider (a family keyed by the key string), so the
+// state, the poll and the retries are shared by every widget that shows it:
+// two badges on two tabs mean one request, not two. A provider:
+//  - refetches when the app language changes (the API localises text);
+//  - polls only while something visible is listening and the app is in the
+//    foreground (Riverpod pauses listeners of offstage tabs and covered pages);
+//  - keeps its data for 5 minutes after the last listener leaves, so going
+//    back shows it at once, then disposes.
+//
+// Screens use [QueryBuilder] / [InfiniteQueryBuilder] with a key and a fetch
+// function; mutations call `queryClient.invalidate(prefix)` like TanStack's
+// `invalidateQueries`.
 
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show KeepAliveLink;
 
 import '../data/api.dart';
 import 'api/api_error.dart';
+import 'i18n/locale.dart';
 
-/// Default freshness, like the RN client (staleTime 30 s).
+/// Default freshness (a mounting screen refetches data older than this).
 const Duration kStaleTime = Duration(seconds: 30);
+
+/// How long data outlives its last listener.
+const Duration kCacheTime = Duration(minutes: 5);
 
 String keyOf(List<Object?> key) => key.map((e) => '$e').join('/');
 
-class _Entry {
-  _Entry(this.data, this.at);
-  Object? data;
-  DateTime at;
-  bool stale = false;
+/// Retry policy for the app's container: network trouble and 5xx retry with
+/// backoff (3 tries); a 4xx is an answer, not a glitch.
+Duration? queryRetry(int retryCount, Object error) {
+  if (retryCount >= 3) return null;
+  final status = error is ApiError ? error.status : null;
+  if (status != null && status > 0 && status < 500) return null; // 0 = no response
+  return Duration(milliseconds: 400 * (1 << retryCount));
 }
 
-/// The process-wide cache. Screens read/write through [QueryBuilder] and
-/// [InfiniteQueryBuilder]; mutations call [invalidate] with a key prefix
-/// (e.g. `['bookings']`) exactly like `queryClient.invalidateQueries`.
-class QueryClient extends ChangeNotifier {
-  QueryClient._();
-  static final QueryClient instance = QueryClient._();
+// ---------------------------------------------------------------- lifecycle
+/// Shared by both notifiers: cache time, polling, foreground-only.
+mixin _Lifecycle<S> on AsyncNotifier<S> {
+  String get key;
+  Duration? get interval;
 
-  final Map<String, _Entry> _cache = {};
-  final Map<String, Future<Object?>> _inflight = {};
+  DateTime? fetchedAt;
+  Timer? _poll, _gc;
+  KeepAliveLink? _alive;
+  AppLifecycleListener? _app;
+  bool _listening = true;
 
-  /// Keys invalidated since listeners last looked; listeners check membership.
-  final Set<String> _dirty = {};
-
-  T? peek<T>(List<Object?> key) => _cache[keyOf(key)]?.data as T?;
-
-  bool isFresh(List<Object?> key, Duration staleTime) {
-    final e = _cache[keyOf(key)];
-    return e != null && !e.stale && DateTime.now().difference(e.at) < staleTime;
+  void _setUp() {
+    _registry[key] = this;
+    ref.watch(localeProvider);
+    // Riverpod resets keep-alive links and ref listeners on every rebuild,
+    // so all of this is set up again each time.
+    _alive = ref.keepAlive();
+    ref.onCancel(() {
+      _listening = false;
+      _stopPoll();
+      _gc?.cancel();
+      _gc = Timer(kCacheTime, () => _alive?.close());
+    });
+    ref.onResume(() {
+      _listening = true;
+      _gc?.cancel();
+      _startPoll();
+    });
+    _app ??= AppLifecycleListener(
+      onHide: _stopPoll,
+      onShow: () {
+        if (!_listening) return;
+        // Back in the foreground: catch up, then keep polling.
+        if (interval != null) ref.invalidateSelf();
+        _startPoll();
+      },
+    );
+    ref.onDispose(() {
+      _stopPoll();
+      _gc?.cancel();
+      _app?.dispose();
+      _app = null;
+      if (_registry[key] == this) _registry.remove(key);
+    });
+    _startPoll();
   }
 
-  Future<T> fetch<T>(List<Object?> key, Future<T> Function() fn) async {
-    final k = keyOf(key);
-    final running = _inflight[k];
-    if (running != null) return await running as T;
-    final f = fn();
-    _inflight[k] = f;
+  void _startPoll() {
+    _stopPoll();
+    final every = interval;
+    if (every != null && _listening) _poll = Timer.periodic(every, (_) => ref.invalidateSelf());
+  }
+
+  void _stopPoll() {
+    _poll?.cancel();
+    _poll = null;
+  }
+
+  bool isStale(Duration staleTime) => fetchedAt == null || DateTime.now().difference(fetchedAt!) > staleTime;
+
+  /// A new screen shows this: refetch when older than [staleTime].
+  void refreshIfStale(Duration staleTime) {
+    if (isStale(staleTime) && !state.isLoading) ref.invalidateSelf();
+  }
+
+  /// Current data, for the imperative [QueryClient] API.
+  Object? get current => state.value;
+  bool get hasCurrent => state.hasValue;
+
+  /// Replace the data (optimistic updates, realtime patches).
+  void put(Object? data) => state = AsyncData(data as S);
+
+  /// Refetch now if listened, else when next shown.
+  void refetch() => ref.invalidateSelf();
+
+  /// Drop the data now (account change): no grace period.
+  void evict() {
+    _gc?.cancel();
+    _alive?.close();
+    _alive = null;
+    ref.invalidateSelf();
+  }
+}
+
+/// Live notifiers by key, for prefix invalidation and cache writes.
+final Map<String, _Lifecycle<Object?>> _registry = {};
+
+// ---------------------------------------------------------------- one-shot queries
+class QueryArgs {
+  const QueryArgs(this.key, this.fetch, {this.interval});
+  final String key;
+  final Future<Object?> Function() fetch;
+  final Duration? interval;
+
+  // One provider per key, whichever widget asked first supplies the fetch.
+  @override
+  bool operator ==(Object other) => other is QueryArgs && other.key == key;
+  @override
+  int get hashCode => key.hashCode;
+}
+
+class QueryNotifier extends AsyncNotifier<Object?> with _Lifecycle<Object?> {
+  QueryNotifier(this.args);
+  final QueryArgs args;
+
+  @override
+  String get key => args.key;
+  @override
+  Duration? get interval => args.interval;
+
+  @override
+  Future<Object?> build() async {
+    _setUp();
+    final v = await args.fetch();
+    fetchedAt = DateTime.now();
+    return v;
+  }
+}
+
+final queryProvider = AsyncNotifierProvider.autoDispose.family<QueryNotifier, Object?, QueryArgs>(QueryNotifier.new);
+
+// ---------------------------------------------------------------- paged queries
+class InfiniteArgs {
+  const InfiniteArgs(this.key, this.fetchPage, {this.interval});
+  final String key;
+  final Future<ApiPage<Object?>> Function(int page) fetchPage;
+  final Duration? interval;
+
+  @override
+  bool operator ==(Object other) => other is InfiniteArgs && other.key == key;
+  @override
+  int get hashCode => key.hashCode;
+}
+
+class InfiniteNotifier extends AsyncNotifier<List<ApiPage<Object?>>> with _Lifecycle<List<ApiPage<Object?>>> {
+  InfiniteNotifier(this.args);
+  final InfiniteArgs args;
+  bool loadingMore = false;
+
+  @override
+  String get key => args.key;
+  @override
+  Duration? get interval => args.interval;
+
+  /// (Re)loads from page 1: first load, pull-to-refresh, invalidation.
+  @override
+  Future<List<ApiPage<Object?>>> build() async {
+    _setUp();
+    loadingMore = false;
+    final first = await args.fetchPage(1);
+    fetchedAt = DateTime.now();
+    return [first];
+  }
+
+  Future<void> loadMore() async {
+    final pages = state.value;
+    if (loadingMore || state.isLoading || pages == null || pages.isEmpty || !pages.last.hasMore) return;
+    loadingMore = true;
+    state = AsyncData(pages); // tell listeners the footer spins
     try {
-      final v = await f;
-      _cache[k] = _Entry(v, DateTime.now());
-      return v;
+      final next = await args.fetchPage(pages.last.currentPage + 1);
+      // A refresh that landed meanwhile wins.
+      if (identical(state.value, pages)) state = AsyncData([...pages, next]);
+    } catch (_) {
+      // Keep what we have; the next scroll retries.
     } finally {
-      _inflight.remove(k);
+      loadingMore = false;
+      if (state.hasValue) state = AsyncData(state.value!);
     }
   }
+}
 
-  /// Replace cached data (optimistic updates / patching from realtime).
-  void setData(List<Object?> key, Object? data) {
-    final k = keyOf(key);
-    _cache[k] = _Entry(data, DateTime.now());
-    _dirty.add('=$k');
-    notifyListeners();
-    _dirty.remove('=$k');
+final infiniteProvider =
+    AsyncNotifierProvider.autoDispose.family<InfiniteNotifier, List<ApiPage<Object?>>, InfiniteArgs>(InfiniteNotifier.new);
+
+// ---------------------------------------------------------------- imperative API
+/// The TanStack-style handle used by mutations and realtime handlers.
+class QueryClient {
+  const QueryClient._();
+
+  /// Current data for [key], if a provider holds it.
+  T? peek<T>(List<Object?> key) => _registry[keyOf(key)]?.current as T?;
+
+  /// Fresh cached data when there is some, else a direct fetch (not cached).
+  Future<T> fetch<T>(List<Object?> key, Future<T> Function() fn) async {
+    final n = _registry[keyOf(key)];
+    if (n != null && n.hasCurrent && !n.isStale(kStaleTime)) return n.current as T;
+    return fn();
   }
 
-  /// Marks every key starting with [prefix] stale and asks mounted builders
-  /// to refetch.
+  /// Replace cached data (optimistic updates, realtime patches).
+  void setData(List<Object?> key, Object? data) {
+    final n = _registry[keyOf(key)];
+    if (n is QueryNotifier) n.put(data);
+  }
+
+  /// Refetch every live query whose key starts with [prefix] (listened ones
+  /// now, the rest when next shown).
   void invalidate(List<Object?> prefix) {
     final p = keyOf(prefix);
-    for (final e in _cache.entries) {
-      if (e.key == p || e.key.startsWith('$p/')) e.value.stale = true;
+    for (final e in [..._registry.entries]) {
+      if (e.key == p || e.key.startsWith('$p/')) e.value.refetch();
     }
-    _dirty.add(p);
-    notifyListeners();
-    _dirty.remove(p);
   }
 
-  bool _touches(String k) =>
-      _dirty.any((d) => d.startsWith('=') ? d.substring(1) == k : (k == d || k.startsWith('$d/')));
-
+  /// Forget everything (another account signed in).
   void clear() {
-    _cache.clear();
-    notifyListeners();
+    for (final n in [..._registry.values]) {
+      n.evict();
+    }
   }
 }
 
-QueryClient get queryClient => QueryClient.instance;
+const queryClient = QueryClient._();
 
+// ---------------------------------------------------------------- widgets
 /// Result handed to builders.
 class QueryState<T> {
   const QueryState({this.data, this.error, this.loading = false, this.refreshing = false, required this.refetch});
@@ -105,9 +274,10 @@ class QueryState<T> {
   String get errorMessage => error is ApiError ? (error as ApiError).message : '$error';
 }
 
-/// `useQuery`: fetches [fetch] under [queryKey], serves the cache while fresh,
-/// refetches on invalidation and every [refetchInterval] when set.
-class QueryBuilder<T> extends StatefulWidget {
+/// `useQuery`: shows [queryKey]'s data, fetching it with [fetch] when needed;
+/// refetches when older than [staleTime] on mount, on invalidation, and every
+/// [refetchInterval] while visible.
+class QueryBuilder<T> extends ConsumerStatefulWidget {
   const QueryBuilder({
     super.key,
     required this.queryKey,
@@ -126,89 +296,48 @@ class QueryBuilder<T> extends StatefulWidget {
   final Duration? refetchInterval;
 
   @override
-  State<QueryBuilder<T>> createState() => _QueryBuilderState<T>();
+  ConsumerState<QueryBuilder<T>> createState() => _QueryBuilderState<T>();
 }
 
-class _QueryBuilderState<T> extends State<QueryBuilder<T>> {
-  T? _data;
-  Object? _error;
-  bool _loading = false;
-  Timer? _timer;
+class _QueryBuilderState<T> extends ConsumerState<QueryBuilder<T>> {
+  String? _checked;
 
-  String get _k => keyOf(widget.queryKey);
+  QueryArgs get _args => QueryArgs(keyOf(widget.queryKey), widget.fetch, interval: widget.refetchInterval);
 
   @override
-  void initState() {
-    super.initState();
-    queryClient.addListener(_onCache);
-    _start();
-  }
-
-  @override
-  void didUpdateWidget(covariant QueryBuilder<T> old) {
-    super.didUpdateWidget(old);
-    if (keyOf(old.queryKey) != _k || old.enabled != widget.enabled || old.refetchInterval != widget.refetchInterval) {
-      _start();
+  Widget build(BuildContext context) {
+    if (!widget.enabled) {
+      return widget.builder(context, QueryState<T>(data: queryClient.peek<T>(widget.queryKey), refetch: () async {}));
     }
-  }
-
-  void _start() {
-    _timer?.cancel();
-    _data = queryClient.peek<T>(widget.queryKey);
-    _error = null;
-    if (!widget.enabled) return;
-    if (!queryClient.isFresh(widget.queryKey, widget.staleTime)) _load();
-    final every = widget.refetchInterval;
-    if (every != null) _timer = Timer.periodic(every, (_) => _load());
-  }
-
-  void _onCache() {
-    if (!mounted || !widget.enabled || !queryClient._touches(_k)) return;
-    final cached = queryClient.peek<T>(widget.queryKey);
-    if (queryClient.isFresh(widget.queryKey, widget.staleTime)) {
-      setState(() => _data = cached);
-    } else {
-      _load();
-    }
-  }
-
-  Future<void> _load() async {
-    if (!mounted) return;
-    setState(() => _loading = true);
-    try {
-      final v = await queryClient.fetch<T>(widget.queryKey, widget.fetch);
-      if (mounted) setState(() {
-        _data = v;
-        _error = null;
+    final args = _args;
+    final v = ref.watch(queryProvider(args));
+    // Data kept from an earlier screen may be stale for this one.
+    if (_checked != args.key) {
+      _checked = args.key;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(queryProvider(args).notifier).refreshIfStale(widget.staleTime);
       });
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
+    return widget.builder(
+      context,
+      QueryState<T>(
+        data: v.value as T?,
+        error: v.hasValue ? null : v.error,
+        loading: !v.hasValue && !v.hasError,
+        refreshing: v.hasValue && v.isLoading,
+        refetch: () async {
+          try {
+            final _ = await ref.refresh(queryProvider(args).future);
+          } catch (_) {
+            // The error shows through the provider's state.
+          }
+        },
+      ),
+    );
   }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    queryClient.removeListener(_onCache);
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.builder(
-        context,
-        QueryState<T>(
-          data: _data,
-          error: _data == null ? _error : null,
-          loading: _data == null && _error == null && widget.enabled,
-          refreshing: _data != null && _loading,
-          refetch: _load,
-        ),
-      );
 }
 
-/// State for paged lists (the RN useInfiniteList hook).
+/// State for paged lists.
 class InfiniteState<T> {
   const InfiniteState({
     required this.items,
@@ -234,7 +363,7 @@ class InfiniteState<T> {
 }
 
 /// `useInfiniteQuery` over Laravel pages (meta.current_page / last_page).
-class InfiniteQueryBuilder<T> extends StatefulWidget {
+class InfiniteQueryBuilder<T> extends ConsumerStatefulWidget {
   const InfiniteQueryBuilder({
     super.key,
     required this.queryKey,
@@ -250,112 +379,54 @@ class InfiniteQueryBuilder<T> extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<InfiniteQueryBuilder<T>> createState() => _InfiniteQueryBuilderState<T>();
+  ConsumerState<InfiniteQueryBuilder<T>> createState() => _InfiniteQueryBuilderState<T>();
 }
 
-class _InfiniteQueryBuilderState<T> extends State<InfiniteQueryBuilder<T>> {
-  List<ApiPage<T>> _pages = [];
-  Object? _error;
-  bool _loading = false, _loadingMore = false;
-  int _gen = 0;
-  Timer? _timer;
-
-  String get _k => keyOf(widget.queryKey);
-
-  @override
-  void initState() {
-    super.initState();
-    queryClient.addListener(_onCache);
-    _restart();
-  }
-
-  @override
-  void didUpdateWidget(covariant InfiniteQueryBuilder<T> old) {
-    super.didUpdateWidget(old);
-    if (keyOf(old.queryKey) != _k || old.enabled != widget.enabled) _restart();
-  }
-
-  void _restart() {
-    _timer?.cancel();
-    final cached = queryClient.peek<List<ApiPage<T>>>(widget.queryKey);
-    _pages = cached ?? [];
-    _error = null;
-    if (!widget.enabled) return;
-    if (!queryClient.isFresh(widget.queryKey, kStaleTime)) _refetch();
-    final every = widget.refetchInterval;
-    if (every != null) _timer = Timer.periodic(every, (_) => _refetch());
-  }
-
-  void _onCache() {
-    if (mounted && widget.enabled && queryClient._touches(_k)) _refetch();
-  }
-
-  /// Reloads from page 1 (pull-to-refresh / invalidation).
-  Future<void> _refetch() async {
-    final gen = ++_gen;
-    setState(() => _loading = true);
-    try {
-      final first = await widget.fetchPage(1);
-      if (!mounted || gen != _gen) return;
-      setState(() {
-        _pages = [first];
-        _error = null;
-      });
-      queryClient.setDataQuiet(widget.queryKey, _pages);
-    } catch (e) {
-      if (mounted && gen == _gen) setState(() => _error = e);
-    } finally {
-      if (mounted && gen == _gen) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _loadMore() async {
-    if (_loadingMore || _loading || _pages.isEmpty || !_pages.last.hasMore) return;
-    final gen = _gen;
-    setState(() => _loadingMore = true);
-    try {
-      final next = await widget.fetchPage(_pages.last.currentPage + 1);
-      if (!mounted || gen != _gen) return;
-      setState(() => _pages = [..._pages, next]);
-      queryClient.setDataQuiet(widget.queryKey, _pages);
-    } catch (_) {
-      // Keep what we have; the next scroll retries.
-    } finally {
-      if (mounted) setState(() => _loadingMore = false);
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    queryClient.removeListener(_onCache);
-    super.dispose();
-  }
+class _InfiniteQueryBuilderState<T> extends ConsumerState<InfiniteQueryBuilder<T>> {
+  String? _checked;
 
   @override
   Widget build(BuildContext context) {
-    // Pages can overlap when rows shift between requests; the RN list keyed
-    // by id, so drop repeats by identity of the raw id where available.
+    if (!widget.enabled) {
+      return widget.builder(context, InfiniteState<T>(items: const [], refetch: () async {}, loadMore: () async {}));
+    }
+    final args = InfiniteArgs(keyOf(widget.queryKey), (p) => widget.fetchPage(p), interval: widget.refetchInterval);
+    final v = ref.watch(infiniteProvider(args));
+    final notifier = ref.read(infiniteProvider(args).notifier);
+    if (_checked != args.key) {
+      _checked = args.key;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(infiniteProvider(args).notifier).refreshIfStale(kStaleTime);
+      });
+    }
+    final pages = v.value ?? const [];
+    // Pages can overlap when rows shift between requests: drop repeats by id.
     final items = <T>[];
     final seen = <Object?>{};
-    for (final p in _pages) {
+    for (final p in pages) {
       for (final it in p.data) {
         final id = _idOf(it);
-        if (id == null || seen.add(id)) items.add(it);
+        if (id == null || seen.add(id)) items.add(it as T);
       }
     }
     return widget.builder(
       context,
       InfiniteState<T>(
         items: items,
-        error: _pages.isEmpty ? _error : null,
-        loading: _pages.isEmpty && _error == null && widget.enabled,
-        loadingMore: _loadingMore,
-        refreshing: _pages.isNotEmpty && _loading,
-        hasMore: _pages.isNotEmpty && _pages.last.hasMore,
-        extra: _pages.isNotEmpty ? _pages.first.extra : const {},
-        refetch: _refetch,
-        loadMore: _loadMore,
+        error: v.hasValue ? null : v.error,
+        loading: !v.hasValue && !v.hasError,
+        loadingMore: notifier.loadingMore,
+        refreshing: v.hasValue && v.isLoading,
+        hasMore: pages.isNotEmpty && pages.last.hasMore,
+        extra: pages.isNotEmpty ? pages.first.extra : const {},
+        refetch: () async {
+          try {
+            final _ = await ref.refresh(infiniteProvider(args).future);
+          } catch (_) {
+            // The error shows through the provider's state.
+          }
+        },
+        loadMore: notifier.loadMore,
       ),
     );
   }
@@ -367,9 +438,4 @@ class _InfiniteQueryBuilderState<T> extends State<InfiniteQueryBuilder<T>> {
       return null;
     }
   }
-}
-
-extension on QueryClient {
-  /// Cache without notifying (the writer already has the data).
-  void setDataQuiet(List<Object?> key, Object? data) => _cache[keyOf(key)] = _Entry(data, DateTime.now());
 }
