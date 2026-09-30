@@ -625,6 +625,12 @@ class Translations$common$az {
 
 	/// az: 'Qiymət: {n}'
 	String stars({required Object n}) => 'Qiymət: ${n}';
+
+	/// az: 'Bağlantı yoxdur. İnterneti yoxlayıb yenidən cəhd edin.'
+	String get networkError => 'Bağlantı yoxdur. İnterneti yoxlayıb yenidən cəhd edin.';
+
+	/// az: 'Nəsə alınmadı. Bir az sonra yenidən cəhd edin.'
+	String get serverError => 'Nəsə alınmadı. Bir az sonra yenidən cəhd edin.';
 }
 
 // Path: brand
@@ -3700,6 +3706,8 @@ extension on Translations {
 			'common.close' => 'Bağla',
 			'common.remove' => 'Sil',
 			'common.stars' => ({required Object n}) => 'Qiymət: ${n}',
+			'common.networkError' => 'Bağlantı yoxdur. İnterneti yoxlayıb yenidən cəhd edin.',
+			'common.serverError' => 'Nəsə alınmadı. Bir az sonra yenidən cəhd edin.',
 			'brand.tagline' => 'Fermer bazarı',
 			'legal.privacy' => 'Məxfilik siyasəti',
 			'legal.terms' => 'İstifadə şərtləri',
@@ -4046,10 +4054,10 @@ extension on Translations {
 			'booking.markDone' => 'Tamamlandı kimi işarələ',
 			'booking.confirmDone' => 'İşi təsdiqlə',
 			'booking.confirmDoneCta' => 'Təsdiqlə və ödə',
-			'booking.confirmDoneBody' => 'İş tamamlandısa təsdiqləyin. Saxlanılan ödəniş təchizatçıya köçürüləcək.',
-			'booking.confirmDonePrompt' => 'İş bitdi? Təsdiqləyin və ödənişi buraxın.',
 			_ => null,
 		} ?? switch (path) {
+			'booking.confirmDoneBody' => 'İş tamamlandısa təsdiqləyin. Saxlanılan ödəniş təchizatçıya köçürüləcək.',
+			'booking.confirmDonePrompt' => 'İş bitdi? Təsdiqləyin və ödənişi buraxın.',
 			'booking.awaitingCustomerConfirm' => 'Müştərinin təsdiqi gözlənilir. Təsdiqdən sonra ödəniş sizə köçürüləcək.',
 			'booking.nextWaitingAccept' => 'Satıcının sifarişi qəbul etməsini gözləyin.',
 			'booking.nextAgreePrice' => 'Davam etmək üçün qiyməti razılaşdırın.',
@@ -4560,10 +4568,10 @@ extension on Translations {
 			'priceUnitOption.per_hectare' => 'Hektara görə',
 			'priceUnitOption.per_trip' => 'Reysə görə',
 			'priceUnitOption.per_item' => 'Ədədə görə',
-			'priceUnitOption.per_kg' => 'Kiloqrama görə',
-			'card.order' => 'Sifariş',
 			_ => null,
 		} ?? switch (path) {
+			'priceUnitOption.per_kg' => 'Kiloqrama görə',
+			'card.order' => 'Sifariş',
 			'news.title' => 'Aqrar xəbərlər',
 			'news.subtitle' => 'Kənd təsərrüfatı xəbərləri',
 			'news.empty' => 'Hələ xəbər yoxdur.',

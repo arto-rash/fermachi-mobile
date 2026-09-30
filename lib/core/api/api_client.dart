@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../env.dart';
+import '../i18n/strings.g.dart';
 import 'api_error.dart';
 
 /// Process-wide request context, set by the auth/locale/visits layers — the
@@ -46,16 +48,21 @@ Dio _build() {
         if (status == 401) ApiSession.onUnauthorized?.call();
         final data = res.data;
         final msg = (data is Map && data['message'] != null ? data['message'].toString() : '');
+        // 4xx messages come localised from the API (X-Locale); a 5xx's text
+        // is for logs, not for people.
+        final shown = status >= 500 || msg.isEmpty ? _t.common.serverError : msg;
+        if (status >= 500) debugPrint('API $status ${e.requestOptions.path}: $msg');
         h.reject(DioException(
           requestOptions: e.requestOptions,
           response: res,
-          error: ApiError(status, msg.isNotEmpty ? msg : 'Request failed ($status)', data),
+          error: ApiError(status, shown, data),
         ));
         return;
       }
       h.reject(DioException(
         requestOptions: e.requestOptions,
-        error: ApiError(0, 'Network error contacting ${Env.apiBase}: ${e.message}'),
+        // No response at all: offline, timeout, server unreachable.
+        error: ApiError(0, _t.common.networkError),
       ));
     },
   ));
@@ -69,6 +76,9 @@ Future<T> call<T>(Future<T> Function() f) async {
   } on DioException catch (e) {
     final err = e.error;
     if (err is ApiError) throw err;
-    throw ApiError(0, e.message ?? 'Network error');
+    throw ApiError(0, _t.common.networkError);
   }
 }
+
+/// Messages in the app's current language (errors are built outside widgets).
+Translations get _t => (SlangLocale.values.asNameMap()[ApiSession.locale] ?? SlangLocale.az).buildSync();

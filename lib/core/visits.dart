@@ -34,10 +34,10 @@ class Visits with WidgetsBindingObserver {
   Future<void> start() async {
     if (_started) return;
     _started = true;
-    _id = await SecureStore.instance.get(StoreKeys.visitorId);
+    _id = Prefs.get(StoreKeys.visitorId);
     if (_id == null) {
       _id = _makeId();
-      await SecureStore.instance.set(StoreKeys.visitorId, _id!);
+      await Prefs.set(StoreKeys.visitorId, _id!);
     }
     ApiSession.visitorId = _id; // X-Visitor-Id on every request
     _ping(true);

@@ -45,6 +45,8 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
     });
     // fermachi.com links open the matching screen (held until signed in).
     DeepLinks.instance.start((path) => widget.router.push(path));
+    // After a realtime drop, events may have been missed: refetch what's shown.
+    Realtime.instance.onReconnect = queryClient.invalidateAll;
     ref.listenManual<AuthState>(authProvider, (_, next) => _bind(next), fireImmediately: true);
     ref.listenManual(localeProvider, (_, l) {
       final u = ref.read(authProvider).user;

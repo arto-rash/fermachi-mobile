@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'env.dart';
@@ -29,6 +30,13 @@ class Realtime {
   Timer? _retry;
   Timer? _activity;
 
+  bool _wasConnected = false;
+  AppLifecycleListener? _app;
+
+  /// Called after the link comes back from a drop: events may have been
+  /// missed meanwhile, so the listener refetches what's on screen.
+  void Function()? onReconnect;
+
   /// channel → event → handlers. Kept across reconnects and re-subscribed.
   final Map<String, Map<String, Set<RealtimeHandler>>> _listeners = {};
 
@@ -36,6 +44,16 @@ class Realtime {
 
   /// Opens (or reuses) the connection for this bearer token.
   void connect(String token) {
+    // Back from the background (iOS drops sockets there): reconnect now
+    // rather than waiting out the backoff or the activity timeout.
+    _app ??= AppLifecycleListener(onResume: () {
+      if (_token != null && !connected) {
+        _retry?.cancel();
+        _attempt = 0;
+        disconnect(keepListeners: true);
+        _open();
+      }
+    });
     if (_token == token && _ws != null) return;
     disconnect(keepListeners: true);
     _token = token;
@@ -43,6 +61,7 @@ class Realtime {
   }
 
   void disconnect({bool keepListeners = false}) {
+    if (!keepListeners) _wasConnected = false;
     _retry?.cancel();
     _activity?.cancel();
     _sub?.cancel();
@@ -136,11 +155,20 @@ class Realtime {
         for (final ch in _listeners.keys.toList()) {
           _subscribe(ch);
         }
+        if (_wasConnected) onReconnect?.call();
+        _wasConnected = true;
       case 'pusher:ping':
         _send({'event': 'pusher:pong', 'data': {}});
+      case 'pusher:error':
+        // 4000–4099: the server says don't reconnect (bad app key, etc.);
+        // polling carries on.
+        final code = (data()['code'] as num?)?.toInt();
+        if (code != null && code >= 4000 && code < 4100) {
+          _token = null;
+          _retry?.cancel();
+        }
       case 'pusher:pong':
       case 'pusher_internal:subscription_succeeded':
-      case 'pusher:error':
         break;
       default:
         if (event == null) return;
@@ -178,7 +206,7 @@ class Realtime {
     String? auth;
     if (channel.startsWith('private-') || channel.startsWith('presence-')) {
       try {
-        final r = await Dio().post(
+        final r = await Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 15))).post(
           Env.broadcastingAuth,
           data: {'socket_id': socketId, 'channel_name': channel},
           options: Options(headers: {

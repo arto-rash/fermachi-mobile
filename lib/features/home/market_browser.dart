@@ -86,7 +86,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   /// On automatically when location is already allowed, unless the member
   /// last turned it off. Only checks the permission: never prompts.
   Future<void> _restoreNearMe() async {
-    final choice = await SecureStore.instance.get(StoreKeys.nearMe);
+    final choice = Prefs.get(StoreKeys.nearMe);
     if (choice != '0' && await hasLocationPermission()) _enableNearMe(silent: true);
   }
 
@@ -128,7 +128,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
       });
       return;
     }
-    if (!silent) SecureStore.instance.set(StoreKeys.nearMe, '1');
+    if (!silent) Prefs.set(StoreKeys.nearMe, '1');
   }
 
   void _toggleNearMe() {
@@ -139,7 +139,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
         _nearMe = false;
         _locateNote = false;
       });
-      SecureStore.instance.set(StoreKeys.nearMe, '0');
+      Prefs.set(StoreKeys.nearMe, '0');
     } else {
       _enableNearMe(silent: false);
     }

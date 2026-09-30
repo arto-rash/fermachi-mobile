@@ -17,14 +17,14 @@ class LocaleController extends Notifier<AppLocale> {
   }
 
   Future<void> restore() async {
-    final stored = AppLocale.tryParse(await SecureStore.instance.get(StoreKeys.locale));
+    final stored = AppLocale.tryParse(Prefs.get(StoreKeys.locale));
     if (stored != null) set(stored, persist: false);
   }
 
   void set(AppLocale next, {bool persist = true}) {
     _apply(next);
     state = next;
-    if (persist) SecureStore.instance.set(StoreKeys.locale, next.name);
+    if (persist) Prefs.set(StoreKeys.locale, next.name);
   }
 
   /// Keep the non-widget formatters and the X-Locale header in sync.

@@ -295,6 +295,8 @@ class _Translations$common$ru extends Translations$common$az {
 	@override String get close => 'Закрыть';
 	@override String get remove => 'Убрать';
 	@override String stars({required Object n}) => 'Оценка: ${n}';
+	@override String get networkError => 'Нет соединения. Проверьте интернет и повторите.';
+	@override String get serverError => 'Что-то пошло не так. Попробуйте чуть позже.';
 }
 
 // Path: brand
@@ -1648,6 +1650,8 @@ extension on TranslationsRu {
 			'common.close' => 'Закрыть',
 			'common.remove' => 'Убрать',
 			'common.stars' => ({required Object n}) => 'Оценка: ${n}',
+			'common.networkError' => 'Нет соединения. Проверьте интернет и повторите.',
+			'common.serverError' => 'Что-то пошло не так. Попробуйте чуть позже.',
 			'brand.tagline' => 'Аграрный маркетплейс',
 			'legal.privacy' => 'Политика конфиденциальности',
 			'legal.terms' => 'Условия использования',
@@ -1994,10 +1998,10 @@ extension on TranslationsRu {
 			'booking.markDone' => 'Отметить выполненным',
 			'booking.confirmDone' => 'Подтвердить',
 			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
-			'booking.confirmDoneBody' => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.',
-			'booking.confirmDonePrompt' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
 			_ => null,
 		} ?? switch (path) {
+			'booking.confirmDoneBody' => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.',
+			'booking.confirmDonePrompt' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
 			'booking.awaitingCustomerConfirm' => 'Ожидается подтверждение клиента. После него оплата поступит вам.',
 			'booking.nextWaitingAccept' => 'Ждём, пока продавец примет заказ.',
 			'booking.nextAgreePrice' => 'Согласуйте цену, чтобы продолжить.',
@@ -2508,10 +2512,10 @@ extension on TranslationsRu {
 			'priceUnitOption.per_hectare' => 'За гектар',
 			'priceUnitOption.per_trip' => 'За рейс',
 			'priceUnitOption.per_item' => 'За штуку',
-			'priceUnitOption.per_kg' => 'За кг',
-			'card.order' => 'Заказ',
 			_ => null,
 		} ?? switch (path) {
+			'priceUnitOption.per_kg' => 'За кг',
+			'card.order' => 'Заказ',
 			'news.title' => 'Аграрные новости',
 			'news.subtitle' => 'Новости сельского хозяйства',
 			'news.empty' => 'Новостей пока нет.',

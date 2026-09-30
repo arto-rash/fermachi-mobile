@@ -246,6 +246,13 @@ class QueryClient {
     }
   }
 
+  /// Refetch everything live (e.g. after the realtime link was down).
+  void invalidateAll() {
+    for (final n in [..._registry.values]) {
+      n.refetch();
+    }
+  }
+
   /// Forget everything (another account signed in).
   void clear() {
     for (final n in [..._registry.values]) {

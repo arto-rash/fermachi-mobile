@@ -295,6 +295,8 @@ class _Translations$common$en extends Translations$common$az {
 	@override String get close => 'Close';
 	@override String get remove => 'Remove';
 	@override String stars({required Object n}) => 'Rating: ${n}';
+	@override String get networkError => 'No connection. Check your internet and try again.';
+	@override String get serverError => 'Something went wrong. Please try again shortly.';
 }
 
 // Path: brand
@@ -1638,6 +1640,8 @@ extension on TranslationsEn {
 			'common.close' => 'Close',
 			'common.remove' => 'Remove',
 			'common.stars' => ({required Object n}) => 'Rating: ${n}',
+			'common.networkError' => 'No connection. Check your internet and try again.',
+			'common.serverError' => 'Something went wrong. Please try again shortly.',
 			'brand.tagline' => 'Farm marketplace',
 			'legal.privacy' => 'Privacy Policy',
 			'legal.terms' => 'Terms of Service',
@@ -1984,10 +1988,10 @@ extension on TranslationsEn {
 			'booking.markDone' => 'Mark done',
 			'booking.confirmDone' => 'Confirm done',
 			'booking.confirmDoneCta' => 'Confirm & release',
-			'booking.confirmDoneBody' => 'Confirm the job is done. The money held in escrow is released to the provider.',
-			'booking.confirmDonePrompt' => 'Job done? Confirm to release the payment.',
 			_ => null,
 		} ?? switch (path) {
+			'booking.confirmDoneBody' => 'Confirm the job is done. The money held in escrow is released to the provider.',
+			'booking.confirmDonePrompt' => 'Job done? Confirm to release the payment.',
 			'booking.awaitingCustomerConfirm' => 'Waiting for the customer to confirm. The payment is released to you once they do.',
 			'booking.nextWaitingAccept' => 'Waiting for the seller to accept your order.',
 			'booking.nextAgreePrice' => 'Agree on the price to continue.',
@@ -2498,10 +2502,10 @@ extension on TranslationsEn {
 			'priceUnitOption.per_hectare' => 'Per hectare',
 			'priceUnitOption.per_trip' => 'Per trip',
 			'priceUnitOption.per_item' => 'Per item',
-			'priceUnitOption.per_kg' => 'Per kg',
-			'card.order' => 'Order',
 			_ => null,
 		} ?? switch (path) {
+			'priceUnitOption.per_kg' => 'Per kg',
+			'card.order' => 'Order',
 			'news.title' => 'Farming news',
 			'news.subtitle' => 'Agriculture news',
 			'news.empty' => 'No news yet.',

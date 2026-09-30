@@ -8,11 +8,11 @@ class OnboardingController extends Notifier<bool?> {
   bool? build() => null;
 
   Future<void> restore() async {
-    state = await SecureStore.instance.get(StoreKeys.onboarded) == '1';
+    state = Prefs.get(StoreKeys.onboarded) == '1';
   }
 
   Future<void> complete() async {
-    await SecureStore.instance.set(StoreKeys.onboarded, '1');
+    await Prefs.set(StoreKeys.onboarded, '1');
     state = true;
   }
 }

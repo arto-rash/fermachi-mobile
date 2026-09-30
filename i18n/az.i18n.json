@@ -173,7 +173,9 @@
     "hidePassword": "Şifrəni gizlət",
     "close": "Bağla",
     "remove": "Sil",
-    "stars": "Qiymət: {n}"
+    "stars": "Qiymət: {n}",
+    "networkError": "Bağlantı yoxdur. İnterneti yoxlayıb yenidən cəhd edin.",
+    "serverError": "Nəsə alınmadı. Bir az sonra yenidən cəhd edin."
   },
   "brand": {
     "tagline": "Fermer bazarı"

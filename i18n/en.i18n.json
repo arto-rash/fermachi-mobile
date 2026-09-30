@@ -173,7 +173,9 @@
     "hidePassword": "Hide password",
     "close": "Close",
     "remove": "Remove",
-    "stars": "Rating: {n}"
+    "stars": "Rating: {n}",
+    "networkError": "No connection. Check your internet and try again.",
+    "serverError": "Something went wrong. Please try again shortly."
   },
   "brand": {
     "tagline": "Farm marketplace"

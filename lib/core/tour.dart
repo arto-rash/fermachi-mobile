@@ -74,7 +74,8 @@ class TourState {
 class TourController extends Notifier<TourState> {
   @override
   TourState build() {
-    SecureStore.instance.get(StoreKeys.tourDone).then((v) => state = TourState(welcomePending: state.welcomePending, stepIndex: state.stepIndex, done: v == '1'));
+    final done = Prefs.get(StoreKeys.tourDone);
+    if (done != null) return TourState(done: done == '1');
     return const TourState();
   }
 
@@ -82,7 +83,7 @@ class TourController extends Notifier<TourState> {
   /// tour starts by itself (once; it can be replayed from Profile).
   void beginWelcome({required bool replayIntro}) {
     state = TourState(welcomePending: replayIntro, stepIndex: replayIntro ? -1 : 0, done: false);
-    SecureStore.instance.set(StoreKeys.tourDone, '0');
+    Prefs.set(StoreKeys.tourDone, '0');
   }
 
   /// The intro slides ended: start the tour unless it was already completed.
@@ -104,7 +105,7 @@ class TourController extends Notifier<TourState> {
 
   void finish() {
     state = const TourState(done: true);
-    SecureStore.instance.set(StoreKeys.tourDone, '1');
+    Prefs.set(StoreKeys.tourDone, '1');
   }
 
   /// Signed out: tear the tour down so it never floats over the login screens.
