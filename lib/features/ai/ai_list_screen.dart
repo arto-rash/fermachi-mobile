@@ -19,39 +19,21 @@ import '../../app/routes.dart';
 class AiListScreen extends StatefulWidget {
   const AiListScreen({super.key, this.startNew = false});
 
-  /// FermachiAI entry points deep-link with ?new=1: skip the list and open a
-  /// fresh chat (replacing this screen, so back = the previous screen).
+  /// Old deep links say /ai?new=1: open a fresh chat instead (replacing this
+  /// screen, so back = the previous screen).
   final bool startNew;
   @override
   State<AiListScreen> createState() => _AiListScreenState();
 }
 
 class _AiListScreenState extends State<AiListScreen> {
-  bool _creating = false;
-
   @override
   void initState() {
     super.initState();
     if (widget.startNew) {
-      AiApi.create()
-          .then((conv) {
-            queryClient.invalidate(Qk.aiConversations);
-            if (mounted) context.pushReplacement(Routes.aiChat(conv.id));
-          })
-          .catchError((_) {}); // fall back to the visible list
-    }
-  }
-
-  Future<void> _create() async {
-    setState(() => _creating = true);
-    try {
-      final conv = await AiApi.create();
-      queryClient.invalidate(Qk.aiConversations);
-      if (mounted) unawaited(context.push(Routes.aiChat(conv.id)));
-    } catch (e) {
-      if (mounted) unawaited(showAlert(context, context.t.common.error, e is ApiError ? e.message : '$e'));
-    } finally {
-      if (mounted) setState(() => _creating = false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.pushReplacement(Routes.newAiChat);
+      });
     }
   }
 
@@ -73,15 +55,13 @@ class _AiListScreenState extends State<AiListScreen> {
       appBar: AppBar(
         title: Text(t.ai.title),
         actions: [
-          Opacity(
-            opacity: _creating ? 0.5 : 1,
-            child: TextButton.icon(
-              onPressed: _creating ? null : _create,
-              icon: Icon(Ionicons.add, size: 20, color: context.c.primary),
-              label: Text(
-                t.ai.newChat,
-                style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm),
-              ),
+          // No conversation is created here: the chat makes one on its first send.
+          TextButton.icon(
+            onPressed: () => context.push(Routes.newAiChat),
+            icon: Icon(Ionicons.add, size: 20, color: context.c.primary),
+            label: Text(
+              t.ai.newChat,
+              style: TextStyle(color: context.c.primary, fontWeight: FontWeight.w700, fontSize: AppFont.sm),
             ),
           ),
           const SizedBox(width: 8),
@@ -93,7 +73,10 @@ class _AiListScreenState extends State<AiListScreen> {
         builder: (context, q) {
           if (q.loading) return const LoadingView();
           if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
-          if (q.items.isEmpty) return EmptyState(icon: Ionicons.sparklesOutline, title: t.ai.noChats, message: t.ai.noChatsHint);
+          // A chat with no messages yet (started, never asked) isn't history.
+          final chats = q.items.where((c) => (c.lastMessageAt ?? '').isNotEmpty).toList();
+          if (chats.isEmpty) return EmptyState(icon: Ionicons.sparklesOutline, title: t.ai.noChats, message: t.ai.noChatsHint);
+          final entries = _grouped(context, chats);
           return RefreshIndicator(
             color: context.c.primary,
             onRefresh: q.refetch,
@@ -102,14 +85,15 @@ class _AiListScreenState extends State<AiListScreen> {
                 if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) q.loadMore();
                 return false;
               },
-              child: ListView.separated(
+              child: ListView.builder(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                itemCount: q.items.length + 1,
-                separatorBuilder: (_, _) => const AppDivider(),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+                itemCount: entries.length + 1,
                 itemBuilder: (context, i) {
-                  if (i == q.items.length) return InfiniteFooter(loading: q.loadingMore);
-                  final c = q.items[i];
+                  if (i == entries.length) return InfiniteFooter(loading: q.loadingMore);
+                  final e = entries[i];
+                  if (e.header != null) return _GroupHeader(e.header!);
+                  final c = e.chat!;
                   return _Row(conversation: c, onPressed: () => context.push(Routes.aiChat(c.id)), onDelete: () => _delete(c));
                 },
               ),
@@ -119,8 +103,52 @@ class _AiListScreenState extends State<AiListScreen> {
       ),
     );
   }
+
+  /// Chats under Today / Yesterday / This week / Earlier, newest first.
+  List<({String? header, AiConversation? chat})> _grouped(BuildContext context, List<AiConversation> chats) {
+    final t = context.t;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    String bucket(AiConversation c) {
+      final at = DateTime.tryParse(c.lastMessageAt ?? '')?.toLocal();
+      if (at == null) return t.ai.historyEarlier;
+      final day = DateTime(at.year, at.month, at.day);
+      final ago = today.difference(day).inDays;
+      if (ago <= 0) return t.ai.historyToday;
+      if (ago == 1) return t.ai.historyYesterday;
+      if (ago < 7) return t.ai.historyWeek;
+      return t.ai.historyEarlier;
+    }
+
+    final sorted = [...chats]..sort((a, b) => (b.lastMessageAt ?? '').compareTo(a.lastMessageAt ?? ''));
+    final out = <({String? header, AiConversation? chat})>[];
+    String? last;
+    for (final c in sorted) {
+      final g = bucket(c);
+      if (g != last) {
+        out.add((header: g, chat: null));
+        last = g;
+      }
+      out.add((header: null, chat: c));
+    }
+    return out;
+  }
 }
 
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader(this.label);
+  final String label;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xs),
+        child: Text(
+          label,
+          style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.muted),
+        ),
+      );
+}
+
+/// One line per chat: the title (from the first question), when, delete.
 class _Row extends StatelessWidget {
   const _Row({required this.conversation, required this.onPressed, required this.onDelete});
   final AiConversation conversation;
@@ -130,47 +158,30 @@ class _Row extends StatelessWidget {
     final t = context.t;
     final c = conversation;
     final title = (c.title ?? '').isEmpty ? t.ai.untitled : c.title!;
-    final count = c.messageCount;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return InkWell(
       onTap: onPressed,
       onLongPress: onDelete,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-              child: Icon(Ionicons.sparkles, size: 22, color: context.c.primary),
-            ),
-            const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    t.ai.messageCount(count: count),
-                    maxLines: 1,
-                    style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
-                  ),
-                ],
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600, color: context.c.foreground),
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               relative(c.lastMessageAt ?? c.createdAt),
               style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
             ),
             IconButton(
               onPressed: onDelete,
+              tooltip: t.ai.delete,
               icon: Icon(Ionicons.trashOutline, size: 18, color: context.c.mutedSoft),
             ),
           ],

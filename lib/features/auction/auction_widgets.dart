@@ -187,7 +187,7 @@ class AuctionCard extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
-            ListingPhoto(type: l?.type ?? 'goods', photoUrl: l?.photoUrl, aspectRatio: 4 / 3),
+            ListingPhoto(type: l?.type ?? 'goods', categoryPath: l?.categoryPath, photoUrl: l?.photoUrl, aspectRatio: 4 / 3),
             // The grade is what a buyer reads first; the status is in the time.
             if (l?.lotGrade != null) Positioned(top: 8, right: 8, child: LotGradeBadge(grade: l!.lotGrade)),
             Positioned(

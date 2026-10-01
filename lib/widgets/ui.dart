@@ -11,6 +11,7 @@ import 'package:ionicons/ionicons.dart';
 
 import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
+import 'placeholder_art.dart';
 
 /// Pixel width to decode an image at when it's shown [logical] points wide,
 /// so a thumbnail doesn't hold a full-size photo in memory.
@@ -466,25 +467,9 @@ class _AppFieldState extends State<AppField> {
 }
 
 // ---------------------------------------------------------------- Avatar
-const _avatarTints = [
-  (bg: Color(0xFFE3F3E7), fg: Color(0xFF1F6B3A)),
-  (bg: Color(0xFFDFEAF8), fg: Color(0xFF215A91)),
-  (bg: Color(0xFFFBEDD2), fg: Color(0xFF96631A)),
-  (bg: Color(0xFFEFE6F7), fg: Color(0xFF63438C)),
-  (bg: Color(0xFFFBE1DE), fg: Color(0xFF96301F)),
-  (bg: Color(0xFFDCF1EF), fg: Color(0xFF186A63)),
-];
-
-/// Same as the RN `hashString` (32-bit wrap), so the tint matches per name.
-int _hash(String s) {
-  var h = 0;
-  for (final c in s.codeUnits) {
-    h = ((h << 5) - h + c).toSigned(32);
-  }
-  return h;
-}
-
-/// Photo, or the farmer figure on a tint derived from the name.
+/// Theme tints (light and dark), the same family as the listing placeholders
+/// and the web's avatar tints.
+/// Photo, or the faceless farmer (placeholder_art.dart) in a shade picked by name.
 class Avatar extends StatelessWidget {
   const Avatar({super.key, this.name, this.size = 40, this.uri});
   final String? name;
@@ -505,18 +490,10 @@ class Avatar extends StatelessWidget {
         ),
       );
     }
-    final tint = _avatarTints[_hash(name ?? '').abs() % _avatarTints.length];
     return Semantics(
       image: true,
       label: name,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: tint.bg, shape: BoxShape.circle),
-        alignment: Alignment.center,
-        child: Image.asset('assets/farmer.png',
-            width: (size * 0.62).roundToDouble(), height: (size * 0.62).roundToDouble(), color: tint.fg, fit: BoxFit.contain),
-      ),
+      child: ClipOval(child: SizedBox(width: size, height: size, child: FarmerArt(name: name ?? ''))),
     );
   }
 }

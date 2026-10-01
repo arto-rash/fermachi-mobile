@@ -11,6 +11,7 @@ import '../core/theme/tokens.dart';
 import '../data/models.g.dart';
 import 'icons.dart';
 import 'map_picker.dart';
+import 'placeholder_art.dart';
 import 'ui.dart';
 
 /// Springs down a touch when pressed: the tap wrapper for whole cards. A
@@ -100,8 +101,10 @@ String priceLabel(Listing l, Translations t) {
 
 /// Listing photo (contained, never cropped), or the tinted field placeholder.
 class ListingPhoto extends StatelessWidget {
-  const ListingPhoto({super.key, required this.type, this.photoUrl, this.width, this.height, this.aspectRatio});
+  const ListingPhoto({super.key, required this.type, this.photoUrl, this.categoryPath, this.width, this.height, this.aspectRatio});
   final String type;
+  /// Picks the placeholder drawing (sceneFor) when there's no photo.
+  final List<CategoryPathNode>? categoryPath;
   final String? photoUrl;
   final double? width, height, aspectRatio;
 
@@ -124,83 +127,23 @@ class ListingPhoto extends StatelessWidget {
                     : MediaQuery.sizeOf(context).width / (aspectRatio != null ? 2 : 1),
               ),
               fadeInDuration: const Duration(milliseconds: 150),
-              errorWidget: (_, _, _) => _FieldPlaceholder(tint: _tint(context, type)),
+              errorWidget: (_, _, _) => _FieldPlaceholder(tint: _tint(context, type), scene: sceneFor(type, categoryPath)),
             ),
           )
-        : _FieldPlaceholder(tint: _tint(context, type));
+        : _FieldPlaceholder(tint: _tint(context, type), scene: sceneFor(type, categoryPath));
     child = SizedBox(width: width, height: height, child: child);
     return aspectRatio != null ? AspectRatio(aspectRatio: aspectRatio!, child: child) : child;
   }
 }
 
-/// A tractor on a ploughed field in the listing's tint, so a photoless card
-/// reads as farmland instead of a grey hole.
+/// A drawing of what the listing is, over a field, in the listing's tint
+/// (placeholder_art.dart), so a photoless card isn't a grey hole.
 class _FieldPlaceholder extends StatelessWidget {
-  const _FieldPlaceholder({required this.tint});
+  const _FieldPlaceholder({required this.tint, required this.scene});
   final ({Color bg, Color fg}) tint;
+  final Scene scene;
   @override
-  Widget build(BuildContext context) {
-    final ink = tint.fg;
-    Color a(double o) => ink.withValues(alpha: o);
-    return LayoutBuilder(builder: (context, c) {
-      final w = c.maxWidth, h = c.maxHeight;
-      return ClipRect(
-        child: Container(
-          color: tint.bg,
-          child: Stack(clipBehavior: Clip.hardEdge, children: [
-            Positioned(top: h * 0.14, right: w * 0.12, child: Container(width: 26, height: 26, decoration: BoxDecoration(color: a(0.16), shape: BoxShape.circle))),
-            Positioned(
-              left: -w * 0.18,
-              right: -w * 0.18,
-              bottom: h * 0.22,
-              height: h * 0.46,
-              child: Container(decoration: BoxDecoration(color: a(0.12), borderRadius: const BorderRadius.vertical(top: Radius.circular(999)))),
-            ),
-            Positioned(
-              left: -w * 0.25,
-              right: -w * 0.10,
-              bottom: 0,
-              height: h * 0.36,
-              child: Container(decoration: BoxDecoration(color: a(0.2), borderRadius: const BorderRadius.vertical(top: Radius.circular(999)))),
-            ),
-            Positioned(
-              left: w * 0.22,
-              bottom: h * 0.20,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: Container(width: 3, height: 9, decoration: BoxDecoration(color: a(0.55), borderRadius: BorderRadius.circular(2))),
-                ),
-                Row(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 15, height: 12, decoration: BoxDecoration(color: a(0.6), borderRadius: BorderRadius.circular(3))),
-                  Transform.translate(
-                    offset: const Offset(-1, 0),
-                    child: Container(width: 13, height: 8, decoration: BoxDecoration(color: a(0.6), borderRadius: BorderRadius.circular(2))),
-                  ),
-                ]),
-                Transform.translate(
-                  offset: const Offset(0, -3),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(color: tint.bg, shape: BoxShape.circle, border: Border.all(color: a(0.85), width: 3.5)),
-                    ),
-                    const SizedBox(width: 3),
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(color: tint.bg, shape: BoxShape.circle, border: Border.all(color: a(0.85), width: 2.5)),
-                    ),
-                  ]),
-                ),
-              ]),
-            ),
-          ]),
-        ),
-      );
-    });
-  }
+  Widget build(BuildContext context) => FieldArt(bg: tint.bg, fg: tint.fg, scene: scene);
 }
 
 /// Full-width swipeable gallery with dots; falls back to one image or the
@@ -220,7 +163,7 @@ class _ListingGalleryState extends State<ListingGallery> {
     final l = widget.listing;
     final photos = l.photos.isNotEmpty ? l.photos : (l.photoUrl != null ? [l.photoUrl!] : <String>[]);
     if (photos.length <= 1) {
-      return ListingPhoto(type: l.type, photoUrl: photos.firstOrNull, height: widget.height, width: double.infinity);
+      return ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: photos.firstOrNull, height: widget.height, width: double.infinity);
     }
     return SizedBox(
       height: widget.height,
@@ -325,7 +268,7 @@ class ListingGridCard extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
-            ListingPhoto(type: l.type, photoUrl: l.photoUrl, aspectRatio: 4 / 3),
+            ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: l.photoUrl, aspectRatio: 4 / 3),
             if (l.isPremium ?? false) const Positioned(top: 8, left: 8, child: PremiumBadge()),
             // Where it is: city and distance together, on the photo.
             if (place.isNotEmpty)
@@ -469,7 +412,7 @@ class ListingCard extends StatelessWidget {
             Stack(children: [
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 96),
-                child: ListingPhoto(type: l.type, photoUrl: l.photoUrl, width: 96, height: double.infinity),
+                child: ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: l.photoUrl, width: 96, height: double.infinity),
               ),
               if (l.isPremium ?? false) const Positioned(top: 6, left: 6, child: PremiumBadge()),
               if (selected == true)

@@ -535,6 +535,7 @@ class _Translations$listing$ru extends Translations$listing$az {
 	@override String get typeRental => 'Аренда';
 	@override String get typeService => 'Услуга';
 	@override String get typeGoods => 'Товары';
+	@override String get similar => 'Похожие объявления';
 }
 
 // Path: myListings
@@ -1167,11 +1168,23 @@ class _Translations$ai$ru extends Translations$ai$az {
 	@override String get paywallTitle => 'Месячный лимит исчерпан';
 	@override String get paywallBody => '10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.';
 	@override String get subscribeCta => 'Подписка · 5 AZN/мес';
-	@override String get emptyTitle => 'Здравствуйте, я FermachiAI';
-	@override String get emptyIntro => 'Я ваш AI-помощник и знаю о ваших хозяйствах. Спросите меня о посеве, орошении, удобрениях, вредителях и технике.';
-	@override String get examplesTitle => 'Попробуйте один из вопросов';
-	@override String get example1 => 'Какое удобрение лучше для пшеницы в этом сезоне?';
-	@override String get example2 => 'Как бороться с вредителями на помидорах?';
+	@override String greeting({required Object name}) => 'Здравствуйте, ${name}';
+	@override String get greetingAnon => 'Здравствуйте!';
+	@override String get welcomeHint => 'Что вы хотите узнать о своём хозяйстве?';
+	@override String get topicFertilizer => 'Удобрения';
+	@override String get topicDisease => 'Болезни';
+	@override String get topicIrrigation => 'Полив';
+	@override String get topicPlanting => 'Сроки посева';
+	@override String get topicToday => 'Сегодня';
+	@override String get exampleFertilizer => 'Совет по удобрению пшеницы';
+	@override String get exampleDisease => 'Как распознать болезни листьев у томатов?';
+	@override String get exampleIrrigation => 'Составь график полива для моего хозяйства';
+	@override String get examplePlanting => 'Что выгодно сажать в этом сезоне?';
+	@override String weatherPrompt({required Object advice}) => 'Прогноз погоды: «${advice}» Что мне делать в хозяйстве при такой погоде?';
+	@override String get historyToday => 'Сегодня';
+	@override String get historyYesterday => 'Вчера';
+	@override String get historyWeek => 'На этой неделе';
+	@override String get historyEarlier => 'Ранее';
 }
 
 // Path: equipment
@@ -1815,6 +1828,7 @@ extension on TranslationsRu {
 			'listing.typeRental' => 'Аренда',
 			'listing.typeService' => 'Услуга',
 			'listing.typeGoods' => 'Товары',
+			'listing.similar' => 'Похожие объявления',
 			'myListings.noListingsYet' => 'Объявлений пока нет',
 			'myListings.listSomething' => 'Разместите технику, услугу или товары, чтобы другие могли найти и заказать их.',
 			'myListings.status' => 'Статус',
@@ -2003,9 +2017,9 @@ extension on TranslationsRu {
 			'booking.payIntoEscrow' => 'Оплатить безопасно',
 			'booking.inEscrow' => 'На удержании',
 			'booking.released' => 'Выплачено',
-			'booking.markDone' => 'Отметить выполненным',
 			_ => null,
 		} ?? switch (path) {
+			'booking.markDone' => 'Отметить выполненным',
 			'booking.confirmDone' => 'Подтвердить',
 			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
 			'booking.confirmDoneBody' => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.',
@@ -2291,11 +2305,23 @@ extension on TranslationsRu {
 			'ai.paywallTitle' => 'Месячный лимит исчерпан',
 			'ai.paywallBody' => '10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.',
 			'ai.subscribeCta' => 'Подписка · 5 AZN/мес',
-			'ai.emptyTitle' => 'Здравствуйте, я FermachiAI',
-			'ai.emptyIntro' => 'Я ваш AI-помощник и знаю о ваших хозяйствах. Спросите меня о посеве, орошении, удобрениях, вредителях и технике.',
-			'ai.examplesTitle' => 'Попробуйте один из вопросов',
-			'ai.example1' => 'Какое удобрение лучше для пшеницы в этом сезоне?',
-			'ai.example2' => 'Как бороться с вредителями на помидорах?',
+			'ai.greeting' => ({required Object name}) => 'Здравствуйте, ${name}',
+			'ai.greetingAnon' => 'Здравствуйте!',
+			'ai.welcomeHint' => 'Что вы хотите узнать о своём хозяйстве?',
+			'ai.topicFertilizer' => 'Удобрения',
+			'ai.topicDisease' => 'Болезни',
+			'ai.topicIrrigation' => 'Полив',
+			'ai.topicPlanting' => 'Сроки посева',
+			'ai.topicToday' => 'Сегодня',
+			'ai.exampleFertilizer' => 'Совет по удобрению пшеницы',
+			'ai.exampleDisease' => 'Как распознать болезни листьев у томатов?',
+			'ai.exampleIrrigation' => 'Составь график полива для моего хозяйства',
+			'ai.examplePlanting' => 'Что выгодно сажать в этом сезоне?',
+			'ai.weatherPrompt' => ({required Object advice}) => 'Прогноз погоды: «${advice}» Что мне делать в хозяйстве при такой погоде?',
+			'ai.historyToday' => 'Сегодня',
+			'ai.historyYesterday' => 'Вчера',
+			'ai.historyWeek' => 'На этой неделе',
+			'ai.historyEarlier' => 'Ранее',
 			'equipment.navTitle' => 'Техника',
 			'equipment.navNew' => 'Добавить технику',
 			'equipment.navEdit' => 'Редактировать технику',
@@ -2505,6 +2531,8 @@ extension on TranslationsRu {
 			'auction.saleFixed' => 'Фиксированная цена',
 			'auction.saleAuction' => 'Аукцион',
 			'auction.saleAuctionHint' => 'Покупатели делают ставки, побеждает наибольшая.',
+			_ => null,
+		} ?? switch (path) {
 			'auction.formStartingPrice' => 'Начальная цена (₼)',
 			'auction.formReservePrice' => 'Резервная цена (₼)',
 			'auction.formReserveHint' => 'Скрытый минимум. Оставьте пустым, если резерва нет.',
@@ -2518,8 +2546,6 @@ extension on TranslationsRu {
 			'auction.formScheduledStart' => 'Время начала',
 			'auction.formAfterApproval' => 'После одобрения',
 			'auction.formPickTime' => 'Выбрать время',
-			_ => null,
-		} ?? switch (path) {
 			'auction.formOwnTiming' => 'Отдельно',
 			'priceUnitOption.per_hour' => 'За час',
 			'priceUnitOption.per_day' => 'За день',

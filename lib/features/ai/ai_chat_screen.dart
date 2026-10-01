@@ -29,34 +29,60 @@ import '../../widgets/chat.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../../app/routes.dart';
+import '../weather/farm_weather.dart' show conditionIcon;
 
 const _replyFallback = Duration(seconds: 40);
 
-class AiChatScreen extends ConsumerWidget {
-  const AiChatScreen({super.key, required this.id});
-  final int id;
+/// One FermachiAI chat. Without an [id] it's a fresh draft: nothing is
+/// created on the server until the first message is sent, so opening "new
+/// chat" and leaving doesn't leave an empty conversation behind.
+class AiChatScreen extends ConsumerStatefulWidget {
+  const AiChatScreen({super.key, this.id});
+  final int? id;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AiChatScreen> createState() => _AiChatScreenState();
+}
+
+class _AiChatScreenState extends ConsumerState<AiChatScreen> {
+  late int? _id = widget.id;
+  // Set once this screen created the conversation: its first fetch must not
+  // swap the live chat (pending bubble, stream) for a loading spinner.
+  bool _createdHere = false;
+  // Keeps the chat's state when the draft becomes a real conversation.
+  final _chatKey = GlobalKey<_AiChatState>();
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.t;
+    final userId = ref.watch(authProvider).user?.id;
+    Widget chat(List<AiMessage> messages) => _AiChat(
+          key: _chatKey,
+          id: _id,
+          messages: messages,
+          userId: userId,
+          onCreated: (id) => setState(() {
+            _id = id;
+            _createdHere = true;
+          }),
+        );
+    // Reach the list of all AI chats.
+    final listButton = IconButton(
+      onPressed: () => context.push(Routes.aiList),
+      tooltip: t.ai.title,
+      icon: Icon(Ionicons.chatbubblesOutline, size: 22, color: context.c.primary),
+    );
+    final id = _id;
+    if (id == null) {
+      return Scaffold(appBar: AppBar(title: Text(t.ai.title), actions: [listButton]), body: chat(const []));
+    }
     return QueryBuilder<AiConversation>(
       queryKey: Qk.aiConversation(id),
       fetch: () => AiApi.get(id),
       builder: (context, q) {
         final title = (q.data?.title ?? '').isEmpty ? t.ai.title : q.data!.title!;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(title, overflow: TextOverflow.ellipsis),
-            actions: [
-              // Reach the list of all AI chats.
-              IconButton(
-                onPressed: () => context.push(Routes.aiList),
-                icon: Icon(Ionicons.chatbubblesOutline, size: 22, color: context.c.primary),
-              ),
-            ],
-          ),
-          body: q.loading && q.data == null
-              ? const LoadingView()
-              : _AiChat(id: id, messages: q.data?.messages ?? const [], userId: ref.watch(authProvider).user?.id),
+          appBar: AppBar(title: Text(title, overflow: TextOverflow.ellipsis), actions: [listButton]),
+          body: q.loading && q.data == null && !_createdHere ? const LoadingView() : chat(q.data?.messages ?? const []),
         );
       },
     );
@@ -64,10 +90,12 @@ class AiChatScreen extends ConsumerWidget {
 }
 
 class _AiChat extends ConsumerStatefulWidget {
-  const _AiChat({required this.id, required this.messages, required this.userId});
-  final int id;
+  const _AiChat({super.key, required this.id, required this.messages, required this.userId, required this.onCreated});
+  /// Null while this is a draft (no conversation yet).
+  final int? id;
   final List<AiMessage> messages;
   final int? userId;
+  final void Function(int id) onCreated;
   @override
   ConsumerState<_AiChat> createState() => _AiChatState();
 }
@@ -83,6 +111,8 @@ class _AiChatState extends ConsumerState<_AiChat> {
   String? _failed, _inflight;
   Timer? _fallback;
   final _unlisten = <void Function()>[];
+  // The conversation; created on the first send when this starts as a draft.
+  late int? _id = widget.id;
 
   @override
   void initState() {
@@ -98,7 +128,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
     _unlisten
       ..add(
         Realtime.instance.listen(ch, 'ai.reply.delta', (e) {
-          if (e['conversation_id'] != widget.id || !mounted) return;
+          if (_id == null || e['conversation_id'] != _id || !mounted) return;
           _armFallback();
           setState(() => _streaming = (_streaming ?? '') + (e['content']?.toString() ?? ''));
           _toEnd();
@@ -106,7 +136,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
       )
       ..add(
         Realtime.instance.listen(ch, 'ai.reply.done', (e) {
-          if (e['conversation_id'] != widget.id || !mounted) return;
+          if (_id == null || e['conversation_id'] != _id || !mounted) return;
           _fallback?.cancel();
           final error = e['error'];
           setState(() {
@@ -121,7 +151,8 @@ class _AiChatState extends ConsumerState<_AiChat> {
   }
 
   void _refresh() {
-    queryClient.invalidate(Qk.aiConversation(widget.id));
+    final id = _id;
+    if (id != null) queryClient.invalidate(Qk.aiConversation(id));
     queryClient.invalidate(Qk.aiConversations);
   }
 
@@ -177,7 +208,16 @@ class _AiChatState extends ConsumerState<_AiChat> {
     _armFallback();
     _toEnd();
     try {
-      await AiApi.send(widget.id, content, image);
+      // A draft becomes a conversation now, on its first message.
+      var id = _id;
+      if (id == null) {
+        final conv = await AiApi.create();
+        id = conv.id;
+        _id = id;
+        queryClient.invalidate(Qk.aiConversations);
+        widget.onCreated(id);
+      }
+      await AiApi.send(id, content, image);
     } catch (e) {
       // The send itself failed: drop the pending state, keep the text to retry.
       _fallback?.cancel();
@@ -247,22 +287,9 @@ class _AiChatState extends ConsumerState<_AiChat> {
   Widget build(BuildContext context) {
     final t = context.t;
     final rows = _rows(context);
-    return Column(
-      children: [
-        Expanded(
-          child: rows.isEmpty
-              ? _EmptyIntro(onPick: _submit)
-              : ListView.separated(
-                  controller: _scroll,
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  itemCount: rows.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (_, i) => rows[i],
-                ),
-        ),
-        if (_failed != null)
-          Container(
+    final failed = _failed == null
+        ? null
+        : Container(
             margin: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.md),
             decoration: BoxDecoration(color: context.c.dangerSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -285,7 +312,29 @@ class _AiChatState extends ConsumerState<_AiChat> {
                 ),
               ],
             ),
+          );
+    // Prompt-first: an empty chat is the greeting with the composer under it;
+    // after the first message the composer moves to its usual place below.
+    if (rows.isEmpty) {
+      return _Welcome(
+        composer: _composer(context, inline: true),
+        footer: failed,
+        onPick: (text) => unawaited(_submit(text)),
+      );
+    }
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.separated(
+            controller: _scroll,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            itemCount: rows.length,
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            itemBuilder: (_, i) => rows[i],
           ),
+        ),
+        ?failed,
         // AI answers can be wrong: a quiet reminder above the composer.
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 4),
@@ -300,7 +349,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
     );
   }
 
-  Widget _composer(BuildContext context) {
+  Widget _composer(BuildContext context, {bool inline = false}) {
     final t = context.t;
     final busy = _sending || _active;
     return ValueListenableBuilder(
@@ -308,11 +357,19 @@ class _AiChatState extends ConsumerState<_AiChat> {
       builder: (context, v, _) {
         final canSend = v.text.trim().isNotEmpty && !busy && !_uploading;
         return Container(
-          padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: context.c.card,
-            border: Border(top: BorderSide(color: context.c.border)),
-          ),
+          padding: inline
+              ? const EdgeInsets.all(AppSpacing.sm)
+              : EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, MediaQuery.paddingOf(context).bottom + AppSpacing.sm),
+          decoration: inline
+              ? BoxDecoration(
+                  color: context.c.card,
+                  borderRadius: BorderRadius.circular(AppRadius.xl),
+                  border: Border.all(color: context.c.border),
+                )
+              : BoxDecoration(
+                  color: context.c.card,
+                  border: Border(top: BorderSide(color: context.c.border)),
+                ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -594,79 +651,165 @@ class _ThinkingBubble extends StatelessWidget {
   );
 }
 
-class _EmptyIntro extends StatelessWidget {
-  const _EmptyIntro({required this.onPick});
+/// The empty chat: a personal greeting with the first farm under it, the
+/// composer right there, and four topic cards that send a question. When the
+/// forecast has advice for today, one card turns it into a question.
+class _Welcome extends ConsumerWidget {
+  const _Welcome({required this.composer, required this.onPick, this.footer});
+  final Widget composer;
+  final Widget? footer;
   final void Function(String) onPick;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final examples = [t.ai.example1, t.ai.example2];
+    // The whole name when short ("Kamal Əliyev", "Üzv 3"), else the first word (as on web).
+    final full = (ref.watch(authProvider).user?.name ?? '').trim();
+    final name = full.length <= 24 ? full : full.split(RegExp(r'\s+')).first;
     return LayoutBuilder(
       builder: (context, c) => SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: c.maxHeight - AppSpacing.xl * 2),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
-                child: Icon(Ionicons.sparkles, size: 34, color: context.c.primary),
-              ),
-              const SizedBox(height: AppSpacing.lg),
               Text(
-                t.ai.emptyTitle,
+                name.isEmpty ? t.ai.greetingAnon : t.ai.greeting(name: name),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.c.foreground, height: 1.2),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 320),
-                child: Text(
-                  t.ai.emptyIntro,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: AppFont.base, color: context.c.muted, height: 1.45),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.xs),
+              const _FarmLine(),
+              const SizedBox(height: AppSpacing.lg),
+              composer,
+              const SizedBox(height: AppSpacing.lg),
+              _TopicCards(onPick: onPick),
+              if (footer != null) ...[const SizedBox(height: AppSpacing.md), footer!],
+              const SizedBox(height: AppSpacing.md),
               Text(
-                t.ai.examplesTitle,
-                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.muted),
+                t.ai.disclaimer,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              for (final ex in examples) ...[
-                Pressable(
-                  onPressed: () => onPick(ex),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Üzv 3 Bağçılığı · fındıq · Şəki" for the first farm, else a short prompt.
+class _FarmLine extends StatelessWidget {
+  const _FarmLine();
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return QueryBuilder<List<Farm>>(
+      queryKey: Qk.farms,
+      fetch: FarmApi.list,
+      builder: (context, q) {
+        final f = q.data?.firstOrNull;
+        final parts = f == null
+            ? <String>[]
+            : [f.name, f.primaryCrop ?? '', f.region ?? ''].map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+        return Text(
+          parts.isEmpty ? t.ai.welcomeHint : parts.join(' · '),
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: AppFont.base, color: context.c.muted),
+        );
+      },
+    );
+  }
+}
+
+/// Two rows of two topic cards; the fourth is today's weather when there's advice.
+class _TopicCards extends StatelessWidget {
+  const _TopicCards({required this.onPick});
+  final void Function(String) onPick;
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return QueryBuilder<Weather?>(
+      queryKey: Qk.weather(),
+      fetch: WeatherApi.get,
+      // The API caches for half an hour.
+      staleTime: const Duration(minutes: 30),
+      builder: (context, q) {
+        final w = q.data;
+        final advice = w?.advice.message.trim() ?? '';
+        final cards = [
+          (icon: Ionicons.leafOutline, label: t.ai.topicFertilizer, text: t.ai.exampleFertilizer, prompt: t.ai.exampleFertilizer),
+          (icon: Ionicons.bugOutline, label: t.ai.topicDisease, text: t.ai.exampleDisease, prompt: t.ai.exampleDisease),
+          (icon: Ionicons.waterOutline, label: t.ai.topicIrrigation, text: t.ai.exampleIrrigation, prompt: t.ai.exampleIrrigation),
+          if (w != null && advice.isNotEmpty)
+            (icon: conditionIcon(w.condition), label: t.ai.topicToday, text: advice, prompt: t.ai.weatherPrompt(advice: advice))
+          else
+            (icon: Ionicons.calendarOutline, label: t.ai.topicPlanting, text: t.ai.examplePlanting, prompt: t.ai.examplePlanting),
+        ];
+        Widget card(({IconData icon, String label, String text, String prompt}) c) => Expanded(
+              child: Semantics(
+                button: true,
+                label: '${c.label}. ${c.text}',
+                excludeSemantics: true,
+                child: Pressable(
+                  onPressed: () => onPick(c.prompt),
+                  pressedScale: 0.98,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.lg),
+                    padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       color: context.c.card,
                       border: Border.all(color: context.c.border),
                       borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Ionicons.bulbOutline, size: 18, color: context.c.accent),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            ex,
-                            style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground),
-                          ),
+                        Row(
+                          children: [
+                            Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                              child: Icon(c.icon, size: 16, color: context.c.primary),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                c.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w800, color: context.c.foreground),
+                              ),
+                            ),
+                          ],
                         ),
-                        Icon(Ionicons.chevronForward, size: 16, color: context.c.mutedSoft),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          c.text,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, height: 1.35),
+                        ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
-            ],
-          ),
-        ),
-      ),
+              ),
+            );
+        Widget row(int i) => IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [card(cards[i]), const SizedBox(width: AppSpacing.sm), card(cards[i + 1])],
+              ),
+            );
+        return Column(children: [row(0), const SizedBox(height: AppSpacing.sm), row(2)]);
+      },
     );
   }
 }

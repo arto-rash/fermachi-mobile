@@ -188,6 +188,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/weather', (s) => const WeatherScreen()),
       _screen('/conversation/:id', (s) => _withId(s, (id) => ConversationScreen(id: id))),
       _screen('/ai', (s) => AiListScreen(startNew: s.uri.queryParameters['new'] == '1')),
+      // A fresh chat: no conversation exists until the first message is sent.
+      _screen('/ai/new', (s) => const AiChatScreen()),
       _screen('/ai/:id', (s) => _withId(s, (id) => AiChatScreen(id: id))),
       _screen('/notifications', (s) => const NotificationsScreen()),
       _screen('/support', (s) => const SupportScreen()),

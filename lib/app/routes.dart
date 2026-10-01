@@ -53,7 +53,8 @@ abstract final class Routes {
   static const messages = '/messages';
   static String conversation(int id) => '/conversation/$id';
   static const aiList = '/ai';
-  static const newAiChat = '/ai?new=1';
+  /// A fresh, empty chat; the conversation is created on the first send.
+  static const newAiChat = '/ai/new';
   static String aiChat(int id) => '/ai/$id';
   static const support = '/support';
   static const notifications = '/notifications';

@@ -78,7 +78,7 @@ class NewsArticleScreen extends StatelessWidget {
         if (item == null) {
           return EmptyState(icon: Ionicons.newspaperOutline, title: t.news.notFound);
         }
-        final others = items.where((n) => n.slug != slug).take(3).toList();
+        final others = relatedNews(item, items);
         return ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
           children: [

@@ -350,7 +350,8 @@
     "kmAway": "km away",
     "typeRental": "Rental",
     "typeService": "Service",
-    "typeGoods": "Goods"
+    "typeGoods": "Goods",
+    "similar": "Similar listings"
   },
   "myListings": {
     "noListingsYet": "No listings yet",
@@ -862,11 +863,23 @@
     "paywallTitle": "Monthly limit reached",
     "paywallBody": "10 free messages a month. Subscribe for 5 AZN/month for unlimited use.",
     "subscribeCta": "Subscribe · 5 AZN/mo",
-    "emptyTitle": "Hi, I'm FermachiAI",
-    "emptyIntro": "I'm your AI assistant and I know about your farms. Ask me about planting, irrigation, fertiliser, pests and equipment.",
-    "examplesTitle": "Try one of these",
-    "example1": "What's the best fertiliser for wheat this season?",
-    "example2": "How can I manage pests on my tomatoes?"
+    "greeting": "Hi, {name}",
+    "greetingAnon": "Hi there!",
+    "welcomeHint": "What would you like to ask about your farm?",
+    "topicFertilizer": "Fertiliser",
+    "topicDisease": "Diseases",
+    "topicIrrigation": "Irrigation",
+    "topicPlanting": "Planting time",
+    "topicToday": "Today",
+    "exampleFertilizer": "Fertiliser advice for wheat",
+    "exampleDisease": "How do I identify leaf diseases on tomatoes?",
+    "exampleIrrigation": "Make an irrigation schedule for my farm",
+    "examplePlanting": "What is worth planting this season?",
+    "weatherPrompt": "Weather forecast: \"{advice}\" What should I do on my farm in this weather?",
+    "historyToday": "Today",
+    "historyYesterday": "Yesterday",
+    "historyWeek": "This week",
+    "historyEarlier": "Earlier"
   },
   "equipment": {
     "navTitle": "Equipment",

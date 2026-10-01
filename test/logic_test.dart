@@ -10,6 +10,8 @@ import 'package:fermachi/core/i18n/i18n_runtime.dart';
 import 'package:fermachi/core/i18n/locale.dart';
 import 'package:fermachi/data/api.dart';
 import 'package:fermachi/data/models.g.dart';
+import 'package:fermachi/data/news.dart';
+import 'package:fermachi/widgets/placeholder_art.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every key path. A plural (`key(plural)`) is one key: its forms differ by
@@ -23,6 +25,30 @@ Set<String> _keys(Map<String, dynamic> m, [String p = '']) => {
     };
 
 void main() {
+  group('relatedNews', () {
+    NewsItem n(String slug, String title, String iso) =>
+        NewsItem(slug: slug, title: title, excerpt: '', iso: iso, source: 'KT', sourceUrl: '');
+    final all = [
+      n('a', 'Naringi bağlarının sığortalanması', '2026-09-30'),
+      n('b', 'Nazir Şabranda vətəndaşlarla görüşüb', '2026-09-29'),
+      n('c', 'Mal-qaranın sığortalanması fermerləri qoruyur', '2026-09-28'),
+      n('d', 'Pambıqçılıqda yeni texnologiyalar', '2026-09-27'),
+      n('e', 'Nazir Lerikdə vətəndaşlarla görüşüb', '2026-09-20'),
+    ];
+
+    test('same topic first (stems match across suffixes)', () {
+      expect(relatedNews(all[0], all, n: 1).single.slug, 'c');
+      expect(relatedNews(all[1], all, n: 1).single.slug, 'e');
+    });
+
+    test('fills with the nearest stories by date, never repeats or includes itself', () {
+      final r = relatedNews(all[3], all);
+      expect(r.map((x) => x.slug), isNot(contains('d')));
+      expect(r.length, 3);
+      expect(r.map((x) => x.slug).toSet().length, 3);
+    });
+  });
+
   group('i18n', () {
     test('az, en and ru have identical keys', () {
       Map<String, dynamic> load(String l) => jsonDecode(File('i18n/$l.i18n.json').readAsStringSync()) as Map<String, dynamic>;
@@ -150,6 +176,31 @@ void main() {
       expect(Routes.homeShelf('rental'), '/?type=rental');
       expect(Routes.homeShelf(null), '/');
       expect(Routes.sale('ganja sept'), '/auctions/sale/ganja%20sept');
+    });
+  });
+
+  group('placeholder scene', () {
+    List<CategoryPathNode> path(String root) => [
+          CategoryPathNode(id: 1, name: root, slug: root),
+          const CategoryPathNode(id: 2, name: 'leaf', slug: 'leaf'),
+        ];
+    test('picks by the root category', () {
+      expect(sceneFor('goods', path('plant-protection')), Scene.protection);
+      expect(sceneFor('goods', path('fertilizer')), Scene.fertilizer);
+      expect(sceneFor('goods', path('seed')), Scene.seed);
+      expect(sceneFor('goods', path('machinery-sale')), Scene.machinery);
+      expect(sceneFor('service', path('plowing')), Scene.fieldwork);
+      expect(sceneFor('goods', path('livestock')), Scene.livestock);
+    });
+    test('falls back by listing type', () {
+      expect(sceneFor('rental', null), Scene.machinery);
+      expect(sceneFor('service', const []), Scene.fieldwork);
+      expect(sceneFor('goods', path('something-new')), Scene.produce);
+    });
+    test('the name hash matches the web (32-bit wrap)', () {
+      expect(hashName(''), 0);
+      expect(hashName('a'), 97);
+      expect(hashName('Fermachi farmer long name'), isNot(0));
     });
   });
 }

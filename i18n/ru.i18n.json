@@ -350,7 +350,8 @@
     "kmAway": "км",
     "typeRental": "Аренда",
     "typeService": "Услуга",
-    "typeGoods": "Товары"
+    "typeGoods": "Товары",
+    "similar": "Похожие объявления"
   },
   "myListings": {
     "noListingsYet": "Объявлений пока нет",
@@ -864,11 +865,23 @@
     "paywallTitle": "Месячный лимит исчерпан",
     "paywallBody": "10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.",
     "subscribeCta": "Подписка · 5 AZN/мес",
-    "emptyTitle": "Здравствуйте, я FermachiAI",
-    "emptyIntro": "Я ваш AI-помощник и знаю о ваших хозяйствах. Спросите меня о посеве, орошении, удобрениях, вредителях и технике.",
-    "examplesTitle": "Попробуйте один из вопросов",
-    "example1": "Какое удобрение лучше для пшеницы в этом сезоне?",
-    "example2": "Как бороться с вредителями на помидорах?"
+    "greeting": "Здравствуйте, {name}",
+    "greetingAnon": "Здравствуйте!",
+    "welcomeHint": "Что вы хотите узнать о своём хозяйстве?",
+    "topicFertilizer": "Удобрения",
+    "topicDisease": "Болезни",
+    "topicIrrigation": "Полив",
+    "topicPlanting": "Сроки посева",
+    "topicToday": "Сегодня",
+    "exampleFertilizer": "Совет по удобрению пшеницы",
+    "exampleDisease": "Как распознать болезни листьев у томатов?",
+    "exampleIrrigation": "Составь график полива для моего хозяйства",
+    "examplePlanting": "Что выгодно сажать в этом сезоне?",
+    "weatherPrompt": "Прогноз погоды: «{advice}» Что мне делать в хозяйстве при такой погоде?",
+    "historyToday": "Сегодня",
+    "historyYesterday": "Вчера",
+    "historyWeek": "На этой неделе",
+    "historyEarlier": "Ранее"
   },
   "equipment": {
     "navTitle": "Техника",

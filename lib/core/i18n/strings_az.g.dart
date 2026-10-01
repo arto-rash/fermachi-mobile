@@ -1183,6 +1183,9 @@ class Translations$listing$az {
 
 	/// az: 'Mallar'
 	String get typeGoods => 'Mallar';
+
+	/// az: 'Bənzər elanlar'
+	String get similar => 'Bənzər elanlar';
 }
 
 // Path: myListings
@@ -2762,20 +2765,56 @@ class Translations$ai$az {
 	/// az: 'Abunə ol · 5 AZN/ay'
 	String get subscribeCta => 'Abunə ol · 5 AZN/ay';
 
-	/// az: 'FermachiAI ilə salam'
-	String get emptyTitle => 'FermachiAI ilə salam';
+	/// az: 'Salam, {name}'
+	String greeting({required Object name}) => 'Salam, ${name}';
 
-	/// az: 'Mən sizin təsərrüfatlarınızı tanıyan AI köməkçinizəm. Əkin, suvarma, gübrələmə, zərərvericilər və texnika haqqında soruşun.'
-	String get emptyIntro => 'Mən sizin təsərrüfatlarınızı tanıyan AI köməkçinizəm. Əkin, suvarma, gübrələmə, zərərvericilər və texnika haqqında soruşun.';
+	/// az: 'Salam!'
+	String get greetingAnon => 'Salam!';
 
-	/// az: 'Bunları sınayın'
-	String get examplesTitle => 'Bunları sınayın';
+	/// az: 'Təsərrüfatınız haqqında nə soruşmaq istəyirsiniz?'
+	String get welcomeHint => 'Təsərrüfatınız haqqında nə soruşmaq istəyirsiniz?';
 
-	/// az: 'Bu mövsüm buğda üçün ən yaxşı gübrə hansıdır?'
-	String get example1 => 'Bu mövsüm buğda üçün ən yaxşı gübrə hansıdır?';
+	/// az: 'Gübrələmə'
+	String get topicFertilizer => 'Gübrələmə';
 
-	/// az: 'Pomidorda zərərvericiləri necə idarə edə bilərəm?'
-	String get example2 => 'Pomidorda zərərvericiləri necə idarə edə bilərəm?';
+	/// az: 'Xəstəliklər'
+	String get topicDisease => 'Xəstəliklər';
+
+	/// az: 'Suvarma'
+	String get topicIrrigation => 'Suvarma';
+
+	/// az: 'Əkin vaxtı'
+	String get topicPlanting => 'Əkin vaxtı';
+
+	/// az: 'Bu gün'
+	String get topicToday => 'Bu gün';
+
+	/// az: 'Buğda üçün gübrələmə məsləhəti'
+	String get exampleFertilizer => 'Buğda üçün gübrələmə məsləhəti';
+
+	/// az: 'Pomidorda yarpaq xəstəliklərini necə müəyyən edim?'
+	String get exampleDisease => 'Pomidorda yarpaq xəstəliklərini necə müəyyən edim?';
+
+	/// az: 'Təsərrüfatım üçün suvarma cədvəli hazırla'
+	String get exampleIrrigation => 'Təsərrüfatım üçün suvarma cədvəli hazırla';
+
+	/// az: 'İndiki mövsümdə nə əkmək sərfəlidir?'
+	String get examplePlanting => 'İndiki mövsümdə nə əkmək sərfəlidir?';
+
+	/// az: 'Hava proqnozu: "{advice}" Bu hava ilə təsərrüfatımda nə etməliyəm?'
+	String weatherPrompt({required Object advice}) => 'Hava proqnozu: "${advice}" Bu hava ilə təsərrüfatımda nə etməliyəm?';
+
+	/// az: 'Bu gün'
+	String get historyToday => 'Bu gün';
+
+	/// az: 'Dünən'
+	String get historyYesterday => 'Dünən';
+
+	/// az: 'Bu həftə'
+	String get historyWeek => 'Bu həftə';
+
+	/// az: 'Əvvəl'
+	String get historyEarlier => 'Əvvəl';
 }
 
 // Path: equipment
@@ -3883,6 +3922,7 @@ extension on Translations {
 			'listing.typeRental' => 'İcarə',
 			'listing.typeService' => 'Xidmət',
 			'listing.typeGoods' => 'Mallar',
+			'listing.similar' => 'Bənzər elanlar',
 			'myListings.noListingsYet' => 'Hələ elan yoxdur',
 			'myListings.listSomething' => 'Texnika, xidmət və ya ləvazimat yerləşdirin ki, başqaları onları tapıb sifariş edə bilsin.',
 			'myListings.status' => 'Status',
@@ -4071,9 +4111,9 @@ extension on Translations {
 			'booking.payIntoEscrow' => 'Təhlükəsiz ödə',
 			'booking.inEscrow' => 'Saxlanılır',
 			'booking.released' => 'Ödənilib',
-			'booking.markDone' => 'Tamamlandı kimi işarələ',
 			_ => null,
 		} ?? switch (path) {
+			'booking.markDone' => 'Tamamlandı kimi işarələ',
 			'booking.confirmDone' => 'İşi təsdiqlə',
 			'booking.confirmDoneCta' => 'Təsdiqlə və ödə',
 			'booking.confirmDoneBody' => 'İş tamamlandısa təsdiqləyin. Saxlanılan ödəniş təchizatçıya köçürüləcək.',
@@ -4359,11 +4399,23 @@ extension on Translations {
 			'ai.paywallTitle' => 'Aylıq limit bitdi',
 			'ai.paywallBody' => 'Ayda 10 pulsuz mesaj. Limitsiz istifadə üçün ayda 5 AZN abunə olun.',
 			'ai.subscribeCta' => 'Abunə ol · 5 AZN/ay',
-			'ai.emptyTitle' => 'FermachiAI ilə salam',
-			'ai.emptyIntro' => 'Mən sizin təsərrüfatlarınızı tanıyan AI köməkçinizəm. Əkin, suvarma, gübrələmə, zərərvericilər və texnika haqqında soruşun.',
-			'ai.examplesTitle' => 'Bunları sınayın',
-			'ai.example1' => 'Bu mövsüm buğda üçün ən yaxşı gübrə hansıdır?',
-			'ai.example2' => 'Pomidorda zərərvericiləri necə idarə edə bilərəm?',
+			'ai.greeting' => ({required Object name}) => 'Salam, ${name}',
+			'ai.greetingAnon' => 'Salam!',
+			'ai.welcomeHint' => 'Təsərrüfatınız haqqında nə soruşmaq istəyirsiniz?',
+			'ai.topicFertilizer' => 'Gübrələmə',
+			'ai.topicDisease' => 'Xəstəliklər',
+			'ai.topicIrrigation' => 'Suvarma',
+			'ai.topicPlanting' => 'Əkin vaxtı',
+			'ai.topicToday' => 'Bu gün',
+			'ai.exampleFertilizer' => 'Buğda üçün gübrələmə məsləhəti',
+			'ai.exampleDisease' => 'Pomidorda yarpaq xəstəliklərini necə müəyyən edim?',
+			'ai.exampleIrrigation' => 'Təsərrüfatım üçün suvarma cədvəli hazırla',
+			'ai.examplePlanting' => 'İndiki mövsümdə nə əkmək sərfəlidir?',
+			'ai.weatherPrompt' => ({required Object advice}) => 'Hava proqnozu: "${advice}" Bu hava ilə təsərrüfatımda nə etməliyəm?',
+			'ai.historyToday' => 'Bu gün',
+			'ai.historyYesterday' => 'Dünən',
+			'ai.historyWeek' => 'Bu həftə',
+			'ai.historyEarlier' => 'Əvvəl',
 			'equipment.navTitle' => 'Texnika',
 			'equipment.navNew' => 'Texnika əlavə et',
 			'equipment.navEdit' => 'Texnikanı redaktə et',
@@ -4573,6 +4625,8 @@ extension on Translations {
 			'auction.saleFixed' => 'Sabit qiymət',
 			'auction.saleAuction' => 'Hərrac',
 			'auction.saleAuctionHint' => 'Alıcılar təklif verir, ən yüksək təklif qazanır.',
+			_ => null,
+		} ?? switch (path) {
 			'auction.formStartingPrice' => 'Başlanğıc qiymət (₼)',
 			'auction.formReservePrice' => 'Rezerv qiymət (₼)',
 			'auction.formReserveHint' => 'Gizli minimum. Çatılmasa satmaya bilərsiniz. Boş qalsa rezerv yoxdur.',
@@ -4586,8 +4640,6 @@ extension on Translations {
 			'auction.formScheduledStart' => 'Başlama vaxtı',
 			'auction.formAfterApproval' => 'Təsdiqdən sonra',
 			'auction.formPickTime' => 'Vaxt seç',
-			_ => null,
-		} ?? switch (path) {
 			'auction.formOwnTiming' => 'Ayrıca',
 			'priceUnitOption.per_hour' => 'Saatlıq',
 			'priceUnitOption.per_day' => 'Günlük',

@@ -350,7 +350,8 @@
     "kmAway": "km uzaqda",
     "typeRental": "İcarə",
     "typeService": "Xidmət",
-    "typeGoods": "Mallar"
+    "typeGoods": "Mallar",
+    "similar": "Bənzər elanlar"
   },
   "myListings": {
     "noListingsYet": "Hələ elan yoxdur",
@@ -862,11 +863,23 @@
     "paywallTitle": "Aylıq limit bitdi",
     "paywallBody": "Ayda 10 pulsuz mesaj. Limitsiz istifadə üçün ayda 5 AZN abunə olun.",
     "subscribeCta": "Abunə ol · 5 AZN/ay",
-    "emptyTitle": "FermachiAI ilə salam",
-    "emptyIntro": "Mən sizin təsərrüfatlarınızı tanıyan AI köməkçinizəm. Əkin, suvarma, gübrələmə, zərərvericilər və texnika haqqında soruşun.",
-    "examplesTitle": "Bunları sınayın",
-    "example1": "Bu mövsüm buğda üçün ən yaxşı gübrə hansıdır?",
-    "example2": "Pomidorda zərərvericiləri necə idarə edə bilərəm?"
+    "greeting": "Salam, {name}",
+    "greetingAnon": "Salam!",
+    "welcomeHint": "Təsərrüfatınız haqqında nə soruşmaq istəyirsiniz?",
+    "topicFertilizer": "Gübrələmə",
+    "topicDisease": "Xəstəliklər",
+    "topicIrrigation": "Suvarma",
+    "topicPlanting": "Əkin vaxtı",
+    "topicToday": "Bu gün",
+    "exampleFertilizer": "Buğda üçün gübrələmə məsləhəti",
+    "exampleDisease": "Pomidorda yarpaq xəstəliklərini necə müəyyən edim?",
+    "exampleIrrigation": "Təsərrüfatım üçün suvarma cədvəli hazırla",
+    "examplePlanting": "İndiki mövsümdə nə əkmək sərfəlidir?",
+    "weatherPrompt": "Hava proqnozu: \"{advice}\" Bu hava ilə təsərrüfatımda nə etməliyəm?",
+    "historyToday": "Bu gün",
+    "historyYesterday": "Dünən",
+    "historyWeek": "Bu həftə",
+    "historyEarlier": "Əvvəl"
   },
   "equipment": {
     "navTitle": "Texnika",

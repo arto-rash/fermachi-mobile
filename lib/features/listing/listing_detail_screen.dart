@@ -16,6 +16,7 @@ import '../../widgets/listing_video.dart';
 import '../../widgets/share_button.dart';
 import '../../widgets/ui.dart';
 import 'contact_reveal.dart';
+import '../../app/layout.dart';
 import '../../app/routes.dart';
 
 String _num(num n) => n == n.roundToDouble() ? n.round().toString() : n.toString();
@@ -54,10 +55,14 @@ class ListingDetailScreen extends ConsumerWidget {
         final bookable = l.status == 'available' && !external;
         final catLabel = categoryPathLabel(l.categoryPath?.map((n) => (name: n.name, slug: n.slug)));
         final catName = categoryName(l.category?.name, l.category?.slug);
-        final hasDetails = l.quantityAvailable != null ||
-            (l.location.cityName?.isNotEmpty ?? false) ||
-            l.location.serviceRadiusKm != null ||
-            l.distanceKm != null;
+        // Every fact as a tile (label over value), details first, then specs.
+        final facts = <(String, String)>[
+          if (l.quantityAvailable != null) (t.listing.available, '${_num(l.quantityAvailable!)}${l.unit != null ? ' ${l.unit}' : ''}'),
+          if (l.location.cityName?.isNotEmpty ?? false) (t.listing.city, l.location.cityName!),
+          if (l.location.serviceRadiusKm != null) (t.listing.serviceRadius, '${_num(l.location.serviceRadiusKm!)} ${t.common.km}'),
+          if (l.distanceKm != null) (t.listing.distance, '${l.distanceKm!.toStringAsFixed(1)} ${t.common.km}'),
+          for (final e in attrs) (attributeLabel(t, e.key), '${e.value}'),
+        ];
         final bottom = MediaQuery.paddingOf(context).bottom;
 
         return Scaffold(
@@ -88,28 +93,12 @@ class ListingDetailScreen extends ConsumerWidget {
                   Text(priceLabel(l, t), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.c.primary)),
                   // A rating only once someone left one: "0.0" reads as bad.
                   if (l.ratingCount > 0) ...[const SizedBox(height: 6), Stars(value: l.ratingAvg, count: l.ratingCount)],
-                  if (hasDetails) ...[
+                  if (facts.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     AppCard(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(t.listing.details),
-                        if (l.quantityAvailable != null)
-                          InfoRow(icon: Ionicons.cubeOutline, label: t.listing.available, value: '${_num(l.quantityAvailable!)}${l.unit != null ? ' ${l.unit}' : ''}'),
-                        if (l.location.cityName?.isNotEmpty ?? false)
-                          InfoRow(icon: Ionicons.locationOutline, label: t.listing.city, value: l.location.cityName),
-                        if (l.location.serviceRadiusKm != null)
-                          InfoRow(icon: Ionicons.navigateOutline, label: t.listing.serviceRadius, value: '${_num(l.location.serviceRadiusKm!)} ${t.common.km}'),
-                        if (l.distanceKm != null)
-                          InfoRow(icon: Ionicons.locationOutline, label: t.listing.distance, value: '${l.distanceKm!.toStringAsFixed(1)} ${t.common.km}'),
-                      ]),
-                    ),
-                  ],
-                  if (attrs.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(t.listing.specs),
-                        for (final e in attrs) InfoRow(icon: Ionicons.ellipseOutline, label: attributeLabel(t, e.key), value: '${e.value}'),
+                        SectionHeader(attrs.isNotEmpty ? t.listing.specs : t.listing.details),
+                        _FactTiles(facts),
                       ]),
                     ),
                   ],
@@ -158,6 +147,7 @@ class ListingDetailScreen extends ConsumerWidget {
                       ]),
                     ),
                   ],
+                  _Similar(listing: l),
                 ]),
               ),
             ]),
@@ -186,4 +176,108 @@ class ListingDetailScreen extends ConsumerWidget {
       },
     );
   }
+}
+
+/// Facts as tiles: a small muted label over the value, two to a row on a
+/// phone (three on a tablet).
+class _FactTiles extends StatelessWidget {
+  const _FactTiles(this.facts);
+  final List<(String, String)> facts;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      const gap = AppSpacing.sm;
+      final cols = box.maxWidth >= 520 ? 3 : 2;
+      final w = (box.maxWidth - gap * (cols - 1)) / cols;
+      return Wrap(
+        spacing: gap,
+        runSpacing: gap,
+        children: [
+          for (final (label, value) in facts)
+            Container(
+              width: w,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(color: context.c.borderSoft, borderRadius: BorderRadius.circular(12)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.c.foreground),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Up to four other listings from the same category (the leaf, else its
+/// root), as on the web, so a sparse listing doesn't end the screen. Hidden
+/// when there are none or the lookup fails.
+class _Similar extends StatelessWidget {
+  const _Similar({required this.listing});
+  final Listing listing;
+
+  Future<List<Listing>> _fetch() async {
+    final l = listing;
+    final ids = {if (l.category?.id != null) l.category!.id, if (l.categoryPath?.isNotEmpty ?? false) l.categoryPath!.first.id};
+    final seen = {l.id};
+    final out = <Listing>[];
+    for (final id in ids) {
+      try {
+        final page = await DiscoveryApi.search({'category_id': id, 'per_page': 9});
+        for (final s in page.data) {
+          if (s.saleMode != 'auction' && seen.add(s.id)) out.add(s);
+        }
+      } catch (_) {
+        // A failed lookup only drops the row.
+      }
+      if (out.length >= 4) break;
+    }
+    return out.take(4).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) => QueryBuilder<List<Listing>>(
+    queryKey: ['listing-similar', listing.id],
+    fetch: _fetch,
+    builder: (context, q) {
+      final items = q.data ?? const <Listing>[];
+      if (items.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeader(context.t.listing.similar),
+            LayoutBuilder(
+              builder: (context, box) => GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                gridDelegate: cardGrid(
+                  box.maxWidth,
+                  spacing: AppSpacing.md,
+                  extentFor: (double w) => listingCardExtent(w, MediaQuery.textScalerOf(context)),
+                ),
+                itemCount: items.length,
+                itemBuilder: (context, i) => ListingGridCard(listing: items[i], onPressed: () => context.push(Routes.listing(items[i].id))),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }

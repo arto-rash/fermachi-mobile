@@ -324,7 +324,7 @@ class _AdminListingsScreenState extends State<AdminListingsScreen> {
                     child: Row(children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.md),
-                        child: ListingPhoto(type: l.type, photoUrl: l.photoUrl, width: 56, height: 56),
+                        child: ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: l.photoUrl, width: 56, height: 56),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(

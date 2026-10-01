@@ -535,6 +535,7 @@ class _Translations$listing$en extends Translations$listing$az {
 	@override String get typeRental => 'Rental';
 	@override String get typeService => 'Service';
 	@override String get typeGoods => 'Goods';
+	@override String get similar => 'Similar listings';
 }
 
 // Path: myListings
@@ -1165,11 +1166,23 @@ class _Translations$ai$en extends Translations$ai$az {
 	@override String get paywallTitle => 'Monthly limit reached';
 	@override String get paywallBody => '10 free messages a month. Subscribe for 5 AZN/month for unlimited use.';
 	@override String get subscribeCta => 'Subscribe · 5 AZN/mo';
-	@override String get emptyTitle => 'Hi, I\'m FermachiAI';
-	@override String get emptyIntro => 'I\'m your AI assistant and I know about your farms. Ask me about planting, irrigation, fertiliser, pests and equipment.';
-	@override String get examplesTitle => 'Try one of these';
-	@override String get example1 => 'What\'s the best fertiliser for wheat this season?';
-	@override String get example2 => 'How can I manage pests on my tomatoes?';
+	@override String greeting({required Object name}) => 'Hi, ${name}';
+	@override String get greetingAnon => 'Hi there!';
+	@override String get welcomeHint => 'What would you like to ask about your farm?';
+	@override String get topicFertilizer => 'Fertiliser';
+	@override String get topicDisease => 'Diseases';
+	@override String get topicIrrigation => 'Irrigation';
+	@override String get topicPlanting => 'Planting time';
+	@override String get topicToday => 'Today';
+	@override String get exampleFertilizer => 'Fertiliser advice for wheat';
+	@override String get exampleDisease => 'How do I identify leaf diseases on tomatoes?';
+	@override String get exampleIrrigation => 'Make an irrigation schedule for my farm';
+	@override String get examplePlanting => 'What is worth planting this season?';
+	@override String weatherPrompt({required Object advice}) => 'Weather forecast: "${advice}" What should I do on my farm in this weather?';
+	@override String get historyToday => 'Today';
+	@override String get historyYesterday => 'Yesterday';
+	@override String get historyWeek => 'This week';
+	@override String get historyEarlier => 'Earlier';
 }
 
 // Path: equipment
@@ -1805,6 +1818,7 @@ extension on TranslationsEn {
 			'listing.typeRental' => 'Rental',
 			'listing.typeService' => 'Service',
 			'listing.typeGoods' => 'Goods',
+			'listing.similar' => 'Similar listings',
 			'myListings.noListingsYet' => 'No listings yet',
 			'myListings.listSomething' => 'List equipment, a service or supplies so others can find and book them.',
 			'myListings.status' => 'Status',
@@ -1993,9 +2007,9 @@ extension on TranslationsEn {
 			'booking.payIntoEscrow' => 'Pay securely',
 			'booking.inEscrow' => 'In escrow',
 			'booking.released' => 'Released',
-			'booking.markDone' => 'Mark done',
 			_ => null,
 		} ?? switch (path) {
+			'booking.markDone' => 'Mark done',
 			'booking.confirmDone' => 'Confirm done',
 			'booking.confirmDoneCta' => 'Confirm & release',
 			'booking.confirmDoneBody' => 'Confirm the job is done. The money held in escrow is released to the provider.',
@@ -2281,11 +2295,23 @@ extension on TranslationsEn {
 			'ai.paywallTitle' => 'Monthly limit reached',
 			'ai.paywallBody' => '10 free messages a month. Subscribe for 5 AZN/month for unlimited use.',
 			'ai.subscribeCta' => 'Subscribe · 5 AZN/mo',
-			'ai.emptyTitle' => 'Hi, I\'m FermachiAI',
-			'ai.emptyIntro' => 'I\'m your AI assistant and I know about your farms. Ask me about planting, irrigation, fertiliser, pests and equipment.',
-			'ai.examplesTitle' => 'Try one of these',
-			'ai.example1' => 'What\'s the best fertiliser for wheat this season?',
-			'ai.example2' => 'How can I manage pests on my tomatoes?',
+			'ai.greeting' => ({required Object name}) => 'Hi, ${name}',
+			'ai.greetingAnon' => 'Hi there!',
+			'ai.welcomeHint' => 'What would you like to ask about your farm?',
+			'ai.topicFertilizer' => 'Fertiliser',
+			'ai.topicDisease' => 'Diseases',
+			'ai.topicIrrigation' => 'Irrigation',
+			'ai.topicPlanting' => 'Planting time',
+			'ai.topicToday' => 'Today',
+			'ai.exampleFertilizer' => 'Fertiliser advice for wheat',
+			'ai.exampleDisease' => 'How do I identify leaf diseases on tomatoes?',
+			'ai.exampleIrrigation' => 'Make an irrigation schedule for my farm',
+			'ai.examplePlanting' => 'What is worth planting this season?',
+			'ai.weatherPrompt' => ({required Object advice}) => 'Weather forecast: "${advice}" What should I do on my farm in this weather?',
+			'ai.historyToday' => 'Today',
+			'ai.historyYesterday' => 'Yesterday',
+			'ai.historyWeek' => 'This week',
+			'ai.historyEarlier' => 'Earlier',
 			'equipment.navTitle' => 'Equipment',
 			'equipment.navNew' => 'Add equipment',
 			'equipment.navEdit' => 'Edit equipment',
@@ -2495,6 +2521,8 @@ extension on TranslationsEn {
 			'auction.saleFixed' => 'Fixed price',
 			'auction.saleAuction' => 'Auction',
 			'auction.saleAuctionHint' => 'Buyers bid; the highest bid wins.',
+			_ => null,
+		} ?? switch (path) {
 			'auction.formStartingPrice' => 'Starting price (₼)',
 			'auction.formReservePrice' => 'Reserve price (₼)',
 			'auction.formReserveHint' => 'A hidden minimum. Leave empty for no reserve.',
@@ -2508,8 +2536,6 @@ extension on TranslationsEn {
 			'auction.formScheduledStart' => 'Start time',
 			'auction.formAfterApproval' => 'After approval',
 			'auction.formPickTime' => 'Pick a time',
-			_ => null,
-		} ?? switch (path) {
 			'auction.formOwnTiming' => 'On its own',
 			'priceUnitOption.per_hour' => 'Per hour',
 			'priceUnitOption.per_day' => 'Per day',
