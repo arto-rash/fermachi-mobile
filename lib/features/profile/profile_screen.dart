@@ -390,7 +390,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               if (isAdmin) ...[
                 gap,
-                linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.push(Routes.admin))]),
+                linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.go(Routes.admin))]),
               ],
               gap,
               TourTarget(

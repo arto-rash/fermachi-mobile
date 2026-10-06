@@ -454,6 +454,101 @@ class Translations$admin$az {
 
 	/// az: 'Rədd səbəbini yazın. Satıcı bunu bildiriş kimi görəcək.'
 	String get needRejectMessage => 'Rədd səbəbini yazın. Satıcı bunu bildiriş kimi görəcək.';
+
+	late final Translations$admin$tabs$az tabs = Translations$admin$tabs$az.internal(_root);
+	late final Translations$admin$inbox$az inbox = Translations$admin$inbox$az.internal(_root);
+	Map<String, String> get attentionBooking => {
+		'payment_failed': 'Ödəniş alınmadı',
+		'overdue_start': 'Ödənilib, başlanmayıb',
+		'unfunded_past_start': 'Vaxtı keçib, ödənilməyib',
+		'awaiting_confirmation': 'Alıcı təsdiqləmir',
+		'stale': 'Uzun müddət açıqdır',
+	};
+	Map<String, String> get attentionAuction => {
+		'payment_overdue_soon': 'Ödəniş vaxtı bitir',
+		'stuck_draft': 'Başlamayıb',
+		'relist_candidate': 'Yenidən çıxarıla bilər',
+		'sale_unpublished': 'Hərrac dərc olunmayıb',
+	};
+	Map<String, String> get action => {
+		'listing_approved': 'Elan təsdiqləndi',
+		'listing_rejected': 'Elan rədd edildi',
+		'listing_auction_runs_set': 'Hərrac cəhdləri dəyişdi',
+		'listing_created': 'Elan yerləşdirildi',
+		'listing_edited': 'Elan düzəldildi',
+		'auction_cancelled': 'Hərrac ləğv edildi',
+		'auction_event_created': 'Hərrac yaradıldı',
+		'auction_event_updated': 'Hərrac dəyişdirildi',
+		'auction_event_published': 'Hərrac dərc edildi',
+		'user_suspended': 'İstifadəçi dayandırıldı',
+		'user_reactivated': 'İstifadəçi bərpa edildi',
+		'user_restored': 'Hesab geri qaytarıldı',
+		'support_replied': 'Dəstəyə cavab verildi',
+		'support_resolved': 'Müraciət həll edildi',
+		'conversation_replied': 'Fermachi adından cavab',
+		'banner_created': 'Banner əlavə edildi',
+		'banner_updated': 'Banner dəyişdirildi',
+		'banner_deleted': 'Banner silindi',
+		'legal_updated': 'Hüquqi sənəd yeniləndi',
+		'settings_contact_updated': 'Əlaqə məlumatı yeniləndi',
+	};
+	Map<String, String> get field => {
+		'title': 'ad',
+		'description': 'təsvir',
+		'location': 'yer',
+		'starts_at': 'açılış',
+		'ends_at': 'bağlanma',
+		'lot_interval_seconds': 'fasilə',
+		'inspection_note': 'baxış qeydi',
+		'photo_url': 'şəkil',
+		'photos': 'şəkillər',
+		'price': 'qiymət',
+		'lot_grade': 'vəziyyət',
+		'is_active': 'aktivlik',
+		'image_url': 'şəkil',
+		'link_url': 'keçid',
+		'sort_order': 'sıra',
+		'show_title': 'başlıq',
+		'phone': 'telefon',
+		'email': 'e-poçt',
+		'whatsapp': 'WhatsApp',
+		'address': 'ünvan',
+		'socials': 'sosial şəbəkələr',
+	};
+	late final Translations$admin$history$az history = Translations$admin$history$az.internal(_root);
+	late final Translations$admin$activity$az activity = Translations$admin$activity$az.internal(_root);
+	late final Translations$admin$lookup$az lookup = Translations$admin$lookup$az.internal(_root);
+	late final Translations$admin$user$az user = Translations$admin$user$az.internal(_root);
+	late final Translations$admin$booking$az booking = Translations$admin$booking$az.internal(_root);
+
+	/// az: 'Təsdiqlə və növbəti'
+	String get approveNext => 'Təsdiqlə və növbəti';
+
+	/// az: 'Rədd et və növbəti'
+	String get rejectNext => 'Rədd et və növbəti';
+
+	/// az: '{n} / {total}'
+	String position({required Object n, required Object total}) => '${n} / ${total}';
+
+	/// az: '{ago} göndərilib'
+	String submitted({required Object ago}) => '${ago} göndərilib';
+
+	/// az: 'Elan adı və ya satıcı'
+	String get searchListings => 'Elan adı və ya satıcı';
+
+	late final Translations$admin$supportFilter$az supportFilter = Translations$admin$supportFilter$az.internal(_root);
+
+	/// az: 'Ad, telefon və ya e-poçt'
+	String get searchSupport => 'Ad, telefon və ya e-poçt';
+
+	List<String> get quickReplies => [
+		'Salam! Necə kömək edə bilərəm?',
+		'Təşəkkürlər, yoxlayırıq.',
+		'Zəhmət olmasa sifariş kodunu göndərin.',
+		'Bir az gözləyin, tezliklə cavab verəcəyik.',
+		'Məsələ həll olundu. Başqa sualınız var?',
+	];
+	late final Translations$admin$more$az more = Translations$admin$more$az.internal(_root);
 }
 
 // Path: support
@@ -3591,6 +3686,324 @@ class Translations$news$az {
 	String get more => 'Digər xəbərlər';
 }
 
+// Path: admin.tabs
+class Translations$admin$tabs$az {
+	Translations$admin$tabs$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'İşlər'
+	String get inbox => 'İşlər';
+
+	/// az: 'Elanlar'
+	String get listings => 'Elanlar';
+
+	/// az: 'Dəstək'
+	String get support => 'Dəstək';
+
+	/// az: 'Axtar'
+	String get lookup => 'Axtar';
+
+	/// az: 'Daha çox'
+	String get more => 'Daha çox';
+}
+
+// Path: admin.inbox
+class Translations$admin$inbox$az {
+	Translations$admin$inbox$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Gözləyən işlər'
+	String get title => 'Gözləyən işlər';
+
+	/// az: 'Təsdiq gözləyən elanlar'
+	String get listings => 'Təsdiq gözləyən elanlar';
+
+	/// az: 'Cavab gözləyən müraciətlər'
+	String get support => 'Cavab gözləyən müraciətlər';
+
+	/// az: 'Problemli sifarişlər'
+	String get bookings => 'Problemli sifarişlər';
+
+	/// az: 'Hərrac: diqqət tələb edir'
+	String get auctions => 'Hərrac: diqqət tələb edir';
+
+	/// az: 'Hamısı qaydasındadır'
+	String get allClear => 'Hamısı qaydasındadır';
+
+	/// az: 'Gözləyən yoxdur'
+	String get nothing => 'Gözləyən yoxdur';
+
+	/// az: 'Son fəaliyyət'
+	String get recent => 'Son fəaliyyət';
+
+	/// az: 'Hamısı'
+	String get seeAll => 'Hamısı';
+
+	/// az: 'Hərrac'
+	String get sale => 'Hərrac';
+
+	/// az: 'Hələ heç nə edilməyib'
+	String get noActivity => 'Hələ heç nə edilməyib';
+}
+
+// Path: admin.history
+class Translations$admin$history$az {
+	Translations$admin$history$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Tarixçə'
+	String get title => 'Tarixçə';
+
+	/// az: 'Hələ qeyd yoxdur'
+	String get empty => 'Hələ qeyd yoxdur';
+
+	/// az: 'Səbəb'
+	String get reason => 'Səbəb';
+
+	/// az: 'Qeyd'
+	String get note => 'Qeyd';
+
+	/// az: 'Dəyişənlər'
+	String get fields => 'Dəyişənlər';
+
+	/// az: '{n} şəkil silindi'
+	String photosRemoved({required Object n}) => '${n} şəkil silindi';
+
+	/// az: 'standart'
+	String get houseLimit => 'standart';
+}
+
+// Path: admin.activity
+class Translations$admin$activity$az {
+	Translations$admin$activity$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Fəaliyyət'
+	String get title => 'Fəaliyyət';
+
+	/// az: 'Hamısı'
+	String get groupAll => 'Hamısı';
+
+	/// az: 'Elanlar'
+	String get groupListings => 'Elanlar';
+
+	/// az: 'İstifadəçilər'
+	String get groupUsers => 'İstifadəçilər';
+
+	/// az: 'Dəstək'
+	String get groupSupport => 'Dəstək';
+
+	/// az: 'Hərraclar'
+	String get groupAuctions => 'Hərraclar';
+
+	/// az: 'Məzmun'
+	String get groupContent => 'Məzmun';
+}
+
+// Path: admin.lookup
+class Translations$admin$lookup$az {
+	Translations$admin$lookup$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Axtar'
+	String get title => 'Axtar';
+
+	/// az: 'İstifadəçilər'
+	String get users => 'İstifadəçilər';
+
+	/// az: 'Sifarişlər'
+	String get bookings => 'Sifarişlər';
+
+	/// az: 'Ödənişlər'
+	String get payments => 'Ödənişlər';
+
+	/// az: 'Ad, telefon və ya e-poçt'
+	String get searchUsers => 'Ad, telefon və ya e-poçt';
+
+	/// az: 'Kod, ad və ya elan'
+	String get searchBookings => 'Kod, ad və ya elan';
+
+	/// az: 'Kod, sifariş və ya ad'
+	String get searchPayments => 'Kod, sifariş və ya ad';
+
+	/// az: 'Heç nə tapılmadı'
+	String get noResults => 'Heç nə tapılmadı';
+}
+
+// Path: admin.user
+class Translations$admin$user$az {
+	Translations$admin$user$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Telefon'
+	String get phone => 'Telefon';
+
+	/// az: 'E-poçt'
+	String get email => 'E-poçt';
+
+	/// az: 'Region'
+	String get region => 'Region';
+
+	/// az: 'Qoşulub'
+	String get joined => 'Qoşulub';
+
+	/// az: 'Status'
+	String get status => 'Status';
+
+	/// az: 'Aktiv'
+	String get active => 'Aktiv';
+
+	/// az: 'Dayandırılıb'
+	String get suspended => 'Dayandırılıb';
+
+	/// az: 'Silinib'
+	String get deleted => 'Silinib';
+
+	/// az: 'Dayandır'
+	String get suspend => 'Dayandır';
+
+	/// az: 'Bərpa et'
+	String get reactivate => 'Bərpa et';
+
+	/// az: 'İstifadəçini dayandırmaq?'
+	String get suspendTitle => 'İstifadəçini dayandırmaq?';
+
+	/// az: 'Hesabdan çıxarılacaq və daxil ola bilməyəcək.'
+	String get suspendBody => 'Hesabdan çıxarılacaq və daxil ola bilməyəcək.';
+
+	/// az: 'İstifadəçini bərpa etmək?'
+	String get reactivateTitle => 'İstifadəçini bərpa etmək?';
+
+	/// az: 'Verdiyi sifarişlər'
+	String get ordersPlaced => 'Verdiyi sifarişlər';
+
+	/// az: 'Aldığı işlər'
+	String get jobsTaken => 'Aldığı işlər';
+
+	/// az: 'Xərclədi'
+	String get spent => 'Xərclədi';
+
+	/// az: 'Qazandı'
+	String get earned => 'Qazandı';
+
+	/// az: 'Son sifarişlər'
+	String get recentBookings => 'Son sifarişlər';
+
+	/// az: 'Sifariş yoxdur'
+	String get noBookings => 'Sifariş yoxdur';
+}
+
+// Path: admin.booking
+class Translations$admin$booking$az {
+	Translations$admin$booking$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Sifariş'
+	String get title => 'Sifariş';
+
+	/// az: 'Tərəflər'
+	String get parties => 'Tərəflər';
+
+	/// az: 'Alıcı'
+	String get customer => 'Alıcı';
+
+	/// az: 'Satıcı / icraçı'
+	String get provider => 'Satıcı / icraçı';
+
+	/// az: 'Elan'
+	String get listing => 'Elan';
+
+	/// az: 'Təfərrüatlar'
+	String get details => 'Təfərrüatlar';
+
+	/// az: 'Sifariş verilib'
+	String get requested => 'Sifariş verilib';
+
+	/// az: 'Plan tarixi'
+	String get scheduled => 'Plan tarixi';
+
+	/// az: 'Miqdar'
+	String get quantity => 'Miqdar';
+
+	/// az: 'Təklif olunan qiymət'
+	String get quoted => 'Təklif olunan qiymət';
+
+	/// az: 'Razılaşdırılan qiymət'
+	String get agreed => 'Razılaşdırılan qiymət';
+
+	/// az: 'Yekun qiymət'
+	String get kFinal => 'Yekun qiymət';
+
+	/// az: 'Ödənişlər'
+	String get payments => 'Ödənişlər';
+
+	/// az: 'Ödəniş yoxdur'
+	String get noPayments => 'Ödəniş yoxdur';
+
+	/// az: 'Yazışmaya bax'
+	String get openChat => 'Yazışmaya bax';
+}
+
+// Path: admin.supportFilter
+class Translations$admin$supportFilter$az {
+	Translations$admin$supportFilter$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Cavab gözləyir'
+	String get awaiting => 'Cavab gözləyir';
+
+	/// az: 'Açıq'
+	String get open => 'Açıq';
+
+	/// az: 'Həll olunub'
+	String get resolved => 'Həll olunub';
+
+	/// az: 'Hamısı'
+	String get all => 'Hamısı';
+}
+
+// Path: admin.more
+class Translations$admin$more$az {
+	Translations$admin$more$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Daha çox'
+	String get title => 'Daha çox';
+
+	/// az: 'Bazara keç'
+	String get goMarket => 'Bazara keç';
+
+	/// az: 'Profil'
+	String get profile => 'Profil';
+}
+
 /// The flat map containing all translations for locale <az>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -3712,6 +4125,146 @@ extension on Translations {
 			'admin.photosReasonPlaceholder' => 'Bu şəkilləri niyə silirsiniz? Satıcı bunu görəcək.',
 			'admin.needPhotosReason' => 'Şəkilləri silmək üçün səbəb yazın.',
 			'admin.needRejectMessage' => 'Rədd səbəbini yazın. Satıcı bunu bildiriş kimi görəcək.',
+			'admin.tabs.inbox' => 'İşlər',
+			'admin.tabs.listings' => 'Elanlar',
+			'admin.tabs.support' => 'Dəstək',
+			'admin.tabs.lookup' => 'Axtar',
+			'admin.tabs.more' => 'Daha çox',
+			'admin.inbox.title' => 'Gözləyən işlər',
+			'admin.inbox.listings' => 'Təsdiq gözləyən elanlar',
+			'admin.inbox.support' => 'Cavab gözləyən müraciətlər',
+			'admin.inbox.bookings' => 'Problemli sifarişlər',
+			'admin.inbox.auctions' => 'Hərrac: diqqət tələb edir',
+			'admin.inbox.allClear' => 'Hamısı qaydasındadır',
+			'admin.inbox.nothing' => 'Gözləyən yoxdur',
+			'admin.inbox.recent' => 'Son fəaliyyət',
+			'admin.inbox.seeAll' => 'Hamısı',
+			'admin.inbox.sale' => 'Hərrac',
+			'admin.inbox.noActivity' => 'Hələ heç nə edilməyib',
+			'admin.attentionBooking.payment_failed' => 'Ödəniş alınmadı',
+			'admin.attentionBooking.overdue_start' => 'Ödənilib, başlanmayıb',
+			'admin.attentionBooking.unfunded_past_start' => 'Vaxtı keçib, ödənilməyib',
+			'admin.attentionBooking.awaiting_confirmation' => 'Alıcı təsdiqləmir',
+			'admin.attentionBooking.stale' => 'Uzun müddət açıqdır',
+			'admin.attentionAuction.payment_overdue_soon' => 'Ödəniş vaxtı bitir',
+			'admin.attentionAuction.stuck_draft' => 'Başlamayıb',
+			'admin.attentionAuction.relist_candidate' => 'Yenidən çıxarıla bilər',
+			'admin.attentionAuction.sale_unpublished' => 'Hərrac dərc olunmayıb',
+			'admin.action.listing_approved' => 'Elan təsdiqləndi',
+			'admin.action.listing_rejected' => 'Elan rədd edildi',
+			'admin.action.listing_auction_runs_set' => 'Hərrac cəhdləri dəyişdi',
+			'admin.action.listing_created' => 'Elan yerləşdirildi',
+			'admin.action.listing_edited' => 'Elan düzəldildi',
+			'admin.action.auction_cancelled' => 'Hərrac ləğv edildi',
+			'admin.action.auction_event_created' => 'Hərrac yaradıldı',
+			'admin.action.auction_event_updated' => 'Hərrac dəyişdirildi',
+			'admin.action.auction_event_published' => 'Hərrac dərc edildi',
+			'admin.action.user_suspended' => 'İstifadəçi dayandırıldı',
+			'admin.action.user_reactivated' => 'İstifadəçi bərpa edildi',
+			'admin.action.user_restored' => 'Hesab geri qaytarıldı',
+			'admin.action.support_replied' => 'Dəstəyə cavab verildi',
+			'admin.action.support_resolved' => 'Müraciət həll edildi',
+			'admin.action.conversation_replied' => 'Fermachi adından cavab',
+			'admin.action.banner_created' => 'Banner əlavə edildi',
+			'admin.action.banner_updated' => 'Banner dəyişdirildi',
+			'admin.action.banner_deleted' => 'Banner silindi',
+			'admin.action.legal_updated' => 'Hüquqi sənəd yeniləndi',
+			'admin.action.settings_contact_updated' => 'Əlaqə məlumatı yeniləndi',
+			'admin.field.title' => 'ad',
+			'admin.field.description' => 'təsvir',
+			'admin.field.location' => 'yer',
+			'admin.field.starts_at' => 'açılış',
+			'admin.field.ends_at' => 'bağlanma',
+			'admin.field.lot_interval_seconds' => 'fasilə',
+			'admin.field.inspection_note' => 'baxış qeydi',
+			'admin.field.photo_url' => 'şəkil',
+			'admin.field.photos' => 'şəkillər',
+			'admin.field.price' => 'qiymət',
+			'admin.field.lot_grade' => 'vəziyyət',
+			'admin.field.is_active' => 'aktivlik',
+			'admin.field.image_url' => 'şəkil',
+			'admin.field.link_url' => 'keçid',
+			'admin.field.sort_order' => 'sıra',
+			'admin.field.show_title' => 'başlıq',
+			'admin.field.phone' => 'telefon',
+			'admin.field.email' => 'e-poçt',
+			'admin.field.whatsapp' => 'WhatsApp',
+			'admin.field.address' => 'ünvan',
+			'admin.field.socials' => 'sosial şəbəkələr',
+			'admin.history.title' => 'Tarixçə',
+			'admin.history.empty' => 'Hələ qeyd yoxdur',
+			'admin.history.reason' => 'Səbəb',
+			'admin.history.note' => 'Qeyd',
+			'admin.history.fields' => 'Dəyişənlər',
+			'admin.history.photosRemoved' => ({required Object n}) => '${n} şəkil silindi',
+			'admin.history.houseLimit' => 'standart',
+			'admin.activity.title' => 'Fəaliyyət',
+			'admin.activity.groupAll' => 'Hamısı',
+			'admin.activity.groupListings' => 'Elanlar',
+			'admin.activity.groupUsers' => 'İstifadəçilər',
+			'admin.activity.groupSupport' => 'Dəstək',
+			'admin.activity.groupAuctions' => 'Hərraclar',
+			'admin.activity.groupContent' => 'Məzmun',
+			'admin.lookup.title' => 'Axtar',
+			'admin.lookup.users' => 'İstifadəçilər',
+			'admin.lookup.bookings' => 'Sifarişlər',
+			'admin.lookup.payments' => 'Ödənişlər',
+			'admin.lookup.searchUsers' => 'Ad, telefon və ya e-poçt',
+			'admin.lookup.searchBookings' => 'Kod, ad və ya elan',
+			'admin.lookup.searchPayments' => 'Kod, sifariş və ya ad',
+			'admin.lookup.noResults' => 'Heç nə tapılmadı',
+			'admin.user.phone' => 'Telefon',
+			'admin.user.email' => 'E-poçt',
+			'admin.user.region' => 'Region',
+			'admin.user.joined' => 'Qoşulub',
+			'admin.user.status' => 'Status',
+			'admin.user.active' => 'Aktiv',
+			'admin.user.suspended' => 'Dayandırılıb',
+			'admin.user.deleted' => 'Silinib',
+			'admin.user.suspend' => 'Dayandır',
+			'admin.user.reactivate' => 'Bərpa et',
+			'admin.user.suspendTitle' => 'İstifadəçini dayandırmaq?',
+			'admin.user.suspendBody' => 'Hesabdan çıxarılacaq və daxil ola bilməyəcək.',
+			'admin.user.reactivateTitle' => 'İstifadəçini bərpa etmək?',
+			'admin.user.ordersPlaced' => 'Verdiyi sifarişlər',
+			'admin.user.jobsTaken' => 'Aldığı işlər',
+			'admin.user.spent' => 'Xərclədi',
+			'admin.user.earned' => 'Qazandı',
+			'admin.user.recentBookings' => 'Son sifarişlər',
+			'admin.user.noBookings' => 'Sifariş yoxdur',
+			'admin.booking.title' => 'Sifariş',
+			'admin.booking.parties' => 'Tərəflər',
+			'admin.booking.customer' => 'Alıcı',
+			'admin.booking.provider' => 'Satıcı / icraçı',
+			'admin.booking.listing' => 'Elan',
+			'admin.booking.details' => 'Təfərrüatlar',
+			'admin.booking.requested' => 'Sifariş verilib',
+			'admin.booking.scheduled' => 'Plan tarixi',
+			'admin.booking.quantity' => 'Miqdar',
+			'admin.booking.quoted' => 'Təklif olunan qiymət',
+			'admin.booking.agreed' => 'Razılaşdırılan qiymət',
+			'admin.booking.kFinal' => 'Yekun qiymət',
+			'admin.booking.payments' => 'Ödənişlər',
+			'admin.booking.noPayments' => 'Ödəniş yoxdur',
+			'admin.booking.openChat' => 'Yazışmaya bax',
+			'admin.approveNext' => 'Təsdiqlə və növbəti',
+			'admin.rejectNext' => 'Rədd et və növbəti',
+			'admin.position' => ({required Object n, required Object total}) => '${n} / ${total}',
+			'admin.submitted' => ({required Object ago}) => '${ago} göndərilib',
+			'admin.searchListings' => 'Elan adı və ya satıcı',
+			'admin.supportFilter.awaiting' => 'Cavab gözləyir',
+			'admin.supportFilter.open' => 'Açıq',
+			'admin.supportFilter.resolved' => 'Həll olunub',
+			'admin.supportFilter.all' => 'Hamısı',
+			'admin.searchSupport' => 'Ad, telefon və ya e-poçt',
+			'admin.quickReplies.0' => 'Salam! Necə kömək edə bilərəm?',
+			'admin.quickReplies.1' => 'Təşəkkürlər, yoxlayırıq.',
+			'admin.quickReplies.2' => 'Zəhmət olmasa sifariş kodunu göndərin.',
+			'admin.quickReplies.3' => 'Bir az gözləyin, tezliklə cavab verəcəyik.',
+			'admin.quickReplies.4' => 'Məsələ həll olundu. Başqa sualınız var?',
+			'admin.more.title' => 'Daha çox',
+			'admin.more.goMarket' => 'Bazara keç',
+			'admin.more.profile' => 'Profil',
 			'support.title' => 'Dəstək',
 			'support.inputPlaceholder' => 'Mesaj yazın…',
 			'support.emptyHint' => 'Sualınızı yazın, komandamız cavab verəcək.',
@@ -3971,6 +4524,8 @@ extension on Translations {
 			'newListing.serviceLabel' => 'Xidmət',
 			'newListing.serviceHint' => 'Sahə işi təklif edin',
 			'newListing.goodsLabel' => 'Ləvazimat',
+			_ => null,
+		} ?? switch (path) {
 			'newListing.goodsHint' => 'Toxum, yem satın…',
 			'newListing.whatAreYouListing' => 'Nə yerləşdirirsiniz?',
 			'newListing.category' => 'Kateqoriya',
@@ -4111,8 +4666,6 @@ extension on Translations {
 			'booking.payIntoEscrow' => 'Təhlükəsiz ödə',
 			'booking.inEscrow' => 'Saxlanılır',
 			'booking.released' => 'Ödənilib',
-			_ => null,
-		} ?? switch (path) {
 			'booking.markDone' => 'Tamamlandı kimi işarələ',
 			'booking.confirmDone' => 'İşi təsdiqlə',
 			'booking.confirmDoneCta' => 'Təsdiqlə və ödə',
@@ -4485,6 +5038,8 @@ extension on Translations {
 			'auction.salesEmpty' => 'Planlaşdırılmış hərrac yoxdur.',
 			'auction.saleStartsIn' => 'Hərraca qalıb',
 			'auction.saleEndsIn' => 'Bağlanmasına qalıb',
+			_ => null,
+		} ?? switch (path) {
 			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} lot', other: '${n} lot', ), 
 			'auction.saleLocation' => 'Yer',
 			'auction.saleInspection' => 'Baxış',
@@ -4625,8 +5180,6 @@ extension on Translations {
 			'auction.saleFixed' => 'Sabit qiymət',
 			'auction.saleAuction' => 'Hərrac',
 			'auction.saleAuctionHint' => 'Alıcılar təklif verir, ən yüksək təklif qazanır.',
-			_ => null,
-		} ?? switch (path) {
 			'auction.formStartingPrice' => 'Başlanğıc qiymət (₼)',
 			'auction.formReservePrice' => 'Rezerv qiymət (₼)',
 			'auction.formReserveHint' => 'Gizli minimum. Çatılmasa satmaya bilərsiniz. Boş qalsa rezerv yoxdur.',

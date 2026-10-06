@@ -251,6 +251,11 @@ export interface Listing {
   /** Moderation state: hidden from public discovery until "approved". */
   approval_status?: ApprovalStatus;
   approved_at?: string | null;
+  /** When it last went to the moderation queue (admin lists). */
+  submitted_at?: string | null;
+  created_at?: string | null;
+  /** Admin review of a pending listing: its place in the queue. */
+  queue?: ModerationQueue | null;
   rejection_reason?: string | null;
   /** Paid promotion: true while the promotion window is active (floats to top). */
   is_premium?: boolean;
@@ -363,6 +368,8 @@ export interface AuctionBid {
 export interface Auction {
   id: number;
   status: AuctionStatus;
+  /** Admin lists: why the work inbox flagged it. */
+  attention_reason?: string | null;
   currency: string;
   listing_id: number;
   listing?: Listing;
@@ -513,6 +520,8 @@ export interface Banner {
 export interface Booking {
   id: number;
   reference: string;
+  /** Admin lists: why the work inbox flagged it. */
+  attention_reason?: string | null;
   /** The shared user-to-user conversation for this booking's chat, if started. */
   conversation_id?: number | null;
   kind: BookingKind;
@@ -591,6 +600,10 @@ export interface Payment {
   id: number;
   reference: string;
   booking_id: number;
+  /** Admin lists: the order and the people behind the payment. */
+  booking?: PaymentBookingRef | null;
+  payer?: PersonRef | null;
+  payee?: PersonRef | null;
   amount: number;
   currency: string;
   method: PaymentMethod;
@@ -726,4 +739,53 @@ export interface City {
   /** Town centre. */
   lat: number;
   lng: number;
+}
+
+// ---- Admin work inbox & action log ----
+
+export interface ModerationQueue {
+  position: number;
+  total: number;
+  prev_id: number | null;
+  next_id: number | null;
+}
+
+export interface PaymentBookingRef {
+  id: number;
+  reference: string;
+  status: string;
+}
+
+export interface PersonRef {
+  id: number;
+  name: string;
+}
+
+export interface AdminInboxCounts {
+  listings_pending: number;
+  support_awaiting: number;
+  bookings_attention: number;
+  auctions_attention: number;
+  total: number;
+}
+
+export interface AdminActivityActor {
+  id: number;
+  name: string;
+  avatar_url: string | null;
+}
+
+export interface AdminActivitySubject {
+  type: string;
+  id: number | null;
+  label: string | null;
+}
+
+export interface AdminActivity {
+  id: number;
+  action: string;
+  actor: AdminActivityActor | null;
+  subject: AdminActivitySubject;
+  meta: Record<string, unknown>;
+  created_at: string;
 }

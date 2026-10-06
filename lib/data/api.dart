@@ -346,9 +346,86 @@ abstract final class SimaApi {
 }
 
 // ---------------------------------------------------------------- Admin
+/// The admin home: counts plus the first items of every queue.
+class AdminInbox {
+  AdminInbox(this.counts, this.listings, this.support, this.bookings, this.auctions, this.sales);
+  final AdminInboxCounts counts;
+  final List<Listing> listings;
+  final List<SupportThread> support;
+  final List<Booking> bookings;
+  final List<Auction> auctions;
+  final List<AuctionEvent> sales;
+
+  factory AdminInbox.fromJson(Json j) => AdminInbox(
+        AdminInboxCounts.fromJson(J.map(j['counts'])),
+        J.list(j['listings'], (x) => Listing.fromJson(J.map(x))),
+        J.list(j['support'], (x) => SupportThread.fromJson(J.map(x))),
+        J.list(j['bookings'], (x) => Booking.fromJson(J.map(x))),
+        J.list(j['auctions'], (x) => Auction.fromJson(J.map(x))),
+        J.list(j['sales'], (x) => AuctionEvent.fromJson(J.map(x))),
+      );
+}
+
+/// One member for the admin: profile, activity totals, recent bookings.
+class AdminUserDetail {
+  AdminUserDetail(this.user, this.stats, this.recentBookings);
+  final User user;
+  final Json stats;
+  final List<Booking> recentBookings;
+}
+
 abstract final class AdminApi {
-  static Future<ApiPage<Listing>> listingsPage([String status = 'pending', int page = 1]) => call(() async => ApiPage.parse(
-      (await http.get<dynamic>('/admin/listings', queryParameters: {if (status != 'pending') 'status': status, 'page': page})).data,
+  static Future<AdminInboxCounts> inboxCounts() => call(() async => _data(await http.get<dynamic>('/admin/inbox/counts'), AdminInboxCounts.fromJson));
+
+  static Future<AdminInbox> inbox() => call(() async => _data(await http.get<dynamic>('/admin/inbox'), AdminInbox.fromJson));
+
+  /// The action log; [action] takes a group prefix ("listing.") or several, comma-separated.
+  static Future<ApiPage<AdminActivity>> activityPage(int page, {String? action, String? exclude, String? subjectType, int? subjectId, int? perPage}) =>
+      call(() async => ApiPage.parse(
+          (await http.get<dynamic>('/admin/activity',
+                  queryParameters: _q({
+                    'page': page,
+                    'action': action,
+                    'exclude': exclude,
+                    'subject_type': subjectType,
+                    'subject_id': subjectId,
+                    'per_page': perPage,
+                  })))
+              .data,
+          AdminActivity.fromJson));
+
+  static Future<ApiPage<User>> usersPage(int page, {String? q, String? status}) => call(() async => ApiPage.parse(
+      (await http.get<dynamic>('/admin/users', queryParameters: _q({'page': page, 'q': q, 'status': status}))).data, User.fromJson));
+
+  static Future<AdminUserDetail> user(int id) => call(() async {
+        final j = _j(await http.get<dynamic>('/admin/users/$id'));
+        return AdminUserDetail(
+          User.fromJson(J.map(j['data'])),
+          J.map(j['stats']),
+          J.list(j['recent_bookings'], (x) => Booking.fromJson(J.map(x))),
+        );
+      });
+
+  static Future<void> suspendUser(int id) => call(() async => http.patch<dynamic>('/admin/users/$id/suspend', data: {}));
+
+  static Future<void> reactivateUser(int id) => call(() async => http.patch<dynamic>('/admin/users/$id/reactivate', data: {}));
+
+  static Future<ApiPage<Booking>> bookingsPage(int page, {String? q, bool attention = false}) => call(() async => ApiPage.parse(
+      (await http.get<dynamic>('/admin/bookings', queryParameters: _q({'page': page, 'q': q, 'attention': attention ? 1 : null}))).data,
+      Booking.fromJson));
+
+  /// One booking (read-only) and its payments.
+  static Future<(Booking, List<Payment>)> booking(int id) => call(() async {
+        final j = _j(await http.get<dynamic>('/admin/bookings/$id'));
+        return (Booking.fromJson(J.map(j['data'])), J.list(j['payments'], (x) => Payment.fromJson(J.map(x))));
+      });
+
+  static Future<ApiPage<Payment>> paymentsPage(int page, {String? q}) => call(() async =>
+      ApiPage.parse((await http.get<dynamic>('/admin/payments', queryParameters: _q({'page': page, 'q': q}))).data, Payment.fromJson));
+
+  static Future<ApiPage<Listing>> listingsPage([String status = 'pending', int page = 1, String? q]) => call(() async => ApiPage.parse(
+      (await http.get<dynamic>('/admin/listings', queryParameters: _q({'status': status == 'pending' ? null : status, 'page': page, 'q': q})))
+          .data,
       Listing.fromJson));
 
   static Future<Listing> listing(int id) => call(() async => _data(await http.get<dynamic>('/admin/listings/$id'), Listing.fromJson));
@@ -363,8 +440,8 @@ abstract final class AdminApi {
   /// Raw stats map: users/listings/bookings/payments blocks.
   static Future<Json> stats() => call(() async => _j(await http.get<dynamic>('/admin/stats')));
 
-  static Future<ApiPage<SupportThread>> supportThreadsPage([String status = 'open', int page = 1]) => call(() async => ApiPage.parse(
-      (await http.get<dynamic>('/admin/support', queryParameters: {if (status != 'open') 'status': status, 'page': page})).data,
+  static Future<ApiPage<SupportThread>> supportThreadsPage([String status = 'open', int page = 1, String? q]) => call(() async => ApiPage.parse(
+      (await http.get<dynamic>('/admin/support', queryParameters: _q({'status': status, 'page': page, 'q': q}))).data,
       SupportThread.fromJson));
 
   static Future<List<SupportThread>> supportThreads([String status = 'open']) =>

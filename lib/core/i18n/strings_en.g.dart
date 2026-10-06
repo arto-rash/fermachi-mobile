@@ -226,6 +226,86 @@ class _Translations$admin$en extends Translations$admin$az {
 	@override String get photosReasonPlaceholder => 'Why are you removing these photos? The seller will see this.';
 	@override String get needPhotosReason => 'Add a reason for removing the photos.';
 	@override String get needRejectMessage => 'Write a reject reason. The seller will see it as a notification.';
+	@override late final _Translations$admin$tabs$en tabs = _Translations$admin$tabs$en._(_root);
+	@override late final _Translations$admin$inbox$en inbox = _Translations$admin$inbox$en._(_root);
+	@override Map<String, String> get attentionBooking => {
+		'payment_failed': 'Payment failed',
+		'overdue_start': 'Paid, not started',
+		'unfunded_past_start': 'Past start, unpaid',
+		'awaiting_confirmation': 'Buyer not confirming',
+		'stale': 'Stalled',
+	};
+	@override Map<String, String> get attentionAuction => {
+		'payment_overdue_soon': 'Payment due soon',
+		'stuck_draft': 'Didn\'t start',
+		'relist_candidate': 'Can be relisted',
+		'sale_unpublished': 'Sale not published',
+	};
+	@override Map<String, String> get action => {
+		'listing_approved': 'Listing approved',
+		'listing_rejected': 'Listing rejected',
+		'listing_auction_runs_set': 'Auction attempts changed',
+		'listing_created': 'Listing posted',
+		'listing_edited': 'Listing edited',
+		'auction_cancelled': 'Auction cancelled',
+		'auction_event_created': 'Sale created',
+		'auction_event_updated': 'Sale updated',
+		'auction_event_published': 'Sale published',
+		'user_suspended': 'User suspended',
+		'user_reactivated': 'User reactivated',
+		'user_restored': 'Account restored',
+		'support_replied': 'Support reply sent',
+		'support_resolved': 'Ticket resolved',
+		'conversation_replied': 'Replied as Fermachi',
+		'banner_created': 'Banner added',
+		'banner_updated': 'Banner updated',
+		'banner_deleted': 'Banner deleted',
+		'legal_updated': 'Legal page updated',
+		'settings_contact_updated': 'Contact info updated',
+	};
+	@override Map<String, String> get field => {
+		'title': 'title',
+		'description': 'description',
+		'location': 'location',
+		'starts_at': 'opening',
+		'ends_at': 'closing',
+		'lot_interval_seconds': 'gap',
+		'inspection_note': 'inspection note',
+		'photo_url': 'photo',
+		'photos': 'photos',
+		'price': 'price',
+		'lot_grade': 'condition',
+		'is_active': 'visibility',
+		'image_url': 'image',
+		'link_url': 'link',
+		'sort_order': 'order',
+		'show_title': 'caption',
+		'phone': 'phone',
+		'email': 'email',
+		'whatsapp': 'WhatsApp',
+		'address': 'address',
+		'socials': 'social links',
+	};
+	@override late final _Translations$admin$history$en history = _Translations$admin$history$en._(_root);
+	@override late final _Translations$admin$activity$en activity = _Translations$admin$activity$en._(_root);
+	@override late final _Translations$admin$lookup$en lookup = _Translations$admin$lookup$en._(_root);
+	@override late final _Translations$admin$user$en user = _Translations$admin$user$en._(_root);
+	@override late final _Translations$admin$booking$en booking = _Translations$admin$booking$en._(_root);
+	@override String get approveNext => 'Approve & next';
+	@override String get rejectNext => 'Reject & next';
+	@override String position({required Object n, required Object total}) => '${n} / ${total}';
+	@override String submitted({required Object ago}) => 'sent ${ago}';
+	@override String get searchListings => 'Listing title or seller';
+	@override late final _Translations$admin$supportFilter$en supportFilter = _Translations$admin$supportFilter$en._(_root);
+	@override String get searchSupport => 'Name, phone or email';
+	@override List<String> get quickReplies => [
+		'Hi! How can I help?',
+		'Thanks, we\'re looking into it.',
+		'Please send your order code.',
+		'Give us a moment, we\'ll reply shortly.',
+		'This is sorted. Anything else?',
+	];
+	@override late final _Translations$admin$more$en more = _Translations$admin$more$en._(_root);
 }
 
 // Path: support
@@ -1487,6 +1567,166 @@ class _Translations$news$en extends Translations$news$az {
 	@override String get more => 'More news';
 }
 
+// Path: admin.tabs
+class _Translations$admin$tabs$en extends Translations$admin$tabs$az {
+	_Translations$admin$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get inbox => 'Tasks';
+	@override String get listings => 'Listings';
+	@override String get support => 'Support';
+	@override String get lookup => 'Search';
+	@override String get more => 'More';
+}
+
+// Path: admin.inbox
+class _Translations$admin$inbox$en extends Translations$admin$inbox$az {
+	_Translations$admin$inbox$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Work inbox';
+	@override String get listings => 'Listings to review';
+	@override String get support => 'Support awaiting reply';
+	@override String get bookings => 'Bookings needing attention';
+	@override String get auctions => 'Auctions needing attention';
+	@override String get allClear => 'All clear';
+	@override String get nothing => 'Nothing waiting';
+	@override String get recent => 'Recent activity';
+	@override String get seeAll => 'See all';
+	@override String get sale => 'Sale';
+	@override String get noActivity => 'Nothing yet';
+}
+
+// Path: admin.history
+class _Translations$admin$history$en extends Translations$admin$history$az {
+	_Translations$admin$history$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'History';
+	@override String get empty => 'Nothing recorded yet';
+	@override String get reason => 'Reason';
+	@override String get note => 'Note';
+	@override String get fields => 'Changed';
+	@override String photosRemoved({required Object n}) => '${n} photos removed';
+	@override String get houseLimit => 'default';
+}
+
+// Path: admin.activity
+class _Translations$admin$activity$en extends Translations$admin$activity$az {
+	_Translations$admin$activity$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Activity';
+	@override String get groupAll => 'All';
+	@override String get groupListings => 'Listings';
+	@override String get groupUsers => 'Users';
+	@override String get groupSupport => 'Support';
+	@override String get groupAuctions => 'Auctions';
+	@override String get groupContent => 'Content';
+}
+
+// Path: admin.lookup
+class _Translations$admin$lookup$en extends Translations$admin$lookup$az {
+	_Translations$admin$lookup$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Search';
+	@override String get users => 'Users';
+	@override String get bookings => 'Bookings';
+	@override String get payments => 'Payments';
+	@override String get searchUsers => 'Name, phone or email';
+	@override String get searchBookings => 'Code, name or listing';
+	@override String get searchPayments => 'Code, booking or name';
+	@override String get noResults => 'Nothing found';
+}
+
+// Path: admin.user
+class _Translations$admin$user$en extends Translations$admin$user$az {
+	_Translations$admin$user$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get phone => 'Phone';
+	@override String get email => 'Email';
+	@override String get region => 'Region';
+	@override String get joined => 'Joined';
+	@override String get status => 'Status';
+	@override String get active => 'Active';
+	@override String get suspended => 'Suspended';
+	@override String get deleted => 'Deleted';
+	@override String get suspend => 'Suspend';
+	@override String get reactivate => 'Reactivate';
+	@override String get suspendTitle => 'Suspend this user?';
+	@override String get suspendBody => 'They will be signed out and can\'t sign in.';
+	@override String get reactivateTitle => 'Reactivate this user?';
+	@override String get ordersPlaced => 'Orders placed';
+	@override String get jobsTaken => 'Jobs taken';
+	@override String get spent => 'Spent';
+	@override String get earned => 'Earned';
+	@override String get recentBookings => 'Recent bookings';
+	@override String get noBookings => 'No bookings';
+}
+
+// Path: admin.booking
+class _Translations$admin$booking$en extends Translations$admin$booking$az {
+	_Translations$admin$booking$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Booking';
+	@override String get parties => 'Parties';
+	@override String get customer => 'Buyer';
+	@override String get provider => 'Seller / provider';
+	@override String get listing => 'Listing';
+	@override String get details => 'Details';
+	@override String get requested => 'Ordered';
+	@override String get scheduled => 'Scheduled';
+	@override String get quantity => 'Quantity';
+	@override String get quoted => 'Quoted price';
+	@override String get agreed => 'Agreed price';
+	@override String get kFinal => 'Final price';
+	@override String get payments => 'Payments';
+	@override String get noPayments => 'No payments';
+	@override String get openChat => 'Open conversation';
+}
+
+// Path: admin.supportFilter
+class _Translations$admin$supportFilter$en extends Translations$admin$supportFilter$az {
+	_Translations$admin$supportFilter$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get awaiting => 'Awaiting reply';
+	@override String get open => 'Open';
+	@override String get resolved => 'Resolved';
+	@override String get all => 'All';
+}
+
+// Path: admin.more
+class _Translations$admin$more$en extends Translations$admin$more$az {
+	_Translations$admin$more$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'More';
+	@override String get goMarket => 'Go to marketplace';
+	@override String get profile => 'Profile';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1608,6 +1848,146 @@ extension on TranslationsEn {
 			'admin.photosReasonPlaceholder' => 'Why are you removing these photos? The seller will see this.',
 			'admin.needPhotosReason' => 'Add a reason for removing the photos.',
 			'admin.needRejectMessage' => 'Write a reject reason. The seller will see it as a notification.',
+			'admin.tabs.inbox' => 'Tasks',
+			'admin.tabs.listings' => 'Listings',
+			'admin.tabs.support' => 'Support',
+			'admin.tabs.lookup' => 'Search',
+			'admin.tabs.more' => 'More',
+			'admin.inbox.title' => 'Work inbox',
+			'admin.inbox.listings' => 'Listings to review',
+			'admin.inbox.support' => 'Support awaiting reply',
+			'admin.inbox.bookings' => 'Bookings needing attention',
+			'admin.inbox.auctions' => 'Auctions needing attention',
+			'admin.inbox.allClear' => 'All clear',
+			'admin.inbox.nothing' => 'Nothing waiting',
+			'admin.inbox.recent' => 'Recent activity',
+			'admin.inbox.seeAll' => 'See all',
+			'admin.inbox.sale' => 'Sale',
+			'admin.inbox.noActivity' => 'Nothing yet',
+			'admin.attentionBooking.payment_failed' => 'Payment failed',
+			'admin.attentionBooking.overdue_start' => 'Paid, not started',
+			'admin.attentionBooking.unfunded_past_start' => 'Past start, unpaid',
+			'admin.attentionBooking.awaiting_confirmation' => 'Buyer not confirming',
+			'admin.attentionBooking.stale' => 'Stalled',
+			'admin.attentionAuction.payment_overdue_soon' => 'Payment due soon',
+			'admin.attentionAuction.stuck_draft' => 'Didn\'t start',
+			'admin.attentionAuction.relist_candidate' => 'Can be relisted',
+			'admin.attentionAuction.sale_unpublished' => 'Sale not published',
+			'admin.action.listing_approved' => 'Listing approved',
+			'admin.action.listing_rejected' => 'Listing rejected',
+			'admin.action.listing_auction_runs_set' => 'Auction attempts changed',
+			'admin.action.listing_created' => 'Listing posted',
+			'admin.action.listing_edited' => 'Listing edited',
+			'admin.action.auction_cancelled' => 'Auction cancelled',
+			'admin.action.auction_event_created' => 'Sale created',
+			'admin.action.auction_event_updated' => 'Sale updated',
+			'admin.action.auction_event_published' => 'Sale published',
+			'admin.action.user_suspended' => 'User suspended',
+			'admin.action.user_reactivated' => 'User reactivated',
+			'admin.action.user_restored' => 'Account restored',
+			'admin.action.support_replied' => 'Support reply sent',
+			'admin.action.support_resolved' => 'Ticket resolved',
+			'admin.action.conversation_replied' => 'Replied as Fermachi',
+			'admin.action.banner_created' => 'Banner added',
+			'admin.action.banner_updated' => 'Banner updated',
+			'admin.action.banner_deleted' => 'Banner deleted',
+			'admin.action.legal_updated' => 'Legal page updated',
+			'admin.action.settings_contact_updated' => 'Contact info updated',
+			'admin.field.title' => 'title',
+			'admin.field.description' => 'description',
+			'admin.field.location' => 'location',
+			'admin.field.starts_at' => 'opening',
+			'admin.field.ends_at' => 'closing',
+			'admin.field.lot_interval_seconds' => 'gap',
+			'admin.field.inspection_note' => 'inspection note',
+			'admin.field.photo_url' => 'photo',
+			'admin.field.photos' => 'photos',
+			'admin.field.price' => 'price',
+			'admin.field.lot_grade' => 'condition',
+			'admin.field.is_active' => 'visibility',
+			'admin.field.image_url' => 'image',
+			'admin.field.link_url' => 'link',
+			'admin.field.sort_order' => 'order',
+			'admin.field.show_title' => 'caption',
+			'admin.field.phone' => 'phone',
+			'admin.field.email' => 'email',
+			'admin.field.whatsapp' => 'WhatsApp',
+			'admin.field.address' => 'address',
+			'admin.field.socials' => 'social links',
+			'admin.history.title' => 'History',
+			'admin.history.empty' => 'Nothing recorded yet',
+			'admin.history.reason' => 'Reason',
+			'admin.history.note' => 'Note',
+			'admin.history.fields' => 'Changed',
+			'admin.history.photosRemoved' => ({required Object n}) => '${n} photos removed',
+			'admin.history.houseLimit' => 'default',
+			'admin.activity.title' => 'Activity',
+			'admin.activity.groupAll' => 'All',
+			'admin.activity.groupListings' => 'Listings',
+			'admin.activity.groupUsers' => 'Users',
+			'admin.activity.groupSupport' => 'Support',
+			'admin.activity.groupAuctions' => 'Auctions',
+			'admin.activity.groupContent' => 'Content',
+			'admin.lookup.title' => 'Search',
+			'admin.lookup.users' => 'Users',
+			'admin.lookup.bookings' => 'Bookings',
+			'admin.lookup.payments' => 'Payments',
+			'admin.lookup.searchUsers' => 'Name, phone or email',
+			'admin.lookup.searchBookings' => 'Code, name or listing',
+			'admin.lookup.searchPayments' => 'Code, booking or name',
+			'admin.lookup.noResults' => 'Nothing found',
+			'admin.user.phone' => 'Phone',
+			'admin.user.email' => 'Email',
+			'admin.user.region' => 'Region',
+			'admin.user.joined' => 'Joined',
+			'admin.user.status' => 'Status',
+			'admin.user.active' => 'Active',
+			'admin.user.suspended' => 'Suspended',
+			'admin.user.deleted' => 'Deleted',
+			'admin.user.suspend' => 'Suspend',
+			'admin.user.reactivate' => 'Reactivate',
+			'admin.user.suspendTitle' => 'Suspend this user?',
+			'admin.user.suspendBody' => 'They will be signed out and can\'t sign in.',
+			'admin.user.reactivateTitle' => 'Reactivate this user?',
+			'admin.user.ordersPlaced' => 'Orders placed',
+			'admin.user.jobsTaken' => 'Jobs taken',
+			'admin.user.spent' => 'Spent',
+			'admin.user.earned' => 'Earned',
+			'admin.user.recentBookings' => 'Recent bookings',
+			'admin.user.noBookings' => 'No bookings',
+			'admin.booking.title' => 'Booking',
+			'admin.booking.parties' => 'Parties',
+			'admin.booking.customer' => 'Buyer',
+			'admin.booking.provider' => 'Seller / provider',
+			'admin.booking.listing' => 'Listing',
+			'admin.booking.details' => 'Details',
+			'admin.booking.requested' => 'Ordered',
+			'admin.booking.scheduled' => 'Scheduled',
+			'admin.booking.quantity' => 'Quantity',
+			'admin.booking.quoted' => 'Quoted price',
+			'admin.booking.agreed' => 'Agreed price',
+			'admin.booking.kFinal' => 'Final price',
+			'admin.booking.payments' => 'Payments',
+			'admin.booking.noPayments' => 'No payments',
+			'admin.booking.openChat' => 'Open conversation',
+			'admin.approveNext' => 'Approve & next',
+			'admin.rejectNext' => 'Reject & next',
+			'admin.position' => ({required Object n, required Object total}) => '${n} / ${total}',
+			'admin.submitted' => ({required Object ago}) => 'sent ${ago}',
+			'admin.searchListings' => 'Listing title or seller',
+			'admin.supportFilter.awaiting' => 'Awaiting reply',
+			'admin.supportFilter.open' => 'Open',
+			'admin.supportFilter.resolved' => 'Resolved',
+			'admin.supportFilter.all' => 'All',
+			'admin.searchSupport' => 'Name, phone or email',
+			'admin.quickReplies.0' => 'Hi! How can I help?',
+			'admin.quickReplies.1' => 'Thanks, we\'re looking into it.',
+			'admin.quickReplies.2' => 'Please send your order code.',
+			'admin.quickReplies.3' => 'Give us a moment, we\'ll reply shortly.',
+			'admin.quickReplies.4' => 'This is sorted. Anything else?',
+			'admin.more.title' => 'More',
+			'admin.more.goMarket' => 'Go to marketplace',
+			'admin.more.profile' => 'Profile',
 			'support.title' => 'Support',
 			'support.inputPlaceholder' => 'Write a message…',
 			'support.emptyHint' => 'Ask your question and our team will reply.',
@@ -1867,6 +2247,8 @@ extension on TranslationsEn {
 			'newListing.serviceLabel' => 'Service',
 			'newListing.serviceHint' => 'Offer field work',
 			'newListing.goodsLabel' => 'Supplies',
+			_ => null,
+		} ?? switch (path) {
 			'newListing.goodsHint' => 'Sell seed, feed…',
 			'newListing.whatAreYouListing' => 'What are you listing?',
 			'newListing.category' => 'Category',
@@ -2007,8 +2389,6 @@ extension on TranslationsEn {
 			'booking.payIntoEscrow' => 'Pay securely',
 			'booking.inEscrow' => 'In escrow',
 			'booking.released' => 'Released',
-			_ => null,
-		} ?? switch (path) {
 			'booking.markDone' => 'Mark done',
 			'booking.confirmDone' => 'Confirm done',
 			'booking.confirmDoneCta' => 'Confirm & release',
@@ -2381,6 +2761,8 @@ extension on TranslationsEn {
 			'auction.salesEmpty' => 'No sale is scheduled.',
 			'auction.saleStartsIn' => 'Sale starts in',
 			'auction.saleEndsIn' => 'Closing in',
+			_ => null,
+		} ?? switch (path) {
 			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lot', other: '${n} lots', ), 
 			'auction.saleLocation' => 'Location',
 			'auction.saleInspection' => 'Inspection',
@@ -2521,8 +2903,6 @@ extension on TranslationsEn {
 			'auction.saleFixed' => 'Fixed price',
 			'auction.saleAuction' => 'Auction',
 			'auction.saleAuctionHint' => 'Buyers bid; the highest bid wins.',
-			_ => null,
-		} ?? switch (path) {
 			'auction.formStartingPrice' => 'Starting price (₼)',
 			'auction.formReservePrice' => 'Reserve price (₼)',
 			'auction.formReserveHint' => 'A hidden minimum. Leave empty for no reserve.',

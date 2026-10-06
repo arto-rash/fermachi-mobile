@@ -226,6 +226,86 @@ class _Translations$admin$ru extends Translations$admin$az {
 	@override String get photosReasonPlaceholder => 'Почему вы удаляете эти фото? Продавец это увидит.';
 	@override String get needPhotosReason => 'Укажите причину удаления фото.';
 	@override String get needRejectMessage => 'Напишите причину отклонения. Продавец увидит её как уведомление.';
+	@override late final _Translations$admin$tabs$ru tabs = _Translations$admin$tabs$ru._(_root);
+	@override late final _Translations$admin$inbox$ru inbox = _Translations$admin$inbox$ru._(_root);
+	@override Map<String, String> get attentionBooking => {
+		'payment_failed': 'Оплата не прошла',
+		'overdue_start': 'Оплачен, не начат',
+		'unfunded_past_start': 'Срок прошёл, не оплачен',
+		'awaiting_confirmation': 'Покупатель не подтверждает',
+		'stale': 'Завис',
+	};
+	@override Map<String, String> get attentionAuction => {
+		'payment_overdue_soon': 'Срок оплаты истекает',
+		'stuck_draft': 'Не запустился',
+		'relist_candidate': 'Можно перевыставить',
+		'sale_unpublished': 'Аукцион не опубликован',
+	};
+	@override Map<String, String> get action => {
+		'listing_approved': 'Объявление одобрено',
+		'listing_rejected': 'Объявление отклонено',
+		'listing_auction_runs_set': 'Изменено число попыток',
+		'listing_created': 'Объявление размещено',
+		'listing_edited': 'Объявление исправлено',
+		'auction_cancelled': 'Аукцион отменён',
+		'auction_event_created': 'Аукцион создан',
+		'auction_event_updated': 'Аукцион изменён',
+		'auction_event_published': 'Аукцион опубликован',
+		'user_suspended': 'Пользователь заблокирован',
+		'user_reactivated': 'Пользователь разблокирован',
+		'user_restored': 'Аккаунт восстановлен',
+		'support_replied': 'Ответ в поддержке',
+		'support_resolved': 'Обращение закрыто',
+		'conversation_replied': 'Ответ от Fermachi',
+		'banner_created': 'Баннер добавлен',
+		'banner_updated': 'Баннер изменён',
+		'banner_deleted': 'Баннер удалён',
+		'legal_updated': 'Документ обновлён',
+		'settings_contact_updated': 'Контакты обновлены',
+	};
+	@override Map<String, String> get field => {
+		'title': 'название',
+		'description': 'описание',
+		'location': 'место',
+		'starts_at': 'открытие',
+		'ends_at': 'закрытие',
+		'lot_interval_seconds': 'интервал',
+		'inspection_note': 'осмотр',
+		'photo_url': 'фото',
+		'photos': 'фото',
+		'price': 'цена',
+		'lot_grade': 'состояние',
+		'is_active': 'видимость',
+		'image_url': 'изображение',
+		'link_url': 'ссылка',
+		'sort_order': 'порядок',
+		'show_title': 'подпись',
+		'phone': 'телефон',
+		'email': 'почта',
+		'whatsapp': 'WhatsApp',
+		'address': 'адрес',
+		'socials': 'соцсети',
+	};
+	@override late final _Translations$admin$history$ru history = _Translations$admin$history$ru._(_root);
+	@override late final _Translations$admin$activity$ru activity = _Translations$admin$activity$ru._(_root);
+	@override late final _Translations$admin$lookup$ru lookup = _Translations$admin$lookup$ru._(_root);
+	@override late final _Translations$admin$user$ru user = _Translations$admin$user$ru._(_root);
+	@override late final _Translations$admin$booking$ru booking = _Translations$admin$booking$ru._(_root);
+	@override String get approveNext => 'Одобрить и далее';
+	@override String get rejectNext => 'Отклонить и далее';
+	@override String position({required Object n, required Object total}) => '${n} / ${total}';
+	@override String submitted({required Object ago}) => 'отправлено ${ago}';
+	@override String get searchListings => 'Название или продавец';
+	@override late final _Translations$admin$supportFilter$ru supportFilter = _Translations$admin$supportFilter$ru._(_root);
+	@override String get searchSupport => 'Имя, телефон или почта';
+	@override List<String> get quickReplies => [
+		'Здравствуйте! Чем могу помочь?',
+		'Спасибо, мы проверяем.',
+		'Пришлите, пожалуйста, код заказа.',
+		'Подождите немного, скоро ответим.',
+		'Вопрос решён. Есть ещё вопросы?',
+	];
+	@override late final _Translations$admin$more$ru more = _Translations$admin$more$ru._(_root);
 }
 
 // Path: support
@@ -1497,6 +1577,166 @@ class _Translations$news$ru extends Translations$news$az {
 	@override String get more => 'Другие новости';
 }
 
+// Path: admin.tabs
+class _Translations$admin$tabs$ru extends Translations$admin$tabs$az {
+	_Translations$admin$tabs$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get inbox => 'Задачи';
+	@override String get listings => 'Объявления';
+	@override String get support => 'Поддержка';
+	@override String get lookup => 'Поиск';
+	@override String get more => 'Ещё';
+}
+
+// Path: admin.inbox
+class _Translations$admin$inbox$ru extends Translations$admin$inbox$az {
+	_Translations$admin$inbox$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ожидают действий';
+	@override String get listings => 'Объявления на проверке';
+	@override String get support => 'Обращения без ответа';
+	@override String get bookings => 'Проблемные заказы';
+	@override String get auctions => 'Аукционы: нужно внимание';
+	@override String get allClear => 'Всё в порядке';
+	@override String get nothing => 'Ничего не ждёт';
+	@override String get recent => 'Последние действия';
+	@override String get seeAll => 'Все';
+	@override String get sale => 'Аукцион';
+	@override String get noActivity => 'Пока пусто';
+}
+
+// Path: admin.history
+class _Translations$admin$history$ru extends Translations$admin$history$az {
+	_Translations$admin$history$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'История';
+	@override String get empty => 'Записей пока нет';
+	@override String get reason => 'Причина';
+	@override String get note => 'Комментарий';
+	@override String get fields => 'Изменено';
+	@override String photosRemoved({required Object n}) => 'Удалено фото: ${n}';
+	@override String get houseLimit => 'по умолчанию';
+}
+
+// Path: admin.activity
+class _Translations$admin$activity$ru extends Translations$admin$activity$az {
+	_Translations$admin$activity$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Журнал';
+	@override String get groupAll => 'Все';
+	@override String get groupListings => 'Объявления';
+	@override String get groupUsers => 'Пользователи';
+	@override String get groupSupport => 'Поддержка';
+	@override String get groupAuctions => 'Аукционы';
+	@override String get groupContent => 'Контент';
+}
+
+// Path: admin.lookup
+class _Translations$admin$lookup$ru extends Translations$admin$lookup$az {
+	_Translations$admin$lookup$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Поиск';
+	@override String get users => 'Пользователи';
+	@override String get bookings => 'Заказы';
+	@override String get payments => 'Платежи';
+	@override String get searchUsers => 'Имя, телефон или почта';
+	@override String get searchBookings => 'Код, имя или объявление';
+	@override String get searchPayments => 'Код, заказ или имя';
+	@override String get noResults => 'Ничего не найдено';
+}
+
+// Path: admin.user
+class _Translations$admin$user$ru extends Translations$admin$user$az {
+	_Translations$admin$user$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get phone => 'Телефон';
+	@override String get email => 'Почта';
+	@override String get region => 'Регион';
+	@override String get joined => 'С нами с';
+	@override String get status => 'Статус';
+	@override String get active => 'Активен';
+	@override String get suspended => 'Заблокирован';
+	@override String get deleted => 'Удалён';
+	@override String get suspend => 'Заблокировать';
+	@override String get reactivate => 'Разблокировать';
+	@override String get suspendTitle => 'Заблокировать пользователя?';
+	@override String get suspendBody => 'Его выведет из аккаунта, и войти он не сможет.';
+	@override String get reactivateTitle => 'Разблокировать пользователя?';
+	@override String get ordersPlaced => 'Сделал заказов';
+	@override String get jobsTaken => 'Взял работ';
+	@override String get spent => 'Потратил';
+	@override String get earned => 'Заработал';
+	@override String get recentBookings => 'Последние заказы';
+	@override String get noBookings => 'Заказов нет';
+}
+
+// Path: admin.booking
+class _Translations$admin$booking$ru extends Translations$admin$booking$az {
+	_Translations$admin$booking$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Заказ';
+	@override String get parties => 'Стороны';
+	@override String get customer => 'Покупатель';
+	@override String get provider => 'Продавец / исполнитель';
+	@override String get listing => 'Объявление';
+	@override String get details => 'Подробности';
+	@override String get requested => 'Оформлен';
+	@override String get scheduled => 'Дата';
+	@override String get quantity => 'Количество';
+	@override String get quoted => 'Предложенная цена';
+	@override String get agreed => 'Согласованная цена';
+	@override String get kFinal => 'Итоговая цена';
+	@override String get payments => 'Платежи';
+	@override String get noPayments => 'Платежей нет';
+	@override String get openChat => 'Открыть переписку';
+}
+
+// Path: admin.supportFilter
+class _Translations$admin$supportFilter$ru extends Translations$admin$supportFilter$az {
+	_Translations$admin$supportFilter$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get awaiting => 'Ждут ответа';
+	@override String get open => 'Открытые';
+	@override String get resolved => 'Решённые';
+	@override String get all => 'Все';
+}
+
+// Path: admin.more
+class _Translations$admin$more$ru extends Translations$admin$more$az {
+	_Translations$admin$more$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ещё';
+	@override String get goMarket => 'Перейти в маркет';
+	@override String get profile => 'Профиль';
+}
+
 /// The flat map containing all translations for locale <ru>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1618,6 +1858,146 @@ extension on TranslationsRu {
 			'admin.photosReasonPlaceholder' => 'Почему вы удаляете эти фото? Продавец это увидит.',
 			'admin.needPhotosReason' => 'Укажите причину удаления фото.',
 			'admin.needRejectMessage' => 'Напишите причину отклонения. Продавец увидит её как уведомление.',
+			'admin.tabs.inbox' => 'Задачи',
+			'admin.tabs.listings' => 'Объявления',
+			'admin.tabs.support' => 'Поддержка',
+			'admin.tabs.lookup' => 'Поиск',
+			'admin.tabs.more' => 'Ещё',
+			'admin.inbox.title' => 'Ожидают действий',
+			'admin.inbox.listings' => 'Объявления на проверке',
+			'admin.inbox.support' => 'Обращения без ответа',
+			'admin.inbox.bookings' => 'Проблемные заказы',
+			'admin.inbox.auctions' => 'Аукционы: нужно внимание',
+			'admin.inbox.allClear' => 'Всё в порядке',
+			'admin.inbox.nothing' => 'Ничего не ждёт',
+			'admin.inbox.recent' => 'Последние действия',
+			'admin.inbox.seeAll' => 'Все',
+			'admin.inbox.sale' => 'Аукцион',
+			'admin.inbox.noActivity' => 'Пока пусто',
+			'admin.attentionBooking.payment_failed' => 'Оплата не прошла',
+			'admin.attentionBooking.overdue_start' => 'Оплачен, не начат',
+			'admin.attentionBooking.unfunded_past_start' => 'Срок прошёл, не оплачен',
+			'admin.attentionBooking.awaiting_confirmation' => 'Покупатель не подтверждает',
+			'admin.attentionBooking.stale' => 'Завис',
+			'admin.attentionAuction.payment_overdue_soon' => 'Срок оплаты истекает',
+			'admin.attentionAuction.stuck_draft' => 'Не запустился',
+			'admin.attentionAuction.relist_candidate' => 'Можно перевыставить',
+			'admin.attentionAuction.sale_unpublished' => 'Аукцион не опубликован',
+			'admin.action.listing_approved' => 'Объявление одобрено',
+			'admin.action.listing_rejected' => 'Объявление отклонено',
+			'admin.action.listing_auction_runs_set' => 'Изменено число попыток',
+			'admin.action.listing_created' => 'Объявление размещено',
+			'admin.action.listing_edited' => 'Объявление исправлено',
+			'admin.action.auction_cancelled' => 'Аукцион отменён',
+			'admin.action.auction_event_created' => 'Аукцион создан',
+			'admin.action.auction_event_updated' => 'Аукцион изменён',
+			'admin.action.auction_event_published' => 'Аукцион опубликован',
+			'admin.action.user_suspended' => 'Пользователь заблокирован',
+			'admin.action.user_reactivated' => 'Пользователь разблокирован',
+			'admin.action.user_restored' => 'Аккаунт восстановлен',
+			'admin.action.support_replied' => 'Ответ в поддержке',
+			'admin.action.support_resolved' => 'Обращение закрыто',
+			'admin.action.conversation_replied' => 'Ответ от Fermachi',
+			'admin.action.banner_created' => 'Баннер добавлен',
+			'admin.action.banner_updated' => 'Баннер изменён',
+			'admin.action.banner_deleted' => 'Баннер удалён',
+			'admin.action.legal_updated' => 'Документ обновлён',
+			'admin.action.settings_contact_updated' => 'Контакты обновлены',
+			'admin.field.title' => 'название',
+			'admin.field.description' => 'описание',
+			'admin.field.location' => 'место',
+			'admin.field.starts_at' => 'открытие',
+			'admin.field.ends_at' => 'закрытие',
+			'admin.field.lot_interval_seconds' => 'интервал',
+			'admin.field.inspection_note' => 'осмотр',
+			'admin.field.photo_url' => 'фото',
+			'admin.field.photos' => 'фото',
+			'admin.field.price' => 'цена',
+			'admin.field.lot_grade' => 'состояние',
+			'admin.field.is_active' => 'видимость',
+			'admin.field.image_url' => 'изображение',
+			'admin.field.link_url' => 'ссылка',
+			'admin.field.sort_order' => 'порядок',
+			'admin.field.show_title' => 'подпись',
+			'admin.field.phone' => 'телефон',
+			'admin.field.email' => 'почта',
+			'admin.field.whatsapp' => 'WhatsApp',
+			'admin.field.address' => 'адрес',
+			'admin.field.socials' => 'соцсети',
+			'admin.history.title' => 'История',
+			'admin.history.empty' => 'Записей пока нет',
+			'admin.history.reason' => 'Причина',
+			'admin.history.note' => 'Комментарий',
+			'admin.history.fields' => 'Изменено',
+			'admin.history.photosRemoved' => ({required Object n}) => 'Удалено фото: ${n}',
+			'admin.history.houseLimit' => 'по умолчанию',
+			'admin.activity.title' => 'Журнал',
+			'admin.activity.groupAll' => 'Все',
+			'admin.activity.groupListings' => 'Объявления',
+			'admin.activity.groupUsers' => 'Пользователи',
+			'admin.activity.groupSupport' => 'Поддержка',
+			'admin.activity.groupAuctions' => 'Аукционы',
+			'admin.activity.groupContent' => 'Контент',
+			'admin.lookup.title' => 'Поиск',
+			'admin.lookup.users' => 'Пользователи',
+			'admin.lookup.bookings' => 'Заказы',
+			'admin.lookup.payments' => 'Платежи',
+			'admin.lookup.searchUsers' => 'Имя, телефон или почта',
+			'admin.lookup.searchBookings' => 'Код, имя или объявление',
+			'admin.lookup.searchPayments' => 'Код, заказ или имя',
+			'admin.lookup.noResults' => 'Ничего не найдено',
+			'admin.user.phone' => 'Телефон',
+			'admin.user.email' => 'Почта',
+			'admin.user.region' => 'Регион',
+			'admin.user.joined' => 'С нами с',
+			'admin.user.status' => 'Статус',
+			'admin.user.active' => 'Активен',
+			'admin.user.suspended' => 'Заблокирован',
+			'admin.user.deleted' => 'Удалён',
+			'admin.user.suspend' => 'Заблокировать',
+			'admin.user.reactivate' => 'Разблокировать',
+			'admin.user.suspendTitle' => 'Заблокировать пользователя?',
+			'admin.user.suspendBody' => 'Его выведет из аккаунта, и войти он не сможет.',
+			'admin.user.reactivateTitle' => 'Разблокировать пользователя?',
+			'admin.user.ordersPlaced' => 'Сделал заказов',
+			'admin.user.jobsTaken' => 'Взял работ',
+			'admin.user.spent' => 'Потратил',
+			'admin.user.earned' => 'Заработал',
+			'admin.user.recentBookings' => 'Последние заказы',
+			'admin.user.noBookings' => 'Заказов нет',
+			'admin.booking.title' => 'Заказ',
+			'admin.booking.parties' => 'Стороны',
+			'admin.booking.customer' => 'Покупатель',
+			'admin.booking.provider' => 'Продавец / исполнитель',
+			'admin.booking.listing' => 'Объявление',
+			'admin.booking.details' => 'Подробности',
+			'admin.booking.requested' => 'Оформлен',
+			'admin.booking.scheduled' => 'Дата',
+			'admin.booking.quantity' => 'Количество',
+			'admin.booking.quoted' => 'Предложенная цена',
+			'admin.booking.agreed' => 'Согласованная цена',
+			'admin.booking.kFinal' => 'Итоговая цена',
+			'admin.booking.payments' => 'Платежи',
+			'admin.booking.noPayments' => 'Платежей нет',
+			'admin.booking.openChat' => 'Открыть переписку',
+			'admin.approveNext' => 'Одобрить и далее',
+			'admin.rejectNext' => 'Отклонить и далее',
+			'admin.position' => ({required Object n, required Object total}) => '${n} / ${total}',
+			'admin.submitted' => ({required Object ago}) => 'отправлено ${ago}',
+			'admin.searchListings' => 'Название или продавец',
+			'admin.supportFilter.awaiting' => 'Ждут ответа',
+			'admin.supportFilter.open' => 'Открытые',
+			'admin.supportFilter.resolved' => 'Решённые',
+			'admin.supportFilter.all' => 'Все',
+			'admin.searchSupport' => 'Имя, телефон или почта',
+			'admin.quickReplies.0' => 'Здравствуйте! Чем могу помочь?',
+			'admin.quickReplies.1' => 'Спасибо, мы проверяем.',
+			'admin.quickReplies.2' => 'Пришлите, пожалуйста, код заказа.',
+			'admin.quickReplies.3' => 'Подождите немного, скоро ответим.',
+			'admin.quickReplies.4' => 'Вопрос решён. Есть ещё вопросы?',
+			'admin.more.title' => 'Ещё',
+			'admin.more.goMarket' => 'Перейти в маркет',
+			'admin.more.profile' => 'Профиль',
 			'support.title' => 'Поддержка',
 			'support.inputPlaceholder' => 'Напишите сообщение…',
 			'support.emptyHint' => 'Задайте вопрос, и наша команда ответит.',
@@ -1877,6 +2257,8 @@ extension on TranslationsRu {
 			'newListing.serviceLabel' => 'Услуга',
 			'newListing.serviceHint' => 'Предложить полевые работы',
 			'newListing.goodsLabel' => 'Товары',
+			_ => null,
+		} ?? switch (path) {
 			'newListing.goodsHint' => 'Продать семена, корма…',
 			'newListing.whatAreYouListing' => 'Что вы размещаете?',
 			'newListing.category' => 'Категория',
@@ -2017,8 +2399,6 @@ extension on TranslationsRu {
 			'booking.payIntoEscrow' => 'Оплатить безопасно',
 			'booking.inEscrow' => 'На удержании',
 			'booking.released' => 'Выплачено',
-			_ => null,
-		} ?? switch (path) {
 			'booking.markDone' => 'Отметить выполненным',
 			'booking.confirmDone' => 'Подтвердить',
 			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
@@ -2391,6 +2771,8 @@ extension on TranslationsRu {
 			'auction.salesEmpty' => 'Запланированных аукционов нет.',
 			'auction.saleStartsIn' => 'До аукциона',
 			'auction.saleEndsIn' => 'До закрытия',
+			_ => null,
+		} ?? switch (path) {
 			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} лот', few: '${n} лота', many: '${n} лотов', other: '${n} лота', ), 
 			'auction.saleLocation' => 'Место',
 			'auction.saleInspection' => 'Осмотр',
@@ -2531,8 +2913,6 @@ extension on TranslationsRu {
 			'auction.saleFixed' => 'Фиксированная цена',
 			'auction.saleAuction' => 'Аукцион',
 			'auction.saleAuctionHint' => 'Покупатели делают ставки, побеждает наибольшая.',
-			_ => null,
-		} ?? switch (path) {
 			'auction.formStartingPrice' => 'Начальная цена (₼)',
 			'auction.formReservePrice' => 'Резервная цена (₼)',
 			'auction.formReserveHint' => 'Скрытый минимум. Оставьте пустым, если резерва нет.',

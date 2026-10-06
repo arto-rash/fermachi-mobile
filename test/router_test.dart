@@ -41,5 +41,11 @@ void main() {
     expect(go(admin, '/', query: {'browse': '1'}), isNull);
     expect(go(admin, '/admin/support'), isNull);
     expect(go(admin, '/listing/5'), isNull);
+    // The console's lookup and detail screens are admin-only too.
+    expect(go(member, '/admin/users/3'), '/');
+    expect(go(member, '/admin/bookings/3'), '/');
+    expect(go(member, '/admin/activity'), '/');
+    expect(go(admin, '/admin/lookup'), isNull);
+    expect(go(admin, '/admin/users/3'), isNull);
   });
 }

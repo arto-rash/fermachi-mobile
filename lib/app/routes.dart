@@ -68,12 +68,17 @@ abstract final class Routes {
   static const legalPrivacy = '/legal/privacy';
   static const demoWalkthrough = '/demo-walkthrough';
 
-  // Admin.
+  // Admin (its own tab shell: inbox, listings, support, lookup, more).
   static const admin = '/admin';
   static const adminListings = '/admin/listings';
   static String adminListing(int id) => '/admin/listings/$id';
   static const adminSupport = '/admin/support';
   static String adminSupportThread(int id) => '/admin/support/$id';
+  static String adminLookup({String? tab, bool attention = false}) => _q('/admin/lookup', {'tab': tab, 'attention': attention ? '1' : null});
+  static const adminMore = '/admin/more';
+  static const adminActivity = '/admin/activity';
+  static String adminUser(int id) => '/admin/users/$id';
+  static String adminBooking(int id) => '/admin/bookings/$id';
   static const adminConversations = '/admin/conversations';
-  static String adminConversation(int id) => '/admin/conversation/$id';
+  static String adminConversation(int id) => '/admin/conversations/$id';
 }

@@ -14,7 +14,11 @@ import '../features/auth/register_screen.dart';
 import '../features/book/book_screen.dart';
 import '../features/bookings/booking_detail_screen.dart';
 import '../features/bookings/bookings_screen.dart';
-import '../features/admin/admin_screens.dart';
+import '../features/admin/inbox_screen.dart';
+import '../features/admin/lookup_screens.dart';
+import '../features/admin/moderation_screens.dart';
+import '../features/admin/more_screens.dart';
+import '../features/admin/support_screens.dart';
 import '../features/ai/ai_chat_screen.dart';
 import '../features/ai/ai_list_screen.dart';
 import '../features/auction/auction_lists.dart';
@@ -40,6 +44,7 @@ import '../features/news/news_screens.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/weather/weather_screen.dart';
 import 'boot_screen.dart';
+import 'admin_shell.dart';
 import 'shell.dart';
 
 /// Screens reachable without an account.
@@ -164,6 +169,25 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
+      // The admin console: its own tabs, with the work counts on them.
+      StatefulShellRoute.indexedStack(
+        builder: (c, s, shell) => AdminShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/admin', builder: (c, s) => const AdminInboxScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/admin/listings', builder: (c, s) => const AdminListingsScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/admin/support', builder: (c, s) => const AdminSupportInboxScreen())]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/admin/lookup',
+                builder: (c, s) => AdminLookupScreen(tab: s.uri.queryParameters['tab'], attention: s.uri.queryParameters['attention'] == '1'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(routes: [GoRoute(path: '/admin/more', builder: (c, s) => const AdminMoreScreen())]),
+        ],
+      ),
+
       // Stack screens (root navigator, above the tab bar).
       _screen('/listing/:id', (s) => _withId(s, (id) => ListingDetailScreen(id: id))),
       _screen('/booking/:id', (s) => _withId(s, (id) => BookingDetailScreen(id: id))),
@@ -197,13 +221,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/billing', (s) => const BillingScreen()),
       _screen('/legal/:slug', (s) => LegalScreen(slug: s.pathParameters['slug'] ?? 'terms')),
       _screen('/demo-walkthrough', (s) => const DemoWalkthroughScreen(), modal: true),
-      _screen('/admin', (s) => const AdminDashboardScreen()),
-      _screen('/admin/listings', (s) => const AdminListingsScreen()),
       _screen('/admin/listings/:id', (s) => _withId(s, (id) => AdminListingReviewScreen(id: id))),
-      _screen('/admin/support', (s) => const AdminSupportInboxScreen()),
       _screen('/admin/support/:id', (s) => _withId(s, (id) => AdminSupportThreadScreen(id: id))),
+      _screen('/admin/users/:id', (s) => _withId(s, (id) => AdminUserScreen(id: id))),
+      _screen('/admin/bookings/:id', (s) => _withId(s, (id) => AdminBookingScreen(id: id))),
+      _screen('/admin/activity', (s) => const AdminActivityScreen()),
       _screen('/admin/conversations', (s) => const AdminConversationsScreen()),
-      _screen('/admin/conversation/:id', (s) => _withId(s, (id) => AdminConversationScreen(id: id))),
+      _screen('/admin/conversations/:id', (s) => _withId(s, (id) => AdminConversationScreen(id: id))),
+      // The old singular path, still in notifications sent before the rename.
+      GoRoute(path: '/admin/conversation/:id', redirect: (c, s) => '/admin/conversations/${s.pathParameters['id']}'),
     ],
   );
 });

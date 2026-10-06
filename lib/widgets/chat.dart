@@ -124,10 +124,13 @@ class ChatBubble extends StatelessWidget {
 
 /// Composer: optional photo attachment (uploaded on pick), text, send.
 class ChatComposer extends StatefulWidget {
-  const ChatComposer({super.key, required this.onSend, this.sending = false, this.allowPhoto = true, this.placeholder});
+  const ChatComposer({super.key, required this.onSend, this.sending = false, this.allowPhoto = true, this.placeholder, this.quickReplies = const []});
   final Future<bool> Function(String body, String? attachmentUrl) onSend;
   final bool sending, allowPhoto;
   final String? placeholder;
+
+  /// Stock phrases a tap drops into the box, still editable (admin support).
+  final List<String> quickReplies;
   @override
   State<ChatComposer> createState() => _ChatComposerState();
 }
@@ -188,6 +191,28 @@ class _ChatComposerState extends State<ChatComposer> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (widget.quickReplies.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: [
+                  for (final r in widget.quickReplies)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: ActionChip(
+                        label: Text(r),
+                        onPressed: () {
+                          final cur = _ctl.text.trimRight();
+                          _ctl.text = cur.isEmpty ? r : '$cur $r';
+                          _ctl.selection = TextSelection.collapsed(offset: _ctl.text.length);
+                          setState(() {});
+                        },
+                      ),
+                    ),
+                ]),
+              ),
+            ),
           if (_attachment != null || _uploading)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),

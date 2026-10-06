@@ -21,12 +21,14 @@ class SupportChat extends StatefulWidget {
     this.sending = false,
     this.emptyHint,
     this.disabled = false,
+    this.quickReplies = const [],
   });
   final List<SupportMessage> messages;
   final int currentUserId;
   final Future<bool> Function(String body, String? attachmentUrl) onSend;
   final bool sending, disabled;
   final String? emptyHint;
+  final List<String> quickReplies;
   @override
   State<SupportChat> createState() => _SupportChatState();
 }
@@ -78,7 +80,7 @@ class _SupportChatState extends State<SupportChat> {
                 itemBuilder: (context, i) => _Bubble(message: widget.messages[i], mine: widget.messages[i].senderId == widget.currentUserId),
               ),
       ),
-      if (!widget.disabled) ChatComposer(onSend: widget.onSend, sending: widget.sending, placeholder: t.support.inputPlaceholder),
+      if (!widget.disabled) ChatComposer(onSend: widget.onSend, sending: widget.sending, placeholder: t.support.inputPlaceholder, quickReplies: widget.quickReplies),
     ]);
   }
 }

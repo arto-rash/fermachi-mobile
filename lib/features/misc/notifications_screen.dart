@@ -98,7 +98,7 @@ String? _destination(AppNotification n) {
   if (type == 'open_request') return '/requests';
   if (type == 'support_reply') return '/support';
   if (type == 'support_message') return d['support_thread_id'] != null ? '/admin/support/${d['support_thread_id']}' : '/admin/support';
-  if (type == 'listing_submitted') return '/admin/listings';
+  if (type == 'listing_submitted') return d['listing_id'] != null ? '/admin/listings/${d['listing_id']}' : '/admin/listings';
   if (type == 'listing_approved' || type == 'listing_rejected' || type == 'listing_photos_removed') {
     return d['listing_id'] != null ? '/listings/${d['listing_id']}' : '/listings';
   }

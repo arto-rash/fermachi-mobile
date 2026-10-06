@@ -196,42 +196,71 @@ class SegmentedPills<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
+  static const _duration = Duration(milliseconds: 260);
+  static const _curve = Curves.easeOutCubic;
+
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final index = options.indexWhere((o) => o.value == value);
+    // One card-coloured pill slides under the labels to the chosen option.
+    // (Fading each option's own fill in and out left both half-white for a
+    // moment on every switch.)
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: c.borderSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
-      child: Row(children: [
-        for (final o in options)
-          Expanded(
-            child: Pressable(
-              selected: o.value == value,
-              semanticLabel: o.label,
-              onPressed: () => onChanged(o.value),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: o.value == value ? c.card : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  if (o.icon != null) ...[
-                    Icon(o.icon, size: 15, color: o.value == value ? c.primary : c.muted),
-                    const SizedBox(width: 5),
-                  ],
-                  Flexible(
-                    child: Text(o.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: o.value == value ? c.primary : c.muted)),
+      child: Stack(children: [
+        if (index >= 0)
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: _duration,
+              curve: _curve,
+              alignment: Alignment(options.length == 1 ? 0 : -1 + 2 * index / (options.length - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / options.length,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.card,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 1))],
                   ),
-                ]),
+                ),
               ),
             ),
           ),
+        Row(children: [
+          for (final o in options)
+            Expanded(
+              child: Pressable(
+                selected: o.value == value,
+                semanticLabel: o.label,
+                pressedOpacity: 0.7,
+                onPressed: () => onChanged(o.value),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (o.icon != null) ...[
+                      TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(end: o.value == value ? c.primary : c.muted),
+                        duration: _duration,
+                        builder: (_, col, _) => Icon(o.icon, size: 15, color: col),
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Flexible(
+                      child: AnimatedDefaultTextStyle(
+                        duration: _duration,
+                        curve: _curve,
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: o.value == value ? c.primary : c.muted),
+                        child: Text(o.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+        ]),
       ]),
     );
   }
@@ -537,11 +566,13 @@ class InfoRow extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           Text(label, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted)),
           const SizedBox(width: AppSpacing.sm),
-          const Spacer(),
-          if (valueWidget != null)
-            valueWidget!
-          else if (value != null)
-            Flexible(
+          // The value takes the rest of the row, right-aligned. (A Spacer next
+          // to a Flexible split the room in two and left values mid-row.)
+          if (valueWidget != null) ...[
+            const Spacer(),
+            valueWidget!,
+          ] else if (value != null)
+            Expanded(
               child: Text(value!,
                   textAlign: TextAlign.right,
                   style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.foreground)),

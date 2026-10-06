@@ -964,6 +964,9 @@ class Listing {
     this.videoUrl,
     this.approvalStatus,
     this.approvedAt,
+    this.submittedAt,
+    this.createdAt,
+    this.queue,
     this.rejectionReason,
     this.isPremium,
     this.premiumUntil,
@@ -1004,6 +1007,11 @@ class Listing {
   /// Moderation state: hidden from public discovery until "approved".
   final String? approvalStatus;
   final String? approvedAt;
+  /// When it last went to the moderation queue (admin lists).
+  final String? submittedAt;
+  final String? createdAt;
+  /// Admin review of a pending listing: its place in the queue.
+  final ModerationQueue? queue;
   final String? rejectionReason;
   /// Paid promotion: true while the promotion window is active (floats to top).
   final bool? isPremium;
@@ -1052,6 +1060,9 @@ class Listing {
         videoUrl: j['video_url'] == null ? null : J.str(j['video_url']),
         approvalStatus: j['approval_status'] == null ? null : J.str(j['approval_status']),
         approvedAt: j['approved_at'] == null ? null : J.str(j['approved_at']),
+        submittedAt: j['submitted_at'] == null ? null : J.str(j['submitted_at']),
+        createdAt: j['created_at'] == null ? null : J.str(j['created_at']),
+        queue: j['queue'] == null ? null : ModerationQueue.fromJson(J.map(j['queue'])),
         rejectionReason: j['rejection_reason'] == null ? null : J.str(j['rejection_reason']),
         isPremium: j['is_premium'] == null ? null : J.boolean(j['is_premium']),
         premiumUntil: j['premium_until'] == null ? null : J.str(j['premium_until']),
@@ -1089,6 +1100,9 @@ class Listing {
         'video_url': videoUrl,
         'approval_status': approvalStatus,
         'approved_at': approvedAt,
+        'submitted_at': submittedAt,
+        'created_at': createdAt,
+        'queue': queue?.toJson(),
         'rejection_reason': rejectionReason,
         'is_premium': isPremium,
         'premium_until': premiumUntil,
@@ -1126,6 +1140,9 @@ class Listing {
     Object? videoUrl = _unset,
     Object? approvalStatus = _unset,
     Object? approvedAt = _unset,
+    Object? submittedAt = _unset,
+    Object? createdAt = _unset,
+    Object? queue = _unset,
     Object? rejectionReason = _unset,
     Object? isPremium = _unset,
     Object? premiumUntil = _unset,
@@ -1162,6 +1179,9 @@ class Listing {
         videoUrl: identical(videoUrl, _unset) ? this.videoUrl : videoUrl as String?,
         approvalStatus: identical(approvalStatus, _unset) ? this.approvalStatus : approvalStatus as String?,
         approvedAt: identical(approvedAt, _unset) ? this.approvedAt : approvedAt as String?,
+        submittedAt: identical(submittedAt, _unset) ? this.submittedAt : submittedAt as String?,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String?,
+        queue: identical(queue, _unset) ? this.queue : queue as ModerationQueue?,
         rejectionReason: identical(rejectionReason, _unset) ? this.rejectionReason : rejectionReason as String?,
         isPremium: identical(isPremium, _unset) ? this.isPremium : isPremium as bool?,
         premiumUntil: identical(premiumUntil, _unset) ? this.premiumUntil : premiumUntil as String?,
@@ -1202,6 +1222,9 @@ class Listing {
           videoUrl == other.videoUrl &&
           approvalStatus == other.approvalStatus &&
           approvedAt == other.approvedAt &&
+          submittedAt == other.submittedAt &&
+          createdAt == other.createdAt &&
+          queue == other.queue &&
           rejectionReason == other.rejectionReason &&
           isPremium == other.isPremium &&
           premiumUntil == other.premiumUntil &&
@@ -1239,6 +1262,9 @@ class Listing {
         videoUrl,
         approvalStatus,
         approvedAt,
+        submittedAt,
+        createdAt,
+        queue,
         rejectionReason,
         isPremium,
         premiumUntil,
@@ -1644,6 +1670,7 @@ class Auction {
   const Auction({
     required this.id,
     required this.status,
+    this.attentionReason,
     required this.currency,
     required this.listingId,
     this.listing,
@@ -1699,6 +1726,8 @@ class Auction {
 
   final int id;
   final String status;
+  /// Admin lists: why the work inbox flagged it.
+  final String? attentionReason;
   final String currency;
   final int listingId;
   final Listing? listing;
@@ -1759,6 +1788,7 @@ class Auction {
   factory Auction.fromJson(Map<String, dynamic> j) => Auction(
         id: J.int_(j['id']),
         status: J.str(j['status']),
+        attentionReason: j['attention_reason'] == null ? null : J.str(j['attention_reason']),
         currency: J.str(j['currency']),
         listingId: J.int_(j['listing_id']),
         listing: j['listing'] == null ? null : Listing.fromJson(J.map(j['listing'])),
@@ -1815,6 +1845,7 @@ class Auction {
   Map<String, dynamic> toJson() => {
         'id': id,
         'status': status,
+        'attention_reason': attentionReason,
         'currency': currency,
         'listing_id': listingId,
         'listing': listing?.toJson(),
@@ -1871,6 +1902,7 @@ class Auction {
   Auction copyWith({
     Object? id = _unset,
     Object? status = _unset,
+    Object? attentionReason = _unset,
     Object? currency = _unset,
     Object? listingId = _unset,
     Object? listing = _unset,
@@ -1926,6 +1958,7 @@ class Auction {
       Auction(
         id: identical(id, _unset) ? this.id : id as int,
         status: identical(status, _unset) ? this.status : status as String,
+        attentionReason: identical(attentionReason, _unset) ? this.attentionReason : attentionReason as String?,
         currency: identical(currency, _unset) ? this.currency : currency as String,
         listingId: identical(listingId, _unset) ? this.listingId : listingId as int,
         listing: identical(listing, _unset) ? this.listing : listing as Listing?,
@@ -1985,6 +2018,7 @@ class Auction {
       other is Auction &&
           id == other.id &&
           status == other.status &&
+          attentionReason == other.attentionReason &&
           currency == other.currency &&
           listingId == other.listingId &&
           listing == other.listing &&
@@ -2041,6 +2075,7 @@ class Auction {
   int get hashCode => Object.hashAll([
         id,
         status,
+        attentionReason,
         currency,
         listingId,
         listing,
@@ -2602,6 +2637,7 @@ class Booking {
   const Booking({
     required this.id,
     required this.reference,
+    this.attentionReason,
     this.conversationId,
     required this.kind,
     required this.status,
@@ -2655,6 +2691,8 @@ class Booking {
 
   final int id;
   final String reference;
+  /// Admin lists: why the work inbox flagged it.
+  final String? attentionReason;
   /// The shared user-to-user conversation for this booking's chat, if started.
   final int? conversationId;
   final String kind;
@@ -2727,6 +2765,7 @@ class Booking {
   factory Booking.fromJson(Map<String, dynamic> j) => Booking(
         id: J.int_(j['id']),
         reference: J.str(j['reference']),
+        attentionReason: j['attention_reason'] == null ? null : J.str(j['attention_reason']),
         conversationId: j['conversation_id'] == null ? null : J.int_(j['conversation_id']),
         kind: J.str(j['kind']),
         status: J.str(j['status']),
@@ -2781,6 +2820,7 @@ class Booking {
   Map<String, dynamic> toJson() => {
         'id': id,
         'reference': reference,
+        'attention_reason': attentionReason,
         'conversation_id': conversationId,
         'kind': kind,
         'status': status,
@@ -2835,6 +2875,7 @@ class Booking {
   Booking copyWith({
     Object? id = _unset,
     Object? reference = _unset,
+    Object? attentionReason = _unset,
     Object? conversationId = _unset,
     Object? kind = _unset,
     Object? status = _unset,
@@ -2888,6 +2929,7 @@ class Booking {
       Booking(
         id: identical(id, _unset) ? this.id : id as int,
         reference: identical(reference, _unset) ? this.reference : reference as String,
+        attentionReason: identical(attentionReason, _unset) ? this.attentionReason : attentionReason as String?,
         conversationId: identical(conversationId, _unset) ? this.conversationId : conversationId as int?,
         kind: identical(kind, _unset) ? this.kind : kind as String,
         status: identical(status, _unset) ? this.status : status as String,
@@ -2945,6 +2987,7 @@ class Booking {
       other is Booking &&
           id == other.id &&
           reference == other.reference &&
+          attentionReason == other.attentionReason &&
           conversationId == other.conversationId &&
           kind == other.kind &&
           status == other.status &&
@@ -2999,6 +3042,7 @@ class Booking {
   int get hashCode => Object.hashAll([
         id,
         reference,
+        attentionReason,
         conversationId,
         kind,
         status,
@@ -3057,6 +3101,9 @@ class Payment {
     required this.id,
     required this.reference,
     required this.bookingId,
+    this.booking,
+    this.payer,
+    this.payee,
     required this.amount,
     required this.currency,
     required this.method,
@@ -3074,6 +3121,10 @@ class Payment {
   final int id;
   final String reference;
   final int bookingId;
+  /// Admin lists: the order and the people behind the payment.
+  final PaymentBookingRef? booking;
+  final PersonRef? payer;
+  final PersonRef? payee;
   final double amount;
   final String currency;
   final String method;
@@ -3093,6 +3144,9 @@ class Payment {
         id: J.int_(j['id']),
         reference: J.str(j['reference']),
         bookingId: J.int_(j['booking_id']),
+        booking: j['booking'] == null ? null : PaymentBookingRef.fromJson(J.map(j['booking'])),
+        payer: j['payer'] == null ? null : PersonRef.fromJson(J.map(j['payer'])),
+        payee: j['payee'] == null ? null : PersonRef.fromJson(J.map(j['payee'])),
         amount: J.dbl(j['amount']),
         currency: J.str(j['currency']),
         method: J.str(j['method']),
@@ -3111,6 +3165,9 @@ class Payment {
         'id': id,
         'reference': reference,
         'booking_id': bookingId,
+        'booking': booking?.toJson(),
+        'payer': payer?.toJson(),
+        'payee': payee?.toJson(),
         'amount': amount,
         'currency': currency,
         'method': method,
@@ -3129,6 +3186,9 @@ class Payment {
     Object? id = _unset,
     Object? reference = _unset,
     Object? bookingId = _unset,
+    Object? booking = _unset,
+    Object? payer = _unset,
+    Object? payee = _unset,
     Object? amount = _unset,
     Object? currency = _unset,
     Object? method = _unset,
@@ -3146,6 +3206,9 @@ class Payment {
         id: identical(id, _unset) ? this.id : id as int,
         reference: identical(reference, _unset) ? this.reference : reference as String,
         bookingId: identical(bookingId, _unset) ? this.bookingId : bookingId as int,
+        booking: identical(booking, _unset) ? this.booking : booking as PaymentBookingRef?,
+        payer: identical(payer, _unset) ? this.payer : payer as PersonRef?,
+        payee: identical(payee, _unset) ? this.payee : payee as PersonRef?,
         amount: identical(amount, _unset) ? this.amount : amount as double,
         currency: identical(currency, _unset) ? this.currency : currency as String,
         method: identical(method, _unset) ? this.method : method as String,
@@ -3167,6 +3230,9 @@ class Payment {
           id == other.id &&
           reference == other.reference &&
           bookingId == other.bookingId &&
+          booking == other.booking &&
+          payer == other.payer &&
+          payee == other.payee &&
           amount == other.amount &&
           currency == other.currency &&
           method == other.method &&
@@ -3185,6 +3251,9 @@ class Payment {
         id,
         reference,
         bookingId,
+        booking,
+        payer,
+        payee,
         amount,
         currency,
         method,
@@ -3968,6 +4037,403 @@ class City {
         name,
         lat,
         lng,
+      ]);
+}
+
+@immutable
+class ModerationQueue {
+  const ModerationQueue({
+    required this.position,
+    required this.total,
+    this.prevId,
+    this.nextId,
+  });
+
+  final int position;
+  final int total;
+  final int? prevId;
+  final int? nextId;
+
+  factory ModerationQueue.fromJson(Map<String, dynamic> j) => ModerationQueue(
+        position: J.int_(j['position']),
+        total: J.int_(j['total']),
+        prevId: j['prev_id'] == null ? null : J.int_(j['prev_id']),
+        nextId: j['next_id'] == null ? null : J.int_(j['next_id']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'position': position,
+        'total': total,
+        'prev_id': prevId,
+        'next_id': nextId,
+      };
+
+  ModerationQueue copyWith({
+    Object? position = _unset,
+    Object? total = _unset,
+    Object? prevId = _unset,
+    Object? nextId = _unset,
+  }) =>
+      ModerationQueue(
+        position: identical(position, _unset) ? this.position : position as int,
+        total: identical(total, _unset) ? this.total : total as int,
+        prevId: identical(prevId, _unset) ? this.prevId : prevId as int?,
+        nextId: identical(nextId, _unset) ? this.nextId : nextId as int?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ModerationQueue &&
+          position == other.position &&
+          total == other.total &&
+          prevId == other.prevId &&
+          nextId == other.nextId;
+
+  @override
+  int get hashCode => Object.hashAll([
+        position,
+        total,
+        prevId,
+        nextId,
+      ]);
+}
+
+@immutable
+class PaymentBookingRef {
+  const PaymentBookingRef({
+    required this.id,
+    required this.reference,
+    required this.status,
+  });
+
+  final int id;
+  final String reference;
+  final String status;
+
+  factory PaymentBookingRef.fromJson(Map<String, dynamic> j) => PaymentBookingRef(
+        id: J.int_(j['id']),
+        reference: J.str(j['reference']),
+        status: J.str(j['status']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'reference': reference,
+        'status': status,
+      };
+
+  PaymentBookingRef copyWith({
+    Object? id = _unset,
+    Object? reference = _unset,
+    Object? status = _unset,
+  }) =>
+      PaymentBookingRef(
+        id: identical(id, _unset) ? this.id : id as int,
+        reference: identical(reference, _unset) ? this.reference : reference as String,
+        status: identical(status, _unset) ? this.status : status as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PaymentBookingRef &&
+          id == other.id &&
+          reference == other.reference &&
+          status == other.status;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        reference,
+        status,
+      ]);
+}
+
+@immutable
+class PersonRef {
+  const PersonRef({
+    required this.id,
+    required this.name,
+  });
+
+  final int id;
+  final String name;
+
+  factory PersonRef.fromJson(Map<String, dynamic> j) => PersonRef(
+        id: J.int_(j['id']),
+        name: J.str(j['name']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+      };
+
+  PersonRef copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+  }) =>
+      PersonRef(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PersonRef &&
+          id == other.id &&
+          name == other.name;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+      ]);
+}
+
+@immutable
+class AdminInboxCounts {
+  const AdminInboxCounts({
+    required this.listingsPending,
+    required this.supportAwaiting,
+    required this.bookingsAttention,
+    required this.auctionsAttention,
+    required this.total,
+  });
+
+  final int listingsPending;
+  final int supportAwaiting;
+  final int bookingsAttention;
+  final int auctionsAttention;
+  final int total;
+
+  factory AdminInboxCounts.fromJson(Map<String, dynamic> j) => AdminInboxCounts(
+        listingsPending: J.int_(j['listings_pending']),
+        supportAwaiting: J.int_(j['support_awaiting']),
+        bookingsAttention: J.int_(j['bookings_attention']),
+        auctionsAttention: J.int_(j['auctions_attention']),
+        total: J.int_(j['total']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'listings_pending': listingsPending,
+        'support_awaiting': supportAwaiting,
+        'bookings_attention': bookingsAttention,
+        'auctions_attention': auctionsAttention,
+        'total': total,
+      };
+
+  AdminInboxCounts copyWith({
+    Object? listingsPending = _unset,
+    Object? supportAwaiting = _unset,
+    Object? bookingsAttention = _unset,
+    Object? auctionsAttention = _unset,
+    Object? total = _unset,
+  }) =>
+      AdminInboxCounts(
+        listingsPending: identical(listingsPending, _unset) ? this.listingsPending : listingsPending as int,
+        supportAwaiting: identical(supportAwaiting, _unset) ? this.supportAwaiting : supportAwaiting as int,
+        bookingsAttention: identical(bookingsAttention, _unset) ? this.bookingsAttention : bookingsAttention as int,
+        auctionsAttention: identical(auctionsAttention, _unset) ? this.auctionsAttention : auctionsAttention as int,
+        total: identical(total, _unset) ? this.total : total as int,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AdminInboxCounts &&
+          listingsPending == other.listingsPending &&
+          supportAwaiting == other.supportAwaiting &&
+          bookingsAttention == other.bookingsAttention &&
+          auctionsAttention == other.auctionsAttention &&
+          total == other.total;
+
+  @override
+  int get hashCode => Object.hashAll([
+        listingsPending,
+        supportAwaiting,
+        bookingsAttention,
+        auctionsAttention,
+        total,
+      ]);
+}
+
+@immutable
+class AdminActivityActor {
+  const AdminActivityActor({
+    required this.id,
+    required this.name,
+    this.avatarUrl,
+  });
+
+  final int id;
+  final String name;
+  final String? avatarUrl;
+
+  factory AdminActivityActor.fromJson(Map<String, dynamic> j) => AdminActivityActor(
+        id: J.int_(j['id']),
+        name: J.str(j['name']),
+        avatarUrl: j['avatar_url'] == null ? null : J.str(j['avatar_url']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'avatar_url': avatarUrl,
+      };
+
+  AdminActivityActor copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? avatarUrl = _unset,
+  }) =>
+      AdminActivityActor(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        avatarUrl: identical(avatarUrl, _unset) ? this.avatarUrl : avatarUrl as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AdminActivityActor &&
+          id == other.id &&
+          name == other.name &&
+          avatarUrl == other.avatarUrl;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        avatarUrl,
+      ]);
+}
+
+@immutable
+class AdminActivitySubject {
+  const AdminActivitySubject({
+    required this.type,
+    this.id,
+    this.label,
+  });
+
+  final String type;
+  final int? id;
+  final String? label;
+
+  factory AdminActivitySubject.fromJson(Map<String, dynamic> j) => AdminActivitySubject(
+        type: J.str(j['type']),
+        id: j['id'] == null ? null : J.int_(j['id']),
+        label: j['label'] == null ? null : J.str(j['label']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'type': type,
+        'id': id,
+        'label': label,
+      };
+
+  AdminActivitySubject copyWith({
+    Object? type = _unset,
+    Object? id = _unset,
+    Object? label = _unset,
+  }) =>
+      AdminActivitySubject(
+        type: identical(type, _unset) ? this.type : type as String,
+        id: identical(id, _unset) ? this.id : id as int?,
+        label: identical(label, _unset) ? this.label : label as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AdminActivitySubject &&
+          type == other.type &&
+          id == other.id &&
+          label == other.label;
+
+  @override
+  int get hashCode => Object.hashAll([
+        type,
+        id,
+        label,
+      ]);
+}
+
+@immutable
+class AdminActivity {
+  const AdminActivity({
+    required this.id,
+    required this.action,
+    this.actor,
+    required this.subject,
+    required this.meta,
+    required this.createdAt,
+  });
+
+  final int id;
+  final String action;
+  final AdminActivityActor? actor;
+  final AdminActivitySubject subject;
+  final Map<String, dynamic> meta;
+  final String createdAt;
+
+  factory AdminActivity.fromJson(Map<String, dynamic> j) => AdminActivity(
+        id: J.int_(j['id']),
+        action: J.str(j['action']),
+        actor: j['actor'] == null ? null : AdminActivityActor.fromJson(J.map(j['actor'])),
+        subject: AdminActivitySubject.fromJson(J.map(j['subject'])),
+        meta: J.map(j['meta']),
+        createdAt: J.str(j['created_at']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'action': action,
+        'actor': actor?.toJson(),
+        'subject': subject.toJson(),
+        'meta': meta,
+        'created_at': createdAt,
+      };
+
+  AdminActivity copyWith({
+    Object? id = _unset,
+    Object? action = _unset,
+    Object? actor = _unset,
+    Object? subject = _unset,
+    Object? meta = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      AdminActivity(
+        id: identical(id, _unset) ? this.id : id as int,
+        action: identical(action, _unset) ? this.action : action as String,
+        actor: identical(actor, _unset) ? this.actor : actor as AdminActivityActor?,
+        subject: identical(subject, _unset) ? this.subject : subject as AdminActivitySubject,
+        meta: identical(meta, _unset) ? this.meta : meta as Map<String, dynamic>,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AdminActivity &&
+          id == other.id &&
+          action == other.action &&
+          actor == other.actor &&
+          subject == other.subject &&
+          _deep.equals(meta, other.meta) &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        action,
+        actor,
+        subject,
+        _deep.hash(meta),
+        createdAt,
       ]);
 }
 

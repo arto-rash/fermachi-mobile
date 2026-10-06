@@ -86,7 +86,11 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
       ..add(Realtime.instance.listen(ch, 'notification.created', (_) {
         queryClient.invalidate(Qk.notifications);
         queryClient.invalidate(Qk.support);
+        // New listings and support messages reach admins as notifications:
+        // the console's counts and queues follow at once.
         queryClient.invalidate(const ['admin', 'support']);
+        queryClient.invalidate(const ['admin', 'inbox']);
+        queryClient.invalidate(const ['admin', 'listings']);
       }))
       // A message in one of my threads: unread badge + that thread.
       ..add(Realtime.instance.listen(ch, 'message.sent', (e) {
