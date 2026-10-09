@@ -501,12 +501,13 @@ class Translations$admin$az {
 		'banner_deleted': 'Banner silindi',
 		'legal_updated': 'Hüquqi sənəd yeniləndi',
 		'settings_contact_updated': 'Əlaqə məlumatı yeniləndi',
-		'user_owner_approved': 'Texnika sahibi təsdiqləndi',
-		'user_owner_rejected': 'Texnika sahibi rədd edildi',
+		'user_owner_approved': 'Traktor sahibi təsdiqləndi',
+		'user_owner_rejected': 'Traktor sahibi rədd edildi',
 		'user_operator_approved': 'Operator təsdiqləndi',
 		'user_operator_rejected': 'Operator rədd edildi',
 		'tractor_service_updated': 'Traktor qiyməti dəyişdi',
 		'settings_tractor_updated': 'Yanacaq qiyməti dəyişdi',
+		'user_document_viewed': 'Sənədə baxıldı',
 	};
 	Map<String, String> get field => {
 		'title': 'ad',
@@ -953,8 +954,8 @@ class Translations$auth$az {
 	/// az: '{name} təsərrüfatı'
 	String farmNameAuto({required Object name}) => '${name} təsərrüfatı';
 
-	/// az: 'Operator'
-	String get roleOperator => 'Operator';
+	/// az: 'Traktor sürürəm'
+	String get roleOperator => 'Traktor sürürəm';
 
 	/// az: 'Admin'
 	String get roleAdmin => 'Admin';
@@ -1043,14 +1044,14 @@ class Translations$auth$az {
 	/// az: 'Bildirişlər üçün. Tələb olunmur.'
 	String get emailOptionalHint => 'Bildirişlər üçün. Tələb olunmur.';
 
-	/// az: 'Texnika sahibi'
-	String get roleOwner => 'Texnika sahibi';
+	/// az: 'Traktorum var'
+	String get roleOwner => 'Traktorum var';
 
-	/// az: 'Traktorlarımı işə verirəm'
-	String get roleOwnerDesc => 'Traktorlarımı işə verirəm';
+	/// az: 'Öz traktorumla iş görürəm, sürücüm də ola bilər'
+	String get roleOwnerDesc => 'Öz traktorumla iş görürəm, sürücüm də ola bilər';
 
-	/// az: 'Traktor sürürəm, iş axtarıram'
-	String get roleOperatorDesc => 'Traktor sürürəm, iş axtarıram';
+	/// az: 'Traktorum yoxdur, başqalarının traktorunu sürürəm'
+	String get roleOperatorDesc => 'Traktorum yoxdur, başqalarının traktorunu sürürəm';
 }
 
 // Path: tabs
@@ -3725,8 +3726,8 @@ class Translations$accountTypes$az {
 	/// az: 'Bir neçəsini seçə bilərsiniz.'
 	String get hint => 'Bir neçəsini seçə bilərsiniz.';
 
-	/// az: 'Məlumat lazımdır'
-	String get statusNone => 'Məlumat lazımdır';
+	/// az: 'Sənədlər lazımdır'
+	String get statusNone => 'Sənədlər lazımdır';
 
 	/// az: 'Yoxlanılır'
 	String get statusPending => 'Yoxlanılır';
@@ -3748,6 +3749,9 @@ class Translations$accountTypes$az {
 
 	/// az: 'Ən azı bir hesab növü seçin.'
 	String get atLeastOne => 'Ən azı bir hesab növü seçin.';
+
+	/// az: 'Özüm sürürəm'
+	String get drivesSelf => 'Özüm sürürəm';
 }
 
 // Path: ownerSetup
@@ -3758,11 +3762,11 @@ class Translations$ownerSetup$az {
 
 	// Translations
 
-	/// az: 'Texnika sahibi'
-	String get title => 'Texnika sahibi';
+	/// az: 'Hesabını tamamla'
+	String get title => 'Hesabını tamamla';
 
-	/// az: 'Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.'
-	String get intro => 'Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.';
+	/// az: 'Yoxlayıb təsdiqləyək, sonra yaxın işləri görəcəksiniz.'
+	String get intro => 'Yoxlayıb təsdiqləyək, sonra yaxın işləri görəcəksiniz.';
 
 	/// az: 'Şirkətin adı'
 	String get businessName => 'Şirkətin adı';
@@ -3779,11 +3783,62 @@ class Translations$ownerSetup$az {
 	/// az: 'Göndərildi. Yoxlanılır.'
 	String get sent => 'Göndərildi. Yoxlanılır.';
 
-	/// az: 'Traktor əlavə et'
-	String get addTractor => 'Traktor əlavə et';
+	/// az: 'Traktorunu əlavə et'
+	String get addTractor => 'Traktorunu əlavə et';
 
 	/// az: 'Traktorlarım'
 	String get myTractors => 'Traktorlarım';
+
+	/// az: 'Kim kimi işləyirsiniz?'
+	String get kindLabel => 'Kim kimi işləyirsiniz?';
+
+	/// az: 'Şirkət'
+	String get kindCompany => 'Şirkət';
+
+	/// az: 'Fərdi şəxs'
+	String get kindPerson => 'Fərdi şəxs';
+
+	/// az: 'FİN kod'
+	String get fin => 'FİN kod';
+
+	/// az: 'Şəxsiyyət vəsiqəsində 7 simvol'
+	String get finHint => 'Şəxsiyyət vəsiqəsində 7 simvol';
+
+	/// az: 'Şəxsiyyət vəsiqəsinin şəkli'
+	String get idPhoto => 'Şəxsiyyət vəsiqəsinin şəkli';
+
+	/// az: 'Traktoru özüm sürürəm'
+	String get drivesSelf => 'Traktoru özüm sürürəm';
+
+	/// az: 'Söndürün, əgər işi sürücünüz görəcək.'
+	String get drivesSelfHint => 'Söndürün, əgər işi sürücünüz görəcək.';
+
+	/// az: 'Sürücülük vəsiqəsinin şəkli'
+	String get licencePhoto => 'Sürücülük vəsiqəsinin şəkli';
+
+	/// az: 'Şəkil əlavə et'
+	String get addPhoto => 'Şəkil əlavə et';
+
+	/// az: 'Şəkli dəyiş'
+	String get changePhoto => 'Şəkli dəyiş';
+
+	/// az: 'Sənədləri yalnız Fermachi komandası görür.'
+	String get privacy => 'Sənədləri yalnız Fermachi komandası görür.';
+
+	/// az: 'Şəxsiyyət vəsiqəsinin şəklini əlavə edin.'
+	String get needId => 'Şəxsiyyət vəsiqəsinin şəklini əlavə edin.';
+
+	/// az: 'Sürücülük vəsiqəsinin şəklini əlavə edin.'
+	String get needLicence => 'Sürücülük vəsiqəsinin şəklini əlavə edin.';
+
+	/// az: 'Göndərildi'
+	String get sentTitle => 'Göndərildi';
+
+	/// az: 'Yoxlayırıq. Təsdiqləyəndə bildiriş gələcək. Bu vaxt traktorunuzu əlavə edin.'
+	String get sentBody => 'Yoxlayırıq. Təsdiqləyəndə bildiriş gələcək. Bu vaxt traktorunuzu əlavə edin.';
+
+	/// az: 'Sonra'
+	String get later => 'Sonra';
 }
 
 // Path: operatorSetup
@@ -3841,6 +3896,9 @@ class Translations$operatorSetup$az {
 
 	/// az: 'Ən azı bir texnika növü seçin.'
 	String get needMachine => 'Ən azı bir texnika növü seçin.';
+
+	/// az: 'Sonra'
+	String get later => 'Sonra';
 }
 
 // Path: tractorForm
@@ -4048,8 +4106,8 @@ class Translations$tractorJob$az {
 	/// az: 'Traktor'
 	String get tractor => 'Traktor';
 
-	/// az: 'Texnika sahibi'
-	String get owner => 'Texnika sahibi';
+	/// az: 'Traktor sahibi'
+	String get owner => 'Traktor sahibi';
 
 	/// az: 'Fermer'
 	String get farmer => 'Fermer';
@@ -4192,11 +4250,11 @@ class Translations$tractorJob$az {
 	/// az: 'İşdən çıxırsınız?'
 	String get withdrawOperatorTitle => 'İşdən çıxırsınız?';
 
-	/// az: 'Texnika sahibi yeni operator axtaracaq.'
-	String get withdrawOperatorBody => 'Texnika sahibi yeni operator axtaracaq.';
+	/// az: 'Traktor sahibi yeni operator axtaracaq.'
+	String get withdrawOperatorBody => 'Traktor sahibi yeni operator axtaracaq.';
 
-	/// az: 'Dəvətlər'
-	String get invitesTitle => 'Dəvətlər';
+	/// az: 'İş dəvətləri'
+	String get invitesTitle => 'İş dəvətləri';
 
 	/// az: 'Hələ dəvət yoxdur.'
 	String get invitesEmpty => 'Hələ dəvət yoxdur.';
@@ -4292,6 +4350,12 @@ class Translations$tractorJob$az {
 
 	/// az: 'Məşğul günlər: {dates}'
 	String busyDays({required Object dates}) => 'Məşğul günlər: ${dates}';
+
+	/// az: 'Adətən {price} ₼/ha verilir. Az haqqa operator imtina edə bilər.'
+	String payLow({required Object price}) => 'Adətən ${price} ₼/ha verilir. Az haqqa operator imtina edə bilər.';
+
+	/// az: '{name} ən az {price} ₼/ha istəyir.'
+	String payBelowMin({required Object name, required Object price}) => '${name} ən az ${price} ₼/ha istəyir.';
 }
 
 // Path: adminTractor
@@ -4308,8 +4372,8 @@ class Translations$adminTractor$az {
 	/// az: 'Gözləyən müraciət yoxdur'
 	String get approvalsEmpty => 'Gözləyən müraciət yoxdur';
 
-	/// az: 'Texnika sahibi'
-	String get owner => 'Texnika sahibi';
+	/// az: 'Traktor sahibi'
+	String get owner => 'Traktor sahibi';
 
 	/// az: 'Operator'
 	String get operator => 'Operator';
@@ -4364,6 +4428,30 @@ class Translations$adminTractor$az {
 
 	/// az: 'Gözləyir'
 	String get waiting => 'Gözləyir';
+
+	/// az: 'Növ'
+	String get kind => 'Növ';
+
+	/// az: 'FİN'
+	String get fin => 'FİN';
+
+	/// az: 'Özü sürür'
+	String get drivesSelf => 'Özü sürür';
+
+	/// az: 'Bəli'
+	String get yes => 'Bəli';
+
+	/// az: 'Xeyr'
+	String get no => 'Xeyr';
+
+	/// az: 'Şəxsiyyət vəsiqəsi'
+	String get idDocument => 'Şəxsiyyət vəsiqəsi';
+
+	/// az: 'Sürücülük vəsiqəsi'
+	String get licenceDocument => 'Sürücülük vəsiqəsi';
+
+	/// az: 'Hər ikisini təsdiqlə'
+	String get approveBoth => 'Hər ikisini təsdiqlə';
 }
 
 // Path: planning
@@ -4938,12 +5026,13 @@ extension on Translations {
 			'admin.action.banner_deleted' => 'Banner silindi',
 			'admin.action.legal_updated' => 'Hüquqi sənəd yeniləndi',
 			'admin.action.settings_contact_updated' => 'Əlaqə məlumatı yeniləndi',
-			'admin.action.user_owner_approved' => 'Texnika sahibi təsdiqləndi',
-			'admin.action.user_owner_rejected' => 'Texnika sahibi rədd edildi',
+			'admin.action.user_owner_approved' => 'Traktor sahibi təsdiqləndi',
+			'admin.action.user_owner_rejected' => 'Traktor sahibi rədd edildi',
 			'admin.action.user_operator_approved' => 'Operator təsdiqləndi',
 			'admin.action.user_operator_rejected' => 'Operator rədd edildi',
 			'admin.action.tractor_service_updated' => 'Traktor qiyməti dəyişdi',
 			'admin.action.settings_tractor_updated' => 'Yanacaq qiyməti dəyişdi',
+			'admin.action.user_document_viewed' => 'Sənədə baxıldı',
 			'admin.field.title' => 'ad',
 			'admin.field.description' => 'təsvir',
 			'admin.field.location' => 'yer',
@@ -5150,7 +5239,7 @@ extension on Translations {
 			'auth.locationHint' => 'Sizi tapdıq. Lazım olsa, nişanı sürüşdürün.',
 			'auth.locating' => 'Yeriniz müəyyən edilir…',
 			'auth.farmNameAuto' => ({required Object name}) => '${name} təsərrüfatı',
-			'auth.roleOperator' => 'Operator',
+			'auth.roleOperator' => 'Traktor sürürəm',
 			'auth.roleAdmin' => 'Admin',
 			'auth.createYourAccount' => 'Hesabınızı yaradın',
 			'auth.registerIntro' => 'Texnika, xidmət və ləvazimat tapmaq – və ya öz elanınızı yerləşdirmək üçün bir hesab.',
@@ -5180,9 +5269,9 @@ extension on Translations {
 			'auth.resetDone' => 'Şifrəniz yeniləndi. Daxil ola bilərsiniz.',
 			'auth.emailOptional' => 'E-poçt (istəyə bağlı)',
 			'auth.emailOptionalHint' => 'Bildirişlər üçün. Tələb olunmur.',
-			'auth.roleOwner' => 'Texnika sahibi',
-			'auth.roleOwnerDesc' => 'Traktorlarımı işə verirəm',
-			'auth.roleOperatorDesc' => 'Traktor sürürəm, iş axtarıram',
+			'auth.roleOwner' => 'Traktorum var',
+			'auth.roleOwnerDesc' => 'Öz traktorumla iş görürəm, sürücüm də ola bilər',
+			'auth.roleOperatorDesc' => 'Traktorum yoxdur, başqalarının traktorunu sürürəm',
 			'tabs.home' => 'Əsas',
 			'tabs.discover' => 'Bazar',
 			'tabs.jobs' => 'İşlərim',
@@ -5287,9 +5376,9 @@ extension on Translations {
 			'attribute.grade' => 'Dərəcə',
 			'attribute.mkt_code' => 'MKT kodu',
 			'attribute.barcode' => 'Barkod',
-			'external.showContact' => 'Əlaqə məlumatları',
 			_ => null,
 		} ?? switch (path) {
+			'external.showContact' => 'Əlaqə məlumatları',
 			'external.contactHint' => 'Satıcı ilə birbaşa əlaqə saxlayın.',
 			'external.noContact' => 'Bu satıcı üçün əlaqə məlumatı yoxdur.',
 			'external.somethingWrong' => 'Nəsə səhv getdi. Yenidən cəhd edin.',
@@ -5801,9 +5890,9 @@ extension on Translations {
 			'weather.unavailable' => 'Hava məlumatı hazırda əlçatan deyil.',
 			'weather.attribution' => 'Mənbə: OpenWeather',
 			'weather.conditionClear' => 'Aydın',
-			'weather.conditionPartlyCloudy' => 'Az buludlu',
 			_ => null,
 		} ?? switch (path) {
+			'weather.conditionPartlyCloudy' => 'Az buludlu',
 			'weather.conditionCloudy' => 'Buludlu',
 			'weather.conditionRain' => 'Yağışlı',
 			'weather.conditionStorm' => 'Tufanlı',
@@ -5986,7 +6075,7 @@ extension on Translations {
 			'news.more' => 'Digər xəbərlər',
 			'accountTypes.title' => 'Hesab növləri',
 			'accountTypes.hint' => 'Bir neçəsini seçə bilərsiniz.',
-			'accountTypes.statusNone' => 'Məlumat lazımdır',
+			'accountTypes.statusNone' => 'Sənədlər lazımdır',
 			'accountTypes.statusPending' => 'Yoxlanılır',
 			'accountTypes.statusApproved' => 'Təsdiqləndi',
 			'accountTypes.statusRejected' => 'Rədd edildi',
@@ -5994,15 +6083,33 @@ extension on Translations {
 			'accountTypes.edit' => 'Düzəlt',
 			'accountTypes.reason' => ({required Object reason}) => 'Səbəb: ${reason}',
 			'accountTypes.atLeastOne' => 'Ən azı bir hesab növü seçin.',
-			'ownerSetup.title' => 'Texnika sahibi',
-			'ownerSetup.intro' => 'Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.',
+			'accountTypes.drivesSelf' => 'Özüm sürürəm',
+			'ownerSetup.title' => 'Hesabını tamamla',
+			'ownerSetup.intro' => 'Yoxlayıb təsdiqləyək, sonra yaxın işləri görəcəksiniz.',
 			'ownerSetup.businessName' => 'Şirkətin adı',
 			'ownerSetup.businessNamePlaceholder' => 'Məsələn, Aqro Park MMC',
 			'ownerSetup.voen' => 'VÖEN',
 			'ownerSetup.submit' => 'Yoxlamaya göndər',
 			'ownerSetup.sent' => 'Göndərildi. Yoxlanılır.',
-			'ownerSetup.addTractor' => 'Traktor əlavə et',
+			'ownerSetup.addTractor' => 'Traktorunu əlavə et',
 			'ownerSetup.myTractors' => 'Traktorlarım',
+			'ownerSetup.kindLabel' => 'Kim kimi işləyirsiniz?',
+			'ownerSetup.kindCompany' => 'Şirkət',
+			'ownerSetup.kindPerson' => 'Fərdi şəxs',
+			'ownerSetup.fin' => 'FİN kod',
+			'ownerSetup.finHint' => 'Şəxsiyyət vəsiqəsində 7 simvol',
+			'ownerSetup.idPhoto' => 'Şəxsiyyət vəsiqəsinin şəkli',
+			'ownerSetup.drivesSelf' => 'Traktoru özüm sürürəm',
+			'ownerSetup.drivesSelfHint' => 'Söndürün, əgər işi sürücünüz görəcək.',
+			'ownerSetup.licencePhoto' => 'Sürücülük vəsiqəsinin şəkli',
+			'ownerSetup.addPhoto' => 'Şəkil əlavə et',
+			'ownerSetup.changePhoto' => 'Şəkli dəyiş',
+			'ownerSetup.privacy' => 'Sənədləri yalnız Fermachi komandası görür.',
+			'ownerSetup.needId' => 'Şəxsiyyət vəsiqəsinin şəklini əlavə edin.',
+			'ownerSetup.needLicence' => 'Sürücülük vəsiqəsinin şəklini əlavə edin.',
+			'ownerSetup.sentTitle' => 'Göndərildi',
+			'ownerSetup.sentBody' => 'Yoxlayırıq. Təsdiqləyəndə bildiriş gələcək. Bu vaxt traktorunuzu əlavə edin.',
+			'ownerSetup.later' => 'Sonra',
 			'operatorSetup.title' => 'Operator profili',
 			'operatorSetup.intro' => 'Yoxlandıqdan sonra sahiblər sizi işlərə dəvət edə biləcək.',
 			'operatorSetup.machines' => 'Hansı texnikanı sürürsünüz?',
@@ -6019,6 +6126,7 @@ extension on Translations {
 			'operatorSetup.saved' => 'Yadda saxlandı',
 			'operatorSetup.needPhoto' => 'Vəsiqənin şəklini əlavə edin.',
 			'operatorSetup.needMachine' => 'Ən azı bir texnika növü seçin.',
+			'operatorSetup.later' => 'Sonra',
 			'tractorForm.details' => 'Traktorun məlumatları',
 			'tractorForm.make' => 'Marka',
 			'tractorForm.model' => 'Model',
@@ -6085,7 +6193,7 @@ extension on Translations {
 			'tractorJob.agreed' => 'Razılaşdırılan qiymət',
 			'tractorJob.workDays' => 'İş günləri',
 			'tractorJob.tractor' => 'Traktor',
-			'tractorJob.owner' => 'Texnika sahibi',
+			'tractorJob.owner' => 'Traktor sahibi',
 			'tractorJob.farmer' => 'Fermer',
 			'tractorJob.proposeDates' => 'Tarixi dəyiş',
 			'tractorJob.proposedDates' => ({required Object dates}) => 'Yeni tarix təklifi: ${dates}',
@@ -6131,8 +6239,8 @@ extension on Translations {
 			'tractorJob.yourPay' => 'Sizin haqq',
 			'tractorJob.withdrawOperator' => 'İşdən çıx',
 			'tractorJob.withdrawOperatorTitle' => 'İşdən çıxırsınız?',
-			'tractorJob.withdrawOperatorBody' => 'Texnika sahibi yeni operator axtaracaq.',
-			'tractorJob.invitesTitle' => 'Dəvətlər',
+			'tractorJob.withdrawOperatorBody' => 'Traktor sahibi yeni operator axtaracaq.',
+			'tractorJob.invitesTitle' => 'İş dəvətləri',
 			'tractorJob.invitesEmpty' => 'Hələ dəvət yoxdur.',
 			'tractorJob.notApprovedOperator' => 'Hesabınız təsdiqləndikdən sonra dəvətlər gələcək.',
 			'tractorJob.decline' => 'İmtina et',
@@ -6167,9 +6275,11 @@ extension on Translations {
 			'tractorJob.callFarmer' => 'Fermerə zəng et',
 			'tractorJob.allWorks' => 'Bütün işlər',
 			'tractorJob.busyDays' => ({required Object dates}) => 'Məşğul günlər: ${dates}',
+			'tractorJob.payLow' => ({required Object price}) => 'Adətən ${price} ₼/ha verilir. Az haqqa operator imtina edə bilər.',
+			'tractorJob.payBelowMin' => ({required Object name, required Object price}) => '${name} ən az ${price} ₼/ha istəyir.',
 			'adminTractor.approvalsTitle' => 'Hesab təsdiqləri',
 			'adminTractor.approvalsEmpty' => 'Gözləyən müraciət yoxdur',
-			'adminTractor.owner' => 'Texnika sahibi',
+			'adminTractor.owner' => 'Traktor sahibi',
 			'adminTractor.operator' => 'Operator',
 			'adminTractor.company' => 'Şirkət',
 			'adminTractor.voen' => 'VÖEN',
@@ -6188,6 +6298,14 @@ extension on Translations {
 			'adminTractor.strikes' => 'Gecikmiş imtinalar',
 			'adminTractor.tractorSide' => 'Traktor tərəfi',
 			'adminTractor.waiting' => 'Gözləyir',
+			'adminTractor.kind' => 'Növ',
+			'adminTractor.fin' => 'FİN',
+			'adminTractor.drivesSelf' => 'Özü sürür',
+			'adminTractor.yes' => 'Bəli',
+			'adminTractor.no' => 'Xeyr',
+			'adminTractor.idDocument' => 'Şəxsiyyət vəsiqəsi',
+			'adminTractor.licenceDocument' => 'Sürücülük vəsiqəsi',
+			'adminTractor.approveBoth' => 'Hər ikisini təsdiqlə',
 			'planning.title' => 'Planlama',
 			'planning.perHa' => 'Hektar başına',
 			'planning.price' => 'Qiymət',

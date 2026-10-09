@@ -89,10 +89,22 @@ class TractorAccountCard extends StatelessWidget {
             submittedAt: o.submittedAt,
             reason: o.rejectionReason,
             rows: [
-              (Ionicons.businessOutline, a.company, o.businessName ?? '–'),
-              (Ionicons.documentTextOutline, a.voen, o.voen ?? '–'),
+              (Ionicons.peopleOutline, a.kind, o.kind == 'person' ? context.t.ownerSetup.kindPerson : context.t.ownerSetup.kindCompany),
+              if (o.kind == 'person')
+                (Ionicons.idCardOutline, a.fin, o.fin ?? '–')
+              else ...[
+                (Ionicons.businessOutline, a.company, o.businessName ?? '–'),
+                (Ionicons.documentTextOutline, a.voen, o.voen ?? '–'),
+              ],
+              (Ionicons.speedometerOutline, a.drivesSelf, o.drivesSelf ? a.yes : a.no),
               (Icons.agriculture, a.tractors, '${o.tractors}'),
             ],
+            docs: [
+              if (o.hasIdDocument) ('id', a.idDocument),
+              if (o.drivesSelf && (acc.operator?.hasLicenceDocument ?? false)) ('licence', a.licenceDocument),
+            ],
+            // Sent together with the operator side: one click decides both.
+            both: o.drivesSelf && acc.operator?.status == 'pending',
           ),
         ],
         if (acc.operator case final op?) ...[
@@ -105,6 +117,9 @@ class TractorAccountCard extends StatelessWidget {
             submittedAt: op.submittedAt,
             reason: op.rejectionReason,
             photo: p?.licencePhotoUrl,
+            docs: [if (!(acc.owner?.drivesSelf ?? false) && op.hasLicenceDocument) ('licence', a.licenceDocument)],
+            // Decided with the owner side when they were sent together.
+            decidable: !((acc.owner?.drivesSelf ?? false) && acc.owner?.status == 'pending'),
             rows: [
               (Ionicons.idCardOutline, a.licenceNumber, p?.licenceNumber ?? '–'),
               (Ionicons.timeOutline, a.experience, p?.experienceYears != null ? a.years(n: p!.experienceYears!) : '–'),
@@ -133,11 +148,18 @@ class _Side extends StatefulWidget {
     this.submittedAt,
     this.reason,
     this.photo,
+    this.docs = const [],
+    this.both = false,
+    this.decidable = true,
   });
   final int userId;
   final String side, title, status;
   final List<(IconData, String, String)> rows;
   final String? submittedAt, reason, photo;
+
+  /// Private documents (kind, label), opened through a short-lived link.
+  final List<(String, String)> docs;
+  final bool both, decidable;
   @override
   State<_Side> createState() => _SideState();
 }
@@ -161,6 +183,15 @@ class _SideState extends State<_Side> {
       if (mounted) showToast(context, adminErr(context, e));
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openDoc(String kind) async {
+    try {
+      final url = await AdminApi.documentUrl(widget.userId, kind);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (mounted) showToast(context, adminErr(context, e));
     }
   }
 
@@ -219,11 +250,18 @@ class _SideState extends State<_Side> {
             ),
           ),
         ],
+        if (w.docs.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+            for (final (kind, label) in w.docs)
+              AppButton(label, icon: Ionicons.documentOutline, variant: ButtonVariant.outline, small: true, onPressed: () => _openDoc(kind)),
+          ]),
+        ],
         if (w.status == 'rejected' && (w.reason ?? '').isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(s.reason(reason: w.reason!), style: TextStyle(color: context.c.danger, fontSize: AppFont.sm)),
         ],
-        if (w.status == 'pending') ...[
+        if (w.status == 'pending' && w.decidable) ...[
           const SizedBox(height: AppSpacing.sm),
           Row(children: [
             Expanded(
@@ -232,7 +270,8 @@ class _SideState extends State<_Side> {
             ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: AppButton(a.approve, icon: Ionicons.checkmarkCircle, loading: _busy, onPressed: _busy ? null : () => _decide(true)),
+              child: AppButton(w.both ? a.approveBoth : a.approve,
+                  icon: Ionicons.checkmarkCircle, loading: _busy, onPressed: _busy ? null : () => _decide(true)),
             ),
           ]),
         ],

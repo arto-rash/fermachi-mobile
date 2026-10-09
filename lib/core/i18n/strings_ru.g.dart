@@ -272,12 +272,13 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'banner_deleted': 'Баннер удалён',
 		'legal_updated': 'Документ обновлён',
 		'settings_contact_updated': 'Контакты обновлены',
-		'user_owner_approved': 'Владелец техники подтверждён',
-		'user_owner_rejected': 'Владелец техники отклонён',
+		'user_owner_approved': 'Владелец трактора подтверждён',
+		'user_owner_rejected': 'Владелец трактора отклонён',
 		'user_operator_approved': 'Оператор подтверждён',
 		'user_operator_rejected': 'Оператор отклонён',
 		'tractor_service_updated': 'Изменена цена работы',
 		'settings_tractor_updated': 'Изменена цена топлива',
+		'user_document_viewed': 'Просмотрен документ',
 	};
 	@override Map<String, String> get field => {
 		'title': 'название',
@@ -487,7 +488,7 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get locationHint => 'Мы вас нашли. Двигайте метку при необходимости.';
 	@override String get locating => 'Определяем местоположение…';
 	@override String farmNameAuto({required Object name}) => 'Ферма ${name}';
-	@override String get roleOperator => 'Оператор';
+	@override String get roleOperator => 'Вожу трактор';
 	@override String get roleAdmin => 'Админ';
 	@override String get createYourAccount => 'Создайте аккаунт';
 	@override String get registerIntro => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.';
@@ -517,9 +518,9 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get resetDone => 'Пароль обновлён. Теперь можно войти.';
 	@override String get emailOptional => 'Эл. почта (необязательно)';
 	@override String get emailOptionalHint => 'Для уведомлений. Не обязательно.';
-	@override String get roleOwner => 'Владелец техники';
-	@override String get roleOwnerDesc => 'Сдаю тракторы в работу';
-	@override String get roleOperatorDesc => 'Вожу трактор, ищу работу';
+	@override String get roleOwner => 'У меня есть трактор';
+	@override String get roleOwnerDesc => 'Работаю на своём тракторе или с водителем';
+	@override String get roleOperatorDesc => 'Своего трактора нет, вожу чужие';
 }
 
 // Path: tabs
@@ -1605,7 +1606,7 @@ class _Translations$accountTypes$ru extends Translations$accountTypes$az {
 	// Translations
 	@override String get title => 'Типы аккаунта';
 	@override String get hint => 'Можно выбрать несколько.';
-	@override String get statusNone => 'Нужны данные';
+	@override String get statusNone => 'Нужны документы';
 	@override String get statusPending => 'На проверке';
 	@override String get statusApproved => 'Подтверждён';
 	@override String get statusRejected => 'Отклонён';
@@ -1613,6 +1614,7 @@ class _Translations$accountTypes$ru extends Translations$accountTypes$az {
 	@override String get edit => 'Изменить';
 	@override String reason({required Object reason}) => 'Причина: ${reason}';
 	@override String get atLeastOne => 'Выберите хотя бы один тип аккаунта.';
+	@override String get drivesSelf => 'Сам вожу';
 }
 
 // Path: ownerSetup
@@ -1622,8 +1624,8 @@ class _Translations$ownerSetup$ru extends Translations$ownerSetup$az {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Владелец техники';
-	@override String get intro => 'Отправьте данные компании. После проверки сможете предлагать цену на работы.';
+	@override String get title => 'Завершите профиль';
+	@override String get intro => 'Проверим, и вы увидите работы рядом.';
 	@override String get businessName => 'Название компании';
 	@override String get businessNamePlaceholder => 'Например, Агро Парк ООО';
 	@override String get voen => 'VÖEN (ИНН)';
@@ -1631,6 +1633,23 @@ class _Translations$ownerSetup$ru extends Translations$ownerSetup$az {
 	@override String get sent => 'Отправлено. На проверке.';
 	@override String get addTractor => 'Добавить трактор';
 	@override String get myTractors => 'Мои тракторы';
+	@override String get kindLabel => 'Кем вы работаете?';
+	@override String get kindCompany => 'Компания';
+	@override String get kindPerson => 'Частное лицо';
+	@override String get fin => 'ФИН';
+	@override String get finHint => '7 символов в удостоверении личности';
+	@override String get idPhoto => 'Фото удостоверения личности';
+	@override String get drivesSelf => 'Сам вожу трактор';
+	@override String get drivesSelfHint => 'Выключите, если работу делает ваш водитель.';
+	@override String get licencePhoto => 'Фото водительского удостоверения';
+	@override String get addPhoto => 'Добавить фото';
+	@override String get changePhoto => 'Сменить фото';
+	@override String get privacy => 'Документы видит только команда Fermachi.';
+	@override String get needId => 'Добавьте фото удостоверения личности.';
+	@override String get needLicence => 'Добавьте фото водительского удостоверения.';
+	@override String get sentTitle => 'Отправлено';
+	@override String get sentBody => 'Проверяем и сообщим. Пока добавьте свой трактор.';
+	@override String get later => 'Позже';
 }
 
 // Path: operatorSetup
@@ -1656,6 +1675,7 @@ class _Translations$operatorSetup$ru extends Translations$operatorSetup$az {
 	@override String get saved => 'Сохранено';
 	@override String get needPhoto => 'Добавьте фото удостоверения.';
 	@override String get needMachine => 'Выберите хотя бы один вид техники.';
+	@override String get later => 'Позже';
 }
 
 // Path: tractorForm
@@ -1747,7 +1767,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get agreed => 'Согласованная цена';
 	@override String get workDays => 'Дни работы';
 	@override String get tractor => 'Трактор';
-	@override String get owner => 'Владелец техники';
+	@override String get owner => 'Владелец трактора';
 	@override String get farmer => 'Фермер';
 	@override String get proposeDates => 'Изменить даты';
 	@override String proposedDates({required Object dates}) => 'Предложены новые даты: ${dates}';
@@ -1803,8 +1823,8 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get yourPay => 'Ваша оплата';
 	@override String get withdrawOperator => 'Отказаться от работы';
 	@override String get withdrawOperatorTitle => 'Отказаться от работы?';
-	@override String get withdrawOperatorBody => 'Владелец будет искать нового оператора.';
-	@override String get invitesTitle => 'Приглашения';
+	@override String get withdrawOperatorBody => 'Владелец трактора будет искать нового оператора.';
+	@override String get invitesTitle => 'Приглашения на работу';
 	@override String get invitesEmpty => 'Приглашений пока нет.';
 	@override String get notApprovedOperator => 'Приглашения появятся после подтверждения аккаунта.';
 	@override String get decline => 'Отказаться';
@@ -1841,6 +1861,8 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get callFarmer => 'Позвонить фермеру';
 	@override String get allWorks => 'Все работы';
 	@override String busyDays({required Object dates}) => 'Занят: ${dates}';
+	@override String payLow({required Object price}) => 'Обычно платят ${price} ₼/га. За меньшее могут отказаться.';
+	@override String payBelowMin({required Object name, required Object price}) => '${name} просит не меньше ${price} ₼/га.';
 }
 
 // Path: adminTractor
@@ -1852,10 +1874,10 @@ class _Translations$adminTractor$ru extends Translations$adminTractor$az {
 	// Translations
 	@override String get approvalsTitle => 'Проверка аккаунтов';
 	@override String get approvalsEmpty => 'Заявок нет';
-	@override String get owner => 'Владелец техники';
+	@override String get owner => 'Владелец трактора';
 	@override String get operator => 'Оператор';
 	@override String get company => 'Компания';
-	@override String get voen => 'ВÖЕН';
+	@override String get voen => 'VÖEN';
 	@override String get tractors => 'Тракторы';
 	@override String get licence => 'Удостоверение';
 	@override String get licenceNumber => 'Номер удостоверения';
@@ -1867,10 +1889,18 @@ class _Translations$adminTractor$ru extends Translations$adminTractor$az {
 	@override String get approve => 'Подтвердить';
 	@override String get reject => 'Отклонить';
 	@override String get rejectReason => 'Причина';
-	@override String get rejectPlaceholder => 'Например, ВÖЕН не совпадает';
+	@override String get rejectPlaceholder => 'Например, VÖEN не совпадает';
 	@override String get strikes => 'Поздние отказы';
 	@override String get tractorSide => 'Тракторная часть';
 	@override String get waiting => 'Ожидает';
+	@override String get kind => 'Тип';
+	@override String get fin => 'ФИН';
+	@override String get drivesSelf => 'Водит сам';
+	@override String get yes => 'Да';
+	@override String get no => 'Нет';
+	@override String get idDocument => 'Удостоверение личности';
+	@override String get licenceDocument => 'Водительское удостоверение';
+	@override String get approveBoth => 'Подтвердить оба';
 }
 
 // Path: planning
@@ -2237,12 +2267,13 @@ extension on TranslationsRu {
 			'admin.action.banner_deleted' => 'Баннер удалён',
 			'admin.action.legal_updated' => 'Документ обновлён',
 			'admin.action.settings_contact_updated' => 'Контакты обновлены',
-			'admin.action.user_owner_approved' => 'Владелец техники подтверждён',
-			'admin.action.user_owner_rejected' => 'Владелец техники отклонён',
+			'admin.action.user_owner_approved' => 'Владелец трактора подтверждён',
+			'admin.action.user_owner_rejected' => 'Владелец трактора отклонён',
 			'admin.action.user_operator_approved' => 'Оператор подтверждён',
 			'admin.action.user_operator_rejected' => 'Оператор отклонён',
 			'admin.action.tractor_service_updated' => 'Изменена цена работы',
 			'admin.action.settings_tractor_updated' => 'Изменена цена топлива',
+			'admin.action.user_document_viewed' => 'Просмотрен документ',
 			'admin.field.title' => 'название',
 			'admin.field.description' => 'описание',
 			'admin.field.location' => 'место',
@@ -2449,7 +2480,7 @@ extension on TranslationsRu {
 			'auth.locationHint' => 'Мы вас нашли. Двигайте метку при необходимости.',
 			'auth.locating' => 'Определяем местоположение…',
 			'auth.farmNameAuto' => ({required Object name}) => 'Ферма ${name}',
-			'auth.roleOperator' => 'Оператор',
+			'auth.roleOperator' => 'Вожу трактор',
 			'auth.roleAdmin' => 'Админ',
 			'auth.createYourAccount' => 'Создайте аккаунт',
 			'auth.registerIntro' => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.',
@@ -2479,9 +2510,9 @@ extension on TranslationsRu {
 			'auth.resetDone' => 'Пароль обновлён. Теперь можно войти.',
 			'auth.emailOptional' => 'Эл. почта (необязательно)',
 			'auth.emailOptionalHint' => 'Для уведомлений. Не обязательно.',
-			'auth.roleOwner' => 'Владелец техники',
-			'auth.roleOwnerDesc' => 'Сдаю тракторы в работу',
-			'auth.roleOperatorDesc' => 'Вожу трактор, ищу работу',
+			'auth.roleOwner' => 'У меня есть трактор',
+			'auth.roleOwnerDesc' => 'Работаю на своём тракторе или с водителем',
+			'auth.roleOperatorDesc' => 'Своего трактора нет, вожу чужие',
 			'tabs.home' => 'Главная',
 			'tabs.discover' => 'Рынок',
 			'tabs.jobs' => 'Мои работы',
@@ -2586,9 +2617,9 @@ extension on TranslationsRu {
 			'attribute.grade' => 'Класс',
 			'attribute.mkt_code' => 'Код MKT',
 			'attribute.barcode' => 'Штрихкод',
-			'external.showContact' => 'Показать контакты',
 			_ => null,
 		} ?? switch (path) {
+			'external.showContact' => 'Показать контакты',
 			'external.contactHint' => 'Свяжитесь с продавцом напрямую.',
 			'external.noContact' => 'Контактов этого продавца нет.',
 			'external.somethingWrong' => 'Что-то пошло не так. Попробуйте снова.',
@@ -3100,9 +3131,9 @@ extension on TranslationsRu {
 			'weather.unavailable' => 'Прогноз сейчас недоступен.',
 			'weather.attribution' => 'Источник: OpenWeather',
 			'weather.conditionClear' => 'Ясно',
-			'weather.conditionPartlyCloudy' => 'Малооблачно',
 			_ => null,
 		} ?? switch (path) {
+			'weather.conditionPartlyCloudy' => 'Малооблачно',
 			'weather.conditionCloudy' => 'Облачно',
 			'weather.conditionRain' => 'Дождь',
 			'weather.conditionStorm' => 'Гроза',
@@ -3285,7 +3316,7 @@ extension on TranslationsRu {
 			'news.more' => 'Другие новости',
 			'accountTypes.title' => 'Типы аккаунта',
 			'accountTypes.hint' => 'Можно выбрать несколько.',
-			'accountTypes.statusNone' => 'Нужны данные',
+			'accountTypes.statusNone' => 'Нужны документы',
 			'accountTypes.statusPending' => 'На проверке',
 			'accountTypes.statusApproved' => 'Подтверждён',
 			'accountTypes.statusRejected' => 'Отклонён',
@@ -3293,8 +3324,9 @@ extension on TranslationsRu {
 			'accountTypes.edit' => 'Изменить',
 			'accountTypes.reason' => ({required Object reason}) => 'Причина: ${reason}',
 			'accountTypes.atLeastOne' => 'Выберите хотя бы один тип аккаунта.',
-			'ownerSetup.title' => 'Владелец техники',
-			'ownerSetup.intro' => 'Отправьте данные компании. После проверки сможете предлагать цену на работы.',
+			'accountTypes.drivesSelf' => 'Сам вожу',
+			'ownerSetup.title' => 'Завершите профиль',
+			'ownerSetup.intro' => 'Проверим, и вы увидите работы рядом.',
 			'ownerSetup.businessName' => 'Название компании',
 			'ownerSetup.businessNamePlaceholder' => 'Например, Агро Парк ООО',
 			'ownerSetup.voen' => 'VÖEN (ИНН)',
@@ -3302,6 +3334,23 @@ extension on TranslationsRu {
 			'ownerSetup.sent' => 'Отправлено. На проверке.',
 			'ownerSetup.addTractor' => 'Добавить трактор',
 			'ownerSetup.myTractors' => 'Мои тракторы',
+			'ownerSetup.kindLabel' => 'Кем вы работаете?',
+			'ownerSetup.kindCompany' => 'Компания',
+			'ownerSetup.kindPerson' => 'Частное лицо',
+			'ownerSetup.fin' => 'ФИН',
+			'ownerSetup.finHint' => '7 символов в удостоверении личности',
+			'ownerSetup.idPhoto' => 'Фото удостоверения личности',
+			'ownerSetup.drivesSelf' => 'Сам вожу трактор',
+			'ownerSetup.drivesSelfHint' => 'Выключите, если работу делает ваш водитель.',
+			'ownerSetup.licencePhoto' => 'Фото водительского удостоверения',
+			'ownerSetup.addPhoto' => 'Добавить фото',
+			'ownerSetup.changePhoto' => 'Сменить фото',
+			'ownerSetup.privacy' => 'Документы видит только команда Fermachi.',
+			'ownerSetup.needId' => 'Добавьте фото удостоверения личности.',
+			'ownerSetup.needLicence' => 'Добавьте фото водительского удостоверения.',
+			'ownerSetup.sentTitle' => 'Отправлено',
+			'ownerSetup.sentBody' => 'Проверяем и сообщим. Пока добавьте свой трактор.',
+			'ownerSetup.later' => 'Позже',
 			'operatorSetup.title' => 'Профиль оператора',
 			'operatorSetup.intro' => 'После проверки владельцы смогут приглашать вас на работы.',
 			'operatorSetup.machines' => 'Какую технику водите?',
@@ -3318,6 +3367,7 @@ extension on TranslationsRu {
 			'operatorSetup.saved' => 'Сохранено',
 			'operatorSetup.needPhoto' => 'Добавьте фото удостоверения.',
 			'operatorSetup.needMachine' => 'Выберите хотя бы один вид техники.',
+			'operatorSetup.later' => 'Позже',
 			'tractorForm.details' => 'Данные трактора',
 			'tractorForm.make' => 'Марка',
 			'tractorForm.model' => 'Модель',
@@ -3384,7 +3434,7 @@ extension on TranslationsRu {
 			'tractorJob.agreed' => 'Согласованная цена',
 			'tractorJob.workDays' => 'Дни работы',
 			'tractorJob.tractor' => 'Трактор',
-			'tractorJob.owner' => 'Владелец техники',
+			'tractorJob.owner' => 'Владелец трактора',
 			'tractorJob.farmer' => 'Фермер',
 			'tractorJob.proposeDates' => 'Изменить даты',
 			'tractorJob.proposedDates' => ({required Object dates}) => 'Предложены новые даты: ${dates}',
@@ -3430,8 +3480,8 @@ extension on TranslationsRu {
 			'tractorJob.yourPay' => 'Ваша оплата',
 			'tractorJob.withdrawOperator' => 'Отказаться от работы',
 			'tractorJob.withdrawOperatorTitle' => 'Отказаться от работы?',
-			'tractorJob.withdrawOperatorBody' => 'Владелец будет искать нового оператора.',
-			'tractorJob.invitesTitle' => 'Приглашения',
+			'tractorJob.withdrawOperatorBody' => 'Владелец трактора будет искать нового оператора.',
+			'tractorJob.invitesTitle' => 'Приглашения на работу',
 			'tractorJob.invitesEmpty' => 'Приглашений пока нет.',
 			'tractorJob.notApprovedOperator' => 'Приглашения появятся после подтверждения аккаунта.',
 			'tractorJob.decline' => 'Отказаться',
@@ -3466,12 +3516,14 @@ extension on TranslationsRu {
 			'tractorJob.callFarmer' => 'Позвонить фермеру',
 			'tractorJob.allWorks' => 'Все работы',
 			'tractorJob.busyDays' => ({required Object dates}) => 'Занят: ${dates}',
+			'tractorJob.payLow' => ({required Object price}) => 'Обычно платят ${price} ₼/га. За меньшее могут отказаться.',
+			'tractorJob.payBelowMin' => ({required Object name, required Object price}) => '${name} просит не меньше ${price} ₼/га.',
 			'adminTractor.approvalsTitle' => 'Проверка аккаунтов',
 			'adminTractor.approvalsEmpty' => 'Заявок нет',
-			'adminTractor.owner' => 'Владелец техники',
+			'adminTractor.owner' => 'Владелец трактора',
 			'adminTractor.operator' => 'Оператор',
 			'adminTractor.company' => 'Компания',
-			'adminTractor.voen' => 'ВÖЕН',
+			'adminTractor.voen' => 'VÖEN',
 			'adminTractor.tractors' => 'Тракторы',
 			'adminTractor.licence' => 'Удостоверение',
 			'adminTractor.licenceNumber' => 'Номер удостоверения',
@@ -3483,10 +3535,18 @@ extension on TranslationsRu {
 			'adminTractor.approve' => 'Подтвердить',
 			'adminTractor.reject' => 'Отклонить',
 			'adminTractor.rejectReason' => 'Причина',
-			'adminTractor.rejectPlaceholder' => 'Например, ВÖЕН не совпадает',
+			'adminTractor.rejectPlaceholder' => 'Например, VÖEN не совпадает',
 			'adminTractor.strikes' => 'Поздние отказы',
 			'adminTractor.tractorSide' => 'Тракторная часть',
 			'adminTractor.waiting' => 'Ожидает',
+			'adminTractor.kind' => 'Тип',
+			'adminTractor.fin' => 'ФИН',
+			'adminTractor.drivesSelf' => 'Водит сам',
+			'adminTractor.yes' => 'Да',
+			'adminTractor.no' => 'Нет',
+			'adminTractor.idDocument' => 'Удостоверение личности',
+			'adminTractor.licenceDocument' => 'Водительское удостоверение',
+			'adminTractor.approveBoth' => 'Подтвердить оба',
 			'planning.title' => 'Планирование',
 			'planning.perHa' => 'На гектар',
 			'planning.price' => 'Цена',

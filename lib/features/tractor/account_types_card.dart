@@ -62,7 +62,11 @@ class _AccountTypesCardState extends ConsumerState<AccountTypesCard> {
     final u = ref.watch(authProvider).user;
     if (u == null) return const SizedBox.shrink();
 
-    Widget row(String flag, String title, String desc, bool on, {String? status, String? reason, String? setupRoute}) {
+    // An owner who drives their own tractor got the operator side with the
+    // same form and review: one row, not two.
+    final drivesSelf = (u.isTractorOwner ?? false) && (u.ownerProfile?.drivesSelf ?? false);
+
+    Widget row(String flag, String title, String desc, bool on, {String? status, String? reason, String? setupRoute, String? note}) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -84,6 +88,7 @@ class _AccountTypesCardState extends ConsumerState<AccountTypesCard> {
               child: Row(children: [
                 _StatusBadge(status: status),
                 const SizedBox(width: AppSpacing.sm),
+                if (note != null) ...[MutedText(note), const SizedBox(width: AppSpacing.sm)],
                 if (reason != null && status == 'rejected') Expanded(child: MutedText(t.accountTypes.reason(reason: reason), maxLines: 2)) else const Spacer(),
                 TextLink(status == 'none' || status == 'rejected' ? t.accountTypes.complete : t.accountTypes.edit,
                     onPressed: () => context.push(setupRoute)),
@@ -103,10 +108,15 @@ class _AccountTypesCardState extends ConsumerState<AccountTypesCard> {
         row('is_seller', t.auth.roleSupplier, t.auth.roleSupplierDesc, u.isSeller ?? false),
         const Divider(height: AppSpacing.lg),
         row('is_tractor_owner', t.auth.roleOwner, t.auth.roleOwnerDesc, u.isTractorOwner ?? false,
-            status: u.ownerStatus ?? 'none', reason: u.ownerRejectionReason, setupRoute: Routes.ownerSetup),
-        const Divider(height: AppSpacing.lg),
-        row('is_operator', t.auth.roleOperator, t.auth.roleOperatorDesc, u.isOperator ?? false,
-            status: u.operatorStatus ?? 'none', reason: u.operatorRejectionReason, setupRoute: Routes.operatorSetup),
+            status: u.ownerStatus ?? 'none',
+            reason: u.ownerRejectionReason,
+            setupRoute: Routes.ownerSetup,
+            note: drivesSelf ? t.accountTypes.drivesSelf : null),
+        if (!drivesSelf) ...[
+          const Divider(height: AppSpacing.lg),
+          row('is_operator', t.auth.roleOperator, t.auth.roleOperatorDesc, u.isOperator ?? false,
+              status: u.operatorStatus ?? 'none', reason: u.operatorRejectionReason, setupRoute: Routes.operatorSetup),
+        ],
       ]),
     );
   }

@@ -177,12 +177,13 @@
       "banner_deleted": "Banner silindi",
       "legal_updated": "Hüquqi sənəd yeniləndi",
       "settings_contact_updated": "Əlaqə məlumatı yeniləndi",
-      "user_owner_approved": "Texnika sahibi təsdiqləndi",
-      "user_owner_rejected": "Texnika sahibi rədd edildi",
+      "user_owner_approved": "Traktor sahibi təsdiqləndi",
+      "user_owner_rejected": "Traktor sahibi rədd edildi",
       "user_operator_approved": "Operator təsdiqləndi",
       "user_operator_rejected": "Operator rədd edildi",
       "tractor_service_updated": "Traktor qiyməti dəyişdi",
-      "settings_tractor_updated": "Yanacaq qiyməti dəyişdi"
+      "settings_tractor_updated": "Yanacaq qiyməti dəyişdi",
+      "user_document_viewed": "Sənədə baxıldı"
     },
     "field(map)": {
       "title": "ad",
@@ -420,7 +421,7 @@
     "locationHint": "Sizi tapdıq. Lazım olsa, nişanı sürüşdürün.",
     "locating": "Yeriniz müəyyən edilir…",
     "farmNameAuto": "{name} təsərrüfatı",
-    "roleOperator": "Operator",
+    "roleOperator": "Traktor sürürəm",
     "roleAdmin": "Admin",
     "createYourAccount": "Hesabınızı yaradın",
     "registerIntro": "Texnika, xidmət və ləvazimat tapmaq – və ya öz elanınızı yerləşdirmək üçün bir hesab.",
@@ -450,9 +451,9 @@
     "resetDone": "Şifrəniz yeniləndi. Daxil ola bilərsiniz.",
     "emailOptional": "E-poçt (istəyə bağlı)",
     "emailOptionalHint": "Bildirişlər üçün. Tələb olunmur.",
-    "roleOwner": "Texnika sahibi",
-    "roleOwnerDesc": "Traktorlarımı işə verirəm",
-    "roleOperatorDesc": "Traktor sürürəm, iş axtarıram"
+    "roleOwner": "Traktorum var",
+    "roleOwnerDesc": "Öz traktorumla iş görürəm, sürücüm də ola bilər",
+    "roleOperatorDesc": "Traktorum yoxdur, başqalarının traktorunu sürürəm"
   },
   "tabs": {
     "home": "Əsas",
@@ -1325,25 +1326,43 @@
   "accountTypes": {
     "title": "Hesab növləri",
     "hint": "Bir neçəsini seçə bilərsiniz.",
-    "statusNone": "Məlumat lazımdır",
+    "statusNone": "Sənədlər lazımdır",
     "statusPending": "Yoxlanılır",
     "statusApproved": "Təsdiqləndi",
     "statusRejected": "Rədd edildi",
     "complete": "Tamamla",
     "edit": "Düzəlt",
     "reason": "Səbəb: {reason}",
-    "atLeastOne": "Ən azı bir hesab növü seçin."
+    "atLeastOne": "Ən azı bir hesab növü seçin.",
+    "drivesSelf": "Özüm sürürəm"
   },
   "ownerSetup": {
-    "title": "Texnika sahibi",
-    "intro": "Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.",
+    "title": "Hesabını tamamla",
+    "intro": "Yoxlayıb təsdiqləyək, sonra yaxın işləri görəcəksiniz.",
     "businessName": "Şirkətin adı",
     "businessNamePlaceholder": "Məsələn, Aqro Park MMC",
     "voen": "VÖEN",
     "submit": "Yoxlamaya göndər",
     "sent": "Göndərildi. Yoxlanılır.",
-    "addTractor": "Traktor əlavə et",
-    "myTractors": "Traktorlarım"
+    "addTractor": "Traktorunu əlavə et",
+    "myTractors": "Traktorlarım",
+    "kindLabel": "Kim kimi işləyirsiniz?",
+    "kindCompany": "Şirkət",
+    "kindPerson": "Fərdi şəxs",
+    "fin": "FİN kod",
+    "finHint": "Şəxsiyyət vəsiqəsində 7 simvol",
+    "idPhoto": "Şəxsiyyət vəsiqəsinin şəkli",
+    "drivesSelf": "Traktoru özüm sürürəm",
+    "drivesSelfHint": "Söndürün, əgər işi sürücünüz görəcək.",
+    "licencePhoto": "Sürücülük vəsiqəsinin şəkli",
+    "addPhoto": "Şəkil əlavə et",
+    "changePhoto": "Şəkli dəyiş",
+    "privacy": "Sənədləri yalnız Fermachi komandası görür.",
+    "needId": "Şəxsiyyət vəsiqəsinin şəklini əlavə edin.",
+    "needLicence": "Sürücülük vəsiqəsinin şəklini əlavə edin.",
+    "sentTitle": "Göndərildi",
+    "sentBody": "Yoxlayırıq. Təsdiqləyəndə bildiriş gələcək. Bu vaxt traktorunuzu əlavə edin.",
+    "later": "Sonra"
   },
   "operatorSetup": {
     "title": "Operator profili",
@@ -1361,7 +1380,8 @@
     "save": "Yadda saxla və göndər",
     "saved": "Yadda saxlandı",
     "needPhoto": "Vəsiqənin şəklini əlavə edin.",
-    "needMachine": "Ən azı bir texnika növü seçin."
+    "needMachine": "Ən azı bir texnika növü seçin.",
+    "later": "Sonra"
   },
   "tractorForm": {
     "details": "Traktorun məlumatları",
@@ -1437,7 +1457,7 @@
     "agreed": "Razılaşdırılan qiymət",
     "workDays": "İş günləri",
     "tractor": "Traktor",
-    "owner": "Texnika sahibi",
+    "owner": "Traktor sahibi",
     "farmer": "Fermer",
     "proposeDates": "Tarixi dəyiş",
     "proposedDates": "Yeni tarix təklifi: {dates}",
@@ -1489,8 +1509,8 @@
     "yourPay": "Sizin haqq",
     "withdrawOperator": "İşdən çıx",
     "withdrawOperatorTitle": "İşdən çıxırsınız?",
-    "withdrawOperatorBody": "Texnika sahibi yeni operator axtaracaq.",
-    "invitesTitle": "Dəvətlər",
+    "withdrawOperatorBody": "Traktor sahibi yeni operator axtaracaq.",
+    "invitesTitle": "İş dəvətləri",
     "invitesEmpty": "Hələ dəvət yoxdur.",
     "notApprovedOperator": "Hesabınız təsdiqləndikdən sonra dəvətlər gələcək.",
     "decline": "İmtina et",
@@ -1526,12 +1546,14 @@
     "withdrawJobHint": "İş yenidən təkliflərə açılacaq. İşə 7 gündən az qalıbsa, bu xəbərdarlıq kimi qeyd olunur.",
     "callFarmer": "Fermerə zəng et",
     "allWorks": "Bütün işlər",
-    "busyDays": "Məşğul günlər: {dates}"
+    "busyDays": "Məşğul günlər: {dates}",
+    "payLow": "Adətən {price} ₼/ha verilir. Az haqqa operator imtina edə bilər.",
+    "payBelowMin": "{name} ən az {price} ₼/ha istəyir."
   },
   "adminTractor": {
     "approvalsTitle": "Hesab təsdiqləri",
     "approvalsEmpty": "Gözləyən müraciət yoxdur",
-    "owner": "Texnika sahibi",
+    "owner": "Traktor sahibi",
     "operator": "Operator",
     "company": "Şirkət",
     "voen": "VÖEN",
@@ -1549,7 +1571,15 @@
     "rejectPlaceholder": "Məsələn, VÖEN uyğun gəlmir",
     "strikes": "Gecikmiş imtinalar",
     "tractorSide": "Traktor tərəfi",
-    "waiting": "Gözləyir"
+    "waiting": "Gözləyir",
+    "kind": "Növ",
+    "fin": "FİN",
+    "drivesSelf": "Özü sürür",
+    "yes": "Bəli",
+    "no": "Xeyr",
+    "idDocument": "Şəxsiyyət vəsiqəsi",
+    "licenceDocument": "Sürücülük vəsiqəsi",
+    "approveBoth": "Hər ikisini təsdiqlə"
   },
   "planning": {
     "title": "Planlama",

@@ -280,8 +280,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
       return;
     }
-    // Account created; the router takes over. Arm the first-run experience.
-    ref.read(tourProvider.notifier).beginWelcome(replayIntro: !introSeenThisSession);
+    // Account created; the router takes over. Arm the first-run experience,
+    // except for a tractor owner or operator: the router sends them to their
+    // setup, and the tour starts once they leave it.
+    if (!_owner && !_operator) ref.read(tourProvider.notifier).beginWelcome(replayIntro: !introSeenThisSession);
     final farmName = t.auth.farmNameAuto(name: _name.text.trim());
     if (_avatarPath != null) {
       try {

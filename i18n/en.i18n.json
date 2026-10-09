@@ -177,12 +177,13 @@
       "banner_deleted": "Banner deleted",
       "legal_updated": "Legal page updated",
       "settings_contact_updated": "Contact info updated",
-      "user_owner_approved": "Equipment owner approved",
-      "user_owner_rejected": "Equipment owner rejected",
+      "user_owner_approved": "Tractor owner approved",
+      "user_owner_rejected": "Tractor owner rejected",
       "user_operator_approved": "Operator approved",
       "user_operator_rejected": "Operator rejected",
       "tractor_service_updated": "Tractor price changed",
-      "settings_tractor_updated": "Fuel price changed"
+      "settings_tractor_updated": "Fuel price changed",
+      "user_document_viewed": "Document viewed"
     },
     "field(map)": {
       "title": "title",
@@ -420,7 +421,7 @@
     "locationHint": "We found you. Drag the pin if needed.",
     "locating": "Finding your location…",
     "farmNameAuto": "{name}'s farm",
-    "roleOperator": "Operator",
+    "roleOperator": "I drive tractors",
     "roleAdmin": "Admin",
     "createYourAccount": "Create your account",
     "registerIntro": "One account to find equipment, services & supplies – or to list your own.",
@@ -450,9 +451,9 @@
     "resetDone": "Your password is updated. You can sign in now.",
     "emailOptional": "Email (optional)",
     "emailOptionalHint": "For notices. Not required.",
-    "roleOwner": "Equipment owner",
-    "roleOwnerDesc": "I put my tractors to work",
-    "roleOperatorDesc": "I drive tractors and look for work"
+    "roleOwner": "I have a tractor",
+    "roleOwnerDesc": "I do the work with my own tractor, or my driver does",
+    "roleOperatorDesc": "No tractor of my own, I drive for others"
   },
   "tabs": {
     "home": "Home",
@@ -1325,25 +1326,43 @@
   "accountTypes": {
     "title": "Account types",
     "hint": "You can pick more than one.",
-    "statusNone": "Details needed",
+    "statusNone": "Documents needed",
     "statusPending": "Under review",
     "statusApproved": "Approved",
     "statusRejected": "Rejected",
     "complete": "Complete",
     "edit": "Edit",
     "reason": "Reason: {reason}",
-    "atLeastOne": "Choose at least one account type."
+    "atLeastOne": "Choose at least one account type.",
+    "drivesSelf": "I drive it myself"
   },
   "ownerSetup": {
-    "title": "Equipment owner",
-    "intro": "Send your company details. Once reviewed, you can make offers on jobs.",
+    "title": "Finish your account",
+    "intro": "We check it, then you see jobs nearby.",
     "businessName": "Company name",
     "businessNamePlaceholder": "E.g. Agro Park LLC",
     "voen": "VÖEN (tax ID)",
     "submit": "Send for review",
     "sent": "Sent. Under review.",
-    "addTractor": "Add a tractor",
-    "myTractors": "My tractors"
+    "addTractor": "Add your tractor",
+    "myTractors": "My tractors",
+    "kindLabel": "Who are you working as?",
+    "kindCompany": "Company",
+    "kindPerson": "Individual",
+    "fin": "FIN",
+    "finHint": "7 characters on your ID card",
+    "idPhoto": "Photo of your ID card",
+    "drivesSelf": "I drive it myself",
+    "drivesSelfHint": "Turn off if your driver does the work.",
+    "licencePhoto": "Photo of your driving licence",
+    "addPhoto": "Add a photo",
+    "changePhoto": "Change photo",
+    "privacy": "Only the Fermachi team sees your documents.",
+    "needId": "Add a photo of your ID card.",
+    "needLicence": "Add a photo of your driving licence.",
+    "sentTitle": "Sent",
+    "sentBody": "We are checking it and will let you know. Meanwhile, add your tractor.",
+    "later": "Later"
   },
   "operatorSetup": {
     "title": "Operator profile",
@@ -1361,7 +1380,8 @@
     "save": "Save and send",
     "saved": "Saved",
     "needPhoto": "Add a photo of your licence.",
-    "needMachine": "Choose at least one machine type."
+    "needMachine": "Choose at least one machine type.",
+    "later": "Later"
   },
   "tractorForm": {
     "details": "Tractor details",
@@ -1437,7 +1457,7 @@
     "agreed": "Agreed price",
     "workDays": "Work days",
     "tractor": "Tractor",
-    "owner": "Equipment owner",
+    "owner": "Tractor owner",
     "farmer": "Farmer",
     "proposeDates": "Change dates",
     "proposedDates": "New dates proposed: {dates}",
@@ -1489,8 +1509,8 @@
     "yourPay": "Your pay",
     "withdrawOperator": "Leave the job",
     "withdrawOperatorTitle": "Leave this job?",
-    "withdrawOperatorBody": "The owner will look for a new operator.",
-    "invitesTitle": "Invites",
+    "withdrawOperatorBody": "The tractor owner will look for a new operator.",
+    "invitesTitle": "Job invites",
     "invitesEmpty": "No invites yet.",
     "notApprovedOperator": "Invites will come once your account is approved.",
     "decline": "Decline",
@@ -1526,12 +1546,14 @@
     "withdrawJobHint": "The job reopens for offers. Less than 7 days before the start, this counts as a strike.",
     "callFarmer": "Call the farmer",
     "allWorks": "All works",
-    "busyDays": "Already booked: {dates}"
+    "busyDays": "Already booked: {dates}",
+    "payLow": "Usual pay is {price} ₼/ha. Operators may decline less.",
+    "payBelowMin": "{name} asks at least {price} ₼/ha."
   },
   "adminTractor": {
     "approvalsTitle": "Account approvals",
     "approvalsEmpty": "No applications waiting",
-    "owner": "Equipment owner",
+    "owner": "Tractor owner",
     "operator": "Operator",
     "company": "Company",
     "voen": "VÖEN",
@@ -1549,7 +1571,15 @@
     "rejectPlaceholder": "E.g. the VÖEN does not match",
     "strikes": "Late withdrawals",
     "tractorSide": "Tractor side",
-    "waiting": "Waiting"
+    "waiting": "Waiting",
+    "kind": "Type",
+    "fin": "FIN",
+    "drivesSelf": "Drives it",
+    "yes": "Yes",
+    "no": "No",
+    "idDocument": "ID card",
+    "licenceDocument": "Driving licence",
+    "approveBoth": "Approve both"
   },
   "planning": {
     "title": "Planning",

@@ -2,10 +2,8 @@
 // they're taking work. The licence photo is what an admin checks before owners
 // can invite them.
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:ionicons/ionicons.dart';
 
 import '../../core/api/api_error.dart';
@@ -20,6 +18,8 @@ import '../../data/models.g.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import 'document_picker.dart';
+import 'leave_setup.dart';
 
 class OperatorSetupScreen extends StatelessWidget {
   const OperatorSetupScreen({super.key});
@@ -59,10 +59,12 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
   late final _radius = TextEditingController(text: (p?.radiusKm ?? 50).toString());
   late final _minRate = TextEditingController(text: p?.minRatePerHa == null ? '' : _trim(p!.minRatePerHa!));
   late final _bio = TextEditingController(text: p?.bio ?? '');
-  late String? _photo = p?.licencePhotoUrl;
+  // A new licence goes to private storage; one already on file counts.
+  String? _licenceDoc;
+  bool get _hasLicence => (p?.hasLicenceDocument ?? false) || (p?.licencePhotoUrl ?? '').isNotEmpty;
   late bool _available = p?.isAvailable ?? true;
   late final Set<int> _machines = {...?p?.machineTypeIds};
-  bool _uploading = false, _saving = false;
+  bool _saving = false;
   String? _error;
 
   static String _trim(double v) => v == v.roundToDouble() ? v.round().toString() : v.toString();
@@ -75,31 +77,10 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
     super.dispose();
   }
 
-  Future<void> _pickPhoto() async {
-    final t = context.t;
-    XFile? f;
-    try {
-      f = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
-    } catch (_) {
-      if (mounted) showToast(context, t.imagePicker.libraryPermission);
-      return;
-    }
-    if (f == null) return;
-    setState(() => _uploading = true);
-    try {
-      final up = await UploadApi.image(f.path);
-      setState(() => _photo = up.url);
-    } catch (e) {
-      if (mounted) showToast(context, e is ApiError ? e.message : t.imagePicker.uploadFailed);
-    } finally {
-      if (mounted) setState(() => _uploading = false);
-    }
-  }
-
   Future<void> _save() async {
     final t = context.t;
     if (_machines.isEmpty) return setState(() => _error = t.operatorSetup.needMachine);
-    if (_photo == null) return setState(() => _error = t.operatorSetup.needPhoto);
+    if (_licenceDoc == null && !_hasLicence) return setState(() => _error = t.operatorSetup.needPhoto);
     setState(() {
       _saving = true;
       _error = null;
@@ -108,7 +89,7 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
       final (_, user) = await TractorApi.saveOperator({
         'experience_years': int.tryParse(_experience.text.trim()),
         'licence_number': _licence.text.trim().isEmpty ? null : _licence.text.trim(),
-        'licence_photo_url': _photo,
+        'licence_document': _licenceDoc,
         'radius_km': int.tryParse(_radius.text.trim()) ?? 50,
         'is_available': _available,
         'min_rate_per_ha': double.tryParse(_minRate.text.trim().replaceAll(',', '.')),
@@ -147,19 +128,9 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
                 active: _machines.contains(c.id), onPressed: () => setState(() => _machines.contains(c.id) ? _machines.remove(c.id) : _machines.add(c.id))),
         ]),
         const SizedBox(height: AppSpacing.lg),
-        SectionHeader(o.licencePhoto),
-        Row(children: [
-          if (_photo != null)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.md),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: CachedNetworkImage(imageUrl: _photo!, width: 96, height: 64, fit: BoxFit.cover),
-              ),
-            ),
-          AppButton(_photo == null ? o.addPhoto : o.changePhoto,
-              icon: Ionicons.cameraOutline, variant: ButtonVariant.outline, small: true, loading: _uploading, onPressed: _uploading ? null : _pickPhoto),
-        ]),
+        DocumentPicker(label: o.licencePhoto, hasFile: _hasLicence, onFile: (p) => _licenceDoc = p),
+        const SizedBox(height: AppSpacing.xs),
+        MutedText(t.ownerSetup.privacy),
         const SizedBox(height: AppSpacing.lg),
         AppCard(
           child: Column(children: [
@@ -187,6 +158,8 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
         ],
         const SizedBox(height: AppSpacing.lg),
         AppButton(o.save, icon: Ionicons.checkmark, full: true, loading: _saving, onPressed: _saving ? null : _save),
+        const SizedBox(height: AppSpacing.sm),
+        AppButton(o.later, variant: ButtonVariant.ghost, full: true, onPressed: () => leaveSetup(context, ref)),
       ],
     );
   }

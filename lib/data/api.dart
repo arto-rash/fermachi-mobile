@@ -217,8 +217,29 @@ abstract final class TractorApi {
       });
 
   /// Become (or update) a Texnika sahibi; goes to an admin for approval.
-  static Future<User> submitOwner({required String businessName, required String voen}) =>
-      call(() async => _data(await http.put<dynamic>('/owner-profile', data: {'business_name': businessName, 'voen': voen}), User.fromJson));
+  /// "Traktorum var": a company (name + VÖEN) or a person (FIN + ID card);
+  /// [drivesSelf] brings the licence along, one review for both sides.
+  /// Document paths come from [UploadApi.document]; null keeps the one on file.
+  static Future<User> submitOwner({
+    required String kind,
+    String? businessName,
+    String? voen,
+    String? fin,
+    String? idDocument,
+    required bool drivesSelf,
+    String? licenceDocument,
+  }) =>
+      call(() async => _data(
+          await http.put<dynamic>('/owner-profile', data: {
+            'kind': kind,
+            'business_name': businessName,
+            'voen': voen,
+            'fin': fin,
+            'id_document': idDocument,
+            'drives_self': drivesSelf,
+            'licence_document': licenceDocument,
+          }),
+          User.fromJson));
 
   static Future<OperatorProfile?> operatorProfile() => call(() async {
         final d = _j(await http.get<dynamic>('/operator-profile'))['data'];
@@ -514,6 +535,10 @@ abstract final class AdminApi {
   static Future<TractorAccount> tractorAccount(int userId) =>
       call(() async => _data(await http.get<dynamic>('/admin/users/$userId/tractor'), TractorAccount.fromJson));
 
+  /// A short-lived link to an applicant's ID card ([kind] id) or licence.
+  static Future<String> documentUrl(int userId, String kind) =>
+      call(() async => J.str(_j(await http.get<dynamic>('/admin/users/$userId/documents/$kind'))['url']));
+
   /// [side]: owner | operator; [approve] false needs a [reason] the member sees.
   static Future<TractorAccount> decideTractor(int userId, String side, {required bool approve, String? reason}) => call(() async => _data(
       await http.patch<dynamic>('/admin/users/$userId/tractor/$side/${approve ? 'approve' : 'reject'}', data: {'reason': reason}),
@@ -675,6 +700,11 @@ abstract final class UploadApi {
 
   static Future<UploadResult> image(String localPath, {CropRect? crop}) =>
       _upload('/uploads/image', localPath, video: false, crop: crop, timeout: const Duration(seconds: 90));
+
+  /// An ID card or licence for a tractor approval: private, only admins open
+  /// it. Returns the path the owner/operator forms send.
+  static Future<String> document(String localPath) async =>
+      (await _upload('/uploads/document', localPath, video: false, timeout: const Duration(seconds: 90))).path;
 
   static Future<UploadResult> video(String localPath) =>
       _upload('/uploads/video', localPath, video: true, timeout: const Duration(seconds: 180));

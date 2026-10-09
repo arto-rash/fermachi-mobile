@@ -272,12 +272,13 @@ class _Translations$admin$en extends Translations$admin$az {
 		'banner_deleted': 'Banner deleted',
 		'legal_updated': 'Legal page updated',
 		'settings_contact_updated': 'Contact info updated',
-		'user_owner_approved': 'Equipment owner approved',
-		'user_owner_rejected': 'Equipment owner rejected',
+		'user_owner_approved': 'Tractor owner approved',
+		'user_owner_rejected': 'Tractor owner rejected',
 		'user_operator_approved': 'Operator approved',
 		'user_operator_rejected': 'Operator rejected',
 		'tractor_service_updated': 'Tractor price changed',
 		'settings_tractor_updated': 'Fuel price changed',
+		'user_document_viewed': 'Document viewed',
 	};
 	@override Map<String, String> get field => {
 		'title': 'title',
@@ -487,7 +488,7 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get locationHint => 'We found you. Drag the pin if needed.';
 	@override String get locating => 'Finding your location…';
 	@override String farmNameAuto({required Object name}) => '${name}\'s farm';
-	@override String get roleOperator => 'Operator';
+	@override String get roleOperator => 'I drive tractors';
 	@override String get roleAdmin => 'Admin';
 	@override String get createYourAccount => 'Create your account';
 	@override String get registerIntro => 'One account to find equipment, services & supplies – or to list your own.';
@@ -517,9 +518,9 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get resetDone => 'Your password is updated. You can sign in now.';
 	@override String get emailOptional => 'Email (optional)';
 	@override String get emailOptionalHint => 'For notices. Not required.';
-	@override String get roleOwner => 'Equipment owner';
-	@override String get roleOwnerDesc => 'I put my tractors to work';
-	@override String get roleOperatorDesc => 'I drive tractors and look for work';
+	@override String get roleOwner => 'I have a tractor';
+	@override String get roleOwnerDesc => 'I do the work with my own tractor, or my driver does';
+	@override String get roleOperatorDesc => 'No tractor of my own, I drive for others';
 }
 
 // Path: tabs
@@ -1595,7 +1596,7 @@ class _Translations$accountTypes$en extends Translations$accountTypes$az {
 	// Translations
 	@override String get title => 'Account types';
 	@override String get hint => 'You can pick more than one.';
-	@override String get statusNone => 'Details needed';
+	@override String get statusNone => 'Documents needed';
 	@override String get statusPending => 'Under review';
 	@override String get statusApproved => 'Approved';
 	@override String get statusRejected => 'Rejected';
@@ -1603,6 +1604,7 @@ class _Translations$accountTypes$en extends Translations$accountTypes$az {
 	@override String get edit => 'Edit';
 	@override String reason({required Object reason}) => 'Reason: ${reason}';
 	@override String get atLeastOne => 'Choose at least one account type.';
+	@override String get drivesSelf => 'I drive it myself';
 }
 
 // Path: ownerSetup
@@ -1612,15 +1614,32 @@ class _Translations$ownerSetup$en extends Translations$ownerSetup$az {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Equipment owner';
-	@override String get intro => 'Send your company details. Once reviewed, you can make offers on jobs.';
+	@override String get title => 'Finish your account';
+	@override String get intro => 'We check it, then you see jobs nearby.';
 	@override String get businessName => 'Company name';
 	@override String get businessNamePlaceholder => 'E.g. Agro Park LLC';
 	@override String get voen => 'VÖEN (tax ID)';
 	@override String get submit => 'Send for review';
 	@override String get sent => 'Sent. Under review.';
-	@override String get addTractor => 'Add a tractor';
+	@override String get addTractor => 'Add your tractor';
 	@override String get myTractors => 'My tractors';
+	@override String get kindLabel => 'Who are you working as?';
+	@override String get kindCompany => 'Company';
+	@override String get kindPerson => 'Individual';
+	@override String get fin => 'FIN';
+	@override String get finHint => '7 characters on your ID card';
+	@override String get idPhoto => 'Photo of your ID card';
+	@override String get drivesSelf => 'I drive it myself';
+	@override String get drivesSelfHint => 'Turn off if your driver does the work.';
+	@override String get licencePhoto => 'Photo of your driving licence';
+	@override String get addPhoto => 'Add a photo';
+	@override String get changePhoto => 'Change photo';
+	@override String get privacy => 'Only the Fermachi team sees your documents.';
+	@override String get needId => 'Add a photo of your ID card.';
+	@override String get needLicence => 'Add a photo of your driving licence.';
+	@override String get sentTitle => 'Sent';
+	@override String get sentBody => 'We are checking it and will let you know. Meanwhile, add your tractor.';
+	@override String get later => 'Later';
 }
 
 // Path: operatorSetup
@@ -1646,6 +1665,7 @@ class _Translations$operatorSetup$en extends Translations$operatorSetup$az {
 	@override String get saved => 'Saved';
 	@override String get needPhoto => 'Add a photo of your licence.';
 	@override String get needMachine => 'Choose at least one machine type.';
+	@override String get later => 'Later';
 }
 
 // Path: tractorForm
@@ -1735,7 +1755,7 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get agreed => 'Agreed price';
 	@override String get workDays => 'Work days';
 	@override String get tractor => 'Tractor';
-	@override String get owner => 'Equipment owner';
+	@override String get owner => 'Tractor owner';
 	@override String get farmer => 'Farmer';
 	@override String get proposeDates => 'Change dates';
 	@override String proposedDates({required Object dates}) => 'New dates proposed: ${dates}';
@@ -1787,8 +1807,8 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get yourPay => 'Your pay';
 	@override String get withdrawOperator => 'Leave the job';
 	@override String get withdrawOperatorTitle => 'Leave this job?';
-	@override String get withdrawOperatorBody => 'The owner will look for a new operator.';
-	@override String get invitesTitle => 'Invites';
+	@override String get withdrawOperatorBody => 'The tractor owner will look for a new operator.';
+	@override String get invitesTitle => 'Job invites';
 	@override String get invitesEmpty => 'No invites yet.';
 	@override String get notApprovedOperator => 'Invites will come once your account is approved.';
 	@override String get decline => 'Decline';
@@ -1825,6 +1845,8 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get callFarmer => 'Call the farmer';
 	@override String get allWorks => 'All works';
 	@override String busyDays({required Object dates}) => 'Already booked: ${dates}';
+	@override String payLow({required Object price}) => 'Usual pay is ${price} ₼/ha. Operators may decline less.';
+	@override String payBelowMin({required Object name, required Object price}) => '${name} asks at least ${price} ₼/ha.';
 }
 
 // Path: adminTractor
@@ -1836,7 +1858,7 @@ class _Translations$adminTractor$en extends Translations$adminTractor$az {
 	// Translations
 	@override String get approvalsTitle => 'Account approvals';
 	@override String get approvalsEmpty => 'No applications waiting';
-	@override String get owner => 'Equipment owner';
+	@override String get owner => 'Tractor owner';
 	@override String get operator => 'Operator';
 	@override String get company => 'Company';
 	@override String get voen => 'VÖEN';
@@ -1855,6 +1877,14 @@ class _Translations$adminTractor$en extends Translations$adminTractor$az {
 	@override String get strikes => 'Late withdrawals';
 	@override String get tractorSide => 'Tractor side';
 	@override String get waiting => 'Waiting';
+	@override String get kind => 'Type';
+	@override String get fin => 'FIN';
+	@override String get drivesSelf => 'Drives it';
+	@override String get yes => 'Yes';
+	@override String get no => 'No';
+	@override String get idDocument => 'ID card';
+	@override String get licenceDocument => 'Driving licence';
+	@override String get approveBoth => 'Approve both';
 }
 
 // Path: planning
@@ -2221,12 +2251,13 @@ extension on TranslationsEn {
 			'admin.action.banner_deleted' => 'Banner deleted',
 			'admin.action.legal_updated' => 'Legal page updated',
 			'admin.action.settings_contact_updated' => 'Contact info updated',
-			'admin.action.user_owner_approved' => 'Equipment owner approved',
-			'admin.action.user_owner_rejected' => 'Equipment owner rejected',
+			'admin.action.user_owner_approved' => 'Tractor owner approved',
+			'admin.action.user_owner_rejected' => 'Tractor owner rejected',
 			'admin.action.user_operator_approved' => 'Operator approved',
 			'admin.action.user_operator_rejected' => 'Operator rejected',
 			'admin.action.tractor_service_updated' => 'Tractor price changed',
 			'admin.action.settings_tractor_updated' => 'Fuel price changed',
+			'admin.action.user_document_viewed' => 'Document viewed',
 			'admin.field.title' => 'title',
 			'admin.field.description' => 'description',
 			'admin.field.location' => 'location',
@@ -2433,7 +2464,7 @@ extension on TranslationsEn {
 			'auth.locationHint' => 'We found you. Drag the pin if needed.',
 			'auth.locating' => 'Finding your location…',
 			'auth.farmNameAuto' => ({required Object name}) => '${name}\'s farm',
-			'auth.roleOperator' => 'Operator',
+			'auth.roleOperator' => 'I drive tractors',
 			'auth.roleAdmin' => 'Admin',
 			'auth.createYourAccount' => 'Create your account',
 			'auth.registerIntro' => 'One account to find equipment, services & supplies – or to list your own.',
@@ -2463,9 +2494,9 @@ extension on TranslationsEn {
 			'auth.resetDone' => 'Your password is updated. You can sign in now.',
 			'auth.emailOptional' => 'Email (optional)',
 			'auth.emailOptionalHint' => 'For notices. Not required.',
-			'auth.roleOwner' => 'Equipment owner',
-			'auth.roleOwnerDesc' => 'I put my tractors to work',
-			'auth.roleOperatorDesc' => 'I drive tractors and look for work',
+			'auth.roleOwner' => 'I have a tractor',
+			'auth.roleOwnerDesc' => 'I do the work with my own tractor, or my driver does',
+			'auth.roleOperatorDesc' => 'No tractor of my own, I drive for others',
 			'tabs.home' => 'Home',
 			'tabs.discover' => 'Market',
 			'tabs.jobs' => 'My jobs',
@@ -2570,9 +2601,9 @@ extension on TranslationsEn {
 			'attribute.grade' => 'Grade',
 			'attribute.mkt_code' => 'MKT code',
 			'attribute.barcode' => 'Barcode',
-			'external.showContact' => 'Show contact',
 			_ => null,
 		} ?? switch (path) {
+			'external.showContact' => 'Show contact',
 			'external.contactHint' => 'Reach the seller directly.',
 			'external.noContact' => 'No contact details for this seller.',
 			'external.somethingWrong' => 'Something went wrong. Try again.',
@@ -3084,9 +3115,9 @@ extension on TranslationsEn {
 			'weather.unavailable' => 'The forecast is not available right now.',
 			'weather.attribution' => 'Source: OpenWeather',
 			'weather.conditionClear' => 'Clear',
-			'weather.conditionPartlyCloudy' => 'Partly cloudy',
 			_ => null,
 		} ?? switch (path) {
+			'weather.conditionPartlyCloudy' => 'Partly cloudy',
 			'weather.conditionCloudy' => 'Cloudy',
 			'weather.conditionRain' => 'Rain',
 			'weather.conditionStorm' => 'Storms',
@@ -3269,7 +3300,7 @@ extension on TranslationsEn {
 			'news.more' => 'More news',
 			'accountTypes.title' => 'Account types',
 			'accountTypes.hint' => 'You can pick more than one.',
-			'accountTypes.statusNone' => 'Details needed',
+			'accountTypes.statusNone' => 'Documents needed',
 			'accountTypes.statusPending' => 'Under review',
 			'accountTypes.statusApproved' => 'Approved',
 			'accountTypes.statusRejected' => 'Rejected',
@@ -3277,15 +3308,33 @@ extension on TranslationsEn {
 			'accountTypes.edit' => 'Edit',
 			'accountTypes.reason' => ({required Object reason}) => 'Reason: ${reason}',
 			'accountTypes.atLeastOne' => 'Choose at least one account type.',
-			'ownerSetup.title' => 'Equipment owner',
-			'ownerSetup.intro' => 'Send your company details. Once reviewed, you can make offers on jobs.',
+			'accountTypes.drivesSelf' => 'I drive it myself',
+			'ownerSetup.title' => 'Finish your account',
+			'ownerSetup.intro' => 'We check it, then you see jobs nearby.',
 			'ownerSetup.businessName' => 'Company name',
 			'ownerSetup.businessNamePlaceholder' => 'E.g. Agro Park LLC',
 			'ownerSetup.voen' => 'VÖEN (tax ID)',
 			'ownerSetup.submit' => 'Send for review',
 			'ownerSetup.sent' => 'Sent. Under review.',
-			'ownerSetup.addTractor' => 'Add a tractor',
+			'ownerSetup.addTractor' => 'Add your tractor',
 			'ownerSetup.myTractors' => 'My tractors',
+			'ownerSetup.kindLabel' => 'Who are you working as?',
+			'ownerSetup.kindCompany' => 'Company',
+			'ownerSetup.kindPerson' => 'Individual',
+			'ownerSetup.fin' => 'FIN',
+			'ownerSetup.finHint' => '7 characters on your ID card',
+			'ownerSetup.idPhoto' => 'Photo of your ID card',
+			'ownerSetup.drivesSelf' => 'I drive it myself',
+			'ownerSetup.drivesSelfHint' => 'Turn off if your driver does the work.',
+			'ownerSetup.licencePhoto' => 'Photo of your driving licence',
+			'ownerSetup.addPhoto' => 'Add a photo',
+			'ownerSetup.changePhoto' => 'Change photo',
+			'ownerSetup.privacy' => 'Only the Fermachi team sees your documents.',
+			'ownerSetup.needId' => 'Add a photo of your ID card.',
+			'ownerSetup.needLicence' => 'Add a photo of your driving licence.',
+			'ownerSetup.sentTitle' => 'Sent',
+			'ownerSetup.sentBody' => 'We are checking it and will let you know. Meanwhile, add your tractor.',
+			'ownerSetup.later' => 'Later',
 			'operatorSetup.title' => 'Operator profile',
 			'operatorSetup.intro' => 'Once reviewed, owners can invite you to jobs.',
 			'operatorSetup.machines' => 'What do you drive?',
@@ -3302,6 +3351,7 @@ extension on TranslationsEn {
 			'operatorSetup.saved' => 'Saved',
 			'operatorSetup.needPhoto' => 'Add a photo of your licence.',
 			'operatorSetup.needMachine' => 'Choose at least one machine type.',
+			'operatorSetup.later' => 'Later',
 			'tractorForm.details' => 'Tractor details',
 			'tractorForm.make' => 'Make',
 			'tractorForm.model' => 'Model',
@@ -3368,7 +3418,7 @@ extension on TranslationsEn {
 			'tractorJob.agreed' => 'Agreed price',
 			'tractorJob.workDays' => 'Work days',
 			'tractorJob.tractor' => 'Tractor',
-			'tractorJob.owner' => 'Equipment owner',
+			'tractorJob.owner' => 'Tractor owner',
 			'tractorJob.farmer' => 'Farmer',
 			'tractorJob.proposeDates' => 'Change dates',
 			'tractorJob.proposedDates' => ({required Object dates}) => 'New dates proposed: ${dates}',
@@ -3414,8 +3464,8 @@ extension on TranslationsEn {
 			'tractorJob.yourPay' => 'Your pay',
 			'tractorJob.withdrawOperator' => 'Leave the job',
 			'tractorJob.withdrawOperatorTitle' => 'Leave this job?',
-			'tractorJob.withdrawOperatorBody' => 'The owner will look for a new operator.',
-			'tractorJob.invitesTitle' => 'Invites',
+			'tractorJob.withdrawOperatorBody' => 'The tractor owner will look for a new operator.',
+			'tractorJob.invitesTitle' => 'Job invites',
 			'tractorJob.invitesEmpty' => 'No invites yet.',
 			'tractorJob.notApprovedOperator' => 'Invites will come once your account is approved.',
 			'tractorJob.decline' => 'Decline',
@@ -3450,9 +3500,11 @@ extension on TranslationsEn {
 			'tractorJob.callFarmer' => 'Call the farmer',
 			'tractorJob.allWorks' => 'All works',
 			'tractorJob.busyDays' => ({required Object dates}) => 'Already booked: ${dates}',
+			'tractorJob.payLow' => ({required Object price}) => 'Usual pay is ${price} ₼/ha. Operators may decline less.',
+			'tractorJob.payBelowMin' => ({required Object name, required Object price}) => '${name} asks at least ${price} ₼/ha.',
 			'adminTractor.approvalsTitle' => 'Account approvals',
 			'adminTractor.approvalsEmpty' => 'No applications waiting',
-			'adminTractor.owner' => 'Equipment owner',
+			'adminTractor.owner' => 'Tractor owner',
 			'adminTractor.operator' => 'Operator',
 			'adminTractor.company' => 'Company',
 			'adminTractor.voen' => 'VÖEN',
@@ -3471,6 +3523,14 @@ extension on TranslationsEn {
 			'adminTractor.strikes' => 'Late withdrawals',
 			'adminTractor.tractorSide' => 'Tractor side',
 			'adminTractor.waiting' => 'Waiting',
+			'adminTractor.kind' => 'Type',
+			'adminTractor.fin' => 'FIN',
+			'adminTractor.drivesSelf' => 'Drives it',
+			'adminTractor.yes' => 'Yes',
+			'adminTractor.no' => 'No',
+			'adminTractor.idDocument' => 'ID card',
+			'adminTractor.licenceDocument' => 'Driving licence',
+			'adminTractor.approveBoth' => 'Approve both',
 			'planning.title' => 'Planning',
 			'planning.perHa' => 'Per hectare',
 			'planning.price' => 'Price',

@@ -39,6 +39,7 @@ class User {
     this.operatorRejectionReason,
     this.canSellGoods,
     this.sellerProfile,
+    this.ownerProfile,
     this.aiPremiumActive,
     this.aiFreeRemaining,
     required this.createdAt,
@@ -80,6 +81,8 @@ class User {
   final bool? canSellGoods;
   /// The supplier business identity, present when eager-loaded (e.g. /me).
   final SellerProfile? sellerProfile;
+  /// A tractor owner's identity (themselves and admins only).
+  final OwnerProfile? ownerProfile;
   /// FermachiAI subscription state (only present for the current user, on /me).
   final bool? aiPremiumActive;
   /// Free FermachiAI messages left this month (self only).
@@ -114,6 +117,7 @@ class User {
         operatorRejectionReason: j['operator_rejection_reason'] == null ? null : J.str(j['operator_rejection_reason']),
         canSellGoods: j['can_sell_goods'] == null ? null : J.boolean(j['can_sell_goods']),
         sellerProfile: j['seller_profile'] == null ? null : SellerProfile.fromJson(J.map(j['seller_profile'])),
+        ownerProfile: j['owner_profile'] == null ? null : OwnerProfile.fromJson(J.map(j['owner_profile'])),
         aiPremiumActive: j['ai_premium_active'] == null ? null : J.boolean(j['ai_premium_active']),
         aiFreeRemaining: j['ai_free_remaining'] == null ? null : J.int_(j['ai_free_remaining']),
         createdAt: J.str(j['created_at']),
@@ -147,6 +151,7 @@ class User {
         'operator_rejection_reason': operatorRejectionReason,
         'can_sell_goods': canSellGoods,
         'seller_profile': sellerProfile?.toJson(),
+        'owner_profile': ownerProfile?.toJson(),
         'ai_premium_active': aiPremiumActive,
         'ai_free_remaining': aiFreeRemaining,
         'created_at': createdAt,
@@ -180,6 +185,7 @@ class User {
     Object? operatorRejectionReason = _unset,
     Object? canSellGoods = _unset,
     Object? sellerProfile = _unset,
+    Object? ownerProfile = _unset,
     Object? aiPremiumActive = _unset,
     Object? aiFreeRemaining = _unset,
     Object? createdAt = _unset,
@@ -212,6 +218,7 @@ class User {
         operatorRejectionReason: identical(operatorRejectionReason, _unset) ? this.operatorRejectionReason : operatorRejectionReason as String?,
         canSellGoods: identical(canSellGoods, _unset) ? this.canSellGoods : canSellGoods as bool?,
         sellerProfile: identical(sellerProfile, _unset) ? this.sellerProfile : sellerProfile as SellerProfile?,
+        ownerProfile: identical(ownerProfile, _unset) ? this.ownerProfile : ownerProfile as OwnerProfile?,
         aiPremiumActive: identical(aiPremiumActive, _unset) ? this.aiPremiumActive : aiPremiumActive as bool?,
         aiFreeRemaining: identical(aiFreeRemaining, _unset) ? this.aiFreeRemaining : aiFreeRemaining as int?,
         createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
@@ -248,6 +255,7 @@ class User {
           operatorRejectionReason == other.operatorRejectionReason &&
           canSellGoods == other.canSellGoods &&
           sellerProfile == other.sellerProfile &&
+          ownerProfile == other.ownerProfile &&
           aiPremiumActive == other.aiPremiumActive &&
           aiFreeRemaining == other.aiFreeRemaining &&
           createdAt == other.createdAt;
@@ -281,9 +289,87 @@ class User {
         operatorRejectionReason,
         canSellGoods,
         sellerProfile,
+        ownerProfile,
         aiPremiumActive,
         aiFreeRemaining,
         createdAt,
+      ]);
+}
+
+@immutable
+class OwnerProfile {
+  const OwnerProfile({
+    required this.kind,
+    this.businessName,
+    this.voen,
+    this.fin,
+    required this.hasIdDocument,
+    required this.drivesSelf,
+  });
+
+  /// company | person
+  final String kind;
+  final String? businessName;
+  final String? voen;
+  /// Masked (•••••7P) on the member's own view.
+  final String? fin;
+  final bool hasIdDocument;
+  final bool drivesSelf;
+
+  factory OwnerProfile.fromJson(Map<String, dynamic> j) => OwnerProfile(
+        kind: J.str(j['kind']),
+        businessName: j['business_name'] == null ? null : J.str(j['business_name']),
+        voen: j['voen'] == null ? null : J.str(j['voen']),
+        fin: j['fin'] == null ? null : J.str(j['fin']),
+        hasIdDocument: J.boolean(j['has_id_document']),
+        drivesSelf: J.boolean(j['drives_self']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'kind': kind,
+        'business_name': businessName,
+        'voen': voen,
+        'fin': fin,
+        'has_id_document': hasIdDocument,
+        'drives_self': drivesSelf,
+      };
+
+  OwnerProfile copyWith({
+    Object? kind = _unset,
+    Object? businessName = _unset,
+    Object? voen = _unset,
+    Object? fin = _unset,
+    Object? hasIdDocument = _unset,
+    Object? drivesSelf = _unset,
+  }) =>
+      OwnerProfile(
+        kind: identical(kind, _unset) ? this.kind : kind as String,
+        businessName: identical(businessName, _unset) ? this.businessName : businessName as String?,
+        voen: identical(voen, _unset) ? this.voen : voen as String?,
+        fin: identical(fin, _unset) ? this.fin : fin as String?,
+        hasIdDocument: identical(hasIdDocument, _unset) ? this.hasIdDocument : hasIdDocument as bool,
+        drivesSelf: identical(drivesSelf, _unset) ? this.drivesSelf : drivesSelf as bool,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnerProfile &&
+          kind == other.kind &&
+          businessName == other.businessName &&
+          voen == other.voen &&
+          fin == other.fin &&
+          hasIdDocument == other.hasIdDocument &&
+          drivesSelf == other.drivesSelf;
+
+  @override
+  int get hashCode => Object.hashAll([
+        kind,
+        businessName,
+        voen,
+        fin,
+        hasIdDocument,
+        drivesSelf,
       ]);
 }
 
@@ -4990,6 +5076,7 @@ class OperatorProfile {
     this.experienceYears,
     this.licenceNumber,
     this.licencePhotoUrl,
+    this.hasLicenceDocument,
     this.bio,
     this.homeLat,
     this.homeLng,
@@ -5003,6 +5090,8 @@ class OperatorProfile {
   final int? experienceYears;
   final String? licenceNumber;
   final String? licencePhotoUrl;
+  /// A private licence upload is on file (admins open it via a short link).
+  final bool? hasLicenceDocument;
   final String? bio;
   final double? homeLat;
   final double? homeLng;
@@ -5016,6 +5105,7 @@ class OperatorProfile {
         experienceYears: j['experience_years'] == null ? null : J.int_(j['experience_years']),
         licenceNumber: j['licence_number'] == null ? null : J.str(j['licence_number']),
         licencePhotoUrl: j['licence_photo_url'] == null ? null : J.str(j['licence_photo_url']),
+        hasLicenceDocument: j['has_licence_document'] == null ? null : J.boolean(j['has_licence_document']),
         bio: j['bio'] == null ? null : J.str(j['bio']),
         homeLat: j['home_lat'] == null ? null : J.dbl(j['home_lat']),
         homeLng: j['home_lng'] == null ? null : J.dbl(j['home_lng']),
@@ -5030,6 +5120,7 @@ class OperatorProfile {
         'experience_years': experienceYears,
         'licence_number': licenceNumber,
         'licence_photo_url': licencePhotoUrl,
+        'has_licence_document': hasLicenceDocument,
         'bio': bio,
         'home_lat': homeLat,
         'home_lng': homeLng,
@@ -5044,6 +5135,7 @@ class OperatorProfile {
     Object? experienceYears = _unset,
     Object? licenceNumber = _unset,
     Object? licencePhotoUrl = _unset,
+    Object? hasLicenceDocument = _unset,
     Object? bio = _unset,
     Object? homeLat = _unset,
     Object? homeLng = _unset,
@@ -5057,6 +5149,7 @@ class OperatorProfile {
         experienceYears: identical(experienceYears, _unset) ? this.experienceYears : experienceYears as int?,
         licenceNumber: identical(licenceNumber, _unset) ? this.licenceNumber : licenceNumber as String?,
         licencePhotoUrl: identical(licencePhotoUrl, _unset) ? this.licencePhotoUrl : licencePhotoUrl as String?,
+        hasLicenceDocument: identical(hasLicenceDocument, _unset) ? this.hasLicenceDocument : hasLicenceDocument as bool?,
         bio: identical(bio, _unset) ? this.bio : bio as String?,
         homeLat: identical(homeLat, _unset) ? this.homeLat : homeLat as double?,
         homeLng: identical(homeLng, _unset) ? this.homeLng : homeLng as double?,
@@ -5074,6 +5167,7 @@ class OperatorProfile {
           experienceYears == other.experienceYears &&
           licenceNumber == other.licenceNumber &&
           licencePhotoUrl == other.licencePhotoUrl &&
+          hasLicenceDocument == other.hasLicenceDocument &&
           bio == other.bio &&
           homeLat == other.homeLat &&
           homeLng == other.homeLng &&
@@ -5088,6 +5182,7 @@ class OperatorProfile {
         experienceYears,
         licenceNumber,
         licencePhotoUrl,
+        hasLicenceDocument,
         bio,
         homeLat,
         homeLng,
@@ -5914,8 +6009,12 @@ class ReviewTarget {
 class TractorAccountOwner {
   const TractorAccountOwner({
     required this.status,
+    this.kind,
     this.businessName,
     this.voen,
+    this.fin,
+    required this.hasIdDocument,
+    required this.drivesSelf,
     required this.tractors,
     this.reviewedAt,
     this.rejectionReason,
@@ -5923,8 +6022,13 @@ class TractorAccountOwner {
   });
 
   final String status;
+  /// company | person
+  final String? kind;
   final String? businessName;
   final String? voen;
+  final String? fin;
+  final bool hasIdDocument;
+  final bool drivesSelf;
   final int tractors;
   final String? reviewedAt;
   final String? rejectionReason;
@@ -5932,8 +6036,12 @@ class TractorAccountOwner {
 
   factory TractorAccountOwner.fromJson(Map<String, dynamic> j) => TractorAccountOwner(
         status: J.str(j['status']),
+        kind: j['kind'] == null ? null : J.str(j['kind']),
         businessName: j['business_name'] == null ? null : J.str(j['business_name']),
         voen: j['voen'] == null ? null : J.str(j['voen']),
+        fin: j['fin'] == null ? null : J.str(j['fin']),
+        hasIdDocument: J.boolean(j['has_id_document']),
+        drivesSelf: J.boolean(j['drives_self']),
         tractors: J.int_(j['tractors']),
         reviewedAt: j['reviewed_at'] == null ? null : J.str(j['reviewed_at']),
         rejectionReason: j['rejection_reason'] == null ? null : J.str(j['rejection_reason']),
@@ -5942,8 +6050,12 @@ class TractorAccountOwner {
 
   Map<String, dynamic> toJson() => {
         'status': status,
+        'kind': kind,
         'business_name': businessName,
         'voen': voen,
+        'fin': fin,
+        'has_id_document': hasIdDocument,
+        'drives_self': drivesSelf,
         'tractors': tractors,
         'reviewed_at': reviewedAt,
         'rejection_reason': rejectionReason,
@@ -5952,8 +6064,12 @@ class TractorAccountOwner {
 
   TractorAccountOwner copyWith({
     Object? status = _unset,
+    Object? kind = _unset,
     Object? businessName = _unset,
     Object? voen = _unset,
+    Object? fin = _unset,
+    Object? hasIdDocument = _unset,
+    Object? drivesSelf = _unset,
     Object? tractors = _unset,
     Object? reviewedAt = _unset,
     Object? rejectionReason = _unset,
@@ -5961,8 +6077,12 @@ class TractorAccountOwner {
   }) =>
       TractorAccountOwner(
         status: identical(status, _unset) ? this.status : status as String,
+        kind: identical(kind, _unset) ? this.kind : kind as String?,
         businessName: identical(businessName, _unset) ? this.businessName : businessName as String?,
         voen: identical(voen, _unset) ? this.voen : voen as String?,
+        fin: identical(fin, _unset) ? this.fin : fin as String?,
+        hasIdDocument: identical(hasIdDocument, _unset) ? this.hasIdDocument : hasIdDocument as bool,
+        drivesSelf: identical(drivesSelf, _unset) ? this.drivesSelf : drivesSelf as bool,
         tractors: identical(tractors, _unset) ? this.tractors : tractors as int,
         reviewedAt: identical(reviewedAt, _unset) ? this.reviewedAt : reviewedAt as String?,
         rejectionReason: identical(rejectionReason, _unset) ? this.rejectionReason : rejectionReason as String?,
@@ -5974,8 +6094,12 @@ class TractorAccountOwner {
       identical(this, other) ||
       other is TractorAccountOwner &&
           status == other.status &&
+          kind == other.kind &&
           businessName == other.businessName &&
           voen == other.voen &&
+          fin == other.fin &&
+          hasIdDocument == other.hasIdDocument &&
+          drivesSelf == other.drivesSelf &&
           tractors == other.tractors &&
           reviewedAt == other.reviewedAt &&
           rejectionReason == other.rejectionReason &&
@@ -5984,8 +6108,12 @@ class TractorAccountOwner {
   @override
   int get hashCode => Object.hashAll([
         status,
+        kind,
         businessName,
         voen,
+        fin,
+        hasIdDocument,
+        drivesSelf,
         tractors,
         reviewedAt,
         rejectionReason,
@@ -5998,6 +6126,7 @@ class TractorAccountOperator {
   const TractorAccountOperator({
     required this.status,
     this.profile,
+    required this.hasLicenceDocument,
     this.reviewedAt,
     this.rejectionReason,
     this.submittedAt,
@@ -6005,6 +6134,7 @@ class TractorAccountOperator {
 
   final String status;
   final OperatorProfile? profile;
+  final bool hasLicenceDocument;
   final String? reviewedAt;
   final String? rejectionReason;
   final String? submittedAt;
@@ -6012,6 +6142,7 @@ class TractorAccountOperator {
   factory TractorAccountOperator.fromJson(Map<String, dynamic> j) => TractorAccountOperator(
         status: J.str(j['status']),
         profile: j['profile'] == null ? null : OperatorProfile.fromJson(J.map(j['profile'])),
+        hasLicenceDocument: J.boolean(j['has_licence_document']),
         reviewedAt: j['reviewed_at'] == null ? null : J.str(j['reviewed_at']),
         rejectionReason: j['rejection_reason'] == null ? null : J.str(j['rejection_reason']),
         submittedAt: j['submitted_at'] == null ? null : J.str(j['submitted_at']),
@@ -6020,6 +6151,7 @@ class TractorAccountOperator {
   Map<String, dynamic> toJson() => {
         'status': status,
         'profile': profile?.toJson(),
+        'has_licence_document': hasLicenceDocument,
         'reviewed_at': reviewedAt,
         'rejection_reason': rejectionReason,
         'submitted_at': submittedAt,
@@ -6028,6 +6160,7 @@ class TractorAccountOperator {
   TractorAccountOperator copyWith({
     Object? status = _unset,
     Object? profile = _unset,
+    Object? hasLicenceDocument = _unset,
     Object? reviewedAt = _unset,
     Object? rejectionReason = _unset,
     Object? submittedAt = _unset,
@@ -6035,6 +6168,7 @@ class TractorAccountOperator {
       TractorAccountOperator(
         status: identical(status, _unset) ? this.status : status as String,
         profile: identical(profile, _unset) ? this.profile : profile as OperatorProfile?,
+        hasLicenceDocument: identical(hasLicenceDocument, _unset) ? this.hasLicenceDocument : hasLicenceDocument as bool,
         reviewedAt: identical(reviewedAt, _unset) ? this.reviewedAt : reviewedAt as String?,
         rejectionReason: identical(rejectionReason, _unset) ? this.rejectionReason : rejectionReason as String?,
         submittedAt: identical(submittedAt, _unset) ? this.submittedAt : submittedAt as String?,
@@ -6046,6 +6180,7 @@ class TractorAccountOperator {
       other is TractorAccountOperator &&
           status == other.status &&
           profile == other.profile &&
+          hasLicenceDocument == other.hasLicenceDocument &&
           reviewedAt == other.reviewedAt &&
           rejectionReason == other.rejectionReason &&
           submittedAt == other.submittedAt;
@@ -6054,6 +6189,7 @@ class TractorAccountOperator {
   int get hashCode => Object.hashAll([
         status,
         profile,
+        hasLicenceDocument,
         reviewedAt,
         rejectionReason,
         submittedAt,

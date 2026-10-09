@@ -98,7 +98,8 @@ class TractorJobScreen extends ConsumerWidget {
             ],
             const SizedBox(height: AppSpacing.md),
             TractorJobActions(job: b, me: me),
-            if (b.conversationId != null && b.myRole != 'operator') ...[
+            // The job's own chat: the farmer, the owner and the operator.
+            if (b.conversationId != null) ...[
               const SizedBox(height: AppSpacing.md),
               AppButton(t.booking.message, icon: Ionicons.chatbubbleOutline, variant: ButtonVariant.outline, full: true,
                   onPressed: () => context.push(Routes.conversation(b.conversationId!))),
@@ -496,7 +497,13 @@ class _OfferSheetState extends ConsumerState<_OfferSheet> {
   late DateTimeRange? _days = widget.existing == null
       ? null
       : DateTimeRange(start: DateTime.parse(widget.existing!.startDate), end: DateTime.parse(widget.existing!.endDate));
-  late bool _self = widget.existing?.selfOperated ?? false;
+  // An owner who drives their own tractor offers that way by default.
+  late bool _self = widget.existing?.selfOperated ?? _drivesSelf();
+
+  bool _drivesSelf() {
+    final u = ref.read(authProvider).user;
+    return u?.isOperator == true && u?.operatorStatus == 'approved' && (u?.ownerProfile?.drivesSelf ?? false);
+  }
   final _note = TextEditingController();
   bool _saving = false;
   String? _error;

@@ -48,4 +48,16 @@ void main() {
     expect(go(admin, '/admin/lookup'), isNull);
     expect(go(admin, '/admin/users/3'), isNull);
   });
+
+  test('a new tractor owner or operator lands on their setup, not home', () {
+    AuthState signedUp(Map<String, Object?> extra) => AuthState(
+        user: User.fromJson({'id': 2, 'name': 'Kamal', 'roles': ['member'], 'rating_avg': 0, 'created_at': '', ...extra}), token: 't');
+    expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none'}), '/register'), '/tractor/owner');
+    expect(go(signedUp({'is_operator': true, 'operator_status': 'none'}), '/register'), '/tractor/operator');
+    // Owner first when they picked both.
+    expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none', 'is_operator': true, 'operator_status': 'none'}), '/register'), '/tractor/owner');
+    // A farmer goes home; signing in (not up) goes home too.
+    expect(go(signedUp({'is_farmer': true}), '/register'), '/');
+    expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none'}), '/login'), '/');
+  });
 }

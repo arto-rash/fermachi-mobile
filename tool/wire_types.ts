@@ -82,11 +82,25 @@ export interface User {
   can_sell_goods?: boolean;
   /** The supplier business identity, present when eager-loaded (e.g. /me). */
   seller_profile?: SellerProfile | null;
+  /** A tractor owner's identity (themselves and admins only). */
+  owner_profile?: OwnerProfile | null;
   /** FermachiAI subscription state (only present for the current user, on /me). */
   ai_premium_active?: boolean;
   /** Free FermachiAI messages left this month (self only). */
   ai_free_remaining?: number;
   created_at: string;
+}
+
+/** Who stands behind a tractor owner's account, and whether they drive. */
+export interface OwnerProfile {
+  /** company | person */
+  kind: string;
+  business_name: string | null;
+  voen: string | null;
+  /** Masked (•••••7P) on the member's own view. */
+  fin: string | null;
+  has_id_document: boolean;
+  drives_self: boolean;
 }
 
 /** A selling member's (təchizatçı) minimal business identity. */
@@ -873,6 +887,8 @@ export interface OperatorProfile {
   experience_years: number | null;
   licence_number: string | null;
   licence_photo_url: string | null;
+  /** A private licence upload is on file (admins open it via a short link). */
+  has_licence_document?: boolean;
   bio: string | null;
   home_lat: number | null;
   home_lng: number | null;
@@ -992,8 +1008,13 @@ export interface ReviewTarget {
 /** An owner's company as admins review it. */
 export interface TractorAccountOwner {
   status: string;
+  /** company | person */
+  kind: string | null;
   business_name: string | null;
   voen: string | null;
+  fin: string | null;
+  has_id_document: boolean;
+  drives_self: boolean;
   tractors: number;
   reviewed_at: string | null;
   rejection_reason: string | null;
@@ -1004,6 +1025,7 @@ export interface TractorAccountOwner {
 export interface TractorAccountOperator {
   status: string;
   profile: OperatorProfile | null;
+  has_licence_document: boolean;
   reviewed_at: string | null;
   rejection_reason: string | null;
   submitted_at: string | null;

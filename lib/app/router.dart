@@ -1,6 +1,7 @@
 import '../core/theme/tokens.dart';
 import 'layout.dart';
 import 'not_found.dart';
+import 'routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -69,7 +70,14 @@ String? gateRedirect({required AuthState auth, required bool? onboarded, require
   if (onOnboarding || loc == '/boot') return auth.signedIn ? '/' : (loc == '/boot' ? '/login' : '/register');
   final inAuth = _authPaths.contains(loc);
   if (!auth.signedIn && !inAuth) return '/login';
-  if (auth.signedIn && inAuth) return '/';
+  if (auth.signedIn && inAuth) {
+    // A new tractor owner or operator finishes their setup first: nothing on
+    // the tractor side opens until an admin has checked it.
+    final u = auth.user!;
+    if (loc == '/register' && (u.isTractorOwner ?? false) && (u.ownerStatus ?? 'none') == 'none') return Routes.ownerSetup;
+    if (loc == '/register' && (u.isOperator ?? false) && (u.operatorStatus ?? 'none') == 'none') return Routes.operatorSetup;
+    return '/';
+  }
   // Role gates live here, not in screens: nothing renders and then bounces.
   final isAdmin = auth.hasRole('admin');
   if (loc.startsWith('/admin') && !isAdmin) return '/';

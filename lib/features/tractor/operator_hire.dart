@@ -147,6 +147,16 @@ class _PickerState extends State<_Picker> {
 
   double? get _rateValue => double.tryParse(_rate.text.trim().replaceAll(',', '.'));
 
+  /// Below what this operator asks, or below the usual pay for the work.
+  String? _payWarning(BuildContext context) {
+    final j = context.t.tractorJob;
+    final rate = _rateValue, min = _picked?.minRatePerHa, usual = widget.candidates.suggestedRate;
+    if (rate == null || _picked == null) return null;
+    if (min != null && rate < min) return j.payBelowMin(name: _picked!.name, price: trimNum(min));
+    if (usual != null && rate < usual) return j.payLow(price: trimNum(usual));
+    return null;
+  }
+
   Future<void> _send() async {
     final rate = _rateValue;
     if (_picked == null || rate == null) return;
@@ -214,6 +224,15 @@ class _PickerState extends State<_Picker> {
           ),
           if (widget.candidates.suggestedRate != null) MutedText(j.suggestedPay(price: trimNum(widget.candidates.suggestedRate!))),
           if (_rateValue != null) MutedText(j.payTotal(total: trimNum((_rateValue! * ha * 100).roundToDouble() / 100))),
+          // A heads-up, never a block: the owner decides the pay.
+          if (_payWarning(context) case final w?) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(color: context.c.amberSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: Text(w, style: TextStyle(color: context.c.amber, fontSize: AppFont.sm)),
+            ),
+          ],
         ],
         if (_error != null) ...[
           const SizedBox(height: AppSpacing.sm),
