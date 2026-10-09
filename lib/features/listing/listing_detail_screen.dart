@@ -42,13 +42,14 @@ class ListingDetailScreen extends ConsumerWidget {
             body: ErrorView(message: q.error != null ? q.errorMessage : t.common.notFound, onRetry: q.refetch),
           );
         }
-        // A lot is bid on, not ordered: its home is the auction screen.
-        if (l.saleMode == 'auction' && l.auction != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) context.pushReplacement(Routes.auction(l.auction!.id));
-          });
-          return const Scaffold(body: LoadingView());
-        }
+        // HƏRRAC (disabled): the API 404s lots now, so this never runs.
+        // // A lot is bid on, not ordered: its home is the auction screen.
+        // if (l.saleMode == 'auction' && l.auction != null) {
+        //   WidgetsBinding.instance.addPostFrameCallback((_) {
+        //     if (context.mounted) context.pushReplacement(Routes.auction(l.auction!.id));
+        //   });
+        //   return const Scaffold(body: LoadingView());
+        // }
 
         final attrs = l.attributes.entries.where((e) => e.value != null && '${e.value}'.isNotEmpty).toList();
         final external = l.isExternal == true;

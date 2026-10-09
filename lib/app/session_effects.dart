@@ -39,7 +39,7 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
       final path = switch (data) {
         {'type': 'open_request'} => Routes.requests,
         {'booking_id': final id?} when int.tryParse('$id') != null => Routes.booking(int.parse('$id')),
-        {'auction_id': final id?} when int.tryParse('$id') != null => Routes.auction(int.parse('$id')),
+        // HƏRRAC (disabled): {'auction_id': final id?} when int.tryParse('$id') != null => Routes.auction(int.parse('$id')),
         _ => null,
       };
       if (path != null) DeepLinks.instance.openPath(path);

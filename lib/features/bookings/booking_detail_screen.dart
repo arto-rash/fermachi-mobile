@@ -21,6 +21,7 @@ import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
+import '../tractor/tractor_job_screens.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
@@ -59,21 +60,8 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
     }
   }
 
-  Future<void> _open(_Panel p, Booking b) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
+  Future<void> _open(_Panel p, Booking b) => _panelSheet(
+        context,
                 switch (p) {
                   _Panel.accept => _AcceptPanel(booking: b, onDone: _refresh),
                   _Panel.propose => _ProposePanel(booking: b, onDone: _refresh),
@@ -83,13 +71,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                   _Panel.pay => _PayPanel(booking: b, onDone: _refresh),
                   _Panel.cancel => _CancelPanel(booking: b, onDone: _refresh, meId: ref.read(authProvider).user?.id),
                 },
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +94,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
             body: Padding(padding: const EdgeInsets.all(AppSpacing.xl), child: BodyText(t.booking.couldNotLoad)),
           );
         }
+        if (b.kind == 'tractor_job') return TractorJobScreen(booking: b);
         return QueryBuilder<List<Conversation>>(
           queryKey: Qk.conversations,
           fetch: MessagingApi.conversations,
@@ -352,7 +335,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                             ],
                           ),
                         ),
-                        if (b.auctionId case final auctionId?) TextLink(t.auction.lot, onPressed: () => context.push(Routes.auction(auctionId))),
+                        // HƏRRAC (disabled): if (b.auctionId case final auctionId?) TextLink(t.auction.lot, onPressed: () => context.push(Routes.auction(auctionId))),
                       ],
                     ),
                   ),
@@ -730,6 +713,41 @@ String _statusHeadline(Booking b, Translations t) => switch (b.status) {
 
 // ---------------------------------------------------------------- panels
 /// Shared scaffolding: title, body, error, one primary action.
+Future<void> _panelSheet(BuildContext context, Widget panel) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [panel]),
+          ),
+        ),
+      ),
+    );
+
+/// The booking actions other screens reuse (the tractor job screen).
+enum BookingPanel { pay, cancel, withdraw, complete, review }
+
+/// Opens one booking action sheet. [reviewee]: whom a tractor-job review is for.
+Future<void> openBookingPanel(
+  BuildContext context,
+  BookingPanel p,
+  Booking b,
+  VoidCallback onDone, {
+  int? meId,
+  ({int id, String name})? reviewee,
+}) => _panelSheet(context, switch (p) {
+      BookingPanel.pay => _PayPanel(booking: b, onDone: onDone),
+      BookingPanel.cancel => _CancelPanel(booking: b, onDone: onDone, meId: meId),
+      BookingPanel.withdraw => _WithdrawPanel(booking: b, onDone: onDone),
+      BookingPanel.complete => _CompletePanel(booking: b, onDone: onDone),
+      BookingPanel.review => _ReviewPanel(booking: b, onDone: onDone, reviewee: reviewee),
+    });
+
 class _PanelShell extends StatelessWidget {
   const _PanelShell({required this.title, required this.children, this.error});
   final String title;
@@ -947,12 +965,14 @@ class _CompletePanelState extends State<_CompletePanel> with _PanelRunner {
     final t = context.t;
     final b = widget.booking;
     final isOrder = b.kind == 'order';
+    final tractor = b.kind == 'tractor_job';
     final locked = b.agreedPrice ?? b.quotedPrice;
     return _PanelShell(
-      title: isOrder ? t.booking.fulfillOrder : t.booking.completeAndInvoice,
+      title: isOrder ? t.booking.fulfillOrder : (tractor ? t.booking.markDone : t.booking.completeAndInvoice),
       error: err,
       children: [
-        if (locked != null)
+        // A tractor job is billed on the hectares entered here, not a fixed sum.
+        if (locked != null && !tractor)
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(color: context.c.greenSoft, borderRadius: BorderRadius.circular(AppRadius.md)),
@@ -977,7 +997,8 @@ class _CompletePanelState extends State<_CompletePanel> with _PanelRunner {
               )
             : AppField(
                 label: t.booking.actualHectares,
-                placeholder: t.common.optional,
+                placeholder: tractor ? null : t.common.optional,
+                hint: tractor ? t.tractorJob.capHint : null,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 controller: _ha,
               ),
@@ -1003,9 +1024,10 @@ class _CompletePanelState extends State<_CompletePanel> with _PanelRunner {
 }
 
 class _ReviewPanel extends StatefulWidget {
-  const _ReviewPanel({required this.booking, required this.onDone});
+  const _ReviewPanel({required this.booking, required this.onDone, this.reviewee});
   final Booking booking;
   final VoidCallback onDone;
+  final ({int id, String name})? reviewee;
   @override
   State<_ReviewPanel> createState() => _ReviewPanelState();
 }
@@ -1017,7 +1039,7 @@ class _ReviewPanelState extends State<_ReviewPanel> with _PanelRunner {
   Widget build(BuildContext context) {
     final t = context.t;
     return _PanelShell(
-      title: t.booking.leaveReviewTitle,
+      title: widget.reviewee != null ? t.tractorJob.reviewPerson(name: widget.reviewee!.name) : t.booking.leaveReviewTitle,
       error: err,
       children: [
         Row(
@@ -1042,7 +1064,8 @@ class _ReviewPanelState extends State<_ReviewPanel> with _PanelRunner {
           full: true,
           loading: busy,
           onPressed: () => runPanel(
-            () => BookingApi.review(widget.booking.id, rating: _rating, comment: _comment.text.isEmpty ? null : _comment.text),
+            () => BookingApi.review(widget.booking.id,
+                rating: _rating, comment: _comment.text.isEmpty ? null : _comment.text, revieweeId: widget.reviewee?.id),
             t.booking.couldNotSubmitReview,
             widget.onDone,
           ),

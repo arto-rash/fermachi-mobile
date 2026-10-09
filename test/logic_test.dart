@@ -151,9 +151,11 @@ void main() {
     String? p(String url) => appPathForWebUri(Uri.parse(url));
     test('listing, lot, sale, news', () {
       expect(p('https://fermachi.com/marketplace/42'), '/listing/42');
-      expect(p('https://fermachi.com/auctions/7'), '/auction/7');
-      expect(p('https://www.fermachi.az/auctions/sales/ganja-sept'), '/auctions/sale/ganja-sept');
-      expect(p('https://fermachi.com/auctions'), '/auctions');
+      // HƏRRAC (disabled): auction links open home. Restore:
+      // '/auction/7', '/auctions/sale/ganja-sept', '/auctions'.
+      expect(p('https://fermachi.com/auctions/7'), '/');
+      expect(p('https://www.fermachi.az/auctions/sales/ganja-sept'), '/');
+      expect(p('https://fermachi.com/auctions'), '/');
       expect(p('https://fermachi.com/blog/some-news-1'), '/news/some-news-1');
       expect(p('https://fermachi.com/blog'), '/news');
     });

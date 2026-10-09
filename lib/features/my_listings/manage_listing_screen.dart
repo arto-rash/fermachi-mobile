@@ -299,14 +299,15 @@ class _ManageListingScreenState extends State<ManageListingScreen> {
                         value: t.auction.bids(n: l.auction!.bidCount),
                       ),
                       if (l.auction!.endsAt != null) InfoRow(icon: Ionicons.timeOutline, label: t.auction.endsIn, value: fmtDateTime(l.auction!.endsAt)),
-                      const SizedBox(height: AppSpacing.sm),
-                      AppButton(
-                        t.auction.browse,
-                        icon: Icons.gavel,
-                        variant: ButtonVariant.outline,
-                        full: true,
-                        onPressed: () => context.push(Routes.auction(l.auction!.id)),
-                      ),
+                      // HƏRRAC (disabled): the lot screen is parked.
+                      // const SizedBox(height: AppSpacing.sm),
+                      // AppButton(
+                      //   t.auction.browse,
+                      //   icon: Icons.gavel,
+                      //   variant: ButtonVariant.outline,
+                      //   full: true,
+                      //   onPressed: () => context.push(Routes.auction(l.auction!.id)),
+                      // ),
                     ],
                   ),
                 )

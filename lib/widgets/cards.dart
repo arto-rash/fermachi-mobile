@@ -480,6 +480,7 @@ class BookingHint {
 /// "What to do next" from the current user's side — mirrors the next-step
 /// logic of the booking screen (the server-enforced state machine).
 BookingHint? bookingHint(Booking b, {required bool asCustomer, required Translations t}) {
+  if (b.kind == 'tractor_job') return _tractorHint(b, t);
   final isOrder = b.kind == 'order';
   final terminal = b.status == 'completed' || b.status == 'cancelled' || b.status == 'declined';
   final agreed = b.agreedPrice != null;
@@ -514,6 +515,43 @@ BookingHint? bookingHint(Booking b, {required bool asCustomer, required Translat
   return BookingHint(t.booking.nextDoWork, Ionicons.constructOutline, act: true);
 }
 
+/// A tractor job's next step, by its stage and my side of it.
+BookingHint? _tractorHint(Booking b, Translations t) {
+  final j = t.tractorJob;
+  final role = b.myRole;
+  switch (b.stage) {
+    case 'open':
+      return role == 'customer'
+          ? ((b.offersCount ?? 0) > 0
+              ? BookingHint(j.hintPickOffer, Ionicons.listOutline, act: true)
+              : BookingHint(j.stage['open'] ?? '', Ionicons.hourglassOutline, act: false))
+          : null;
+    case 'needs_operator':
+      return role == 'provider'
+          ? BookingHint(j.hintFindOperator, Ionicons.personAddOutline, act: true)
+          : BookingHint(j.hintWaitOperator, Ionicons.hourglassOutline, act: false);
+    case 'awaiting_funding':
+      return role == 'customer'
+          ? BookingHint(t.booking.nextFund, Ionicons.cardOutline, act: true)
+          : BookingHint(t.booking.nextWaitingPayment, Ionicons.hourglassOutline, act: false);
+    case 'ready':
+      return role == 'customer'
+          ? BookingHint(t.booking.nextWaitingWork, Ionicons.syncOutline, act: false)
+          : BookingHint(t.booking.nextDoWork, Ionicons.constructOutline, act: true);
+    case 'in_progress':
+      return role == 'customer'
+          ? BookingHint(t.booking.nextWaitingWork, Ionicons.syncOutline, act: false)
+          : BookingHint(t.booking.nextDoWork, Ionicons.constructOutline, act: true);
+    case 'awaiting_confirmation':
+      return role == 'customer'
+          ? BookingHint(t.booking.nextConfirm, Ionicons.checkmarkDoneOutline, act: true)
+          : BookingHint(t.booking.nextWaitingCustomerConfirm, Ionicons.hourglassOutline, act: false);
+    case 'completed':
+      return (b.hasMyReview ?? false) ? null : BookingHint(t.booking.leaveReview, Ionicons.starOutline, act: true);
+  }
+  return null;
+}
+
 Widget _iconLine(BuildContext context, IconData icon, String text, {Color? iconColor, double size = 12, TextStyle? style}) => Text.rich(
       TextSpan(children: [
         WidgetSpan(alignment: PlaceholderAlignment.middle, child: Icon(icon, size: size, color: iconColor ?? context.c.muted)),
@@ -535,7 +573,7 @@ class BookingCard extends StatelessWidget {
     final b = booking;
     final t = context.t;
     final counterparty = asCustomer ? b.provider : b.customer;
-    final price = b.finalPrice ?? b.quotedPrice;
+    final price = b.finalPrice ?? (b.kind == 'tractor_job' ? b.agreedPrice : b.quotedPrice);
     final hint = bookingHint(b, asCustomer: asCustomer, t: t);
     final cat = categoryName(b.category?.name, b.category?.slug);
     final title = b.listing?.title ?? (cat.isNotEmpty ? cat : (b.kind == 'order' ? t.booking.order : t.booking.booking));

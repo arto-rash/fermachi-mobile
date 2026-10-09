@@ -77,6 +77,13 @@ class TranslationsEn extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$priceUnitOption$en priceUnitOption = _Translations$priceUnitOption$en._(_root);
 	@override late final _Translations$card$en card = _Translations$card$en._(_root);
 	@override late final _Translations$news$en news = _Translations$news$en._(_root);
+	@override late final _Translations$accountTypes$en accountTypes = _Translations$accountTypes$en._(_root);
+	@override late final _Translations$ownerSetup$en ownerSetup = _Translations$ownerSetup$en._(_root);
+	@override late final _Translations$operatorSetup$en operatorSetup = _Translations$operatorSetup$en._(_root);
+	@override late final _Translations$tractorForm$en tractorForm = _Translations$tractorForm$en._(_root);
+	@override late final _Translations$tractorJob$en tractorJob = _Translations$tractorJob$en._(_root);
+	@override late final _Translations$adminTractor$en adminTractor = _Translations$adminTractor$en._(_root);
+	@override late final _Translations$planning$en planning = _Translations$planning$en._(_root);
 }
 
 // Path: onboarding
@@ -234,6 +241,9 @@ class _Translations$admin$en extends Translations$admin$az {
 		'unfunded_past_start': 'Past start, unpaid',
 		'awaiting_confirmation': 'Buyer not confirming',
 		'stale': 'Stalled',
+		'tractor_no_operator': 'No operator',
+		'tractor_unfunded': 'Not paid',
+		'tractor_no_offers': 'No offers',
 	};
 	@override Map<String, String> get attentionAuction => {
 		'payment_overdue_soon': 'Payment due soon',
@@ -262,6 +272,12 @@ class _Translations$admin$en extends Translations$admin$az {
 		'banner_deleted': 'Banner deleted',
 		'legal_updated': 'Legal page updated',
 		'settings_contact_updated': 'Contact info updated',
+		'user_owner_approved': 'Equipment owner approved',
+		'user_owner_rejected': 'Equipment owner rejected',
+		'user_operator_approved': 'Operator approved',
+		'user_operator_rejected': 'Operator rejected',
+		'tractor_service_updated': 'Tractor price changed',
+		'settings_tractor_updated': 'Fuel price changed',
 	};
 	@override Map<String, String> get field => {
 		'title': 'title',
@@ -454,7 +470,7 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get sectorsTitle => 'What do you grow?';
 	@override String get sectorsHint => 'Pick any that apply';
 	@override String get roleTitle => 'Who are you?';
-	@override String get roleHint => 'Pick one or both';
+	@override String get roleHint => 'Pick one or more';
 	@override String get roleFarmer => 'Farmer';
 	@override String get roleFarmerDesc => 'I work the land and grow crops';
 	@override String get roleSupplier => 'Supplier';
@@ -501,6 +517,9 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get resetDone => 'Your password is updated. You can sign in now.';
 	@override String get emailOptional => 'Email (optional)';
 	@override String get emailOptionalHint => 'For notices. Not required.';
+	@override String get roleOwner => 'Equipment owner';
+	@override String get roleOwnerDesc => 'I put my tractors to work';
+	@override String get roleOperatorDesc => 'I drive tractors and look for work';
 }
 
 // Path: tabs
@@ -1567,6 +1586,310 @@ class _Translations$news$en extends Translations$news$az {
 	@override String get more => 'More news';
 }
 
+// Path: accountTypes
+class _Translations$accountTypes$en extends Translations$accountTypes$az {
+	_Translations$accountTypes$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Account types';
+	@override String get hint => 'You can pick more than one.';
+	@override String get statusNone => 'Details needed';
+	@override String get statusPending => 'Under review';
+	@override String get statusApproved => 'Approved';
+	@override String get statusRejected => 'Rejected';
+	@override String get complete => 'Complete';
+	@override String get edit => 'Edit';
+	@override String reason({required Object reason}) => 'Reason: ${reason}';
+	@override String get atLeastOne => 'Choose at least one account type.';
+}
+
+// Path: ownerSetup
+class _Translations$ownerSetup$en extends Translations$ownerSetup$az {
+	_Translations$ownerSetup$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Equipment owner';
+	@override String get intro => 'Send your company details. Once reviewed, you can make offers on jobs.';
+	@override String get businessName => 'Company name';
+	@override String get businessNamePlaceholder => 'E.g. Agro Park LLC';
+	@override String get voen => 'VÖEN (tax ID)';
+	@override String get submit => 'Send for review';
+	@override String get sent => 'Sent. Under review.';
+	@override String get addTractor => 'Add a tractor';
+	@override String get myTractors => 'My tractors';
+}
+
+// Path: operatorSetup
+class _Translations$operatorSetup$en extends Translations$operatorSetup$az {
+	_Translations$operatorSetup$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Operator profile';
+	@override String get intro => 'Once reviewed, owners can invite you to jobs.';
+	@override String get machines => 'What do you drive?';
+	@override String get experience => 'Experience (years)';
+	@override String get licenceNumber => 'Licence number';
+	@override String get licencePhoto => 'Driving licence photo';
+	@override String get addPhoto => 'Add a photo';
+	@override String get changePhoto => 'Change photo';
+	@override String get radius => 'How far you travel (km)';
+	@override String get available => 'I\'m taking work';
+	@override String get minRate => 'Minimum pay (₼/ha)';
+	@override String get bio => 'About you';
+	@override String get save => 'Save and send';
+	@override String get saved => 'Saved';
+	@override String get needPhoto => 'Add a photo of your licence.';
+	@override String get needMachine => 'Choose at least one machine type.';
+}
+
+// Path: tractorForm
+class _Translations$tractorForm$en extends Translations$tractorForm$az {
+	_Translations$tractorForm$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get details => 'Tractor details';
+	@override String get make => 'Make';
+	@override String get model => 'Model';
+	@override String get year => 'Year';
+	@override String get horsepower => 'Horsepower';
+	@override String get plate => 'Plate number';
+	@override String get base => 'Base';
+	@override String get baseHint => 'Where the tractor sets out from.';
+	@override String get radius => 'Service radius (km)';
+	@override String get works => 'Works and prices';
+	@override String get worksHint => 'Pick the works it does and set a price.';
+	@override String get pricePerHa => '₼/ha';
+	@override String get haPerDay => 'ha/day';
+	@override String reference({required Object price}) => 'Typical ${price} ₼/ha';
+	@override String worksCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} work',
+		other: '${n} works',
+	);
+}
+
+// Path: tractorJob
+class _Translations$tractorJob$en extends Translations$tractorJob$az {
+	_Translations$tractorJob$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get orderTitle => 'Book a tractor';
+	@override String get orderShort => 'Tractor booking';
+	@override String get stepWork => 'Which work?';
+	@override String get stepWhere => 'Where?';
+	@override String get stepWhen => 'When?';
+	@override String get stepPrice => 'Price';
+	@override String get stepReview => 'Review';
+	@override String referencePrice({required Object price}) => 'Typical ${price} ₼/ha';
+	@override String get farm => 'Farm';
+	@override String get pickOnMap => 'Pick a place on the map';
+	@override String get orPickOnMap => 'or pick a place on the map';
+	@override String get hectares => 'Area (ha)';
+	@override String get hectaresHint => 'Taken from the farm; you can change it.';
+	@override String get window => 'Date window';
+	@override String get windowHint => 'The work must be done within it. Up to 60 days.';
+	@override String get pickDates => 'Pick dates';
+	@override String get priceRange => 'Price range per hectare (₼)';
+	@override String get priceMin => 'Min';
+	@override String get priceMax => 'Max';
+	@override String get priceHint => 'Filled in from the typical price.';
+	@override String get notes => 'Note';
+	@override String get notesPlaceholder => 'Soil, access road or anything else important';
+	@override String get submit => 'Send the request';
+	@override String get posted => 'Request sent. Offers will come in.';
+	@override String get needFarmOrPin => 'Choose a farm or pick a place on the map.';
+	@override String get needHectares => 'Enter the area.';
+	@override String get needWindow => 'Pick the date window.';
+	@override String get notOpen => 'Tractor booking opens soon.';
+	@override Map<String, String> get stage => {
+		'open': 'Waiting for offers',
+		'needs_operator': 'Assigning an operator',
+		'awaiting_funding': 'Waiting for payment',
+		'ready': 'Ready',
+		'in_progress': 'In progress',
+		'awaiting_confirmation': 'Waiting for confirmation',
+		'completed': 'Completed',
+		'cancelled': 'Cancelled',
+	};
+	@override String get offers => 'Offers';
+	@override String get noOffers => 'No offers yet. We\'ve told the owners nearby.';
+	@override String get sortPrice => 'Price';
+	@override String get sortDate => 'Earliest';
+	@override String get sortRating => 'Rating';
+	@override String get outsideRange => 'Outside your range';
+	@override String get total => 'Total';
+	@override String perHa({required Object price}) => '${price} ₼/ha';
+	@override String get accept => 'Accept';
+	@override String get acceptTitle => 'Accept this offer?';
+	@override String get acceptBody => 'The other offers will be declined.';
+	@override String get area => 'Area';
+	@override String get agreed => 'Agreed price';
+	@override String get workDays => 'Work days';
+	@override String get tractor => 'Tractor';
+	@override String get owner => 'Equipment owner';
+	@override String get farmer => 'Farmer';
+	@override String get proposeDates => 'Change dates';
+	@override String proposedDates({required Object dates}) => 'New dates proposed: ${dates}';
+	@override String get agreeDates => 'Agree';
+	@override String get waitingDates => 'Waiting for a reply';
+	@override String fundingDue({required Object date}) => 'Payment due: ${date}';
+	@override String get nearbyTitle => 'Jobs nearby';
+	@override String get nearbyEmpty => 'No jobs nearby.';
+	@override String get notApprovedOwner => 'You\'ll see jobs once your account is approved.';
+	@override String get allServices => 'All';
+	@override String distance({required Object km}) => '${km} km';
+	@override String farmerRange({required Object min, required Object max}) => 'Farmer: ${min}–${max} ₼/ha';
+	@override String myRate({required Object price}) => 'Your price: ${price} ₼/ha';
+	@override String offersSoFar({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} offer',
+		other: '${n} offers',
+	);
+	@override String get sendOffer => 'Send offer';
+	@override String get editOffer => 'Change offer';
+	@override String get withdrawOffer => 'Withdraw';
+	@override String myOffer({required Object price}) => 'Your offer: ${price} ₼/ha';
+	@override String get offerTractor => 'Tractor';
+	@override String get tractorBusy => 'Busy';
+	@override String get offerPrice => 'Price (₼/ha)';
+	@override String get offerDates => 'Work days';
+	@override String get selfOperated => 'I\'ll drive it myself';
+	@override String get offerNote => 'Note';
+	@override String get offerSent => 'Offer sent';
+	@override String get noFreeTractor => 'You have no free tractor on these days.';
+	@override String get operator => 'Operator';
+	@override String get findOperator => 'Find an operator';
+	@override String get driveMyself => 'I\'ll drive it myself';
+	@override String get operatorsEmpty => 'No free operator nearby on these days.';
+	@override String get inviteTitle => 'Invite the operator';
+	@override String get operatorPayPerHa => 'Operator pay (₼/ha)';
+	@override String suggestedPay({required Object price}) => 'Suggested: ${price} ₼/ha';
+	@override String payTotal({required Object total}) => 'Total ${total} ₼';
+	@override String get sendInvite => 'Send invite';
+	@override String get inviteSent => 'Invite sent';
+	@override String invitedOperator({required Object name, required Object price}) => 'Invited: ${name}, ${price} ₼/ha';
+	@override String inviteExpires({required Object time}) => 'Waiting for a reply until ${time}';
+	@override String get cancelInvite => 'Cancel invite';
+	@override String experienceYears({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} yr experience',
+		other: '${n} yrs experience',
+	);
+	@override String minRate({required Object price}) => 'From ${price} ₼/ha';
+	@override String get operatorPay => 'Operator pay';
+	@override String get yourPay => 'Your pay';
+	@override String get withdrawOperator => 'Leave the job';
+	@override String get withdrawOperatorTitle => 'Leave this job?';
+	@override String get withdrawOperatorBody => 'The owner will look for a new operator.';
+	@override String get invitesTitle => 'Invites';
+	@override String get invitesEmpty => 'No invites yet.';
+	@override String get notApprovedOperator => 'Invites will come once your account is approved.';
+	@override String get decline => 'Decline';
+	@override String get inviteAccepted => 'The job is yours';
+	@override String get phoneAfterFunding => 'The phone shows once the job is paid.';
+	@override String get call => 'Call';
+	@override Map<String, String> get inviteStatus => {
+		'pending': 'Waiting',
+		'accepted': 'Accepted',
+		'declined': 'Declined',
+		'expired': 'Expired',
+		'cancelled': 'Cancelled',
+	};
+	@override String get hintPickOffer => 'Pick an offer';
+	@override String get hintFindOperator => 'Find an operator';
+	@override String get hintWaitOperator => 'Waiting for an operator';
+	@override String get roleAll => 'All';
+	@override String get roleMine => 'My orders';
+	@override String get roleOwner => 'Equipment jobs';
+	@override String get roleOperator => 'Operator jobs';
+	@override String canStartOn({required Object date}) => 'Can start from ${date}';
+	@override String get capHint => 'Never billed above the area paid for.';
+	@override String get worked => 'Work done';
+	@override String get bill => 'Bill';
+	@override String get refundBack => 'Refunded to you';
+	@override String get refunded => 'Refunded';
+	@override String get settlement => 'Settlement';
+	@override String get ownerNet => 'Owner keeps';
+	@override String get commission => 'Fermachi commission';
+	@override String get confirmWork => 'Confirm the work done';
+	@override String reviewPerson({required Object name}) => 'Review ${name}';
+	@override String get withdrawJob => 'Withdraw from the job';
+	@override String get withdrawJobHint => 'The job reopens for offers. Less than 7 days before the start, this counts as a strike.';
+	@override String get callFarmer => 'Call the farmer';
+	@override String get allWorks => 'All works';
+	@override String busyDays({required Object dates}) => 'Already booked: ${dates}';
+}
+
+// Path: adminTractor
+class _Translations$adminTractor$en extends Translations$adminTractor$az {
+	_Translations$adminTractor$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get approvalsTitle => 'Account approvals';
+	@override String get approvalsEmpty => 'No applications waiting';
+	@override String get owner => 'Equipment owner';
+	@override String get operator => 'Operator';
+	@override String get company => 'Company';
+	@override String get voen => 'VÖEN';
+	@override String get tractors => 'Tractors';
+	@override String get licence => 'Licence';
+	@override String get licenceNumber => 'Licence number';
+	@override String get experience => 'Experience';
+	@override String years({required Object n}) => '${n} yrs';
+	@override String get machines => 'Drives';
+	@override String get radius => 'Radius';
+	@override String get minRate => 'Lowest pay';
+	@override String get approve => 'Approve';
+	@override String get reject => 'Reject';
+	@override String get rejectReason => 'Reason';
+	@override String get rejectPlaceholder => 'E.g. the VÖEN does not match';
+	@override String get strikes => 'Late withdrawals';
+	@override String get tractorSide => 'Tractor side';
+	@override String get waiting => 'Waiting';
+}
+
+// Path: planning
+class _Translations$planning$en extends Translations$planning$az {
+	_Translations$planning$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Planning';
+	@override String get perHa => 'Per hectare';
+	@override String get price => 'Price';
+	@override String get fuel => 'Fuel';
+	@override String get operator => 'Operator';
+	@override String get commission => 'Commission';
+	@override String get net => 'You keep';
+	@override String get fuelPrice => 'Fuel price (₼/l)';
+	@override String get usingReference => 'No price of yours yet, using the typical one.';
+	@override String get demand => 'Demand nearby, ha';
+	@override String get mine => 'Your jobs';
+	@override String get others => 'Won by others';
+	@override String get open => 'Open requests';
+	@override String get lastYear => 'Last year';
+	@override String get forecast => 'Forecast';
+	@override String share({required Object pct}) => 'If you win ${pct}% of open demand';
+	@override String get forecastHa => 'Area for the year';
+	@override String get forecastNet => 'Income for the year';
+	@override String get capacity => 'Tractor load';
+	@override String perMonth({required Object ha}) => '${ha} ha/month';
+	@override String get estimated => 'estimate';
+	@override String get noTractors => 'Add a tractor to plan.';
+	@override String get noDemand => 'No demand nearby this year.';
+	@override String get notApproved => 'Planning opens once your account is approved.';
+}
+
 // Path: admin.tabs
 class _Translations$admin$tabs$en extends Translations$admin$tabs$az {
 	_Translations$admin$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1599,6 +1922,7 @@ class _Translations$admin$inbox$en extends Translations$admin$inbox$az {
 	@override String get seeAll => 'See all';
 	@override String get sale => 'Sale';
 	@override String get noActivity => 'Nothing yet';
+	@override String get approvals => 'Account approvals';
 }
 
 // Path: admin.history
@@ -1864,11 +2188,15 @@ extension on TranslationsEn {
 			'admin.inbox.seeAll' => 'See all',
 			'admin.inbox.sale' => 'Sale',
 			'admin.inbox.noActivity' => 'Nothing yet',
+			'admin.inbox.approvals' => 'Account approvals',
 			'admin.attentionBooking.payment_failed' => 'Payment failed',
 			'admin.attentionBooking.overdue_start' => 'Paid, not started',
 			'admin.attentionBooking.unfunded_past_start' => 'Past start, unpaid',
 			'admin.attentionBooking.awaiting_confirmation' => 'Buyer not confirming',
 			'admin.attentionBooking.stale' => 'Stalled',
+			'admin.attentionBooking.tractor_no_operator' => 'No operator',
+			'admin.attentionBooking.tractor_unfunded' => 'Not paid',
+			'admin.attentionBooking.tractor_no_offers' => 'No offers',
 			'admin.attentionAuction.payment_overdue_soon' => 'Payment due soon',
 			'admin.attentionAuction.stuck_draft' => 'Didn\'t start',
 			'admin.attentionAuction.relist_candidate' => 'Can be relisted',
@@ -1893,6 +2221,12 @@ extension on TranslationsEn {
 			'admin.action.banner_deleted' => 'Banner deleted',
 			'admin.action.legal_updated' => 'Legal page updated',
 			'admin.action.settings_contact_updated' => 'Contact info updated',
+			'admin.action.user_owner_approved' => 'Equipment owner approved',
+			'admin.action.user_owner_rejected' => 'Equipment owner rejected',
+			'admin.action.user_operator_approved' => 'Operator approved',
+			'admin.action.user_operator_rejected' => 'Operator rejected',
+			'admin.action.tractor_service_updated' => 'Tractor price changed',
+			'admin.action.settings_tractor_updated' => 'Fuel price changed',
 			'admin.field.title' => 'title',
 			'admin.field.description' => 'description',
 			'admin.field.location' => 'location',
@@ -2082,7 +2416,7 @@ extension on TranslationsEn {
 			'auth.sectorsTitle' => 'What do you grow?',
 			'auth.sectorsHint' => 'Pick any that apply',
 			'auth.roleTitle' => 'Who are you?',
-			'auth.roleHint' => 'Pick one or both',
+			'auth.roleHint' => 'Pick one or more',
 			'auth.roleFarmer' => 'Farmer',
 			'auth.roleFarmerDesc' => 'I work the land and grow crops',
 			'auth.roleSupplier' => 'Supplier',
@@ -2129,6 +2463,9 @@ extension on TranslationsEn {
 			'auth.resetDone' => 'Your password is updated. You can sign in now.',
 			'auth.emailOptional' => 'Email (optional)',
 			'auth.emailOptionalHint' => 'For notices. Not required.',
+			'auth.roleOwner' => 'Equipment owner',
+			'auth.roleOwnerDesc' => 'I put my tractors to work',
+			'auth.roleOperatorDesc' => 'I drive tractors and look for work',
 			'tabs.home' => 'Home',
 			'tabs.discover' => 'Market',
 			'tabs.jobs' => 'My jobs',
@@ -2234,6 +2571,8 @@ extension on TranslationsEn {
 			'attribute.mkt_code' => 'MKT code',
 			'attribute.barcode' => 'Barcode',
 			'external.showContact' => 'Show contact',
+			_ => null,
+		} ?? switch (path) {
 			'external.contactHint' => 'Reach the seller directly.',
 			'external.noContact' => 'No contact details for this seller.',
 			'external.somethingWrong' => 'Something went wrong. Try again.',
@@ -2247,8 +2586,6 @@ extension on TranslationsEn {
 			'newListing.serviceLabel' => 'Service',
 			'newListing.serviceHint' => 'Offer field work',
 			'newListing.goodsLabel' => 'Supplies',
-			_ => null,
-		} ?? switch (path) {
 			'newListing.goodsHint' => 'Sell seed, feed…',
 			'newListing.whatAreYouListing' => 'What are you listing?',
 			'newListing.category' => 'Category',
@@ -2748,6 +3085,8 @@ extension on TranslationsEn {
 			'weather.attribution' => 'Source: OpenWeather',
 			'weather.conditionClear' => 'Clear',
 			'weather.conditionPartlyCloudy' => 'Partly cloudy',
+			_ => null,
+		} ?? switch (path) {
 			'weather.conditionCloudy' => 'Cloudy',
 			'weather.conditionRain' => 'Rain',
 			'weather.conditionStorm' => 'Storms',
@@ -2761,8 +3100,6 @@ extension on TranslationsEn {
 			'auction.salesEmpty' => 'No sale is scheduled.',
 			'auction.saleStartsIn' => 'Sale starts in',
 			'auction.saleEndsIn' => 'Closing in',
-			_ => null,
-		} ?? switch (path) {
 			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lot', other: '${n} lots', ), 
 			'auction.saleLocation' => 'Location',
 			'auction.saleInspection' => 'Inspection',
@@ -2930,6 +3267,234 @@ extension on TranslationsEn {
 			'news.notFound' => 'News item not found.',
 			'news.source' => 'Source',
 			'news.more' => 'More news',
+			'accountTypes.title' => 'Account types',
+			'accountTypes.hint' => 'You can pick more than one.',
+			'accountTypes.statusNone' => 'Details needed',
+			'accountTypes.statusPending' => 'Under review',
+			'accountTypes.statusApproved' => 'Approved',
+			'accountTypes.statusRejected' => 'Rejected',
+			'accountTypes.complete' => 'Complete',
+			'accountTypes.edit' => 'Edit',
+			'accountTypes.reason' => ({required Object reason}) => 'Reason: ${reason}',
+			'accountTypes.atLeastOne' => 'Choose at least one account type.',
+			'ownerSetup.title' => 'Equipment owner',
+			'ownerSetup.intro' => 'Send your company details. Once reviewed, you can make offers on jobs.',
+			'ownerSetup.businessName' => 'Company name',
+			'ownerSetup.businessNamePlaceholder' => 'E.g. Agro Park LLC',
+			'ownerSetup.voen' => 'VÖEN (tax ID)',
+			'ownerSetup.submit' => 'Send for review',
+			'ownerSetup.sent' => 'Sent. Under review.',
+			'ownerSetup.addTractor' => 'Add a tractor',
+			'ownerSetup.myTractors' => 'My tractors',
+			'operatorSetup.title' => 'Operator profile',
+			'operatorSetup.intro' => 'Once reviewed, owners can invite you to jobs.',
+			'operatorSetup.machines' => 'What do you drive?',
+			'operatorSetup.experience' => 'Experience (years)',
+			'operatorSetup.licenceNumber' => 'Licence number',
+			'operatorSetup.licencePhoto' => 'Driving licence photo',
+			'operatorSetup.addPhoto' => 'Add a photo',
+			'operatorSetup.changePhoto' => 'Change photo',
+			'operatorSetup.radius' => 'How far you travel (km)',
+			'operatorSetup.available' => 'I\'m taking work',
+			'operatorSetup.minRate' => 'Minimum pay (₼/ha)',
+			'operatorSetup.bio' => 'About you',
+			'operatorSetup.save' => 'Save and send',
+			'operatorSetup.saved' => 'Saved',
+			'operatorSetup.needPhoto' => 'Add a photo of your licence.',
+			'operatorSetup.needMachine' => 'Choose at least one machine type.',
+			'tractorForm.details' => 'Tractor details',
+			'tractorForm.make' => 'Make',
+			'tractorForm.model' => 'Model',
+			'tractorForm.year' => 'Year',
+			'tractorForm.horsepower' => 'Horsepower',
+			'tractorForm.plate' => 'Plate number',
+			'tractorForm.base' => 'Base',
+			'tractorForm.baseHint' => 'Where the tractor sets out from.',
+			'tractorForm.radius' => 'Service radius (km)',
+			'tractorForm.works' => 'Works and prices',
+			'tractorForm.worksHint' => 'Pick the works it does and set a price.',
+			'tractorForm.pricePerHa' => '₼/ha',
+			'tractorForm.haPerDay' => 'ha/day',
+			'tractorForm.reference' => ({required Object price}) => 'Typical ${price} ₼/ha',
+			'tractorForm.worksCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} work', other: '${n} works', ), 
+			'tractorJob.orderTitle' => 'Book a tractor',
+			'tractorJob.orderShort' => 'Tractor booking',
+			'tractorJob.stepWork' => 'Which work?',
+			'tractorJob.stepWhere' => 'Where?',
+			'tractorJob.stepWhen' => 'When?',
+			'tractorJob.stepPrice' => 'Price',
+			'tractorJob.stepReview' => 'Review',
+			'tractorJob.referencePrice' => ({required Object price}) => 'Typical ${price} ₼/ha',
+			'tractorJob.farm' => 'Farm',
+			'tractorJob.pickOnMap' => 'Pick a place on the map',
+			'tractorJob.orPickOnMap' => 'or pick a place on the map',
+			'tractorJob.hectares' => 'Area (ha)',
+			'tractorJob.hectaresHint' => 'Taken from the farm; you can change it.',
+			'tractorJob.window' => 'Date window',
+			'tractorJob.windowHint' => 'The work must be done within it. Up to 60 days.',
+			'tractorJob.pickDates' => 'Pick dates',
+			'tractorJob.priceRange' => 'Price range per hectare (₼)',
+			'tractorJob.priceMin' => 'Min',
+			'tractorJob.priceMax' => 'Max',
+			'tractorJob.priceHint' => 'Filled in from the typical price.',
+			'tractorJob.notes' => 'Note',
+			'tractorJob.notesPlaceholder' => 'Soil, access road or anything else important',
+			'tractorJob.submit' => 'Send the request',
+			'tractorJob.posted' => 'Request sent. Offers will come in.',
+			'tractorJob.needFarmOrPin' => 'Choose a farm or pick a place on the map.',
+			'tractorJob.needHectares' => 'Enter the area.',
+			'tractorJob.needWindow' => 'Pick the date window.',
+			'tractorJob.notOpen' => 'Tractor booking opens soon.',
+			'tractorJob.stage.open' => 'Waiting for offers',
+			'tractorJob.stage.needs_operator' => 'Assigning an operator',
+			'tractorJob.stage.awaiting_funding' => 'Waiting for payment',
+			'tractorJob.stage.ready' => 'Ready',
+			'tractorJob.stage.in_progress' => 'In progress',
+			'tractorJob.stage.awaiting_confirmation' => 'Waiting for confirmation',
+			'tractorJob.stage.completed' => 'Completed',
+			'tractorJob.stage.cancelled' => 'Cancelled',
+			'tractorJob.offers' => 'Offers',
+			'tractorJob.noOffers' => 'No offers yet. We\'ve told the owners nearby.',
+			'tractorJob.sortPrice' => 'Price',
+			'tractorJob.sortDate' => 'Earliest',
+			'tractorJob.sortRating' => 'Rating',
+			'tractorJob.outsideRange' => 'Outside your range',
+			'tractorJob.total' => 'Total',
+			'tractorJob.perHa' => ({required Object price}) => '${price} ₼/ha',
+			'tractorJob.accept' => 'Accept',
+			'tractorJob.acceptTitle' => 'Accept this offer?',
+			'tractorJob.acceptBody' => 'The other offers will be declined.',
+			'tractorJob.area' => 'Area',
+			'tractorJob.agreed' => 'Agreed price',
+			'tractorJob.workDays' => 'Work days',
+			'tractorJob.tractor' => 'Tractor',
+			'tractorJob.owner' => 'Equipment owner',
+			'tractorJob.farmer' => 'Farmer',
+			'tractorJob.proposeDates' => 'Change dates',
+			'tractorJob.proposedDates' => ({required Object dates}) => 'New dates proposed: ${dates}',
+			'tractorJob.agreeDates' => 'Agree',
+			'tractorJob.waitingDates' => 'Waiting for a reply',
+			'tractorJob.fundingDue' => ({required Object date}) => 'Payment due: ${date}',
+			'tractorJob.nearbyTitle' => 'Jobs nearby',
+			'tractorJob.nearbyEmpty' => 'No jobs nearby.',
+			'tractorJob.notApprovedOwner' => 'You\'ll see jobs once your account is approved.',
+			'tractorJob.allServices' => 'All',
+			'tractorJob.distance' => ({required Object km}) => '${km} km',
+			'tractorJob.farmerRange' => ({required Object min, required Object max}) => 'Farmer: ${min}–${max} ₼/ha',
+			'tractorJob.myRate' => ({required Object price}) => 'Your price: ${price} ₼/ha',
+			'tractorJob.offersSoFar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} offer', other: '${n} offers', ), 
+			'tractorJob.sendOffer' => 'Send offer',
+			'tractorJob.editOffer' => 'Change offer',
+			'tractorJob.withdrawOffer' => 'Withdraw',
+			'tractorJob.myOffer' => ({required Object price}) => 'Your offer: ${price} ₼/ha',
+			'tractorJob.offerTractor' => 'Tractor',
+			'tractorJob.tractorBusy' => 'Busy',
+			'tractorJob.offerPrice' => 'Price (₼/ha)',
+			'tractorJob.offerDates' => 'Work days',
+			'tractorJob.selfOperated' => 'I\'ll drive it myself',
+			'tractorJob.offerNote' => 'Note',
+			'tractorJob.offerSent' => 'Offer sent',
+			'tractorJob.noFreeTractor' => 'You have no free tractor on these days.',
+			'tractorJob.operator' => 'Operator',
+			'tractorJob.findOperator' => 'Find an operator',
+			'tractorJob.driveMyself' => 'I\'ll drive it myself',
+			'tractorJob.operatorsEmpty' => 'No free operator nearby on these days.',
+			'tractorJob.inviteTitle' => 'Invite the operator',
+			'tractorJob.operatorPayPerHa' => 'Operator pay (₼/ha)',
+			'tractorJob.suggestedPay' => ({required Object price}) => 'Suggested: ${price} ₼/ha',
+			'tractorJob.payTotal' => ({required Object total}) => 'Total ${total} ₼',
+			'tractorJob.sendInvite' => 'Send invite',
+			'tractorJob.inviteSent' => 'Invite sent',
+			'tractorJob.invitedOperator' => ({required Object name, required Object price}) => 'Invited: ${name}, ${price} ₼/ha',
+			'tractorJob.inviteExpires' => ({required Object time}) => 'Waiting for a reply until ${time}',
+			'tractorJob.cancelInvite' => 'Cancel invite',
+			'tractorJob.experienceYears' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} yr experience', other: '${n} yrs experience', ), 
+			'tractorJob.minRate' => ({required Object price}) => 'From ${price} ₼/ha',
+			'tractorJob.operatorPay' => 'Operator pay',
+			'tractorJob.yourPay' => 'Your pay',
+			'tractorJob.withdrawOperator' => 'Leave the job',
+			'tractorJob.withdrawOperatorTitle' => 'Leave this job?',
+			'tractorJob.withdrawOperatorBody' => 'The owner will look for a new operator.',
+			'tractorJob.invitesTitle' => 'Invites',
+			'tractorJob.invitesEmpty' => 'No invites yet.',
+			'tractorJob.notApprovedOperator' => 'Invites will come once your account is approved.',
+			'tractorJob.decline' => 'Decline',
+			'tractorJob.inviteAccepted' => 'The job is yours',
+			'tractorJob.phoneAfterFunding' => 'The phone shows once the job is paid.',
+			'tractorJob.call' => 'Call',
+			'tractorJob.inviteStatus.pending' => 'Waiting',
+			'tractorJob.inviteStatus.accepted' => 'Accepted',
+			'tractorJob.inviteStatus.declined' => 'Declined',
+			'tractorJob.inviteStatus.expired' => 'Expired',
+			'tractorJob.inviteStatus.cancelled' => 'Cancelled',
+			'tractorJob.hintPickOffer' => 'Pick an offer',
+			'tractorJob.hintFindOperator' => 'Find an operator',
+			'tractorJob.hintWaitOperator' => 'Waiting for an operator',
+			'tractorJob.roleAll' => 'All',
+			'tractorJob.roleMine' => 'My orders',
+			'tractorJob.roleOwner' => 'Equipment jobs',
+			'tractorJob.roleOperator' => 'Operator jobs',
+			'tractorJob.canStartOn' => ({required Object date}) => 'Can start from ${date}',
+			'tractorJob.capHint' => 'Never billed above the area paid for.',
+			'tractorJob.worked' => 'Work done',
+			'tractorJob.bill' => 'Bill',
+			'tractorJob.refundBack' => 'Refunded to you',
+			'tractorJob.refunded' => 'Refunded',
+			'tractorJob.settlement' => 'Settlement',
+			'tractorJob.ownerNet' => 'Owner keeps',
+			'tractorJob.commission' => 'Fermachi commission',
+			'tractorJob.confirmWork' => 'Confirm the work done',
+			'tractorJob.reviewPerson' => ({required Object name}) => 'Review ${name}',
+			'tractorJob.withdrawJob' => 'Withdraw from the job',
+			'tractorJob.withdrawJobHint' => 'The job reopens for offers. Less than 7 days before the start, this counts as a strike.',
+			'tractorJob.callFarmer' => 'Call the farmer',
+			'tractorJob.allWorks' => 'All works',
+			'tractorJob.busyDays' => ({required Object dates}) => 'Already booked: ${dates}',
+			'adminTractor.approvalsTitle' => 'Account approvals',
+			'adminTractor.approvalsEmpty' => 'No applications waiting',
+			'adminTractor.owner' => 'Equipment owner',
+			'adminTractor.operator' => 'Operator',
+			'adminTractor.company' => 'Company',
+			'adminTractor.voen' => 'VÖEN',
+			'adminTractor.tractors' => 'Tractors',
+			'adminTractor.licence' => 'Licence',
+			'adminTractor.licenceNumber' => 'Licence number',
+			'adminTractor.experience' => 'Experience',
+			'adminTractor.years' => ({required Object n}) => '${n} yrs',
+			'adminTractor.machines' => 'Drives',
+			'adminTractor.radius' => 'Radius',
+			'adminTractor.minRate' => 'Lowest pay',
+			'adminTractor.approve' => 'Approve',
+			'adminTractor.reject' => 'Reject',
+			'adminTractor.rejectReason' => 'Reason',
+			'adminTractor.rejectPlaceholder' => 'E.g. the VÖEN does not match',
+			'adminTractor.strikes' => 'Late withdrawals',
+			'adminTractor.tractorSide' => 'Tractor side',
+			'adminTractor.waiting' => 'Waiting',
+			'planning.title' => 'Planning',
+			'planning.perHa' => 'Per hectare',
+			'planning.price' => 'Price',
+			'planning.fuel' => 'Fuel',
+			'planning.operator' => 'Operator',
+			'planning.commission' => 'Commission',
+			'planning.net' => 'You keep',
+			'planning.fuelPrice' => 'Fuel price (₼/l)',
+			'planning.usingReference' => 'No price of yours yet, using the typical one.',
+			'planning.demand' => 'Demand nearby, ha',
+			'planning.mine' => 'Your jobs',
+			'planning.others' => 'Won by others',
+			'planning.open' => 'Open requests',
+			'planning.lastYear' => 'Last year',
+			'planning.forecast' => 'Forecast',
+			'planning.share' => ({required Object pct}) => 'If you win ${pct}% of open demand',
+			'planning.forecastHa' => 'Area for the year',
+			'planning.forecastNet' => 'Income for the year',
+			'planning.capacity' => 'Tractor load',
+			'planning.perMonth' => ({required Object ha}) => '${ha} ha/month',
+			'planning.estimated' => 'estimate',
+			'planning.noTractors' => 'Add a tractor to plan.',
+			'planning.noDemand' => 'No demand nearby this year.',
+			'planning.notApproved' => 'Planning opens once your account is approved.',
 			_ => null,
 		};
 	}

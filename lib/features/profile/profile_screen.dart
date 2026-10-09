@@ -30,6 +30,7 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/delights/pool.dart';
 import '../../app/routes.dart';
+import '../tractor/account_types_card.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -388,6 +389,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
+              gap,
+              // Fermer / Təchizatçı / Texnika sahibi / Operator.
+              const AccountTypesCard(),
               if (isAdmin) ...[
                 gap,
                 linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.go(Routes.admin))]),

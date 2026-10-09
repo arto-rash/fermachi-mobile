@@ -14,6 +14,7 @@ import '../features/auth/register_screen.dart';
 import '../features/book/book_screen.dart';
 import '../features/bookings/booking_detail_screen.dart';
 import '../features/bookings/bookings_screen.dart';
+import '../features/admin/approvals_screen.dart';
 import '../features/admin/inbox_screen.dart';
 import '../features/admin/lookup_screens.dart';
 import '../features/admin/moderation_screens.dart';
@@ -21,8 +22,8 @@ import '../features/admin/more_screens.dart';
 import '../features/admin/support_screens.dart';
 import '../features/ai/ai_chat_screen.dart';
 import '../features/ai/ai_list_screen.dart';
-import '../features/auction/auction_lists.dart';
-import '../features/auction/auction_screen.dart';
+// HƏRRAC (disabled): import '../features/auction/auction_lists.dart';
+// HƏRRAC (disabled): import '../features/auction/auction_screen.dart';
 import '../features/equipment/equipment_form_screen.dart';
 import '../features/equipment/equipment_screen.dart';
 import '../features/farms/farm_form_screen.dart';
@@ -30,6 +31,12 @@ import '../features/farms/farms_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/requests/requests_screen.dart';
 import '../features/support/support_screen.dart';
+import '../features/tractor/operator_setup_screen.dart';
+import '../features/tractor/operator_hire.dart';
+import '../features/tractor/owner_setup_screen.dart';
+import '../features/tractor/planning_screen.dart';
+import '../features/tractor/tractor_job_screens.dart';
+import '../features/tractor/tractor_order_screen.dart';
 import '../features/tour/demo_walkthrough_screen.dart';
 import '../features/listing/listing_detail_screen.dart';
 import '../features/messages/conversation_screen.dart';
@@ -203,12 +210,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         modal: true,
       ),
       _screen('/listings/:id', (s) => _withId(s, (id) => ManageListingScreen(id: id))),
-      _screen('/auctions', (s) => const AuctionsScreen(), wide: true),
+      // HƏRRAC (disabled): _screen('/auctions', (s) => const AuctionsScreen(), wide: true),
       _screen('/news', (s) => const NewsScreen()),
       _screen('/news/:slug', (s) => NewsArticleScreen(slug: s.pathParameters['slug']!)),
-      _screen('/auctions/mine', (s) => const MyAuctionsScreen(), wide: true),
-      _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? ''), wide: true),
-      _screen('/auction/:id', (s) => _withId(s, (id) => AuctionScreen(id: id))),
+      // HƏRRAC (disabled): _screen('/auctions/mine', (s) => const MyAuctionsScreen(), wide: true),
+      // HƏRRAC (disabled): _screen('/auctions/sale/:slug', (s) => SaleScreen(slug: s.pathParameters['slug'] ?? ''), wide: true),
+      // HƏRRAC (disabled): _screen('/auction/:id', (s) => _withId(s, (id) => AuctionScreen(id: id))),
       _screen('/weather', (s) => const WeatherScreen()),
       _screen('/conversation/:id', (s) => _withId(s, (id) => ConversationScreen(id: id))),
       _screen('/ai', (s) => AiListScreen(startNew: s.uri.queryParameters['new'] == '1')),
@@ -216,6 +223,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/ai/new', (s) => const AiChatScreen()),
       _screen('/ai/:id', (s) => _withId(s, (id) => AiChatScreen(id: id))),
       _screen('/notifications', (s) => const NotificationsScreen()),
+      _screen('/tractor/owner', (s) => const OwnerSetupScreen()),
+      _screen('/tractor/operator', (s) => const OperatorSetupScreen()),
+      _screen('/tractor/new', (s) => TractorOrderScreen(work: int.tryParse(s.uri.queryParameters['work'] ?? ''))),
+      _screen('/tractor/jobs', (s) => const NearbyJobsScreen()),
+      _screen('/tractor/invites', (s) => const InvitesScreen()),
+      _screen('/tractor/planning', (s) => const PlanningScreen()),
       _screen('/support', (s) => const SupportScreen()),
       _screen('/requests', (s) => const RequestsScreen()),
       _screen('/billing', (s) => const BillingScreen()),
@@ -224,6 +237,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/admin/listings/:id', (s) => _withId(s, (id) => AdminListingReviewScreen(id: id))),
       _screen('/admin/support/:id', (s) => _withId(s, (id) => AdminSupportThreadScreen(id: id))),
       _screen('/admin/users/:id', (s) => _withId(s, (id) => AdminUserScreen(id: id))),
+      _screen('/admin/approvals', (s) => const AdminApprovalsScreen()),
       _screen('/admin/bookings/:id', (s) => _withId(s, (id) => AdminBookingScreen(id: id))),
       _screen('/admin/activity', (s) => const AdminActivityScreen()),
       _screen('/admin/conversations', (s) => const AdminConversationsScreen()),

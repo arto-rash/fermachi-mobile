@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 
+import '../core/auth.dart';
 import '../core/i18n/locale.dart';
+import '../core/query.dart';
 import '../core/theme/tokens.dart';
 import '../core/tour.dart';
+import '../data/api.dart';
 import 'ui.dart';
 import '../app/routes.dart';
 
@@ -55,21 +59,31 @@ final _rows = <_Row>[
   _Row((c) => c.t.home.placeAnOrder, Ionicons.cart, Routes.book()),
   _Row((c) => c.t.home.postRequest, Ionicons.megaphone, Routes.postRequest),
   _Row((c) => c.t.home.postListing, Ionicons.pricetag, Routes.newListing()),
-  _Row((c) => c.t.auction.title, Icons.gavel, Routes.auctions),
+  // HƏRRAC (disabled): _Row((c) => c.t.auction.title, Icons.gavel, Routes.auctions),
   _Row((c) => c.t.weather.title, Ionicons.partlySunny, Routes.weather),
   _Row((c) => c.t.news.title, Ionicons.newspaper, Routes.news),
-  _Row((c) => c.t.auction.mine, Ionicons.ribbon, Routes.myAuctions),
+  // HƏRRAC (disabled): _Row((c) => c.t.auction.mine, Ionicons.ribbon, Routes.myAuctions),
   _Row((c) => c.t.ai.title, Ionicons.sparkles, Routes.newAiChat),
   _Row((c) => c.t.tabs.farms, Ionicons.map, Routes.farms),
   _Row((c) => c.t.equipment.myEquipment, Ionicons.construct, Routes.equipment),
   _Row((c) => c.t.support.title, Ionicons.chatbubbles, Routes.support),
 ];
 
-class _ServicesSheet extends StatelessWidget {
+/// Tractor rows by account type: a farmer orders work (once it's open), an
+/// owner looks for nearby jobs, an operator answers invites. They sit after the tour's three "create" rows.
+List<_Row> _tractorRows(bool farmer, bool owner, bool operator, bool open) => [
+      if (farmer && open) _Row((c) => c.t.tractorJob.orderTitle, Icons.agriculture, Routes.tractorOrder),
+      if (owner) _Row((c) => c.t.tractorJob.nearbyTitle, Ionicons.navigate, Routes.tractorNearby),
+      if (owner) _Row((c) => c.t.planning.title, Ionicons.barChart, Routes.tractorPlanning),
+      if (operator) _Row((c) => c.t.tractorJob.invitesTitle, Ionicons.mail, Routes.tractorInvites),
+    ];
+
+class _ServicesSheet extends ConsumerWidget {
   const _ServicesSheet();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
       child: Column(
@@ -88,14 +102,24 @@ class _ServicesSheet extends StatelessWidget {
             id: 'services.create',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (var i = 0; i < 3; i++) _tile(context, i)],
+              children: [for (var i = 0; i < 3; i++) _tile(context, _rows[i], first: i == 0)],
+            ),
+          ),
+          QueryBuilder<TractorCatalog>(
+            queryKey: const ['tractor-catalog'],
+            fetch: TractorApi.catalog,
+            builder: (context, q) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final r in _tractorRows(user?.isFarmer == true, user?.isTractorOwner == true, user?.isOperator == true, q.data?.enabled == true)) _tile(context, r),
+              ],
             ),
           ),
           TourTarget(
             id: 'services.more',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [for (var i = 3; i < _rows.length; i++) _tile(context, i)],
+              children: [for (var i = 3; i < _rows.length; i++) _tile(context, _rows[i])],
             ),
           ),
         ],
@@ -103,17 +127,17 @@ class _ServicesSheet extends StatelessWidget {
     );
   }
 
-  Widget _tile(BuildContext context, int i) => Pressable(
+  Widget _tile(BuildContext context, _Row row, {bool first = false}) => Pressable(
     pressedOpacity: 0.6,
     onPressed: () {
       final router = GoRouter.of(context);
       Navigator.of(context).pop();
-      router.push(_rows[i].path);
+      router.push(row.path);
     },
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(
-        border: i == 0 ? null : Border(top: BorderSide(color: context.c.borderSoft)),
+        border: first ? null : Border(top: BorderSide(color: context.c.borderSoft)),
       ),
       child: Row(
         children: [
@@ -121,12 +145,12 @@ class _ServicesSheet extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-            child: Icon(_rows[i].icon, size: 21, color: context.c.primary),
+            child: Icon(row.icon, size: 21, color: context.c.primary),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              _rows[i].label(context),
+              row.label(context),
               style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w600, color: context.c.foreground),
             ),
           ),

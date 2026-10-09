@@ -77,6 +77,13 @@ class TranslationsRu extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$priceUnitOption$ru priceUnitOption = _Translations$priceUnitOption$ru._(_root);
 	@override late final _Translations$card$ru card = _Translations$card$ru._(_root);
 	@override late final _Translations$news$ru news = _Translations$news$ru._(_root);
+	@override late final _Translations$accountTypes$ru accountTypes = _Translations$accountTypes$ru._(_root);
+	@override late final _Translations$ownerSetup$ru ownerSetup = _Translations$ownerSetup$ru._(_root);
+	@override late final _Translations$operatorSetup$ru operatorSetup = _Translations$operatorSetup$ru._(_root);
+	@override late final _Translations$tractorForm$ru tractorForm = _Translations$tractorForm$ru._(_root);
+	@override late final _Translations$tractorJob$ru tractorJob = _Translations$tractorJob$ru._(_root);
+	@override late final _Translations$adminTractor$ru adminTractor = _Translations$adminTractor$ru._(_root);
+	@override late final _Translations$planning$ru planning = _Translations$planning$ru._(_root);
 }
 
 // Path: onboarding
@@ -234,6 +241,9 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'unfunded_past_start': 'Срок прошёл, не оплачен',
 		'awaiting_confirmation': 'Покупатель не подтверждает',
 		'stale': 'Завис',
+		'tractor_no_operator': 'Нет оператора',
+		'tractor_unfunded': 'Не оплачено',
+		'tractor_no_offers': 'Нет предложений',
 	};
 	@override Map<String, String> get attentionAuction => {
 		'payment_overdue_soon': 'Срок оплаты истекает',
@@ -262,6 +272,12 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'banner_deleted': 'Баннер удалён',
 		'legal_updated': 'Документ обновлён',
 		'settings_contact_updated': 'Контакты обновлены',
+		'user_owner_approved': 'Владелец техники подтверждён',
+		'user_owner_rejected': 'Владелец техники отклонён',
+		'user_operator_approved': 'Оператор подтверждён',
+		'user_operator_rejected': 'Оператор отклонён',
+		'tractor_service_updated': 'Изменена цена работы',
+		'settings_tractor_updated': 'Изменена цена топлива',
 	};
 	@override Map<String, String> get field => {
 		'title': 'название',
@@ -454,7 +470,7 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get sectorsTitle => 'Что вы выращиваете?';
 	@override String get sectorsHint => 'Выберите всё подходящее';
 	@override String get roleTitle => 'Кто вы?';
-	@override String get roleHint => 'Выберите одно или оба';
+	@override String get roleHint => 'Выберите один или несколько';
 	@override String get roleFarmer => 'Фермер';
 	@override String get roleFarmerDesc => 'Работаю на земле, выращиваю урожай';
 	@override String get roleSupplier => 'Поставщик';
@@ -501,6 +517,9 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get resetDone => 'Пароль обновлён. Теперь можно войти.';
 	@override String get emailOptional => 'Эл. почта (необязательно)';
 	@override String get emailOptionalHint => 'Для уведомлений. Не обязательно.';
+	@override String get roleOwner => 'Владелец техники';
+	@override String get roleOwnerDesc => 'Сдаю тракторы в работу';
+	@override String get roleOperatorDesc => 'Вожу трактор, ищу работу';
 }
 
 // Path: tabs
@@ -1577,6 +1596,316 @@ class _Translations$news$ru extends Translations$news$az {
 	@override String get more => 'Другие новости';
 }
 
+// Path: accountTypes
+class _Translations$accountTypes$ru extends Translations$accountTypes$az {
+	_Translations$accountTypes$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Типы аккаунта';
+	@override String get hint => 'Можно выбрать несколько.';
+	@override String get statusNone => 'Нужны данные';
+	@override String get statusPending => 'На проверке';
+	@override String get statusApproved => 'Подтверждён';
+	@override String get statusRejected => 'Отклонён';
+	@override String get complete => 'Заполнить';
+	@override String get edit => 'Изменить';
+	@override String reason({required Object reason}) => 'Причина: ${reason}';
+	@override String get atLeastOne => 'Выберите хотя бы один тип аккаунта.';
+}
+
+// Path: ownerSetup
+class _Translations$ownerSetup$ru extends Translations$ownerSetup$az {
+	_Translations$ownerSetup$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Владелец техники';
+	@override String get intro => 'Отправьте данные компании. После проверки сможете предлагать цену на работы.';
+	@override String get businessName => 'Название компании';
+	@override String get businessNamePlaceholder => 'Например, Агро Парк ООО';
+	@override String get voen => 'VÖEN (ИНН)';
+	@override String get submit => 'Отправить на проверку';
+	@override String get sent => 'Отправлено. На проверке.';
+	@override String get addTractor => 'Добавить трактор';
+	@override String get myTractors => 'Мои тракторы';
+}
+
+// Path: operatorSetup
+class _Translations$operatorSetup$ru extends Translations$operatorSetup$az {
+	_Translations$operatorSetup$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Профиль оператора';
+	@override String get intro => 'После проверки владельцы смогут приглашать вас на работы.';
+	@override String get machines => 'Какую технику водите?';
+	@override String get experience => 'Опыт (лет)';
+	@override String get licenceNumber => 'Номер удостоверения';
+	@override String get licencePhoto => 'Фото удостоверения';
+	@override String get addPhoto => 'Добавить фото';
+	@override String get changePhoto => 'Сменить фото';
+	@override String get radius => 'Как далеко готовы ездить (км)';
+	@override String get available => 'Принимаю работу';
+	@override String get minRate => 'Минимальная оплата (₼/га)';
+	@override String get bio => 'О себе';
+	@override String get save => 'Сохранить и отправить';
+	@override String get saved => 'Сохранено';
+	@override String get needPhoto => 'Добавьте фото удостоверения.';
+	@override String get needMachine => 'Выберите хотя бы один вид техники.';
+}
+
+// Path: tractorForm
+class _Translations$tractorForm$ru extends Translations$tractorForm$az {
+	_Translations$tractorForm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get details => 'Данные трактора';
+	@override String get make => 'Марка';
+	@override String get model => 'Модель';
+	@override String get year => 'Год выпуска';
+	@override String get horsepower => 'Лошадиные силы';
+	@override String get plate => 'Госномер';
+	@override String get base => 'База';
+	@override String get baseHint => 'Откуда трактор выезжает на работу.';
+	@override String get radius => 'Радиус работы (км)';
+	@override String get works => 'Работы и цены';
+	@override String get worksHint => 'Выберите работы и укажите цену.';
+	@override String get pricePerHa => '₼/га';
+	@override String get haPerDay => 'га/день';
+	@override String reference({required Object price}) => 'Обычно ${price} ₼/га';
+	@override String worksCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} работа',
+		few: '${n} работы',
+		many: '${n} работ',
+		other: '${n} работы',
+	);
+}
+
+// Path: tractorJob
+class _Translations$tractorJob$ru extends Translations$tractorJob$az {
+	_Translations$tractorJob$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get orderTitle => 'Заказать трактор';
+	@override String get orderShort => 'Заказ трактора';
+	@override String get stepWork => 'Какая работа?';
+	@override String get stepWhere => 'Где?';
+	@override String get stepWhen => 'Когда?';
+	@override String get stepPrice => 'Цена';
+	@override String get stepReview => 'Проверьте';
+	@override String referencePrice({required Object price}) => 'Обычно ${price} ₼/га';
+	@override String get farm => 'Хозяйство';
+	@override String get pickOnMap => 'Выберите место на карте';
+	@override String get orPickOnMap => 'или выберите место на карте';
+	@override String get hectares => 'Площадь (га)';
+	@override String get hectaresHint => 'Взята из хозяйства, можно изменить.';
+	@override String get window => 'Период';
+	@override String get windowHint => 'Работа должна быть выполнена в этот период. До 60 дней.';
+	@override String get pickDates => 'Выбрать даты';
+	@override String get priceRange => 'Цена за гектар (₼)';
+	@override String get priceMin => 'От';
+	@override String get priceMax => 'До';
+	@override String get priceHint => 'Заполнено по обычной цене.';
+	@override String get notes => 'Комментарий';
+	@override String get notesPlaceholder => 'Почва, подъезд или что-то ещё важное';
+	@override String get submit => 'Отправить заказ';
+	@override String get posted => 'Заказ отправлен. Предложения придут.';
+	@override String get needFarmOrPin => 'Выберите хозяйство или место на карте.';
+	@override String get needHectares => 'Укажите площадь.';
+	@override String get needWindow => 'Выберите период.';
+	@override String get notOpen => 'Заказ трактора скоро откроется.';
+	@override Map<String, String> get stage => {
+		'open': 'Ждём предложения',
+		'needs_operator': 'Назначается оператор',
+		'awaiting_funding': 'Ожидает оплаты',
+		'ready': 'Готово',
+		'in_progress': 'Идёт работа',
+		'awaiting_confirmation': 'Ожидает подтверждения',
+		'completed': 'Завершено',
+		'cancelled': 'Отменено',
+	};
+	@override String get offers => 'Предложения';
+	@override String get noOffers => 'Предложений пока нет. Мы сообщили владельцам рядом.';
+	@override String get sortPrice => 'Цена';
+	@override String get sortDate => 'Раньше';
+	@override String get sortRating => 'Рейтинг';
+	@override String get outsideRange => 'Вне диапазона';
+	@override String get total => 'Итого';
+	@override String perHa({required Object price}) => '${price} ₼/га';
+	@override String get accept => 'Принять';
+	@override String get acceptTitle => 'Принять это предложение?';
+	@override String get acceptBody => 'Остальные предложения будут отклонены.';
+	@override String get area => 'Площадь';
+	@override String get agreed => 'Согласованная цена';
+	@override String get workDays => 'Дни работы';
+	@override String get tractor => 'Трактор';
+	@override String get owner => 'Владелец техники';
+	@override String get farmer => 'Фермер';
+	@override String get proposeDates => 'Изменить даты';
+	@override String proposedDates({required Object dates}) => 'Предложены новые даты: ${dates}';
+	@override String get agreeDates => 'Согласен';
+	@override String get waitingDates => 'Ждём ответа';
+	@override String fundingDue({required Object date}) => 'Оплатить до: ${date}';
+	@override String get nearbyTitle => 'Работы рядом';
+	@override String get nearbyEmpty => 'Рядом нет работ.';
+	@override String get notApprovedOwner => 'Работы появятся после подтверждения аккаунта.';
+	@override String get allServices => 'Все';
+	@override String distance({required Object km}) => '${km} км';
+	@override String farmerRange({required Object min, required Object max}) => 'Фермер: ${min}–${max} ₼/га';
+	@override String myRate({required Object price}) => 'Ваша цена: ${price} ₼/га';
+	@override String offersSoFar({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} предложение',
+		few: '${n} предложения',
+		many: '${n} предложений',
+		other: '${n} предложения',
+	);
+	@override String get sendOffer => 'Отправить предложение';
+	@override String get editOffer => 'Изменить предложение';
+	@override String get withdrawOffer => 'Отозвать';
+	@override String myOffer({required Object price}) => 'Ваше предложение: ${price} ₼/га';
+	@override String get offerTractor => 'Трактор';
+	@override String get tractorBusy => 'Занят';
+	@override String get offerPrice => 'Цена (₼/га)';
+	@override String get offerDates => 'Дни работы';
+	@override String get selfOperated => 'Сам поведу';
+	@override String get offerNote => 'Комментарий';
+	@override String get offerSent => 'Предложение отправлено';
+	@override String get noFreeTractor => 'В эти дни нет свободного трактора.';
+	@override String get operator => 'Оператор';
+	@override String get findOperator => 'Найти оператора';
+	@override String get driveMyself => 'Сам поведу';
+	@override String get operatorsEmpty => 'В эти дни рядом нет свободных операторов.';
+	@override String get inviteTitle => 'Пригласить оператора';
+	@override String get operatorPayPerHa => 'Оплата оператора (₼/га)';
+	@override String suggestedPay({required Object price}) => 'Рекомендуем: ${price} ₼/га';
+	@override String payTotal({required Object total}) => 'Итого ${total} ₼';
+	@override String get sendInvite => 'Отправить приглашение';
+	@override String get inviteSent => 'Приглашение отправлено';
+	@override String invitedOperator({required Object name, required Object price}) => 'Приглашён: ${name}, ${price} ₼/га';
+	@override String inviteExpires({required Object time}) => 'Ждём ответа до ${time}';
+	@override String get cancelInvite => 'Отменить приглашение';
+	@override String experienceYears({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Опыт ${n} год',
+		few: 'Опыт ${n} года',
+		many: 'Опыт ${n} лет',
+		other: 'Опыт ${n} года',
+	);
+	@override String minRate({required Object price}) => 'От ${price} ₼/га';
+	@override String get operatorPay => 'Оплата оператора';
+	@override String get yourPay => 'Ваша оплата';
+	@override String get withdrawOperator => 'Отказаться от работы';
+	@override String get withdrawOperatorTitle => 'Отказаться от работы?';
+	@override String get withdrawOperatorBody => 'Владелец будет искать нового оператора.';
+	@override String get invitesTitle => 'Приглашения';
+	@override String get invitesEmpty => 'Приглашений пока нет.';
+	@override String get notApprovedOperator => 'Приглашения появятся после подтверждения аккаунта.';
+	@override String get decline => 'Отказаться';
+	@override String get inviteAccepted => 'Работа ваша';
+	@override String get phoneAfterFunding => 'Телефон появится после оплаты.';
+	@override String get call => 'Позвонить';
+	@override Map<String, String> get inviteStatus => {
+		'pending': 'Ждёт ответа',
+		'accepted': 'Принято',
+		'declined': 'Отклонено',
+		'expired': 'Истекло',
+		'cancelled': 'Отменено',
+	};
+	@override String get hintPickOffer => 'Выберите предложение';
+	@override String get hintFindOperator => 'Найдите оператора';
+	@override String get hintWaitOperator => 'Ждём оператора';
+	@override String get roleAll => 'Все';
+	@override String get roleMine => 'Мои заказы';
+	@override String get roleOwner => 'Работы техники';
+	@override String get roleOperator => 'Работы оператора';
+	@override String canStartOn({required Object date}) => 'Можно начать с ${date}';
+	@override String get capHint => 'Больше оплаченной площади не начисляется.';
+	@override String get worked => 'Выполнено';
+	@override String get bill => 'Счёт';
+	@override String get refundBack => 'Возвращается вам';
+	@override String get refunded => 'Возвращено';
+	@override String get settlement => 'Расчёт';
+	@override String get ownerNet => 'Владельцу';
+	@override String get commission => 'Комиссия Fermachi';
+	@override String get confirmWork => 'Подтвердите выполненную работу';
+	@override String reviewPerson({required Object name}) => 'Отзыв: ${name}';
+	@override String get withdrawJob => 'Отказаться от работы';
+	@override String get withdrawJobHint => 'Работа снова откроется для предложений. Если до начала меньше 7 дней, это засчитается как нарушение.';
+	@override String get callFarmer => 'Позвонить фермеру';
+	@override String get allWorks => 'Все работы';
+	@override String busyDays({required Object dates}) => 'Занят: ${dates}';
+}
+
+// Path: adminTractor
+class _Translations$adminTractor$ru extends Translations$adminTractor$az {
+	_Translations$adminTractor$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get approvalsTitle => 'Проверка аккаунтов';
+	@override String get approvalsEmpty => 'Заявок нет';
+	@override String get owner => 'Владелец техники';
+	@override String get operator => 'Оператор';
+	@override String get company => 'Компания';
+	@override String get voen => 'ВÖЕН';
+	@override String get tractors => 'Тракторы';
+	@override String get licence => 'Удостоверение';
+	@override String get licenceNumber => 'Номер удостоверения';
+	@override String get experience => 'Опыт';
+	@override String years({required Object n}) => '${n} г.';
+	@override String get machines => 'Водит';
+	@override String get radius => 'Радиус';
+	@override String get minRate => 'Мин. оплата';
+	@override String get approve => 'Подтвердить';
+	@override String get reject => 'Отклонить';
+	@override String get rejectReason => 'Причина';
+	@override String get rejectPlaceholder => 'Например, ВÖЕН не совпадает';
+	@override String get strikes => 'Поздние отказы';
+	@override String get tractorSide => 'Тракторная часть';
+	@override String get waiting => 'Ожидает';
+}
+
+// Path: planning
+class _Translations$planning$ru extends Translations$planning$az {
+	_Translations$planning$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Планирование';
+	@override String get perHa => 'На гектар';
+	@override String get price => 'Цена';
+	@override String get fuel => 'Топливо';
+	@override String get operator => 'Оператор';
+	@override String get commission => 'Комиссия';
+	@override String get net => 'Вам остаётся';
+	@override String get fuelPrice => 'Цена топлива (₼/л)';
+	@override String get usingReference => 'Своей цены нет, взята обычная.';
+	@override String get demand => 'Спрос рядом, га';
+	@override String get mine => 'Ваши работы';
+	@override String get others => 'Взяли другие';
+	@override String get open => 'Открытые заказы';
+	@override String get lastYear => 'Прошлый год';
+	@override String get forecast => 'Прогноз';
+	@override String share({required Object pct}) => 'Если взять ${pct}% открытого спроса';
+	@override String get forecastHa => 'Площадь за год';
+	@override String get forecastNet => 'Доход за год';
+	@override String get capacity => 'Загрузка тракторов';
+	@override String perMonth({required Object ha}) => '${ha} га/мес';
+	@override String get estimated => 'оценка';
+	@override String get noTractors => 'Добавьте трактор для планирования.';
+	@override String get noDemand => 'В этом году рядом нет спроса.';
+	@override String get notApproved => 'Планирование откроется после подтверждения аккаунта.';
+}
+
 // Path: admin.tabs
 class _Translations$admin$tabs$ru extends Translations$admin$tabs$az {
 	_Translations$admin$tabs$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1609,6 +1938,7 @@ class _Translations$admin$inbox$ru extends Translations$admin$inbox$az {
 	@override String get seeAll => 'Все';
 	@override String get sale => 'Аукцион';
 	@override String get noActivity => 'Пока пусто';
+	@override String get approvals => 'Проверка аккаунтов';
 }
 
 // Path: admin.history
@@ -1874,11 +2204,15 @@ extension on TranslationsRu {
 			'admin.inbox.seeAll' => 'Все',
 			'admin.inbox.sale' => 'Аукцион',
 			'admin.inbox.noActivity' => 'Пока пусто',
+			'admin.inbox.approvals' => 'Проверка аккаунтов',
 			'admin.attentionBooking.payment_failed' => 'Оплата не прошла',
 			'admin.attentionBooking.overdue_start' => 'Оплачен, не начат',
 			'admin.attentionBooking.unfunded_past_start' => 'Срок прошёл, не оплачен',
 			'admin.attentionBooking.awaiting_confirmation' => 'Покупатель не подтверждает',
 			'admin.attentionBooking.stale' => 'Завис',
+			'admin.attentionBooking.tractor_no_operator' => 'Нет оператора',
+			'admin.attentionBooking.tractor_unfunded' => 'Не оплачено',
+			'admin.attentionBooking.tractor_no_offers' => 'Нет предложений',
 			'admin.attentionAuction.payment_overdue_soon' => 'Срок оплаты истекает',
 			'admin.attentionAuction.stuck_draft' => 'Не запустился',
 			'admin.attentionAuction.relist_candidate' => 'Можно перевыставить',
@@ -1903,6 +2237,12 @@ extension on TranslationsRu {
 			'admin.action.banner_deleted' => 'Баннер удалён',
 			'admin.action.legal_updated' => 'Документ обновлён',
 			'admin.action.settings_contact_updated' => 'Контакты обновлены',
+			'admin.action.user_owner_approved' => 'Владелец техники подтверждён',
+			'admin.action.user_owner_rejected' => 'Владелец техники отклонён',
+			'admin.action.user_operator_approved' => 'Оператор подтверждён',
+			'admin.action.user_operator_rejected' => 'Оператор отклонён',
+			'admin.action.tractor_service_updated' => 'Изменена цена работы',
+			'admin.action.settings_tractor_updated' => 'Изменена цена топлива',
 			'admin.field.title' => 'название',
 			'admin.field.description' => 'описание',
 			'admin.field.location' => 'место',
@@ -2092,7 +2432,7 @@ extension on TranslationsRu {
 			'auth.sectorsTitle' => 'Что вы выращиваете?',
 			'auth.sectorsHint' => 'Выберите всё подходящее',
 			'auth.roleTitle' => 'Кто вы?',
-			'auth.roleHint' => 'Выберите одно или оба',
+			'auth.roleHint' => 'Выберите один или несколько',
 			'auth.roleFarmer' => 'Фермер',
 			'auth.roleFarmerDesc' => 'Работаю на земле, выращиваю урожай',
 			'auth.roleSupplier' => 'Поставщик',
@@ -2139,6 +2479,9 @@ extension on TranslationsRu {
 			'auth.resetDone' => 'Пароль обновлён. Теперь можно войти.',
 			'auth.emailOptional' => 'Эл. почта (необязательно)',
 			'auth.emailOptionalHint' => 'Для уведомлений. Не обязательно.',
+			'auth.roleOwner' => 'Владелец техники',
+			'auth.roleOwnerDesc' => 'Сдаю тракторы в работу',
+			'auth.roleOperatorDesc' => 'Вожу трактор, ищу работу',
 			'tabs.home' => 'Главная',
 			'tabs.discover' => 'Рынок',
 			'tabs.jobs' => 'Мои работы',
@@ -2244,6 +2587,8 @@ extension on TranslationsRu {
 			'attribute.mkt_code' => 'Код MKT',
 			'attribute.barcode' => 'Штрихкод',
 			'external.showContact' => 'Показать контакты',
+			_ => null,
+		} ?? switch (path) {
 			'external.contactHint' => 'Свяжитесь с продавцом напрямую.',
 			'external.noContact' => 'Контактов этого продавца нет.',
 			'external.somethingWrong' => 'Что-то пошло не так. Попробуйте снова.',
@@ -2257,8 +2602,6 @@ extension on TranslationsRu {
 			'newListing.serviceLabel' => 'Услуга',
 			'newListing.serviceHint' => 'Предложить полевые работы',
 			'newListing.goodsLabel' => 'Товары',
-			_ => null,
-		} ?? switch (path) {
 			'newListing.goodsHint' => 'Продать семена, корма…',
 			'newListing.whatAreYouListing' => 'Что вы размещаете?',
 			'newListing.category' => 'Категория',
@@ -2758,6 +3101,8 @@ extension on TranslationsRu {
 			'weather.attribution' => 'Источник: OpenWeather',
 			'weather.conditionClear' => 'Ясно',
 			'weather.conditionPartlyCloudy' => 'Малооблачно',
+			_ => null,
+		} ?? switch (path) {
 			'weather.conditionCloudy' => 'Облачно',
 			'weather.conditionRain' => 'Дождь',
 			'weather.conditionStorm' => 'Гроза',
@@ -2771,8 +3116,6 @@ extension on TranslationsRu {
 			'auction.salesEmpty' => 'Запланированных аукционов нет.',
 			'auction.saleStartsIn' => 'До аукциона',
 			'auction.saleEndsIn' => 'До закрытия',
-			_ => null,
-		} ?? switch (path) {
 			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} лот', few: '${n} лота', many: '${n} лотов', other: '${n} лота', ), 
 			'auction.saleLocation' => 'Место',
 			'auction.saleInspection' => 'Осмотр',
@@ -2940,6 +3283,234 @@ extension on TranslationsRu {
 			'news.notFound' => 'Новость не найдена.',
 			'news.source' => 'Источник',
 			'news.more' => 'Другие новости',
+			'accountTypes.title' => 'Типы аккаунта',
+			'accountTypes.hint' => 'Можно выбрать несколько.',
+			'accountTypes.statusNone' => 'Нужны данные',
+			'accountTypes.statusPending' => 'На проверке',
+			'accountTypes.statusApproved' => 'Подтверждён',
+			'accountTypes.statusRejected' => 'Отклонён',
+			'accountTypes.complete' => 'Заполнить',
+			'accountTypes.edit' => 'Изменить',
+			'accountTypes.reason' => ({required Object reason}) => 'Причина: ${reason}',
+			'accountTypes.atLeastOne' => 'Выберите хотя бы один тип аккаунта.',
+			'ownerSetup.title' => 'Владелец техники',
+			'ownerSetup.intro' => 'Отправьте данные компании. После проверки сможете предлагать цену на работы.',
+			'ownerSetup.businessName' => 'Название компании',
+			'ownerSetup.businessNamePlaceholder' => 'Например, Агро Парк ООО',
+			'ownerSetup.voen' => 'VÖEN (ИНН)',
+			'ownerSetup.submit' => 'Отправить на проверку',
+			'ownerSetup.sent' => 'Отправлено. На проверке.',
+			'ownerSetup.addTractor' => 'Добавить трактор',
+			'ownerSetup.myTractors' => 'Мои тракторы',
+			'operatorSetup.title' => 'Профиль оператора',
+			'operatorSetup.intro' => 'После проверки владельцы смогут приглашать вас на работы.',
+			'operatorSetup.machines' => 'Какую технику водите?',
+			'operatorSetup.experience' => 'Опыт (лет)',
+			'operatorSetup.licenceNumber' => 'Номер удостоверения',
+			'operatorSetup.licencePhoto' => 'Фото удостоверения',
+			'operatorSetup.addPhoto' => 'Добавить фото',
+			'operatorSetup.changePhoto' => 'Сменить фото',
+			'operatorSetup.radius' => 'Как далеко готовы ездить (км)',
+			'operatorSetup.available' => 'Принимаю работу',
+			'operatorSetup.minRate' => 'Минимальная оплата (₼/га)',
+			'operatorSetup.bio' => 'О себе',
+			'operatorSetup.save' => 'Сохранить и отправить',
+			'operatorSetup.saved' => 'Сохранено',
+			'operatorSetup.needPhoto' => 'Добавьте фото удостоверения.',
+			'operatorSetup.needMachine' => 'Выберите хотя бы один вид техники.',
+			'tractorForm.details' => 'Данные трактора',
+			'tractorForm.make' => 'Марка',
+			'tractorForm.model' => 'Модель',
+			'tractorForm.year' => 'Год выпуска',
+			'tractorForm.horsepower' => 'Лошадиные силы',
+			'tractorForm.plate' => 'Госномер',
+			'tractorForm.base' => 'База',
+			'tractorForm.baseHint' => 'Откуда трактор выезжает на работу.',
+			'tractorForm.radius' => 'Радиус работы (км)',
+			'tractorForm.works' => 'Работы и цены',
+			'tractorForm.worksHint' => 'Выберите работы и укажите цену.',
+			'tractorForm.pricePerHa' => '₼/га',
+			'tractorForm.haPerDay' => 'га/день',
+			'tractorForm.reference' => ({required Object price}) => 'Обычно ${price} ₼/га',
+			'tractorForm.worksCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} работа', few: '${n} работы', many: '${n} работ', other: '${n} работы', ), 
+			'tractorJob.orderTitle' => 'Заказать трактор',
+			'tractorJob.orderShort' => 'Заказ трактора',
+			'tractorJob.stepWork' => 'Какая работа?',
+			'tractorJob.stepWhere' => 'Где?',
+			'tractorJob.stepWhen' => 'Когда?',
+			'tractorJob.stepPrice' => 'Цена',
+			'tractorJob.stepReview' => 'Проверьте',
+			'tractorJob.referencePrice' => ({required Object price}) => 'Обычно ${price} ₼/га',
+			'tractorJob.farm' => 'Хозяйство',
+			'tractorJob.pickOnMap' => 'Выберите место на карте',
+			'tractorJob.orPickOnMap' => 'или выберите место на карте',
+			'tractorJob.hectares' => 'Площадь (га)',
+			'tractorJob.hectaresHint' => 'Взята из хозяйства, можно изменить.',
+			'tractorJob.window' => 'Период',
+			'tractorJob.windowHint' => 'Работа должна быть выполнена в этот период. До 60 дней.',
+			'tractorJob.pickDates' => 'Выбрать даты',
+			'tractorJob.priceRange' => 'Цена за гектар (₼)',
+			'tractorJob.priceMin' => 'От',
+			'tractorJob.priceMax' => 'До',
+			'tractorJob.priceHint' => 'Заполнено по обычной цене.',
+			'tractorJob.notes' => 'Комментарий',
+			'tractorJob.notesPlaceholder' => 'Почва, подъезд или что-то ещё важное',
+			'tractorJob.submit' => 'Отправить заказ',
+			'tractorJob.posted' => 'Заказ отправлен. Предложения придут.',
+			'tractorJob.needFarmOrPin' => 'Выберите хозяйство или место на карте.',
+			'tractorJob.needHectares' => 'Укажите площадь.',
+			'tractorJob.needWindow' => 'Выберите период.',
+			'tractorJob.notOpen' => 'Заказ трактора скоро откроется.',
+			'tractorJob.stage.open' => 'Ждём предложения',
+			'tractorJob.stage.needs_operator' => 'Назначается оператор',
+			'tractorJob.stage.awaiting_funding' => 'Ожидает оплаты',
+			'tractorJob.stage.ready' => 'Готово',
+			'tractorJob.stage.in_progress' => 'Идёт работа',
+			'tractorJob.stage.awaiting_confirmation' => 'Ожидает подтверждения',
+			'tractorJob.stage.completed' => 'Завершено',
+			'tractorJob.stage.cancelled' => 'Отменено',
+			'tractorJob.offers' => 'Предложения',
+			'tractorJob.noOffers' => 'Предложений пока нет. Мы сообщили владельцам рядом.',
+			'tractorJob.sortPrice' => 'Цена',
+			'tractorJob.sortDate' => 'Раньше',
+			'tractorJob.sortRating' => 'Рейтинг',
+			'tractorJob.outsideRange' => 'Вне диапазона',
+			'tractorJob.total' => 'Итого',
+			'tractorJob.perHa' => ({required Object price}) => '${price} ₼/га',
+			'tractorJob.accept' => 'Принять',
+			'tractorJob.acceptTitle' => 'Принять это предложение?',
+			'tractorJob.acceptBody' => 'Остальные предложения будут отклонены.',
+			'tractorJob.area' => 'Площадь',
+			'tractorJob.agreed' => 'Согласованная цена',
+			'tractorJob.workDays' => 'Дни работы',
+			'tractorJob.tractor' => 'Трактор',
+			'tractorJob.owner' => 'Владелец техники',
+			'tractorJob.farmer' => 'Фермер',
+			'tractorJob.proposeDates' => 'Изменить даты',
+			'tractorJob.proposedDates' => ({required Object dates}) => 'Предложены новые даты: ${dates}',
+			'tractorJob.agreeDates' => 'Согласен',
+			'tractorJob.waitingDates' => 'Ждём ответа',
+			'tractorJob.fundingDue' => ({required Object date}) => 'Оплатить до: ${date}',
+			'tractorJob.nearbyTitle' => 'Работы рядом',
+			'tractorJob.nearbyEmpty' => 'Рядом нет работ.',
+			'tractorJob.notApprovedOwner' => 'Работы появятся после подтверждения аккаунта.',
+			'tractorJob.allServices' => 'Все',
+			'tractorJob.distance' => ({required Object km}) => '${km} км',
+			'tractorJob.farmerRange' => ({required Object min, required Object max}) => 'Фермер: ${min}–${max} ₼/га',
+			'tractorJob.myRate' => ({required Object price}) => 'Ваша цена: ${price} ₼/га',
+			'tractorJob.offersSoFar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} предложение', few: '${n} предложения', many: '${n} предложений', other: '${n} предложения', ), 
+			'tractorJob.sendOffer' => 'Отправить предложение',
+			'tractorJob.editOffer' => 'Изменить предложение',
+			'tractorJob.withdrawOffer' => 'Отозвать',
+			'tractorJob.myOffer' => ({required Object price}) => 'Ваше предложение: ${price} ₼/га',
+			'tractorJob.offerTractor' => 'Трактор',
+			'tractorJob.tractorBusy' => 'Занят',
+			'tractorJob.offerPrice' => 'Цена (₼/га)',
+			'tractorJob.offerDates' => 'Дни работы',
+			'tractorJob.selfOperated' => 'Сам поведу',
+			'tractorJob.offerNote' => 'Комментарий',
+			'tractorJob.offerSent' => 'Предложение отправлено',
+			'tractorJob.noFreeTractor' => 'В эти дни нет свободного трактора.',
+			'tractorJob.operator' => 'Оператор',
+			'tractorJob.findOperator' => 'Найти оператора',
+			'tractorJob.driveMyself' => 'Сам поведу',
+			'tractorJob.operatorsEmpty' => 'В эти дни рядом нет свободных операторов.',
+			'tractorJob.inviteTitle' => 'Пригласить оператора',
+			'tractorJob.operatorPayPerHa' => 'Оплата оператора (₼/га)',
+			'tractorJob.suggestedPay' => ({required Object price}) => 'Рекомендуем: ${price} ₼/га',
+			'tractorJob.payTotal' => ({required Object total}) => 'Итого ${total} ₼',
+			'tractorJob.sendInvite' => 'Отправить приглашение',
+			'tractorJob.inviteSent' => 'Приглашение отправлено',
+			'tractorJob.invitedOperator' => ({required Object name, required Object price}) => 'Приглашён: ${name}, ${price} ₼/га',
+			'tractorJob.inviteExpires' => ({required Object time}) => 'Ждём ответа до ${time}',
+			'tractorJob.cancelInvite' => 'Отменить приглашение',
+			'tractorJob.experienceYears' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Опыт ${n} год', few: 'Опыт ${n} года', many: 'Опыт ${n} лет', other: 'Опыт ${n} года', ), 
+			'tractorJob.minRate' => ({required Object price}) => 'От ${price} ₼/га',
+			'tractorJob.operatorPay' => 'Оплата оператора',
+			'tractorJob.yourPay' => 'Ваша оплата',
+			'tractorJob.withdrawOperator' => 'Отказаться от работы',
+			'tractorJob.withdrawOperatorTitle' => 'Отказаться от работы?',
+			'tractorJob.withdrawOperatorBody' => 'Владелец будет искать нового оператора.',
+			'tractorJob.invitesTitle' => 'Приглашения',
+			'tractorJob.invitesEmpty' => 'Приглашений пока нет.',
+			'tractorJob.notApprovedOperator' => 'Приглашения появятся после подтверждения аккаунта.',
+			'tractorJob.decline' => 'Отказаться',
+			'tractorJob.inviteAccepted' => 'Работа ваша',
+			'tractorJob.phoneAfterFunding' => 'Телефон появится после оплаты.',
+			'tractorJob.call' => 'Позвонить',
+			'tractorJob.inviteStatus.pending' => 'Ждёт ответа',
+			'tractorJob.inviteStatus.accepted' => 'Принято',
+			'tractorJob.inviteStatus.declined' => 'Отклонено',
+			'tractorJob.inviteStatus.expired' => 'Истекло',
+			'tractorJob.inviteStatus.cancelled' => 'Отменено',
+			'tractorJob.hintPickOffer' => 'Выберите предложение',
+			'tractorJob.hintFindOperator' => 'Найдите оператора',
+			'tractorJob.hintWaitOperator' => 'Ждём оператора',
+			'tractorJob.roleAll' => 'Все',
+			'tractorJob.roleMine' => 'Мои заказы',
+			'tractorJob.roleOwner' => 'Работы техники',
+			'tractorJob.roleOperator' => 'Работы оператора',
+			'tractorJob.canStartOn' => ({required Object date}) => 'Можно начать с ${date}',
+			'tractorJob.capHint' => 'Больше оплаченной площади не начисляется.',
+			'tractorJob.worked' => 'Выполнено',
+			'tractorJob.bill' => 'Счёт',
+			'tractorJob.refundBack' => 'Возвращается вам',
+			'tractorJob.refunded' => 'Возвращено',
+			'tractorJob.settlement' => 'Расчёт',
+			'tractorJob.ownerNet' => 'Владельцу',
+			'tractorJob.commission' => 'Комиссия Fermachi',
+			'tractorJob.confirmWork' => 'Подтвердите выполненную работу',
+			'tractorJob.reviewPerson' => ({required Object name}) => 'Отзыв: ${name}',
+			'tractorJob.withdrawJob' => 'Отказаться от работы',
+			'tractorJob.withdrawJobHint' => 'Работа снова откроется для предложений. Если до начала меньше 7 дней, это засчитается как нарушение.',
+			'tractorJob.callFarmer' => 'Позвонить фермеру',
+			'tractorJob.allWorks' => 'Все работы',
+			'tractorJob.busyDays' => ({required Object dates}) => 'Занят: ${dates}',
+			'adminTractor.approvalsTitle' => 'Проверка аккаунтов',
+			'adminTractor.approvalsEmpty' => 'Заявок нет',
+			'adminTractor.owner' => 'Владелец техники',
+			'adminTractor.operator' => 'Оператор',
+			'adminTractor.company' => 'Компания',
+			'adminTractor.voen' => 'ВÖЕН',
+			'adminTractor.tractors' => 'Тракторы',
+			'adminTractor.licence' => 'Удостоверение',
+			'adminTractor.licenceNumber' => 'Номер удостоверения',
+			'adminTractor.experience' => 'Опыт',
+			'adminTractor.years' => ({required Object n}) => '${n} г.',
+			'adminTractor.machines' => 'Водит',
+			'adminTractor.radius' => 'Радиус',
+			'adminTractor.minRate' => 'Мин. оплата',
+			'adminTractor.approve' => 'Подтвердить',
+			'adminTractor.reject' => 'Отклонить',
+			'adminTractor.rejectReason' => 'Причина',
+			'adminTractor.rejectPlaceholder' => 'Например, ВÖЕН не совпадает',
+			'adminTractor.strikes' => 'Поздние отказы',
+			'adminTractor.tractorSide' => 'Тракторная часть',
+			'adminTractor.waiting' => 'Ожидает',
+			'planning.title' => 'Планирование',
+			'planning.perHa' => 'На гектар',
+			'planning.price' => 'Цена',
+			'planning.fuel' => 'Топливо',
+			'planning.operator' => 'Оператор',
+			'planning.commission' => 'Комиссия',
+			'planning.net' => 'Вам остаётся',
+			'planning.fuelPrice' => 'Цена топлива (₼/л)',
+			'planning.usingReference' => 'Своей цены нет, взята обычная.',
+			'planning.demand' => 'Спрос рядом, га',
+			'planning.mine' => 'Ваши работы',
+			'planning.others' => 'Взяли другие',
+			'planning.open' => 'Открытые заказы',
+			'planning.lastYear' => 'Прошлый год',
+			'planning.forecast' => 'Прогноз',
+			'planning.share' => ({required Object pct}) => 'Если взять ${pct}% открытого спроса',
+			'planning.forecastHa' => 'Площадь за год',
+			'planning.forecastNet' => 'Доход за год',
+			'planning.capacity' => 'Загрузка тракторов',
+			'planning.perMonth' => ({required Object ha}) => '${ha} га/мес',
+			'planning.estimated' => 'оценка',
+			'planning.noTractors' => 'Добавьте трактор для планирования.',
+			'planning.noDemand' => 'В этом году рядом нет спроса.',
+			'planning.notApproved' => 'Планирование откроется после подтверждения аккаунта.',
 			_ => null,
 		};
 	}

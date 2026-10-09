@@ -19,13 +19,16 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/icons.dart';
 import '../../widgets/stepper.dart';
 import '../../widgets/chips.dart';
+import '../../widgets/map_picker.dart';
 import '../../widgets/ui.dart';
 
 /// Which service functions each equipment type can perform (by category slug).
 /// Types absent here (and "Other") accept any service. Kept in sync with the
 /// backend `EquipmentController::TYPE_FUNCTIONS`.
 const _functionSlugs = <String, List<String>>{
-  'tractor': ['plowing', 'harrowing', 'planting', 'spraying', 'baling', 'transport'],
+  // The tractor works themselves come from the tractor catalog (with prices);
+  // these are the other jobs a tractor does.
+  'tractor': ['plowing', 'harrowing', 'planting', 'spraying', 'baling', 'transport', 'soil-cultivation'],
   'harvester': ['harvesting'],
   'drone': ['spraying'],
   'sprayer-rig': ['spraying'],
@@ -62,7 +65,17 @@ class EquipmentFormScreen extends StatelessWidget {
       builder: (context, types) => QueryBuilder<List<Category>>(
         queryKey: Qk.categories('service'),
         fetch: () => CatalogApi.categories('service'),
-        builder: (context, fns) => _EquipmentForm(existing: existing, types: types.data ?? const [], functions: fns.data ?? const []),
+        builder: (context, fns) => QueryBuilder<TractorCatalog>(
+          queryKey: const ['tractor-catalog'],
+          fetch: TractorApi.catalog,
+          staleTime: const Duration(minutes: 30),
+          builder: (context, cat) => _EquipmentForm(
+            existing: existing,
+            types: types.data ?? const [],
+            functions: fns.data ?? const [],
+            works: cat.data?.services ?? const [],
+          ),
+        ),
       ),
     );
     return Scaffold(
@@ -83,9 +96,12 @@ class EquipmentFormScreen extends StatelessWidget {
 }
 
 class _EquipmentForm extends StatefulWidget {
-  const _EquipmentForm({this.existing, required this.types, required this.functions});
+  const _EquipmentForm({this.existing, required this.types, required this.functions, this.works = const []});
   final Equipment? existing;
   final List<Category> types, functions;
+
+  /// The tractor works with reference prices (tractor type only).
+  final List<TractorService> works;
   @override
   State<_EquipmentForm> createState() => _EquipmentFormState();
 }
@@ -104,13 +120,49 @@ class _EquipmentFormState extends State<_EquipmentForm> {
   Map<String, String> _errors = {};
   bool _saving = false, _deleting = false;
 
+  // Tractor details (FLOWS.md "Traktor işi").
+  late final _make = TextEditingController(text: e?.make ?? '');
+  late final _model = TextEditingController(text: e?.model ?? '');
+  late final _year = TextEditingController(text: e?.year?.toString() ?? '');
+  late final _hp = TextEditingController(text: e?.horsepower?.toString() ?? '');
+  late final _plate = TextEditingController(text: e?.plateNumber ?? '');
+  late final _radius = TextEditingController(text: (e?.serviceRadiusKm ?? 50).toString());
+  late PointResult? _base = e?.baseLat != null && e?.baseLng != null ? PointResult(e!.baseLat!, e!.baseLng!) : null;
+
+  /// Chosen works: category id → its price/ha and ha/day fields.
+  late final Map<int, (TextEditingController, TextEditingController)> _works = {
+    for (final s in e?.services ?? const <EquipmentService>[])
+      if (widget.works.any((w) => w.categoryId == s.categoryId))
+        s.categoryId: (TextEditingController(text: _num(s.pricePerHa)), TextEditingController(text: _num(s.haPerDay))),
+  };
+
+  static String _num(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.round().toString() : v.toString());
+  static double? _parse(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '.'));
+
+  bool get _isTractor => _slugOf(_type) == 'tractor';
+  int get _total => _isTractor ? 4 : 3;
+
   @override
   void dispose() {
-    for (final c in [_typeOther, _name, _serial, _notes]) {
+    for (final c in [_typeOther, _name, _serial, _notes, _make, _model, _year, _hp, _plate, _radius]) {
       c.dispose();
+    }
+    for (final (a, b) in _works.values) {
+      a.dispose();
+      b.dispose();
     }
     super.dispose();
   }
+
+  void _toggleWork(TractorService w) => setState(() {
+        final cur = _works.remove(w.categoryId);
+        if (cur != null) {
+          cur.$1.dispose();
+          cur.$2.dispose();
+        } else {
+          _works[w.categoryId] = (TextEditingController(text: _num(w.referencePricePerHa)), TextEditingController());
+        }
+      });
 
   Category? get _selectedType => _type == null || _type == _other ? null : widget.types.where((c) => c.id == _type).firstOrNull;
 
@@ -146,6 +198,22 @@ class _EquipmentFormState extends State<_EquipmentForm> {
       'type_other': _type == _other && _typeOther.text.trim().isNotEmpty ? _typeOther.text.trim() : null,
       'function_ids': _fnIds,
       'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      if (_isTractor) ...{
+        'make': _opt(_make),
+        'model': _opt(_model),
+        'year': int.tryParse(_year.text.trim()),
+        'horsepower': int.tryParse(_hp.text.trim()),
+        'plate_number': _opt(_plate),
+        'service_radius_km': int.tryParse(_radius.text.trim()) ?? 50,
+        if (_base != null) 'base_lat': _base!.lat,
+        if (_base != null) 'base_lng': _base!.lng,
+        // The works with their rates, plus the tractor's other jobs (no rate).
+        'services': [
+          for (final en in _works.entries) {'category_id': en.key, 'price_per_ha': _parse(en.value.$1), 'ha_per_day': _parse(en.value.$2)},
+          for (final id in _fnIds)
+            if (!_works.containsKey(id)) {'category_id': id},
+        ],
+      },
     };
     setState(() => _saving = true);
     try {
@@ -176,6 +244,8 @@ class _EquipmentFormState extends State<_EquipmentForm> {
     }
   }
 
+  static String? _opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
   Future<void> _delete() async {
     final t = context.t;
     if (!await showConfirm(context, title: t.equipment.remove, message: t.equipment.deleteConfirm, confirmLabel: t.common.delete, destructive: true)) return;
@@ -203,6 +273,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
       if (_name.text.trim().isEmpty) return setState(() => _errors = {'name': t.equipment.nameRequired});
       return setState(() => _step = 3);
     }
+    if (_step < _total) return setState(() => _step++);
     if (_type == null) {
       return setState(() {
         _step = 1;
@@ -290,6 +361,28 @@ class _EquipmentFormState extends State<_EquipmentForm> {
               ],
             ),
           ),
+          if (_isTractor)
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SectionHeader(t.tractorForm.details),
+                  Row(children: [
+                    Expanded(child: AppField(label: t.tractorForm.make, placeholder: 'Belarus', controller: _make)),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: AppField(label: t.tractorForm.model, placeholder: '82.1', controller: _model)),
+                  ]),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(children: [
+                    Expanded(child: AppField(label: t.tractorForm.year, placeholder: '2019', controller: _year, keyboardType: TextInputType.number)),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(child: AppField(label: t.tractorForm.horsepower, placeholder: '81', controller: _hp, keyboardType: TextInputType.number)),
+                  ]),
+                  const SizedBox(height: AppSpacing.md),
+                  AppField(label: t.tractorForm.plate, placeholder: '10-AB-123', controller: _plate, textCapitalization: TextCapitalization.characters),
+                ],
+              ),
+            ),
           if (visibleFns.isNotEmpty)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,6 +406,26 @@ class _EquipmentFormState extends State<_EquipmentForm> {
             ),
         ],
       );
+    } else if (_isTractor && _step == 3) {
+      pane = StepPane(
+        children: [
+          StepTitle(t.tractorForm.works),
+          MutedText(t.tractorForm.worksHint),
+          for (final w in widget.works) _WorkRow(work: w, fields: _works[w.categoryId], onToggle: () => _toggleWork(w)),
+          SectionHeader(t.tractorForm.base),
+          MutedText(t.tractorForm.baseHint),
+          MapPicker(
+            mode: MapMode.point,
+            centerLat: _base?.lat ?? 40.4,
+            centerLng: _base?.lng ?? 47.7,
+            zoom: _base == null ? 6.5 : 10,
+            initialPoint: _base,
+            height: 260,
+            onPoint: (p) => setState(() => _base = p),
+          ),
+          AppField(label: t.tractorForm.radius, controller: _radius, keyboardType: TextInputType.number),
+        ],
+      );
     } else {
       pane = StepPane(
         children: [
@@ -322,6 +435,8 @@ class _EquipmentFormState extends State<_EquipmentForm> {
               children: [
                 SummaryRow(icon: Ionicons.construct, label: t.equipment.typeLabel, value: typeSummary),
                 SummaryRow(icon: Ionicons.pricetag, label: t.equipment.nameLabel, value: _name.text.isEmpty ? '–' : _name.text),
+                if (_isTractor && _works.isNotEmpty)
+                  SummaryRow(icon: Ionicons.leaf, label: t.tractorForm.works, value: t.tractorForm.worksCount(n: _works.length)),
                 if (_fnIds.isNotEmpty)
                   SummaryRow(
                     icon: Ionicons.build,
@@ -362,7 +477,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
 
     return Column(
       children: [
-        StepDots(step: _step, total: 3, onJump: editing ? (s) => setState(() => _step = s) : null),
+        StepDots(step: _step, total: _total, onJump: editing ? (s) => setState(() => _step = s) : null),
         Expanded(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -377,8 +492,8 @@ class _EquipmentFormState extends State<_EquipmentForm> {
                   _step--;
                 })
               : null,
-          nextLabel: _step < 3 ? t.common.kContinue : t.equipment.save,
-          nextIcon: _step < 3 ? Ionicons.chevronForward : Ionicons.checkmark,
+          nextLabel: _step < _total ? t.common.kContinue : t.equipment.save,
+          nextIcon: _step < _total ? Ionicons.chevronForward : Ionicons.checkmark,
           nextDisabled: _step == 1 && _type == null,
           nextLoading: _saving,
           onNext: _next,
@@ -443,4 +558,48 @@ class _TypeCard extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One tractor work: tap to pick it, then its price (prefilled with the
+/// reference) and optional daily pace.
+class _WorkRow extends StatelessWidget {
+  const _WorkRow({required this.work, required this.fields, required this.onToggle});
+  final TractorService work;
+  final (TextEditingController, TextEditingController)? fields;
+  final VoidCallback onToggle;
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final on = fields != null;
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Pressable(
+          onPressed: onToggle,
+          selected: on,
+          semanticLabel: categoryName(work.name, work.slug),
+          child: Row(children: [
+            Icon(on ? Ionicons.checkmarkCircle : Ionicons.ellipseOutline, color: on ? context.c.primary : context.c.muted),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(categoryName(work.name, work.slug), style: TextStyle(fontWeight: FontWeight.w600, color: context.c.foreground)),
+            ),
+            MutedText(t.tractorForm.reference(price: _EquipmentFormState._num(work.referencePricePerHa))),
+          ]),
+        ),
+        if (on) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(children: [
+            Expanded(
+              child: AppField(label: t.tractorForm.pricePerHa, controller: fields!.$1, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: AppField(label: t.tractorForm.haPerDay, controller: fields!.$2, keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+            ),
+          ]),
+        ],
+      ]),
+    );
+  }
 }

@@ -104,7 +104,7 @@ String? _destination(AppNotification n) {
   }
   // A won or unpaid lot is really about the order.
   if (d['booking_id'] != null) return '/booking/${d['booking_id']}';
-  if (d['auction_id'] != null) return '/auction/${d['auction_id']}';
+  // HƏRRAC (disabled): if (d['auction_id'] != null) return '/auction/${d['auction_id']}';
   return null;
 }
 

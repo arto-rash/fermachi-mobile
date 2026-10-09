@@ -34,11 +34,21 @@ class BookingsScreen extends ConsumerStatefulWidget {
 
 class _BookingsScreenState extends ConsumerState<BookingsScreen> {
   String _status = 'active';
+  // Owners and operators also see whose side a job is on.
+  String _role = 'all';
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final me = ref.watch(authProvider).user?.id;
+    final user = ref.watch(authProvider).user;
+    final me = user?.id;
+    final j = t.tractorJob;
+    final roles = <(String, String)>[
+      ('all', j.roleAll),
+      ('customer', j.roleMine),
+      if (user?.isTractorOwner == true) ('provider', j.roleOwner),
+      if (user?.isOperator == true) ('operator', j.roleOperator),
+    ];
     String label(String k) => switch (k) {
       'active' => t.bookings.active,
       'completed' => t.bookings.completed,
@@ -95,6 +105,21 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
               ),
             ),
           ),
+          if (roles.length > 2)
+            SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(48) + AppSpacing.xs * 2,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                children: [
+                  for (final r in roles)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: Pill(r.$2, small: true, active: _role == r.$1, onPressed: () => setState(() => _role = r.$1)),
+                    ),
+                ],
+              ),
+            ),
           Expanded(
             child: InfiniteQueryBuilder<Booking>(
               queryKey: [...Qk.bookings(const {}), 'feed'],
@@ -103,10 +128,17 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                 if (q.loading) return const LoadingView();
                 if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
                 final statuses = _filters.firstWhere((f) => f.$1 == _status).$2;
-                bool asCustomer(Booking b) => b.provider?.id != me;
+                // Tractor jobs say which side I'm on (an operator is neither customer nor owner).
+                bool asCustomer(Booking b) => b.myRole != null ? b.myRole == 'customer' : b.provider?.id != me;
+                bool roleMatch(Booking b) => switch (_role) {
+                      'customer' => asCustomer(b),
+                      'provider' => b.provider?.id == me,
+                      'operator' => b.operator?.id == me,
+                      _ => true,
+                    };
                 final items = [
                   for (final (i, b) in q.items.indexed)
-                    if (statuses == null || statuses.contains(b.status))
+                    if ((statuses == null || statuses.contains(b.status)) && roleMatch(b))
                       (b: b, i: i, act: bookingHint(b, asCustomer: asCustomer(b), t: t)?.act ?? false),
                 ]..sort((x, y) => x.act == y.act ? x.i - y.i : (x.act ? -1 : 1));
                 // Client-side filtering can leave too few rows to scroll: keep

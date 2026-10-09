@@ -79,6 +79,13 @@ class Translations with BaseTranslations<SlangLocale, Translations> {
 	late final Translations$priceUnitOption$az priceUnitOption = Translations$priceUnitOption$az.internal(_root);
 	late final Translations$card$az card = Translations$card$az.internal(_root);
 	late final Translations$news$az news = Translations$news$az.internal(_root);
+	late final Translations$accountTypes$az accountTypes = Translations$accountTypes$az.internal(_root);
+	late final Translations$ownerSetup$az ownerSetup = Translations$ownerSetup$az.internal(_root);
+	late final Translations$operatorSetup$az operatorSetup = Translations$operatorSetup$az.internal(_root);
+	late final Translations$tractorForm$az tractorForm = Translations$tractorForm$az.internal(_root);
+	late final Translations$tractorJob$az tractorJob = Translations$tractorJob$az.internal(_root);
+	late final Translations$adminTractor$az adminTractor = Translations$adminTractor$az.internal(_root);
+	late final Translations$planning$az planning = Translations$planning$az.internal(_root);
 }
 
 // Path: onboarding
@@ -463,6 +470,9 @@ class Translations$admin$az {
 		'unfunded_past_start': 'Vaxtı keçib, ödənilməyib',
 		'awaiting_confirmation': 'Alıcı təsdiqləmir',
 		'stale': 'Uzun müddət açıqdır',
+		'tractor_no_operator': 'Operator yoxdur',
+		'tractor_unfunded': 'Ödənilməyib',
+		'tractor_no_offers': 'Təklif yoxdur',
 	};
 	Map<String, String> get attentionAuction => {
 		'payment_overdue_soon': 'Ödəniş vaxtı bitir',
@@ -491,6 +501,12 @@ class Translations$admin$az {
 		'banner_deleted': 'Banner silindi',
 		'legal_updated': 'Hüquqi sənəd yeniləndi',
 		'settings_contact_updated': 'Əlaqə məlumatı yeniləndi',
+		'user_owner_approved': 'Texnika sahibi təsdiqləndi',
+		'user_owner_rejected': 'Texnika sahibi rədd edildi',
+		'user_operator_approved': 'Operator təsdiqləndi',
+		'user_operator_rejected': 'Operator rədd edildi',
+		'tractor_service_updated': 'Traktor qiyməti dəyişdi',
+		'settings_tractor_updated': 'Yanacaq qiyməti dəyişdi',
 	};
 	Map<String, String> get field => {
 		'title': 'ad',
@@ -886,8 +902,8 @@ class Translations$auth$az {
 	/// az: 'Siz kimsiniz?'
 	String get roleTitle => 'Siz kimsiniz?';
 
-	/// az: 'Birini və ya hər ikisini seçin'
-	String get roleHint => 'Birini və ya hər ikisini seçin';
+	/// az: 'Bir və ya bir neçəsini seçin'
+	String get roleHint => 'Bir və ya bir neçəsini seçin';
 
 	/// az: 'Fermer'
 	String get roleFarmer => 'Fermer';
@@ -1026,6 +1042,15 @@ class Translations$auth$az {
 
 	/// az: 'Bildirişlər üçün. Tələb olunmur.'
 	String get emailOptionalHint => 'Bildirişlər üçün. Tələb olunmur.';
+
+	/// az: 'Texnika sahibi'
+	String get roleOwner => 'Texnika sahibi';
+
+	/// az: 'Traktorlarımı işə verirəm'
+	String get roleOwnerDesc => 'Traktorlarımı işə verirəm';
+
+	/// az: 'Traktor sürürəm, iş axtarıram'
+	String get roleOperatorDesc => 'Traktor sürürəm, iş axtarıram';
 }
 
 // Path: tabs
@@ -3686,6 +3711,742 @@ class Translations$news$az {
 	String get more => 'Digər xəbərlər';
 }
 
+// Path: accountTypes
+class Translations$accountTypes$az {
+	Translations$accountTypes$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Hesab növləri'
+	String get title => 'Hesab növləri';
+
+	/// az: 'Bir neçəsini seçə bilərsiniz.'
+	String get hint => 'Bir neçəsini seçə bilərsiniz.';
+
+	/// az: 'Məlumat lazımdır'
+	String get statusNone => 'Məlumat lazımdır';
+
+	/// az: 'Yoxlanılır'
+	String get statusPending => 'Yoxlanılır';
+
+	/// az: 'Təsdiqləndi'
+	String get statusApproved => 'Təsdiqləndi';
+
+	/// az: 'Rədd edildi'
+	String get statusRejected => 'Rədd edildi';
+
+	/// az: 'Tamamla'
+	String get complete => 'Tamamla';
+
+	/// az: 'Düzəlt'
+	String get edit => 'Düzəlt';
+
+	/// az: 'Səbəb: {reason}'
+	String reason({required Object reason}) => 'Səbəb: ${reason}';
+
+	/// az: 'Ən azı bir hesab növü seçin.'
+	String get atLeastOne => 'Ən azı bir hesab növü seçin.';
+}
+
+// Path: ownerSetup
+class Translations$ownerSetup$az {
+	Translations$ownerSetup$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Texnika sahibi'
+	String get title => 'Texnika sahibi';
+
+	/// az: 'Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.'
+	String get intro => 'Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.';
+
+	/// az: 'Şirkətin adı'
+	String get businessName => 'Şirkətin adı';
+
+	/// az: 'Məsələn, Aqro Park MMC'
+	String get businessNamePlaceholder => 'Məsələn, Aqro Park MMC';
+
+	/// az: 'VÖEN'
+	String get voen => 'VÖEN';
+
+	/// az: 'Yoxlamaya göndər'
+	String get submit => 'Yoxlamaya göndər';
+
+	/// az: 'Göndərildi. Yoxlanılır.'
+	String get sent => 'Göndərildi. Yoxlanılır.';
+
+	/// az: 'Traktor əlavə et'
+	String get addTractor => 'Traktor əlavə et';
+
+	/// az: 'Traktorlarım'
+	String get myTractors => 'Traktorlarım';
+}
+
+// Path: operatorSetup
+class Translations$operatorSetup$az {
+	Translations$operatorSetup$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Operator profili'
+	String get title => 'Operator profili';
+
+	/// az: 'Yoxlandıqdan sonra sahiblər sizi işlərə dəvət edə biləcək.'
+	String get intro => 'Yoxlandıqdan sonra sahiblər sizi işlərə dəvət edə biləcək.';
+
+	/// az: 'Hansı texnikanı sürürsünüz?'
+	String get machines => 'Hansı texnikanı sürürsünüz?';
+
+	/// az: 'Təcrübə (il)'
+	String get experience => 'Təcrübə (il)';
+
+	/// az: 'Vəsiqə nömrəsi'
+	String get licenceNumber => 'Vəsiqə nömrəsi';
+
+	/// az: 'Sürücülük vəsiqəsinin şəkli'
+	String get licencePhoto => 'Sürücülük vəsiqəsinin şəkli';
+
+	/// az: 'Şəkil əlavə et'
+	String get addPhoto => 'Şəkil əlavə et';
+
+	/// az: 'Şəkli dəyiş'
+	String get changePhoto => 'Şəkli dəyiş';
+
+	/// az: 'Nə qədər uzağa gedə bilərsiniz (km)'
+	String get radius => 'Nə qədər uzağa gedə bilərsiniz (km)';
+
+	/// az: 'İş qəbul edirəm'
+	String get available => 'İş qəbul edirəm';
+
+	/// az: 'Minimum haqq (₼/ha)'
+	String get minRate => 'Minimum haqq (₼/ha)';
+
+	/// az: 'Özünüz haqqında'
+	String get bio => 'Özünüz haqqında';
+
+	/// az: 'Yadda saxla və göndər'
+	String get save => 'Yadda saxla və göndər';
+
+	/// az: 'Yadda saxlandı'
+	String get saved => 'Yadda saxlandı';
+
+	/// az: 'Vəsiqənin şəklini əlavə edin.'
+	String get needPhoto => 'Vəsiqənin şəklini əlavə edin.';
+
+	/// az: 'Ən azı bir texnika növü seçin.'
+	String get needMachine => 'Ən azı bir texnika növü seçin.';
+}
+
+// Path: tractorForm
+class Translations$tractorForm$az {
+	Translations$tractorForm$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Traktorun məlumatları'
+	String get details => 'Traktorun məlumatları';
+
+	/// az: 'Marka'
+	String get make => 'Marka';
+
+	/// az: 'Model'
+	String get model => 'Model';
+
+	/// az: 'Buraxılış ili'
+	String get year => 'Buraxılış ili';
+
+	/// az: 'At gücü'
+	String get horsepower => 'At gücü';
+
+	/// az: 'Dövlət nömrəsi'
+	String get plate => 'Dövlət nömrəsi';
+
+	/// az: 'Baza yeri'
+	String get base => 'Baza yeri';
+
+	/// az: 'Traktor işə buradan çıxır.'
+	String get baseHint => 'Traktor işə buradan çıxır.';
+
+	/// az: 'Xidmət radiusu (km)'
+	String get radius => 'Xidmət radiusu (km)';
+
+	/// az: 'İşlər və qiymətlər'
+	String get works => 'İşlər və qiymətlər';
+
+	/// az: 'Gördüyü işləri seçin və qiymət yazın.'
+	String get worksHint => 'Gördüyü işləri seçin və qiymət yazın.';
+
+	/// az: '₼/ha'
+	String get pricePerHa => '₼/ha';
+
+	/// az: 'ha/gün'
+	String get haPerDay => 'ha/gün';
+
+	/// az: 'Orta qiymət {price} ₼/ha'
+	String reference({required Object price}) => 'Orta qiymət ${price} ₼/ha';
+
+	/// az: '(one) {{n} iş} (other) {{n} iş}'
+	String worksCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n,
+		one: '${n} iş',
+		other: '${n} iş',
+	);
+}
+
+// Path: tractorJob
+class Translations$tractorJob$az {
+	Translations$tractorJob$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Traktor sifariş et'
+	String get orderTitle => 'Traktor sifariş et';
+
+	/// az: 'Traktor sifarişi'
+	String get orderShort => 'Traktor sifarişi';
+
+	/// az: 'Hansı iş?'
+	String get stepWork => 'Hansı iş?';
+
+	/// az: 'Harada?'
+	String get stepWhere => 'Harada?';
+
+	/// az: 'Nə vaxt?'
+	String get stepWhen => 'Nə vaxt?';
+
+	/// az: 'Qiymət'
+	String get stepPrice => 'Qiymət';
+
+	/// az: 'Yoxlayın'
+	String get stepReview => 'Yoxlayın';
+
+	/// az: 'Orta qiymət {price} ₼/ha'
+	String referencePrice({required Object price}) => 'Orta qiymət ${price} ₼/ha';
+
+	/// az: 'Təsərrüfat'
+	String get farm => 'Təsərrüfat';
+
+	/// az: 'Xəritədə yer seçin'
+	String get pickOnMap => 'Xəritədə yer seçin';
+
+	/// az: 'və ya xəritədə yer seçin'
+	String get orPickOnMap => 'və ya xəritədə yer seçin';
+
+	/// az: 'Sahə (ha)'
+	String get hectares => 'Sahə (ha)';
+
+	/// az: 'Təsərrüfatdan götürüldü, dəyişə bilərsiniz.'
+	String get hectaresHint => 'Təsərrüfatdan götürüldü, dəyişə bilərsiniz.';
+
+	/// az: 'Tarix aralığı'
+	String get window => 'Tarix aralığı';
+
+	/// az: 'İş bu müddətdə görülməlidir. Ən çox 60 gün.'
+	String get windowHint => 'İş bu müddətdə görülməlidir. Ən çox 60 gün.';
+
+	/// az: 'Tarixləri seçin'
+	String get pickDates => 'Tarixləri seçin';
+
+	/// az: 'Hektara qiymət aralığı (₼)'
+	String get priceRange => 'Hektara qiymət aralığı (₼)';
+
+	/// az: 'Ən az'
+	String get priceMin => 'Ən az';
+
+	/// az: 'Ən çox'
+	String get priceMax => 'Ən çox';
+
+	/// az: 'Orta qiymətə görə dolduruldu.'
+	String get priceHint => 'Orta qiymətə görə dolduruldu.';
+
+	/// az: 'Qeyd'
+	String get notes => 'Qeyd';
+
+	/// az: 'Torpaq, giriş yolu və ya başqa vacib məlumat'
+	String get notesPlaceholder => 'Torpaq, giriş yolu və ya başqa vacib məlumat';
+
+	/// az: 'Sifarişi göndər'
+	String get submit => 'Sifarişi göndər';
+
+	/// az: 'Sifariş göndərildi. Təkliflər gələcək.'
+	String get posted => 'Sifariş göndərildi. Təkliflər gələcək.';
+
+	/// az: 'Təsərrüfat seçin və ya xəritədə yer göstərin.'
+	String get needFarmOrPin => 'Təsərrüfat seçin və ya xəritədə yer göstərin.';
+
+	/// az: 'Sahəni yazın.'
+	String get needHectares => 'Sahəni yazın.';
+
+	/// az: 'Tarix aralığını seçin.'
+	String get needWindow => 'Tarix aralığını seçin.';
+
+	/// az: 'Traktor sifarişi tezliklə açılacaq.'
+	String get notOpen => 'Traktor sifarişi tezliklə açılacaq.';
+
+	Map<String, String> get stage => {
+		'open': 'Təkliflər gözlənilir',
+		'needs_operator': 'Operator təyin olunur',
+		'awaiting_funding': 'Ödəniş gözlənilir',
+		'ready': 'Hazırdır',
+		'in_progress': 'İş gedir',
+		'awaiting_confirmation': 'Təsdiq gözlənilir',
+		'completed': 'Tamamlandı',
+		'cancelled': 'Ləğv edildi',
+	};
+
+	/// az: 'Təkliflər'
+	String get offers => 'Təkliflər';
+
+	/// az: 'Hələ təklif yoxdur. Yaxınlıqdakı texnika sahiblərinə xəbər verdik.'
+	String get noOffers => 'Hələ təklif yoxdur. Yaxınlıqdakı texnika sahiblərinə xəbər verdik.';
+
+	/// az: 'Qiymət'
+	String get sortPrice => 'Qiymət';
+
+	/// az: 'Tez başlayan'
+	String get sortDate => 'Tez başlayan';
+
+	/// az: 'Reytinq'
+	String get sortRating => 'Reytinq';
+
+	/// az: 'Aralıqdan kənar'
+	String get outsideRange => 'Aralıqdan kənar';
+
+	/// az: 'Cəmi'
+	String get total => 'Cəmi';
+
+	/// az: '{price} ₼/ha'
+	String perHa({required Object price}) => '${price} ₼/ha';
+
+	/// az: 'Qəbul et'
+	String get accept => 'Qəbul et';
+
+	/// az: 'Bu təklifi qəbul edirsiniz?'
+	String get acceptTitle => 'Bu təklifi qəbul edirsiniz?';
+
+	/// az: 'Digər təkliflər rədd ediləcək.'
+	String get acceptBody => 'Digər təkliflər rədd ediləcək.';
+
+	/// az: 'Sahə'
+	String get area => 'Sahə';
+
+	/// az: 'Razılaşdırılan qiymət'
+	String get agreed => 'Razılaşdırılan qiymət';
+
+	/// az: 'İş günləri'
+	String get workDays => 'İş günləri';
+
+	/// az: 'Traktor'
+	String get tractor => 'Traktor';
+
+	/// az: 'Texnika sahibi'
+	String get owner => 'Texnika sahibi';
+
+	/// az: 'Fermer'
+	String get farmer => 'Fermer';
+
+	/// az: 'Tarixi dəyiş'
+	String get proposeDates => 'Tarixi dəyiş';
+
+	/// az: 'Yeni tarix təklifi: {dates}'
+	String proposedDates({required Object dates}) => 'Yeni tarix təklifi: ${dates}';
+
+	/// az: 'Razıyam'
+	String get agreeDates => 'Razıyam';
+
+	/// az: 'Cavab gözlənilir'
+	String get waitingDates => 'Cavab gözlənilir';
+
+	/// az: 'Ödəniş son tarixi: {date}'
+	String fundingDue({required Object date}) => 'Ödəniş son tarixi: ${date}';
+
+	/// az: 'Yaxın işlər'
+	String get nearbyTitle => 'Yaxın işlər';
+
+	/// az: 'Yaxınlıqda iş yoxdur.'
+	String get nearbyEmpty => 'Yaxınlıqda iş yoxdur.';
+
+	/// az: 'Hesabınız təsdiqləndikdən sonra işləri görəcəksiniz.'
+	String get notApprovedOwner => 'Hesabınız təsdiqləndikdən sonra işləri görəcəksiniz.';
+
+	/// az: 'Hamısı'
+	String get allServices => 'Hamısı';
+
+	/// az: '{km} km'
+	String distance({required Object km}) => '${km} km';
+
+	/// az: 'Fermer: {min}–{max} ₼/ha'
+	String farmerRange({required Object min, required Object max}) => 'Fermer: ${min}–${max} ₼/ha';
+
+	/// az: 'Sizin qiymət: {price} ₼/ha'
+	String myRate({required Object price}) => 'Sizin qiymət: ${price} ₼/ha';
+
+	/// az: '(one) {{n} təklif} (other) {{n} təklif}'
+	String offersSoFar({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n,
+		one: '${n} təklif',
+		other: '${n} təklif',
+	);
+
+	/// az: 'Təklif göndər'
+	String get sendOffer => 'Təklif göndər';
+
+	/// az: 'Təklifi dəyiş'
+	String get editOffer => 'Təklifi dəyiş';
+
+	/// az: 'Geri götür'
+	String get withdrawOffer => 'Geri götür';
+
+	/// az: 'Təklifiniz: {price} ₼/ha'
+	String myOffer({required Object price}) => 'Təklifiniz: ${price} ₼/ha';
+
+	/// az: 'Traktor'
+	String get offerTractor => 'Traktor';
+
+	/// az: 'Məşğul'
+	String get tractorBusy => 'Məşğul';
+
+	/// az: 'Qiymət (₼/ha)'
+	String get offerPrice => 'Qiymət (₼/ha)';
+
+	/// az: 'İş günləri'
+	String get offerDates => 'İş günləri';
+
+	/// az: 'Özüm sürəcəyəm'
+	String get selfOperated => 'Özüm sürəcəyəm';
+
+	/// az: 'Qeyd'
+	String get offerNote => 'Qeyd';
+
+	/// az: 'Təklif göndərildi'
+	String get offerSent => 'Təklif göndərildi';
+
+	/// az: 'Bu tarixlərdə boş traktorunuz yoxdur.'
+	String get noFreeTractor => 'Bu tarixlərdə boş traktorunuz yoxdur.';
+
+	/// az: 'Operator'
+	String get operator => 'Operator';
+
+	/// az: 'Operator tap'
+	String get findOperator => 'Operator tap';
+
+	/// az: 'Özüm sürəcəyəm'
+	String get driveMyself => 'Özüm sürəcəyəm';
+
+	/// az: 'Bu günlərə yaxınlıqda boş operator yoxdur.'
+	String get operatorsEmpty => 'Bu günlərə yaxınlıqda boş operator yoxdur.';
+
+	/// az: 'Operatoru dəvət et'
+	String get inviteTitle => 'Operatoru dəvət et';
+
+	/// az: 'Operator haqqı (₼/ha)'
+	String get operatorPayPerHa => 'Operator haqqı (₼/ha)';
+
+	/// az: 'Tövsiyə: {price} ₼/ha'
+	String suggestedPay({required Object price}) => 'Tövsiyə: ${price} ₼/ha';
+
+	/// az: 'Cəmi {total} ₼'
+	String payTotal({required Object total}) => 'Cəmi ${total} ₼';
+
+	/// az: 'Dəvət göndər'
+	String get sendInvite => 'Dəvət göndər';
+
+	/// az: 'Dəvət göndərildi'
+	String get inviteSent => 'Dəvət göndərildi';
+
+	/// az: 'Dəvət: {name}, {price} ₼/ha'
+	String invitedOperator({required Object name, required Object price}) => 'Dəvət: ${name}, ${price} ₼/ha';
+
+	/// az: 'Cavab gözlənilir, {time} qədər'
+	String inviteExpires({required Object time}) => 'Cavab gözlənilir, ${time} qədər';
+
+	/// az: 'Dəvəti ləğv et'
+	String get cancelInvite => 'Dəvəti ləğv et';
+
+	/// az: '(one) {{n} il təcrübə} (other) {{n} il təcrübə}'
+	String experienceYears({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n,
+		one: '${n} il təcrübə',
+		other: '${n} il təcrübə',
+	);
+
+	/// az: 'Ən az {price} ₼/ha'
+	String minRate({required Object price}) => 'Ən az ${price} ₼/ha';
+
+	/// az: 'Operator haqqı'
+	String get operatorPay => 'Operator haqqı';
+
+	/// az: 'Sizin haqq'
+	String get yourPay => 'Sizin haqq';
+
+	/// az: 'İşdən çıx'
+	String get withdrawOperator => 'İşdən çıx';
+
+	/// az: 'İşdən çıxırsınız?'
+	String get withdrawOperatorTitle => 'İşdən çıxırsınız?';
+
+	/// az: 'Texnika sahibi yeni operator axtaracaq.'
+	String get withdrawOperatorBody => 'Texnika sahibi yeni operator axtaracaq.';
+
+	/// az: 'Dəvətlər'
+	String get invitesTitle => 'Dəvətlər';
+
+	/// az: 'Hələ dəvət yoxdur.'
+	String get invitesEmpty => 'Hələ dəvət yoxdur.';
+
+	/// az: 'Hesabınız təsdiqləndikdən sonra dəvətlər gələcək.'
+	String get notApprovedOperator => 'Hesabınız təsdiqləndikdən sonra dəvətlər gələcək.';
+
+	/// az: 'İmtina et'
+	String get decline => 'İmtina et';
+
+	/// az: 'İş sizindir'
+	String get inviteAccepted => 'İş sizindir';
+
+	/// az: 'Telefon ödənişdən sonra görünəcək.'
+	String get phoneAfterFunding => 'Telefon ödənişdən sonra görünəcək.';
+
+	/// az: 'Zəng et'
+	String get call => 'Zəng et';
+
+	Map<String, String> get inviteStatus => {
+		'pending': 'Cavab gözləyir',
+		'accepted': 'Qəbul edildi',
+		'declined': 'İmtina edildi',
+		'expired': 'Vaxtı keçdi',
+		'cancelled': 'Ləğv edildi',
+	};
+
+	/// az: 'Təklif seçin'
+	String get hintPickOffer => 'Təklif seçin';
+
+	/// az: 'Operator tapın'
+	String get hintFindOperator => 'Operator tapın';
+
+	/// az: 'Operator gözlənilir'
+	String get hintWaitOperator => 'Operator gözlənilir';
+
+	/// az: 'Hamısı'
+	String get roleAll => 'Hamısı';
+
+	/// az: 'Sifarişlərim'
+	String get roleMine => 'Sifarişlərim';
+
+	/// az: 'Texnika işlərim'
+	String get roleOwner => 'Texnika işlərim';
+
+	/// az: 'Operator işlərim'
+	String get roleOperator => 'Operator işlərim';
+
+	/// az: '{date} tarixindən başlamaq olar'
+	String canStartOn({required Object date}) => '${date} tarixindən başlamaq olar';
+
+	/// az: 'Ödənilən sahədən çox hesablanmır.'
+	String get capHint => 'Ödənilən sahədən çox hesablanmır.';
+
+	/// az: 'Görülən iş'
+	String get worked => 'Görülən iş';
+
+	/// az: 'Hesab'
+	String get bill => 'Hesab';
+
+	/// az: 'Geri qaytarılır'
+	String get refundBack => 'Geri qaytarılır';
+
+	/// az: 'Qaytarıldı'
+	String get refunded => 'Qaytarıldı';
+
+	/// az: 'Hesablaşma'
+	String get settlement => 'Hesablaşma';
+
+	/// az: 'Sahibə qalır'
+	String get ownerNet => 'Sahibə qalır';
+
+	/// az: 'Fermachi komissiyası'
+	String get commission => 'Fermachi komissiyası';
+
+	/// az: 'Görülən işi təsdiq edin'
+	String get confirmWork => 'Görülən işi təsdiq edin';
+
+	/// az: 'Rəy yaz: {name}'
+	String reviewPerson({required Object name}) => 'Rəy yaz: ${name}';
+
+	/// az: 'İşdən imtina et'
+	String get withdrawJob => 'İşdən imtina et';
+
+	/// az: 'İş yenidən təkliflərə açılacaq. İşə 7 gündən az qalıbsa, bu xəbərdarlıq kimi qeyd olunur.'
+	String get withdrawJobHint => 'İş yenidən təkliflərə açılacaq. İşə 7 gündən az qalıbsa, bu xəbərdarlıq kimi qeyd olunur.';
+
+	/// az: 'Fermerə zəng et'
+	String get callFarmer => 'Fermerə zəng et';
+
+	/// az: 'Bütün işlər'
+	String get allWorks => 'Bütün işlər';
+
+	/// az: 'Məşğul günlər: {dates}'
+	String busyDays({required Object dates}) => 'Məşğul günlər: ${dates}';
+}
+
+// Path: adminTractor
+class Translations$adminTractor$az {
+	Translations$adminTractor$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Hesab təsdiqləri'
+	String get approvalsTitle => 'Hesab təsdiqləri';
+
+	/// az: 'Gözləyən müraciət yoxdur'
+	String get approvalsEmpty => 'Gözləyən müraciət yoxdur';
+
+	/// az: 'Texnika sahibi'
+	String get owner => 'Texnika sahibi';
+
+	/// az: 'Operator'
+	String get operator => 'Operator';
+
+	/// az: 'Şirkət'
+	String get company => 'Şirkət';
+
+	/// az: 'VÖEN'
+	String get voen => 'VÖEN';
+
+	/// az: 'Traktorlar'
+	String get tractors => 'Traktorlar';
+
+	/// az: 'Vəsiqə'
+	String get licence => 'Vəsiqə';
+
+	/// az: 'Vəsiqə nömrəsi'
+	String get licenceNumber => 'Vəsiqə nömrəsi';
+
+	/// az: 'Təcrübə'
+	String get experience => 'Təcrübə';
+
+	/// az: '{n} il'
+	String years({required Object n}) => '${n} il';
+
+	/// az: 'Sürdüyü texnika'
+	String get machines => 'Sürdüyü texnika';
+
+	/// az: 'Radius'
+	String get radius => 'Radius';
+
+	/// az: 'Ən az haqq'
+	String get minRate => 'Ən az haqq';
+
+	/// az: 'Təsdiqlə'
+	String get approve => 'Təsdiqlə';
+
+	/// az: 'Rədd et'
+	String get reject => 'Rədd et';
+
+	/// az: 'Rədd səbəbi'
+	String get rejectReason => 'Rədd səbəbi';
+
+	/// az: 'Məsələn, VÖEN uyğun gəlmir'
+	String get rejectPlaceholder => 'Məsələn, VÖEN uyğun gəlmir';
+
+	/// az: 'Gecikmiş imtinalar'
+	String get strikes => 'Gecikmiş imtinalar';
+
+	/// az: 'Traktor tərəfi'
+	String get tractorSide => 'Traktor tərəfi';
+
+	/// az: 'Gözləyir'
+	String get waiting => 'Gözləyir';
+}
+
+// Path: planning
+class Translations$planning$az {
+	Translations$planning$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Planlama'
+	String get title => 'Planlama';
+
+	/// az: 'Hektar başına'
+	String get perHa => 'Hektar başına';
+
+	/// az: 'Qiymət'
+	String get price => 'Qiymət';
+
+	/// az: 'Yanacaq'
+	String get fuel => 'Yanacaq';
+
+	/// az: 'Operator'
+	String get operator => 'Operator';
+
+	/// az: 'Komissiya'
+	String get commission => 'Komissiya';
+
+	/// az: 'Sizə qalır'
+	String get net => 'Sizə qalır';
+
+	/// az: 'Yanacağın qiyməti (₼/l)'
+	String get fuelPrice => 'Yanacağın qiyməti (₼/l)';
+
+	/// az: 'Qiymətiniz yoxdur, orta qiymət götürülüb.'
+	String get usingReference => 'Qiymətiniz yoxdur, orta qiymət götürülüb.';
+
+	/// az: 'Yaxın tələb, ha'
+	String get demand => 'Yaxın tələb, ha';
+
+	/// az: 'Sizin işlər'
+	String get mine => 'Sizin işlər';
+
+	/// az: 'Başqaları götürüb'
+	String get others => 'Başqaları götürüb';
+
+	/// az: 'Açıq sifarişlər'
+	String get open => 'Açıq sifarişlər';
+
+	/// az: 'Keçən il'
+	String get lastYear => 'Keçən il';
+
+	/// az: 'Proqnoz'
+	String get forecast => 'Proqnoz';
+
+	/// az: 'Açıq tələbin {pct}%-ni götürsəniz'
+	String share({required Object pct}) => 'Açıq tələbin ${pct}%-ni götürsəniz';
+
+	/// az: 'İl üzrə sahə'
+	String get forecastHa => 'İl üzrə sahə';
+
+	/// az: 'İl üzrə gəlir'
+	String get forecastNet => 'İl üzrə gəlir';
+
+	/// az: 'Traktorların yüklənməsi'
+	String get capacity => 'Traktorların yüklənməsi';
+
+	/// az: '{ha} ha/ay'
+	String perMonth({required Object ha}) => '${ha} ha/ay';
+
+	/// az: 'təxmini'
+	String get estimated => 'təxmini';
+
+	/// az: 'Planlama üçün traktor əlavə edin.'
+	String get noTractors => 'Planlama üçün traktor əlavə edin.';
+
+	/// az: 'Bu il yaxınlıqda tələb yoxdur.'
+	String get noDemand => 'Bu il yaxınlıqda tələb yoxdur.';
+
+	/// az: 'Hesabınız təsdiqləndikdən sonra planlama açılacaq.'
+	String get notApproved => 'Hesabınız təsdiqləndikdən sonra planlama açılacaq.';
+}
+
 // Path: admin.tabs
 class Translations$admin$tabs$az {
 	Translations$admin$tabs$az.internal(this._root);
@@ -3750,6 +4511,9 @@ class Translations$admin$inbox$az {
 
 	/// az: 'Hələ heç nə edilməyib'
 	String get noActivity => 'Hələ heç nə edilməyib';
+
+	/// az: 'Hesab təsdiqləri'
+	String get approvals => 'Hesab təsdiqləri';
 }
 
 // Path: admin.history
@@ -4141,11 +4905,15 @@ extension on Translations {
 			'admin.inbox.seeAll' => 'Hamısı',
 			'admin.inbox.sale' => 'Hərrac',
 			'admin.inbox.noActivity' => 'Hələ heç nə edilməyib',
+			'admin.inbox.approvals' => 'Hesab təsdiqləri',
 			'admin.attentionBooking.payment_failed' => 'Ödəniş alınmadı',
 			'admin.attentionBooking.overdue_start' => 'Ödənilib, başlanmayıb',
 			'admin.attentionBooking.unfunded_past_start' => 'Vaxtı keçib, ödənilməyib',
 			'admin.attentionBooking.awaiting_confirmation' => 'Alıcı təsdiqləmir',
 			'admin.attentionBooking.stale' => 'Uzun müddət açıqdır',
+			'admin.attentionBooking.tractor_no_operator' => 'Operator yoxdur',
+			'admin.attentionBooking.tractor_unfunded' => 'Ödənilməyib',
+			'admin.attentionBooking.tractor_no_offers' => 'Təklif yoxdur',
 			'admin.attentionAuction.payment_overdue_soon' => 'Ödəniş vaxtı bitir',
 			'admin.attentionAuction.stuck_draft' => 'Başlamayıb',
 			'admin.attentionAuction.relist_candidate' => 'Yenidən çıxarıla bilər',
@@ -4170,6 +4938,12 @@ extension on Translations {
 			'admin.action.banner_deleted' => 'Banner silindi',
 			'admin.action.legal_updated' => 'Hüquqi sənəd yeniləndi',
 			'admin.action.settings_contact_updated' => 'Əlaqə məlumatı yeniləndi',
+			'admin.action.user_owner_approved' => 'Texnika sahibi təsdiqləndi',
+			'admin.action.user_owner_rejected' => 'Texnika sahibi rədd edildi',
+			'admin.action.user_operator_approved' => 'Operator təsdiqləndi',
+			'admin.action.user_operator_rejected' => 'Operator rədd edildi',
+			'admin.action.tractor_service_updated' => 'Traktor qiyməti dəyişdi',
+			'admin.action.settings_tractor_updated' => 'Yanacaq qiyməti dəyişdi',
 			'admin.field.title' => 'ad',
 			'admin.field.description' => 'təsvir',
 			'admin.field.location' => 'yer',
@@ -4359,7 +5133,7 @@ extension on Translations {
 			'auth.sectorsTitle' => 'Nə yetişdirirsiniz?',
 			'auth.sectorsHint' => 'Uyğun olanların hamısını seçin',
 			'auth.roleTitle' => 'Siz kimsiniz?',
-			'auth.roleHint' => 'Birini və ya hər ikisini seçin',
+			'auth.roleHint' => 'Bir və ya bir neçəsini seçin',
 			'auth.roleFarmer' => 'Fermer',
 			'auth.roleFarmerDesc' => 'Torpaq becərirəm, məhsul yetişdirirəm',
 			'auth.roleSupplier' => 'Təchizatçı',
@@ -4406,6 +5180,9 @@ extension on Translations {
 			'auth.resetDone' => 'Şifrəniz yeniləndi. Daxil ola bilərsiniz.',
 			'auth.emailOptional' => 'E-poçt (istəyə bağlı)',
 			'auth.emailOptionalHint' => 'Bildirişlər üçün. Tələb olunmur.',
+			'auth.roleOwner' => 'Texnika sahibi',
+			'auth.roleOwnerDesc' => 'Traktorlarımı işə verirəm',
+			'auth.roleOperatorDesc' => 'Traktor sürürəm, iş axtarıram',
 			'tabs.home' => 'Əsas',
 			'tabs.discover' => 'Bazar',
 			'tabs.jobs' => 'İşlərim',
@@ -4511,6 +5288,8 @@ extension on Translations {
 			'attribute.mkt_code' => 'MKT kodu',
 			'attribute.barcode' => 'Barkod',
 			'external.showContact' => 'Əlaqə məlumatları',
+			_ => null,
+		} ?? switch (path) {
 			'external.contactHint' => 'Satıcı ilə birbaşa əlaqə saxlayın.',
 			'external.noContact' => 'Bu satıcı üçün əlaqə məlumatı yoxdur.',
 			'external.somethingWrong' => 'Nəsə səhv getdi. Yenidən cəhd edin.',
@@ -4524,8 +5303,6 @@ extension on Translations {
 			'newListing.serviceLabel' => 'Xidmət',
 			'newListing.serviceHint' => 'Sahə işi təklif edin',
 			'newListing.goodsLabel' => 'Ləvazimat',
-			_ => null,
-		} ?? switch (path) {
 			'newListing.goodsHint' => 'Toxum, yem satın…',
 			'newListing.whatAreYouListing' => 'Nə yerləşdirirsiniz?',
 			'newListing.category' => 'Kateqoriya',
@@ -5025,6 +5802,8 @@ extension on Translations {
 			'weather.attribution' => 'Mənbə: OpenWeather',
 			'weather.conditionClear' => 'Aydın',
 			'weather.conditionPartlyCloudy' => 'Az buludlu',
+			_ => null,
+		} ?? switch (path) {
 			'weather.conditionCloudy' => 'Buludlu',
 			'weather.conditionRain' => 'Yağışlı',
 			'weather.conditionStorm' => 'Tufanlı',
@@ -5038,8 +5817,6 @@ extension on Translations {
 			'auction.salesEmpty' => 'Planlaşdırılmış hərrac yoxdur.',
 			'auction.saleStartsIn' => 'Hərraca qalıb',
 			'auction.saleEndsIn' => 'Bağlanmasına qalıb',
-			_ => null,
-		} ?? switch (path) {
 			'auction.saleLots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} lot', other: '${n} lot', ), 
 			'auction.saleLocation' => 'Yer',
 			'auction.saleInspection' => 'Baxış',
@@ -5207,6 +5984,234 @@ extension on Translations {
 			'news.notFound' => 'Xəbər tapılmadı.',
 			'news.source' => 'Mənbə',
 			'news.more' => 'Digər xəbərlər',
+			'accountTypes.title' => 'Hesab növləri',
+			'accountTypes.hint' => 'Bir neçəsini seçə bilərsiniz.',
+			'accountTypes.statusNone' => 'Məlumat lazımdır',
+			'accountTypes.statusPending' => 'Yoxlanılır',
+			'accountTypes.statusApproved' => 'Təsdiqləndi',
+			'accountTypes.statusRejected' => 'Rədd edildi',
+			'accountTypes.complete' => 'Tamamla',
+			'accountTypes.edit' => 'Düzəlt',
+			'accountTypes.reason' => ({required Object reason}) => 'Səbəb: ${reason}',
+			'accountTypes.atLeastOne' => 'Ən azı bir hesab növü seçin.',
+			'ownerSetup.title' => 'Texnika sahibi',
+			'ownerSetup.intro' => 'Şirkət məlumatlarını göndərin. Yoxlandıqdan sonra işlərə təklif verə biləcəksiniz.',
+			'ownerSetup.businessName' => 'Şirkətin adı',
+			'ownerSetup.businessNamePlaceholder' => 'Məsələn, Aqro Park MMC',
+			'ownerSetup.voen' => 'VÖEN',
+			'ownerSetup.submit' => 'Yoxlamaya göndər',
+			'ownerSetup.sent' => 'Göndərildi. Yoxlanılır.',
+			'ownerSetup.addTractor' => 'Traktor əlavə et',
+			'ownerSetup.myTractors' => 'Traktorlarım',
+			'operatorSetup.title' => 'Operator profili',
+			'operatorSetup.intro' => 'Yoxlandıqdan sonra sahiblər sizi işlərə dəvət edə biləcək.',
+			'operatorSetup.machines' => 'Hansı texnikanı sürürsünüz?',
+			'operatorSetup.experience' => 'Təcrübə (il)',
+			'operatorSetup.licenceNumber' => 'Vəsiqə nömrəsi',
+			'operatorSetup.licencePhoto' => 'Sürücülük vəsiqəsinin şəkli',
+			'operatorSetup.addPhoto' => 'Şəkil əlavə et',
+			'operatorSetup.changePhoto' => 'Şəkli dəyiş',
+			'operatorSetup.radius' => 'Nə qədər uzağa gedə bilərsiniz (km)',
+			'operatorSetup.available' => 'İş qəbul edirəm',
+			'operatorSetup.minRate' => 'Minimum haqq (₼/ha)',
+			'operatorSetup.bio' => 'Özünüz haqqında',
+			'operatorSetup.save' => 'Yadda saxla və göndər',
+			'operatorSetup.saved' => 'Yadda saxlandı',
+			'operatorSetup.needPhoto' => 'Vəsiqənin şəklini əlavə edin.',
+			'operatorSetup.needMachine' => 'Ən azı bir texnika növü seçin.',
+			'tractorForm.details' => 'Traktorun məlumatları',
+			'tractorForm.make' => 'Marka',
+			'tractorForm.model' => 'Model',
+			'tractorForm.year' => 'Buraxılış ili',
+			'tractorForm.horsepower' => 'At gücü',
+			'tractorForm.plate' => 'Dövlət nömrəsi',
+			'tractorForm.base' => 'Baza yeri',
+			'tractorForm.baseHint' => 'Traktor işə buradan çıxır.',
+			'tractorForm.radius' => 'Xidmət radiusu (km)',
+			'tractorForm.works' => 'İşlər və qiymətlər',
+			'tractorForm.worksHint' => 'Gördüyü işləri seçin və qiymət yazın.',
+			'tractorForm.pricePerHa' => '₼/ha',
+			'tractorForm.haPerDay' => 'ha/gün',
+			'tractorForm.reference' => ({required Object price}) => 'Orta qiymət ${price} ₼/ha',
+			'tractorForm.worksCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} iş', other: '${n} iş', ), 
+			'tractorJob.orderTitle' => 'Traktor sifariş et',
+			'tractorJob.orderShort' => 'Traktor sifarişi',
+			'tractorJob.stepWork' => 'Hansı iş?',
+			'tractorJob.stepWhere' => 'Harada?',
+			'tractorJob.stepWhen' => 'Nə vaxt?',
+			'tractorJob.stepPrice' => 'Qiymət',
+			'tractorJob.stepReview' => 'Yoxlayın',
+			'tractorJob.referencePrice' => ({required Object price}) => 'Orta qiymət ${price} ₼/ha',
+			'tractorJob.farm' => 'Təsərrüfat',
+			'tractorJob.pickOnMap' => 'Xəritədə yer seçin',
+			'tractorJob.orPickOnMap' => 'və ya xəritədə yer seçin',
+			'tractorJob.hectares' => 'Sahə (ha)',
+			'tractorJob.hectaresHint' => 'Təsərrüfatdan götürüldü, dəyişə bilərsiniz.',
+			'tractorJob.window' => 'Tarix aralığı',
+			'tractorJob.windowHint' => 'İş bu müddətdə görülməlidir. Ən çox 60 gün.',
+			'tractorJob.pickDates' => 'Tarixləri seçin',
+			'tractorJob.priceRange' => 'Hektara qiymət aralığı (₼)',
+			'tractorJob.priceMin' => 'Ən az',
+			'tractorJob.priceMax' => 'Ən çox',
+			'tractorJob.priceHint' => 'Orta qiymətə görə dolduruldu.',
+			'tractorJob.notes' => 'Qeyd',
+			'tractorJob.notesPlaceholder' => 'Torpaq, giriş yolu və ya başqa vacib məlumat',
+			'tractorJob.submit' => 'Sifarişi göndər',
+			'tractorJob.posted' => 'Sifariş göndərildi. Təkliflər gələcək.',
+			'tractorJob.needFarmOrPin' => 'Təsərrüfat seçin və ya xəritədə yer göstərin.',
+			'tractorJob.needHectares' => 'Sahəni yazın.',
+			'tractorJob.needWindow' => 'Tarix aralığını seçin.',
+			'tractorJob.notOpen' => 'Traktor sifarişi tezliklə açılacaq.',
+			'tractorJob.stage.open' => 'Təkliflər gözlənilir',
+			'tractorJob.stage.needs_operator' => 'Operator təyin olunur',
+			'tractorJob.stage.awaiting_funding' => 'Ödəniş gözlənilir',
+			'tractorJob.stage.ready' => 'Hazırdır',
+			'tractorJob.stage.in_progress' => 'İş gedir',
+			'tractorJob.stage.awaiting_confirmation' => 'Təsdiq gözlənilir',
+			'tractorJob.stage.completed' => 'Tamamlandı',
+			'tractorJob.stage.cancelled' => 'Ləğv edildi',
+			'tractorJob.offers' => 'Təkliflər',
+			'tractorJob.noOffers' => 'Hələ təklif yoxdur. Yaxınlıqdakı texnika sahiblərinə xəbər verdik.',
+			'tractorJob.sortPrice' => 'Qiymət',
+			'tractorJob.sortDate' => 'Tez başlayan',
+			'tractorJob.sortRating' => 'Reytinq',
+			'tractorJob.outsideRange' => 'Aralıqdan kənar',
+			'tractorJob.total' => 'Cəmi',
+			'tractorJob.perHa' => ({required Object price}) => '${price} ₼/ha',
+			'tractorJob.accept' => 'Qəbul et',
+			'tractorJob.acceptTitle' => 'Bu təklifi qəbul edirsiniz?',
+			'tractorJob.acceptBody' => 'Digər təkliflər rədd ediləcək.',
+			'tractorJob.area' => 'Sahə',
+			'tractorJob.agreed' => 'Razılaşdırılan qiymət',
+			'tractorJob.workDays' => 'İş günləri',
+			'tractorJob.tractor' => 'Traktor',
+			'tractorJob.owner' => 'Texnika sahibi',
+			'tractorJob.farmer' => 'Fermer',
+			'tractorJob.proposeDates' => 'Tarixi dəyiş',
+			'tractorJob.proposedDates' => ({required Object dates}) => 'Yeni tarix təklifi: ${dates}',
+			'tractorJob.agreeDates' => 'Razıyam',
+			'tractorJob.waitingDates' => 'Cavab gözlənilir',
+			'tractorJob.fundingDue' => ({required Object date}) => 'Ödəniş son tarixi: ${date}',
+			'tractorJob.nearbyTitle' => 'Yaxın işlər',
+			'tractorJob.nearbyEmpty' => 'Yaxınlıqda iş yoxdur.',
+			'tractorJob.notApprovedOwner' => 'Hesabınız təsdiqləndikdən sonra işləri görəcəksiniz.',
+			'tractorJob.allServices' => 'Hamısı',
+			'tractorJob.distance' => ({required Object km}) => '${km} km',
+			'tractorJob.farmerRange' => ({required Object min, required Object max}) => 'Fermer: ${min}–${max} ₼/ha',
+			'tractorJob.myRate' => ({required Object price}) => 'Sizin qiymət: ${price} ₼/ha',
+			'tractorJob.offersSoFar' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} təklif', other: '${n} təklif', ), 
+			'tractorJob.sendOffer' => 'Təklif göndər',
+			'tractorJob.editOffer' => 'Təklifi dəyiş',
+			'tractorJob.withdrawOffer' => 'Geri götür',
+			'tractorJob.myOffer' => ({required Object price}) => 'Təklifiniz: ${price} ₼/ha',
+			'tractorJob.offerTractor' => 'Traktor',
+			'tractorJob.tractorBusy' => 'Məşğul',
+			'tractorJob.offerPrice' => 'Qiymət (₼/ha)',
+			'tractorJob.offerDates' => 'İş günləri',
+			'tractorJob.selfOperated' => 'Özüm sürəcəyəm',
+			'tractorJob.offerNote' => 'Qeyd',
+			'tractorJob.offerSent' => 'Təklif göndərildi',
+			'tractorJob.noFreeTractor' => 'Bu tarixlərdə boş traktorunuz yoxdur.',
+			'tractorJob.operator' => 'Operator',
+			'tractorJob.findOperator' => 'Operator tap',
+			'tractorJob.driveMyself' => 'Özüm sürəcəyəm',
+			'tractorJob.operatorsEmpty' => 'Bu günlərə yaxınlıqda boş operator yoxdur.',
+			'tractorJob.inviteTitle' => 'Operatoru dəvət et',
+			'tractorJob.operatorPayPerHa' => 'Operator haqqı (₼/ha)',
+			'tractorJob.suggestedPay' => ({required Object price}) => 'Tövsiyə: ${price} ₼/ha',
+			'tractorJob.payTotal' => ({required Object total}) => 'Cəmi ${total} ₼',
+			'tractorJob.sendInvite' => 'Dəvət göndər',
+			'tractorJob.inviteSent' => 'Dəvət göndərildi',
+			'tractorJob.invitedOperator' => ({required Object name, required Object price}) => 'Dəvət: ${name}, ${price} ₼/ha',
+			'tractorJob.inviteExpires' => ({required Object time}) => 'Cavab gözlənilir, ${time} qədər',
+			'tractorJob.cancelInvite' => 'Dəvəti ləğv et',
+			'tractorJob.experienceYears' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} il təcrübə', other: '${n} il təcrübə', ), 
+			'tractorJob.minRate' => ({required Object price}) => 'Ən az ${price} ₼/ha',
+			'tractorJob.operatorPay' => 'Operator haqqı',
+			'tractorJob.yourPay' => 'Sizin haqq',
+			'tractorJob.withdrawOperator' => 'İşdən çıx',
+			'tractorJob.withdrawOperatorTitle' => 'İşdən çıxırsınız?',
+			'tractorJob.withdrawOperatorBody' => 'Texnika sahibi yeni operator axtaracaq.',
+			'tractorJob.invitesTitle' => 'Dəvətlər',
+			'tractorJob.invitesEmpty' => 'Hələ dəvət yoxdur.',
+			'tractorJob.notApprovedOperator' => 'Hesabınız təsdiqləndikdən sonra dəvətlər gələcək.',
+			'tractorJob.decline' => 'İmtina et',
+			'tractorJob.inviteAccepted' => 'İş sizindir',
+			'tractorJob.phoneAfterFunding' => 'Telefon ödənişdən sonra görünəcək.',
+			'tractorJob.call' => 'Zəng et',
+			'tractorJob.inviteStatus.pending' => 'Cavab gözləyir',
+			'tractorJob.inviteStatus.accepted' => 'Qəbul edildi',
+			'tractorJob.inviteStatus.declined' => 'İmtina edildi',
+			'tractorJob.inviteStatus.expired' => 'Vaxtı keçdi',
+			'tractorJob.inviteStatus.cancelled' => 'Ləğv edildi',
+			'tractorJob.hintPickOffer' => 'Təklif seçin',
+			'tractorJob.hintFindOperator' => 'Operator tapın',
+			'tractorJob.hintWaitOperator' => 'Operator gözlənilir',
+			'tractorJob.roleAll' => 'Hamısı',
+			'tractorJob.roleMine' => 'Sifarişlərim',
+			'tractorJob.roleOwner' => 'Texnika işlərim',
+			'tractorJob.roleOperator' => 'Operator işlərim',
+			'tractorJob.canStartOn' => ({required Object date}) => '${date} tarixindən başlamaq olar',
+			'tractorJob.capHint' => 'Ödənilən sahədən çox hesablanmır.',
+			'tractorJob.worked' => 'Görülən iş',
+			'tractorJob.bill' => 'Hesab',
+			'tractorJob.refundBack' => 'Geri qaytarılır',
+			'tractorJob.refunded' => 'Qaytarıldı',
+			'tractorJob.settlement' => 'Hesablaşma',
+			'tractorJob.ownerNet' => 'Sahibə qalır',
+			'tractorJob.commission' => 'Fermachi komissiyası',
+			'tractorJob.confirmWork' => 'Görülən işi təsdiq edin',
+			'tractorJob.reviewPerson' => ({required Object name}) => 'Rəy yaz: ${name}',
+			'tractorJob.withdrawJob' => 'İşdən imtina et',
+			'tractorJob.withdrawJobHint' => 'İş yenidən təkliflərə açılacaq. İşə 7 gündən az qalıbsa, bu xəbərdarlıq kimi qeyd olunur.',
+			'tractorJob.callFarmer' => 'Fermerə zəng et',
+			'tractorJob.allWorks' => 'Bütün işlər',
+			'tractorJob.busyDays' => ({required Object dates}) => 'Məşğul günlər: ${dates}',
+			'adminTractor.approvalsTitle' => 'Hesab təsdiqləri',
+			'adminTractor.approvalsEmpty' => 'Gözləyən müraciət yoxdur',
+			'adminTractor.owner' => 'Texnika sahibi',
+			'adminTractor.operator' => 'Operator',
+			'adminTractor.company' => 'Şirkət',
+			'adminTractor.voen' => 'VÖEN',
+			'adminTractor.tractors' => 'Traktorlar',
+			'adminTractor.licence' => 'Vəsiqə',
+			'adminTractor.licenceNumber' => 'Vəsiqə nömrəsi',
+			'adminTractor.experience' => 'Təcrübə',
+			'adminTractor.years' => ({required Object n}) => '${n} il',
+			'adminTractor.machines' => 'Sürdüyü texnika',
+			'adminTractor.radius' => 'Radius',
+			'adminTractor.minRate' => 'Ən az haqq',
+			'adminTractor.approve' => 'Təsdiqlə',
+			'adminTractor.reject' => 'Rədd et',
+			'adminTractor.rejectReason' => 'Rədd səbəbi',
+			'adminTractor.rejectPlaceholder' => 'Məsələn, VÖEN uyğun gəlmir',
+			'adminTractor.strikes' => 'Gecikmiş imtinalar',
+			'adminTractor.tractorSide' => 'Traktor tərəfi',
+			'adminTractor.waiting' => 'Gözləyir',
+			'planning.title' => 'Planlama',
+			'planning.perHa' => 'Hektar başına',
+			'planning.price' => 'Qiymət',
+			'planning.fuel' => 'Yanacaq',
+			'planning.operator' => 'Operator',
+			'planning.commission' => 'Komissiya',
+			'planning.net' => 'Sizə qalır',
+			'planning.fuelPrice' => 'Yanacağın qiyməti (₼/l)',
+			'planning.usingReference' => 'Qiymətiniz yoxdur, orta qiymət götürülüb.',
+			'planning.demand' => 'Yaxın tələb, ha',
+			'planning.mine' => 'Sizin işlər',
+			'planning.others' => 'Başqaları götürüb',
+			'planning.open' => 'Açıq sifarişlər',
+			'planning.lastYear' => 'Keçən il',
+			'planning.forecast' => 'Proqnoz',
+			'planning.share' => ({required Object pct}) => 'Açıq tələbin ${pct}%-ni götürsəniz',
+			'planning.forecastHa' => 'İl üzrə sahə',
+			'planning.forecastNet' => 'İl üzrə gəlir',
+			'planning.capacity' => 'Traktorların yüklənməsi',
+			'planning.perMonth' => ({required Object ha}) => '${ha} ha/ay',
+			'planning.estimated' => 'təxmini',
+			'planning.noTractors' => 'Planlama üçün traktor əlavə edin.',
+			'planning.noDemand' => 'Bu il yaxınlıqda tələb yoxdur.',
+			'planning.notApproved' => 'Hesabınız təsdiqləndikdən sonra planlama açılacaq.',
 			_ => null,
 		};
 	}

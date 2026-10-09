@@ -41,7 +41,7 @@ final kTourSteps = <TourStep>[
   _s('welcome', _home, null, 'welcome'),
   _s('ai', _home, 'home.ai', 'ai'),
   _s('weather', _home, 'home.weather', 'weather', optional: true),
-  _s('auctions', _home, 'home.auctions', 'auctions'),
+  // HƏRRAC (disabled): _s('auctions', _home, 'home.auctions', 'auctions'),
   _s('news', _home, 'home.news', 'news', optional: true),
   _s('search', _home, 'home.search', 'search'),
   _s('nearMe', _home, 'home.nearMe', 'nearMe'),

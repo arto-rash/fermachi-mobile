@@ -105,7 +105,8 @@ DateTime _defaultAuctionStart() {
 class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   int _step = 1;
   late String _type = widget.mode == 'auction' ? 'goods' : 'rental';
-  late String _saleMode = widget.mode == 'auction' ? 'auction' : 'fixed';
+  // HƏRRAC (disabled): always fixed-price; restore `widget.mode == 'auction' ? 'auction' : 'fixed'`.
+  late String _saleMode = 'fixed';
   final _startingPrice = TextEditingController();
   final _reservePrice = TextEditingController();
   final _buyNowPrice = TextEditingController();
@@ -136,7 +137,8 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
   CityChoice? _city;
 
   Map<String, String> _errors = {};
-  bool _saving = false, _prefilled = false, _guessed = false, _auctionLocked = false;
+  // HƏRRAC (disabled): restore `, _auctionLocked = false` (the sale-mode lock).
+  bool _saving = false, _prefilled = false, _guessed = false;
 
   bool get _isEditing => widget.editingId != null;
   bool get _isGoods => _type == 'goods';
@@ -185,9 +187,9 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
             exact: l.location.lat != null && l.location.lng != null,
           );
         }
-        _saleMode = l.saleMode ?? 'fixed';
+        _saleMode = 'fixed'; // HƏRRAC (disabled): restore `l.saleMode ?? 'fixed'`.
         if (l.lotGrade != null) _lotGrade = l.lotGrade!;
-        _auctionLocked = const ['scheduled', 'live', 'sold', 'reserve_not_met'].contains(l.auction?.status);
+        // HƏRRAC (disabled): _auctionLocked = const ['scheduled', 'live', 'sold', 'reserve_not_met'].contains(l.auction?.status);
         if (l.auction != null) {
           _startingPrice.text = _n(l.auction!.startingPrice);
           _reservePrice.text = l.auction!.reservePrice != null ? _n(l.auction!.reservePrice!) : '';
@@ -446,27 +448,28 @@ class _NewListingScreenState extends ConsumerState<NewListingScreen> {
       case 3:
         return StepPane(children: [
           StepTitle(_isAuction ? t.auction.saleAuction : t.newListing.priceAzn),
-          if (_isGoods)
-            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _label(t.auction.saleMode),
-              const SizedBox(height: AppSpacing.sm),
-              Row(children: [
-                Expanded(child: OptionCard(title: t.auction.saleFixed, active: _saleMode == 'fixed', enabled: !_auctionLocked, onPressed: () => setState(() => _saleMode = 'fixed'))),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: OptionCard(
-                      title: t.auction.saleAuction,
-                      hint: t.auction.saleAuctionHint,
-                      active: _saleMode == 'auction',
-                      enabled: !_auctionLocked,
-                      onPressed: () => setState(() => _saleMode = 'auction')),
-                ),
-              ]),
-              if (_auctionLocked) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Text(t.auction.formLocked, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
-              ],
-            ]),
+          // HƏRRAC (disabled): the fixed / auction choice.
+          // if (_isGoods)
+          //   Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          //     _label(t.auction.saleMode),
+          //     const SizedBox(height: AppSpacing.sm),
+          //     Row(children: [
+          //       Expanded(child: OptionCard(title: t.auction.saleFixed, active: _saleMode == 'fixed', enabled: !_auctionLocked, onPressed: () => setState(() => _saleMode = 'fixed'))),
+          //       const SizedBox(width: AppSpacing.sm),
+          //       Expanded(
+          //         child: OptionCard(
+          //             title: t.auction.saleAuction,
+          //             hint: t.auction.saleAuctionHint,
+          //             active: _saleMode == 'auction',
+          //             enabled: !_auctionLocked,
+          //             onPressed: () => setState(() => _saleMode = 'auction')),
+          //       ),
+          //     ]),
+          //     if (_auctionLocked) ...[
+          //       const SizedBox(height: AppSpacing.sm),
+          //       Text(t.auction.formLocked, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
+          //     ],
+          //   ]),
           if (_isAuction)
             _card([
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

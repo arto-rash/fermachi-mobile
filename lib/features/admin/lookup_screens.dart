@@ -19,6 +19,7 @@ import '../../widgets/chips.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import 'admin_common.dart';
+import 'approvals_screen.dart';
 
 class AdminLookupScreen extends StatefulWidget {
   const AdminLookupScreen({super.key, this.tab, this.attention = false});
@@ -303,6 +304,22 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
                 full: true,
                 loading: _busy,
                 onPressed: _busy ? null : () => _toggle(u),
+              ),
+              // The tractor side: owner company, operator licence, strikes, decisions.
+              QueryBuilder<TractorAccount>(
+                queryKey: ['admin', 'tractor-account', u.id],
+                fetch: () => AdminApi.tractorAccount(u.id),
+                builder: (context, tq) {
+                  final acc = tq.data;
+                  if (acc == null || (acc.owner == null && acc.operator == null)) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.lg),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      SectionHeader(context.t.adminTractor.tractorSide),
+                      TractorAccountCard(account: acc, linkUser: false),
+                    ]),
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.lg),
               SectionHeader(ut.recentBookings),

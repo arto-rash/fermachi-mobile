@@ -37,10 +37,11 @@ class HomeScreen extends ConsumerWidget {
               id: 'home.weather',
               child: WeatherBanner(onPressed: () => context.push(Routes.weather)),
             );
-            final auctions = TourTarget(
-              id: 'home.auctions',
-              child: AuctionBanner(onPressed: () => context.push(Routes.auctions)),
-            );
+            // HƏRRAC (disabled): the auction card.
+            // final auctions = TourTarget(
+            //   id: 'home.auctions',
+            //   child: AuctionBanner(onPressed: () => context.push(Routes.auctions)),
+            // );
             final news = TourTarget(
               id: 'home.news',
               child: NewsBanner(onPressed: () => context.push(Routes.news)),
@@ -58,9 +59,11 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ),
               );
-              return Column(children: [const BannerCarousel(), pair(ai, weather), gap, pair(auctions, news)]);
+              // HƏRRAC (disabled): restore pair(auctions, news) in place of news.
+              return Column(children: [const BannerCarousel(), pair(ai, weather), gap, news]);
             }
-            return Column(children: [const BannerCarousel(), ai, gap, weather, gap, auctions, gap, news]);
+            // HƏRRAC (disabled): restore `auctions, gap,` before news.
+            return Column(children: [const BannerCarousel(), ai, gap, weather, gap, news]);
           },
         ),
       ),

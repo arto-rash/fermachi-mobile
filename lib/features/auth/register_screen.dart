@@ -70,7 +70,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _verifying = false;
 
   // Role.
-  bool _farmer = false, _seller = false;
+  bool _farmer = false, _seller = false, _owner = false, _operator = false;
   final Set<int> _picked = {};
 
   // Seller.
@@ -200,7 +200,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       case _Step.otp:
         if (_code.length == 6) await _verify(_code);
       case _Step.role:
-        if (!_farmer && !_seller) return setState(() => _errors['role'] = t.auth.rolePickOne);
+        if (!_farmer && !_seller && !_owner && !_operator) return setState(() => _errors['role'] = t.auth.rolePickOne);
         setState(() => _errors.remove('role'));
         _setStep(_step + 1);
       case _Step.seller:
@@ -252,6 +252,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         'locale': locale,
         'is_farmer': _farmer,
         'is_seller': _seller,
+        // Owner and operator finish their setup (company, licence) from Profile.
+        'is_tractor_owner': _owner,
+        'is_operator': _operator,
         if (_point != null) 'home_lat': _point!.lat,
         if (_point != null) 'home_lng': _point!.lng,
         'accept_terms': true,
@@ -530,7 +533,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         return StepPane(
           children: [
             _RoleCard(
-              icon: MdiIcons.tractorVariant,
+              icon: mdi('sprout', MdiIcons.leaf),
               title: t.auth.roleFarmer,
               desc: t.auth.roleFarmerDesc,
               on: _farmer,
@@ -542,6 +545,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               desc: t.auth.roleSupplierDesc,
               on: _seller,
               onPressed: () => setState(() => _seller = !_seller),
+            ),
+            _RoleCard(
+              icon: mdi('tractor', MdiIcons.tractorVariant),
+              title: t.auth.roleOwner,
+              desc: t.auth.roleOwnerDesc,
+              on: _owner,
+              onPressed: () => setState(() => _owner = !_owner),
+            ),
+            _RoleCard(
+              icon: mdi('steering', MdiIcons.cog),
+              title: t.auth.roleOperator,
+              desc: t.auth.roleOperatorDesc,
+              on: _operator,
+              onPressed: () => setState(() => _operator = !_operator),
             ),
             if (_errors['role'] != null)
               Text(

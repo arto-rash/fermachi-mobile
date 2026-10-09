@@ -68,6 +68,16 @@ abstract final class Routes {
   static const legalPrivacy = '/legal/privacy';
   static const demoWalkthrough = '/demo-walkthrough';
 
+  // Tractor side: an owner's company and an operator's profile.
+  static const ownerSetup = '/tractor/owner';
+  static const operatorSetup = '/tractor/operator';
+  static const tractorOrder = '/tractor/new';
+  /// The order with a work (or a group of works) chosen, from the request form.
+  static String tractorOrderFor(int categoryId) => '/tractor/new?work=$categoryId';
+  static const tractorNearby = '/tractor/jobs';
+  static const tractorInvites = '/tractor/invites';
+  static const tractorPlanning = '/tractor/planning';
+
   // Admin (its own tab shell: inbox, listings, support, lookup, more).
   static const admin = '/admin';
   static const adminListings = '/admin/listings';
@@ -78,6 +88,7 @@ abstract final class Routes {
   static const adminMore = '/admin/more';
   static const adminActivity = '/admin/activity';
   static String adminUser(int id) => '/admin/users/$id';
+  static const adminApprovals = '/admin/approvals';
   static String adminBooking(int id) => '/admin/bookings/$id';
   static const adminConversations = '/admin/conversations';
   static String adminConversation(int id) => '/admin/conversations/$id';

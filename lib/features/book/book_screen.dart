@@ -2,6 +2,8 @@
 // (3 steps: pick, details, confirm) or post an open request (category,
 // where & when, confirm).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -592,7 +594,11 @@ class _PostRequestState extends State<_PostRequest> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    return QueryBuilder<List<Category>>(
+    // Tractor work has its own order once that side is open.
+    return QueryBuilder<TractorCatalog>(
+      queryKey: const ['tractor-catalog'],
+      fetch: TractorApi.catalog,
+      builder: (context, tq) => QueryBuilder<List<Category>>(
       queryKey: Qk.categories(),
       fetch: () => CatalogApi.categories(),
       builder: (context, cq) => QueryBuilder<List<Farm>>(
@@ -671,11 +677,17 @@ class _PostRequestState extends State<_PostRequest> {
               Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
                 for (final c in cats)
                   Pressable(
-                    onPressed: () => setState(() {
-                      _categoryId = c.id;
-                      _error = null;
-                      _step = 2;
-                    }),
+                    onPressed: () {
+                      if (c.tractorWork == true && tq.data?.enabled == true) {
+                        unawaited(context.push(Routes.tractorOrderFor(c.id)));
+                        return;
+                      }
+                      setState(() {
+                        _categoryId = c.id;
+                        _error = null;
+                        _step = 2;
+                      });
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
                       decoration: BoxDecoration(
@@ -767,6 +779,7 @@ class _PostRequestState extends State<_PostRequest> {
             ),
           ]);
         },
+      ),
       ),
     );
   }

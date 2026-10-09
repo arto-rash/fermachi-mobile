@@ -45,7 +45,7 @@
                 <data android:scheme="https" android:host="fermachi.az"/>
                 <data android:scheme="https" android:host="www.fermachi.az"/>
                 <data android:pathPrefix="/marketplace"/>
-                <data android:pathPrefix="/auctions"/>
+                <!-- HƏRRAC (disabled): <data android:pathPrefix="/auctions"/> -->
                 <data android:pathPrefix="/blog"/>
             </intent-filter>
             <!-- app_links does the routing; keep Flutter's own deep linking off. -->

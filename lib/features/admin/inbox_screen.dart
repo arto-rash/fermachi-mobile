@@ -146,35 +146,54 @@ class _Queues extends StatelessWidget {
               ),
           ],
         );
-        final auctions = (
-          icon: Icons.gavel,
-          title: t.admin.inbox.auctions,
-          count: c.auctionsAttention,
-          open: null,
+        // HƏRRAC (disabled): the auction queue.
+        // final auctions = (
+        //   icon: Icons.gavel,
+        //   title: t.admin.inbox.auctions,
+        //   count: c.auctionsAttention,
+        //   open: null,
+        //   rows: [
+        //     for (final a in ib.auctions)
+        //       _Row(
+        //         lead: ClipRRect(
+        //           borderRadius: BorderRadius.circular(AppRadius.sm),
+        //           child: ListingPhoto(type: 'goods', categoryPath: a.listing?.categoryPath, photoUrl: a.listing?.photoUrl, width: 44, height: 44),
+        //         ),
+        //         title: a.listing?.title ?? '#${a.id}',
+        //         sub: a.listing?.provider?.name ?? '',
+        //         chip: t.admin.attentionAuction[a.attentionReason ?? ''],
+        //         onPressed: () => context.push(Routes.auction(a.id)),
+        //       ),
+        //     for (final e in ib.sales)
+        //       _Row(
+        //         lead: Avatar(name: e.title, size: 44),
+        //         title: e.title,
+        //         sub: '${t.admin.inbox.sale} · ${relative(e.startsAt)}',
+        //         chip: t.admin.attentionAuction['sale_unpublished'],
+        //         onPressed: () => context.push(Routes.sale(e.slug)),
+        //       ),
+        //   ],
+        // );
+        final approvals = (
+          icon: Icons.agriculture,
+          title: t.admin.inbox.approvals,
+          count: c.approvalsPending ?? 0,
+          open: () => context.push(Routes.adminApprovals),
           rows: [
-            for (final a in ib.auctions)
+            for (final acc in ib.approvals)
               _Row(
-                lead: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: ListingPhoto(type: 'goods', categoryPath: a.listing?.categoryPath, photoUrl: a.listing?.photoUrl, width: 44, height: 44),
-                ),
-                title: a.listing?.title ?? '#${a.id}',
-                sub: a.listing?.provider?.name ?? '',
-                chip: t.admin.attentionAuction[a.attentionReason ?? ''],
-                onPressed: () => context.push(Routes.auction(a.id)),
-              ),
-            for (final e in ib.sales)
-              _Row(
-                lead: Avatar(name: e.title, size: 44),
-                title: e.title,
-                sub: '${t.admin.inbox.sale} · ${relative(e.startsAt)}',
-                chip: t.admin.attentionAuction['sale_unpublished'],
-                onPressed: () => context.push(Routes.sale(e.slug)),
+                lead: Avatar(name: acc.user.name, uri: acc.user.avatarUrl, size: 44),
+                title: acc.user.name,
+                sub: [
+                  if (acc.owner?.status == 'pending') t.adminTractor.owner,
+                  if (acc.operator?.status == 'pending') t.adminTractor.operator,
+                ].join(' · '),
+                onPressed: () => context.push(Routes.adminUser(acc.user.id)),
               ),
           ],
         );
         // Busiest first, so the work leads.
-        final queues = [listing, support, bookings, auctions]..sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0));
+        final queues = [listing, support, bookings, approvals /* HƏRRAC (disabled): , auctions */]..sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0));
 
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (c.total == 0)

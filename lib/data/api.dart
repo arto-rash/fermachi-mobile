@@ -182,6 +182,127 @@ abstract final class SellerApi {
       call(() async => _data(await http.put<dynamic>('/seller-profile', data: body), User.fromJson));
 }
 
+// ---------------------------------------------------------------- Tractor side
+/// The tractor works with reference prices, plus the platform's terms.
+class TractorCatalog {
+  TractorCatalog(this.services, this.fuelPricePerL, this.commissionRate, this.enabled);
+  final List<TractorService> services;
+  final double fuelPricePerL;
+  final double commissionRate;
+
+  /// Farmers can post tractor jobs only once this is on.
+  final bool enabled;
+
+  TractorService? bySlug(String? slug) => services.where((s) => s.slug == slug).firstOrNull;
+}
+
+/// Who an owner can invite to drive a won job, the suggested pay and the
+/// invite already out (one at a time).
+class OperatorCandidates {
+  OperatorCandidates(this.operators, this.suggestedRate, this.liveInvite);
+  final List<OperatorCandidate> operators;
+  final double? suggestedRate;
+  final OperatorInvite? liveInvite;
+}
+
+abstract final class TractorApi {
+  static Future<TractorCatalog> catalog() => call(() async {
+        final j = _j(await http.get<dynamic>('/tractor-services'));
+        return TractorCatalog(
+          J.list(j['data'], (x) => TractorService.fromJson(J.map(x))),
+          J.dbl(j['fuel_price_per_l']),
+          J.dbl(j['commission_rate']),
+          j['enabled'] == true,
+        );
+      });
+
+  /// Become (or update) a Texnika sahibi; goes to an admin for approval.
+  static Future<User> submitOwner({required String businessName, required String voen}) =>
+      call(() async => _data(await http.put<dynamic>('/owner-profile', data: {'business_name': businessName, 'voen': voen}), User.fromJson));
+
+  static Future<OperatorProfile?> operatorProfile() => call(() async {
+        final d = _j(await http.get<dynamic>('/operator-profile'))['data'];
+        return d == null ? null : OperatorProfile.fromJson(J.map(d));
+      });
+
+  // ---- Jobs and offers ----
+
+  /// Post a tractor job (farmer). body: category_id, farm_id | location_lat/lng, hectares,
+  /// window_start, window_end, price_min_per_ha, price_max_per_ha, notes.
+  static Future<Booking> createJob(Json body) =>
+      call(() async => _data(await http.post<dynamic>('/tractor-jobs', data: body), Booking.fromJson));
+
+  /// Open jobs my tractors can do (owner).
+  static Future<List<Booking>> nearby({int? categoryId, String? month}) => call(() async =>
+      _list(await http.get<dynamic>('/tractor-jobs/nearby', queryParameters: _q({'category_id': categoryId, 'month': month})), Booking.fromJson));
+
+  static Future<List<JobOffer>> offers(int jobId) =>
+      call(() async => _list(await http.get<dynamic>('/tractor-jobs/$jobId/offers'), JobOffer.fromJson));
+
+  /// body: equipment_id, price_per_ha, start_date, end_date, self_operated, note.
+  static Future<JobOffer> sendOffer(int jobId, Json body) =>
+      call(() async => _data(await http.post<dynamic>('/tractor-jobs/$jobId/offers', data: body), JobOffer.fromJson));
+
+  static Future<JobOffer> updateOffer(int offerId, Json body) =>
+      call(() async => _data(await http.patch<dynamic>('/job-offers/$offerId', data: body), JobOffer.fromJson));
+
+  static Future<JobOffer> withdrawOffer(int offerId) =>
+      call(() async => _data(await http.patch<dynamic>('/job-offers/$offerId/withdraw', data: {}), JobOffer.fromJson));
+
+  static Future<Booking> acceptOffer(int offerId) =>
+      call(() async => _data(await http.patch<dynamic>('/job-offers/$offerId/accept', data: {}), Booking.fromJson));
+
+  static Future<Booking> proposeDates(int jobId, String start, String end) => call(() async =>
+      _data(await http.patch<dynamic>('/tractor-jobs/$jobId/propose-dates', data: {'start_date': start, 'end_date': end}), Booking.fromJson));
+
+  static Future<Booking> agreeDates(int jobId) =>
+      call(() async => _data(await http.patch<dynamic>('/tractor-jobs/$jobId/agree-dates', data: {}), Booking.fromJson));
+
+  /// The owner's year: demand near their tractors, capacity, economics.
+  static Future<OwnerPlanning> planning(int year) =>
+      call(() async => _data(await http.get<dynamic>('/owner/planning', queryParameters: {'year': year}), OwnerPlanning.fromJson));
+
+  // ---- Operator hire ----
+
+  static Future<OperatorCandidates> operators(int jobId) => call(() async {
+        final j = _j(await http.get<dynamic>('/tractor-jobs/$jobId/operators'));
+        return OperatorCandidates(
+          J.list(j['data'], (x) => OperatorCandidate.fromJson(J.map(x))),
+          j['suggested_rate_per_ha'] == null ? null : J.dbl(j['suggested_rate_per_ha']),
+          j['live_invite'] == null ? null : OperatorInvite.fromJson(J.map(j['live_invite'])),
+        );
+      });
+
+  /// Invite an operator at a pay per hectare; inviting yourself assigns you.
+  static Future<void> invite(int jobId, int operatorId, double? ratePerHa) => call(() async {
+        await http.post<dynamic>('/tractor-jobs/$jobId/invites', data: {'operator_id': operatorId, 'rate_per_ha': ratePerHa});
+      });
+
+  /// My invites as an operator (live first).
+  static Future<List<OperatorInvite>> invites() =>
+      call(() async => _list(await http.get<dynamic>('/operator-invites'), OperatorInvite.fromJson));
+
+  static Future<OperatorInvite> acceptInvite(int id) =>
+      call(() async => _data(await http.patch<dynamic>('/operator-invites/$id/accept', data: {}), OperatorInvite.fromJson));
+
+  static Future<OperatorInvite> declineInvite(int id) =>
+      call(() async => _data(await http.patch<dynamic>('/operator-invites/$id/decline', data: {}), OperatorInvite.fromJson));
+
+  static Future<OperatorInvite> cancelInvite(int id) =>
+      call(() async => _data(await http.patch<dynamic>('/operator-invites/$id/cancel', data: {}), OperatorInvite.fromJson));
+
+  /// The operator steps off a job before it starts.
+  static Future<void> withdrawAsOperator(int jobId) => call(() async {
+        await http.patch<dynamic>('/tractor-jobs/$jobId/operator/withdraw', data: {});
+      });
+
+  /// Save the operator profile (and apply for approval). Returns the profile and the updated user.
+  static Future<(OperatorProfile, User)> saveOperator(Json body) => call(() async {
+        final j = _j(await http.put<dynamic>('/operator-profile', data: body));
+        return (OperatorProfile.fromJson(J.map(j['data'])), User.fromJson(J.map(j['user'])));
+      });
+}
+
 abstract final class SectorApi {
   static Future<List<Sector>> list() => call(() async => _list(await http.get<dynamic>('/sectors'), Sector.fromJson));
 }
@@ -235,8 +356,10 @@ abstract final class BookingApi {
   static Future<Booking> complete(int id, [Json body = const {}]) => _patch(id, 'complete', body);
   static Future<Booking> confirmDone(int id) => _patch(id, 'confirm-done');
 
-  static Future<Review> review(int id, {required int rating, String? comment}) => call(() async =>
-      _data(await http.post<dynamic>('/bookings/$id/review', data: {'rating': rating, 'comment': comment}), Review.fromJson));
+  /// [revieweeId]: on a tractor job, whom (the owner or the operator).
+  static Future<Review> review(int id, {required int rating, String? comment, int? revieweeId}) => call(() async => _data(
+      await http.post<dynamic>('/bookings/$id/review', data: {'rating': rating, 'comment': comment, 'reviewee_id': ?revieweeId}),
+      Review.fromJson));
 
   /// body: amount, method, currency, provider_reference.
   static Future<Payment> pay(int id, Json body) => call(() async =>
@@ -348,13 +471,16 @@ abstract final class SimaApi {
 // ---------------------------------------------------------------- Admin
 /// The admin home: counts plus the first items of every queue.
 class AdminInbox {
-  AdminInbox(this.counts, this.listings, this.support, this.bookings, this.auctions, this.sales);
+  AdminInbox(this.counts, this.listings, this.support, this.bookings, this.auctions, this.sales, this.approvals);
   final AdminInboxCounts counts;
   final List<Listing> listings;
   final List<SupportThread> support;
   final List<Booking> bookings;
   final List<Auction> auctions;
   final List<AuctionEvent> sales;
+
+  /// Owners and operators waiting for approval.
+  final List<TractorAccount> approvals;
 
   factory AdminInbox.fromJson(Json j) => AdminInbox(
         AdminInboxCounts.fromJson(J.map(j['counts'])),
@@ -363,6 +489,7 @@ class AdminInbox {
         J.list(j['bookings'], (x) => Booking.fromJson(J.map(x))),
         J.list(j['auctions'], (x) => Auction.fromJson(J.map(x))),
         J.list(j['sales'], (x) => AuctionEvent.fromJson(J.map(x))),
+        J.list(j['approvals'], (x) => TractorAccount.fromJson(J.map(x))),
       );
 }
 
@@ -378,6 +505,19 @@ abstract final class AdminApi {
   static Future<AdminInboxCounts> inboxCounts() => call(() async => _data(await http.get<dynamic>('/admin/inbox/counts'), AdminInboxCounts.fromJson));
 
   static Future<AdminInbox> inbox() => call(() async => _data(await http.get<dynamic>('/admin/inbox'), AdminInbox.fromJson));
+
+  // ---- Tractor side: owner/operator approvals ----
+
+  static Future<List<TractorAccount>> tractorApprovals() =>
+      call(() async => _list(await http.get<dynamic>('/admin/tractor/approvals', queryParameters: {'per_page': 50}), TractorAccount.fromJson));
+
+  static Future<TractorAccount> tractorAccount(int userId) =>
+      call(() async => _data(await http.get<dynamic>('/admin/users/$userId/tractor'), TractorAccount.fromJson));
+
+  /// [side]: owner | operator; [approve] false needs a [reason] the member sees.
+  static Future<TractorAccount> decideTractor(int userId, String side, {required bool approve, String? reason}) => call(() async => _data(
+      await http.patch<dynamic>('/admin/users/$userId/tractor/$side/${approve ? 'approve' : 'reject'}', data: {'reason': reason}),
+      TractorAccount.fromJson));
 
   /// The action log; [action] takes a group prefix ("listing.") or several, comma-separated.
   static Future<ApiPage<AdminActivity>> activityPage(int page, {String? action, String? exclude, String? subjectType, int? subjectId, int? perPage}) =>

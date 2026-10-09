@@ -25,9 +25,9 @@ String? appPathForWebUri(Uri uri) {
   bool isId(String v) => int.tryParse(v) != null;
   return switch (s) {
     ['marketplace', final id] when isId(id) => '/listing/$id',
-    ['auctions', 'sales', final slug] => '/auctions/sale/$slug',
-    ['auctions', final id] when isId(id) => '/auction/$id',
-    ['auctions', ...] => '/auctions',
+    // HƏRRAC (disabled): ['auctions', 'sales', final slug] => '/auctions/sale/$slug',
+    // HƏRRAC (disabled): ['auctions', final id] when isId(id) => '/auction/$id',
+    // HƏRRAC (disabled): ['auctions', ...] => '/auctions',
     ['blog', final slug] => '/news/$slug',
     ['blog'] => '/news',
     _ => '/',

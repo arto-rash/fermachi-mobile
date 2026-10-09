@@ -117,7 +117,7 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
       'user' => Routes.adminUser(id),
       'support_thread' => Routes.adminSupportThread(id),
       'conversation' => Routes.adminConversation(id),
-      'auction' => Routes.auction(id),
+      // HƏRRAC (disabled): 'auction' => Routes.auction(id),
       _ => null,
     };
   }
