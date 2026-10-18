@@ -313,7 +313,8 @@ class _EquipmentFormState extends State<_EquipmentForm> {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
-                  for (final c in widget.types)
+                  // Tractor first: it's what owners add.
+                  for (final c in [...widget.types.where((c) => c.slug == 'tractor'), ...widget.types.where((c) => c.slug != 'tractor')])
                     SizedBox(
                       width: w,
                       child: _TypeCard(label: categoryName(c.name, c.slug), icon: _iconFor(c), active: _type == c.id, onPressed: () => _pickType(c.id)),
