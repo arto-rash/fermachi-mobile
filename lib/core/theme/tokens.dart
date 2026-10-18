@@ -1,45 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Design tokens — the same values as the RN app's theme/index.ts (which in
-/// turn mirrors the web palette), so the brand reads identically.
+/// Design tokens: the "E · Tarla" palette (paper, olive, wheat), the same
+/// values as the web's globals.css so the brand reads identically.
 abstract final class AppColors {
-  static const background = Color(0xFFF6F7F3);
-  static const foreground = Color(0xFF0F1A14);
+  static const background = Color(0xFFF6F1E7);
+  static const foreground = Color(0xFF1F2A17);
   static const card = Color(0xFFFFFFFF);
-  static const muted = Color(0xFF6B7167);
-  static const mutedSoft = Color(0xFF9AA094);
-  static const border = Color(0xFFE3E6DD);
-  static const borderSoft = Color(0xFFEEF1EA);
+  static const muted = Color(0xFF67635A);
+  static const mutedSoft = Color(0xFF9C9684);
+  static const border = Color(0xFFDCD2BE);
+  static const borderSoft = Color(0xFFEFE8DA);
 
-  static const primary = Color(0xFF1F6B3A);
-  static const primaryDark = Color(0xFF19582F);
-  static const primaryForeground = Color(0xFFF4FBF3);
-  static const primarySoft = Color(0xFFE3F3E7);
+  static const primary = Color(0xFF2D4A1E);
+  static const primaryDark = Color(0xFF223916);
+  static const primaryForeground = Color(0xFFF6F1E7);
+  static const primarySoft = Color(0xFFE4EDD5);
 
-  static const accent = Color(0xFFD8A23B);
-  static const accentSoft = Color(0xFFFBEDD2);
+  static const accent = Color(0xFFF2C66D);
+  static const accentSoft = Color(0xFFFBEBC6);
 
-  static const danger = Color(0xFFC0392B);
-  static const dangerSoft = Color(0xFFFBE1DE);
+  static const danger = Color(0xFFA8361F);
+  static const dangerSoft = Color(0xFFF6E0D6);
 
-  static const info = Color(0xFF2C6FB0);
-  static const infoSoft = Color(0xFFDFEAF8);
+  static const info = Color(0xFF2E5E86);
+  static const infoSoft = Color(0xFFDCE7EE);
 
   // Status pills.
-  static const amber = Color(0xFF8A5A14);
-  static const amberSoft = Color(0xFFFBEDD2);
-  static const green = Color(0xFF19582F);
-  static const greenSoft = Color(0xFFE3F3E7);
+  static const amber = Color(0xFF9A4A1C);
+  static const amberSoft = Color(0xFFF6E2D2);
+  static const green = Color(0xFF376B25);
+  static const greenSoft = Color(0xFFE4EDD5);
   static const red = Color(0xFF8A2418);
-  static const redSoft = Color(0xFFFBE1DE);
-  static const blue = Color(0xFF194D80);
-  static const blueSoft = Color(0xFFDFEAF8);
-  static const gray = Color(0xFF4B5048);
-  static const graySoft = Color(0xFFECEDEA);
+  static const redSoft = Color(0xFFF6DDD5);
+  static const blue = Color(0xFF254E73);
+  static const blueSoft = Color(0xFFDCE7EE);
+  static const gray = Color(0xFF4E5A42);
+  static const graySoft = Color(0xFFEFE8DA);
 
   static const white = Color(0xFFFFFFFF);
   static const star = Color(0xFFE0A92E);
+  static const surface2 = Color(0xFFEFE8DA);
+  static const subtle = Color(0xFF4E5A42);
+  static const onAccent = Color(0xFF1F2A17);
 }
 
 abstract final class AppRadius {
@@ -69,27 +72,14 @@ abstract final class AppFont {
   static const double xxl = 28;
 }
 
-/// RN shadows translated to BoxShadow (RN radius ≈ Flutter blur; RN's
-/// opacity goes on the colour).
+/// Flat (18 Oct 2026, the founders' call): no shadows anywhere. Surfaces are
+/// told apart by their 1px border in `c.border`. The names stay so a lift
+/// can come back in one place.
 abstract final class AppShadow {
-  static const _ink = Color(0xFF10231A);
-
-  static final card = [BoxShadow(color: _ink.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 3))];
-
-  /// A stronger lift for premium surfaces (sheets, the gallery).
-  /// Product cards lift a little more than the rest of the UI: a soft,
-  /// green-tinted shadow (the same family as the web's `.card-listing`).
-  static final listing = [
-    BoxShadow(color: _ink.withValues(alpha: 0.05), blurRadius: 3, offset: const Offset(0, 1)),
-    BoxShadow(color: AppColors.primary.withValues(alpha: 0.22), blurRadius: 24, spreadRadius: -8, offset: const Offset(0, 12)),
-  ];
-
-  static final raised = [BoxShadow(color: _ink.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 10))];
-
-  /// Tinted green glow so the primary action reads as the hero control.
-  static final primary = [
-    BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 14, offset: const Offset(0, 6)),
-  ];
+  static const List<BoxShadow> card = [];
+  static const List<BoxShadow> listing = [];
+  static const List<BoxShadow> raised = [];
+  static const List<BoxShadow> primary = [];
 }
 
 /// Badge colours by meaning; resolved for the current appearance.
@@ -119,42 +109,6 @@ StatusTone statusTone(String? status) => switch (status) {
       'scheduled' || 'maintenance' || 'refunded' => StatusTone.blue,
       _ => StatusTone.gray,
     };
-
-/// The dark counterparts of [AppColors] (same names, same roles).
-abstract final class AppColorsDark {
-  static const background = Color(0xFF0F1512);
-  static const foreground = Color(0xFFE6EDE7);
-  static const card = Color(0xFF172019);
-  static const muted = Color(0xFF9AAA9F);
-  static const mutedSoft = Color(0xFF6F7F74);
-  static const border = Color(0xFF2B3A31);
-  static const borderSoft = Color(0xFF1F2A23);
-  static const primary = Color(0xFF6FCB8C);
-  static const primaryDark = Color(0xFF8FD3A5);
-  static const primaryForeground = Color(0xFF0B2614);
-  static const primarySoft = Color(0xFF1E3527);
-  static const accent = Color(0xFFE0AD4F);
-  static const accentSoft = Color(0xFF3A2E17);
-  static const danger = Color(0xFFEF8274);
-  static const dangerSoft = Color(0xFF3A1F1B);
-  static const info = Color(0xFF8DB8E8);
-  static const infoSoft = Color(0xFF1B2A3A);
-  static const amber = Color(0xFFE8B561);
-  static const amberSoft = Color(0xFF3A2E17);
-  static const green = Color(0xFF8FD3A5);
-  static const greenSoft = Color(0xFF1E3527);
-  static const red = Color(0xFFF0978B);
-  static const redSoft = Color(0xFF3A1F1B);
-  static const blue = Color(0xFF8DB8E8);
-  static const blueSoft = Color(0xFF1B2A3A);
-  static const gray = Color(0xFFB7BFB4);
-  static const graySoft = Color(0xFF262E28);
-  static const star = Color(0xFFE8B84A);
-  static const whatsapp = Color(0xFF25D366);
-  static const onPhoto = Color(0xFFFFFFFF);
-  static const scrim = Color(0x99000000);
-  static const onAccent = Color(0xFF1A1305);
-}
 
 /// Every brand colour as a theme extension, light and dark, read with
 /// `context.c.<name>` (the names are [AppColors]'). Widgets use these instead
@@ -194,6 +148,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.onPhoto,
     required this.scrim,
     required this.onAccent,
+    required this.surface2,
+    required this.subtle,
   });
 
   final Color background;
@@ -229,74 +185,84 @@ class AppTokens extends ThemeExtension<AppTokens> {
   final Color scrim;
   final Color onAccent;
 
+  /// A second, warmer surface ("saman"): soft panels, neutral tags.
+  final Color surface2;
+
+  /// Secondary text that reads stronger than [muted].
+  final Color subtle;
+
   static const light = AppTokens(
-    background: Color(0xFFF6F7F3),
-    foreground: Color(0xFF0F1A14),
+    background: Color(0xFFF6F1E7),
+    foreground: Color(0xFF1F2A17),
     card: Color(0xFFFFFFFF),
-    muted: Color(0xFF6B7167),
-    mutedSoft: Color(0xFF9AA094),
-    border: Color(0xFFE3E6DD),
-    borderSoft: Color(0xFFEEF1EA),
-    primary: Color(0xFF1F6B3A),
-    primaryDark: Color(0xFF19582F),
-    primaryForeground: Color(0xFFF4FBF3),
-    primarySoft: Color(0xFFE3F3E7),
-    accent: Color(0xFFD8A23B),
-    accentSoft: Color(0xFFFBEDD2),
-    danger: Color(0xFFC0392B),
-    dangerSoft: Color(0xFFFBE1DE),
-    info: Color(0xFF2C6FB0),
-    infoSoft: Color(0xFFDFEAF8),
-    amber: Color(0xFF8A5A14),
-    amberSoft: Color(0xFFFBEDD2),
-    green: Color(0xFF19582F),
-    greenSoft: Color(0xFFE3F3E7),
+    muted: Color(0xFF67635A),
+    mutedSoft: Color(0xFF9C9684),
+    border: Color(0xFFDCD2BE),
+    borderSoft: Color(0xFFEFE8DA),
+    primary: Color(0xFF2D4A1E),
+    primaryDark: Color(0xFF223916),
+    primaryForeground: Color(0xFFF6F1E7),
+    primarySoft: Color(0xFFE4EDD5),
+    accent: Color(0xFFF2C66D),
+    accentSoft: Color(0xFFFBEBC6),
+    danger: Color(0xFFA8361F),
+    dangerSoft: Color(0xFFF6E0D6),
+    info: Color(0xFF2E5E86),
+    infoSoft: Color(0xFFDCE7EE),
+    amber: Color(0xFF9A4A1C),
+    amberSoft: Color(0xFFF6E2D2),
+    green: Color(0xFF376B25),
+    greenSoft: Color(0xFFE4EDD5),
     red: Color(0xFF8A2418),
-    redSoft: Color(0xFFFBE1DE),
-    blue: Color(0xFF194D80),
-    blueSoft: Color(0xFFDFEAF8),
-    gray: Color(0xFF4B5048),
-    graySoft: Color(0xFFECEDEA),
+    redSoft: Color(0xFFF6DDD5),
+    blue: Color(0xFF254E73),
+    blueSoft: Color(0xFFDCE7EE),
+    gray: Color(0xFF4E5A42),
+    graySoft: Color(0xFFEFE8DA),
     star: Color(0xFFE0A92E),
     whatsapp: Color(0xFF25D366),
     onPhoto: Color(0xFFFFFFFF),
-    scrim: Color(0x730C1710),
-    onAccent: Color(0xFF0F1A14),
+    scrim: Color(0x8C14180E),
+    onAccent: Color(0xFF1F2A17),
+    surface2: Color(0xFFEFE8DA),
+    subtle: Color(0xFF4E5A42),
   );
 
   static const dark = AppTokens(
-    background: Color(0xFF0F1512),
-    foreground: Color(0xFFE6EDE7),
-    card: Color(0xFF172019),
-    muted: Color(0xFF9AAA9F),
-    mutedSoft: Color(0xFF6F7F74),
-    border: Color(0xFF2B3A31),
-    borderSoft: Color(0xFF1F2A23),
-    primary: Color(0xFF6FCB8C),
-    primaryDark: Color(0xFF8FD3A5),
-    primaryForeground: Color(0xFF0B2614),
-    primarySoft: Color(0xFF1E3527),
-    accent: Color(0xFFE0AD4F),
-    accentSoft: Color(0xFF3A2E17),
-    danger: Color(0xFFEF8274),
-    dangerSoft: Color(0xFF3A1F1B),
-    info: Color(0xFF8DB8E8),
-    infoSoft: Color(0xFF1B2A3A),
-    amber: Color(0xFFE8B561),
-    amberSoft: Color(0xFF3A2E17),
-    green: Color(0xFF8FD3A5),
-    greenSoft: Color(0xFF1E3527),
-    red: Color(0xFFF0978B),
-    redSoft: Color(0xFF3A1F1B),
-    blue: Color(0xFF8DB8E8),
-    blueSoft: Color(0xFF1B2A3A),
-    gray: Color(0xFFB7BFB4),
-    graySoft: Color(0xFF262E28),
-    star: Color(0xFFE8B84A),
+    background: Color(0xFF12160E),
+    foreground: Color(0xFFF1ECE0),
+    card: Color(0xFF1C2216),
+    muted: Color(0xFFA9A592),
+    mutedSoft: Color(0xFF7C7969),
+    border: Color(0xFF323B29),
+    borderSoft: Color(0xFF252C1E),
+    primary: Color(0xFFB9D69A),
+    primaryDark: Color(0xFFCFE3B8),
+    primaryForeground: Color(0xFF12160E),
+    primarySoft: Color(0xFF26331C),
+    accent: Color(0xFFF2C66D),
+    accentSoft: Color(0xFF3A2F17),
+    danger: Color(0xFFEF8B74),
+    dangerSoft: Color(0xFF3A1F18),
+    info: Color(0xFF9CC2E0),
+    infoSoft: Color(0xFF1A2733),
+    amber: Color(0xFFEE9A6A),
+    amberSoft: Color(0xFF3A2418),
+    green: Color(0xFF9BCB7A),
+    greenSoft: Color(0xFF22301A),
+    red: Color(0xFFF09A88),
+    redSoft: Color(0xFF3A1F18),
+    blue: Color(0xFF9CC2E0),
+    blueSoft: Color(0xFF1A2733),
+    gray: Color(0xFFC9C6B4),
+    graySoft: Color(0xFF252C1E),
+    star: Color(0xFFF2C66D),
     whatsapp: Color(0xFF25D366),
     onPhoto: Color(0xFFFFFFFF),
     scrim: Color(0x99000000),
-    onAccent: Color(0xFF1A1305),
+    onAccent: Color(0xFF1F2A17),
+    surface2: Color(0xFF252C1E),
+    subtle: Color(0xFFC9C6B4),
   );
 
   @override
@@ -339,6 +305,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
       onPhoto: c(onPhoto, o.onPhoto),
       scrim: c(scrim, o.scrim),
       onAccent: c(onAccent, o.onAccent),
+      surface2: c(surface2, o.surface2),
+      subtle: c(subtle, o.subtle),
     );
   }
 }
@@ -358,23 +326,47 @@ extension ThemeContext on BuildContext {
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
 }
 
+/// The two typefaces: Onest for text, Geologica for headlines, prices and
+/// the brand word. Both cover Azerbaijani (Ə ə), Cyrillic and ₼.
+abstract final class AppFonts {
+  static const text = 'Onest';
+  static const display = 'Geologica';
+}
+
+/// A Geologica headline or big number (the design's "d" / "num" styles):
+/// 40 hero, 30 screen title, 20 section (w700).
+TextStyle displayStyle({double size = 30, FontWeight weight = FontWeight.w800, Color? color, double? height}) => TextStyle(
+  fontFamily: AppFonts.display,
+  fontSize: size,
+  fontWeight: weight,
+  letterSpacing: size >= 24 ? -0.6 : -0.3,
+  height: height ?? (size >= 24 ? 1.06 : 1.2),
+  color: color,
+);
+
+/// The small uppercase label above a title ("SƏNİN SİFARİŞİN").
+TextStyle eyebrowStyle({Color? color, double size = 12}) =>
+    TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: color);
+
 /// The brand type scale as Material text roles. Sizes are the AppFont steps;
-/// unstyled Text keeps Material's bodyMedium.
+/// unstyled Text keeps Material's bodyMedium. Headlines use Geologica.
 TextTheme _textTheme(TextTheme base, AppTokens k) => base
     .copyWith(
-      headlineSmall: TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, height: 1.2),
-      titleLarge: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w700, height: 1.25),
-      titleMedium: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w600, height: 1.3),
-      titleSmall: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, height: 1.3),
-      bodyLarge: TextStyle(fontSize: AppFont.base, height: 21 / 15),
-      bodySmall: TextStyle(fontSize: AppFont.sm, height: 1.35),
-      labelLarge: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w600),
-      labelMedium: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600),
-      labelSmall: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+      displaySmall: displayStyle(size: 40),
+      headlineMedium: displayStyle(size: 30),
+      headlineSmall: displayStyle(size: AppFont.xxl, height: 1.15),
+      titleLarge: displayStyle(size: 20, weight: FontWeight.w700),
+      titleMedium: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.lg, fontWeight: FontWeight.w700, height: 1.3),
+      titleSmall: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.md, fontWeight: FontWeight.w700, height: 1.3),
+      bodyLarge: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.base, height: 21 / 15),
+      bodySmall: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.sm, height: 1.35),
+      labelLarge: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.base, fontWeight: FontWeight.w700),
+      labelMedium: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.sm, fontWeight: FontWeight.w600),
+      labelSmall: TextStyle(fontFamily: AppFonts.text, fontSize: AppFont.xs, fontWeight: FontWeight.w700, letterSpacing: 0.2),
     )
     .apply(bodyColor: k.foreground, displayColor: k.foreground);
 
-/// The app theme: system font and the brand palette, with every Material
+/// The app theme: Onest/Geologica and the brand palette, with every Material
 /// colour role and component theme set so stock widgets match the brand.
 ThemeData buildTheme([Brightness brightness = Brightness.light]) {
   final k = brightness == Brightness.dark ? AppTokens.dark : AppTokens.light;
@@ -412,6 +404,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    fontFamily: AppFonts.text,
     scaffoldBackgroundColor: k.background,
     // Platform defaults: ink ripples and predictive-back transitions on
     // Android, Cupertino slides on iOS.
@@ -419,10 +412,11 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
     extensions: [k],
   );
   final text = _textTheme(base.textTheme, k);
-  final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg));
-  const buttonPadding = EdgeInsets.symmetric(vertical: 12, horizontal: 16);
+  // Buttons are pills (E · Tarla); 48 tall by default, 54 in bottom bars.
+  const buttonShape = StadiumBorder();
+  const buttonPadding = EdgeInsets.symmetric(vertical: 12, horizontal: 20);
   OutlineInputBorder field(Color c) =>
-      OutlineInputBorder(borderRadius: BorderRadius.circular(AppRadius.md), borderSide: BorderSide(color: c));
+      OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c));
 
   return base.copyWith(
     textTheme: text,
@@ -433,7 +427,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      titleTextStyle: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: k.foreground),
+      titleTextStyle: TextStyle(fontFamily: AppFonts.text, fontSize: 17, fontWeight: FontWeight.w700, color: k.foreground),
       // Status-bar icons that read on the app bar in either appearance.
       systemOverlayStyle: brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
     ),
@@ -444,10 +438,11 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
         disabledBackgroundColor: k.primary.withValues(alpha: 0.5),
         disabledForegroundColor: k.primaryForeground.withValues(alpha: 0.8),
         padding: buttonPadding,
-        minimumSize: const Size(0, 44),
+        minimumSize: const Size(0, 48),
         shape: buttonShape,
         textStyle: text.labelLarge,
         elevation: 0,
+        shadowColor: Colors.transparent,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -455,8 +450,9 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
         foregroundColor: k.foreground,
         disabledForegroundColor: k.foreground.withValues(alpha: 0.5),
         side: BorderSide(color: k.border),
+        backgroundColor: k.card,
         padding: buttonPadding,
-        minimumSize: const Size(0, 44),
+        minimumSize: const Size(0, 48),
         shape: buttonShape,
         textStyle: text.labelLarge,
       ),
@@ -474,7 +470,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       filled: true,
       fillColor: k.card,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(vertical: 13, horizontal: 14),
+      contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
       hintStyle: TextStyle(color: k.mutedSoft, fontSize: AppFont.base),
       helperStyle: TextStyle(fontSize: AppFont.xs, color: k.muted),
       errorStyle: TextStyle(fontSize: AppFont.xs, color: k.danger),
@@ -493,9 +489,9 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       disabledColor: k.borderSoft,
       side: BorderSide(color: k.border),
       shape: const StadiumBorder(),
-      labelStyle: text.labelMedium?.copyWith(color: k.foreground),
-      secondaryLabelStyle: text.labelMedium?.copyWith(color: k.primaryForeground),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      labelStyle: text.labelMedium?.copyWith(color: k.foreground, fontSize: 14),
+      secondaryLabelStyle: text.labelMedium?.copyWith(color: k.primaryForeground, fontSize: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       showCheckmark: false,
       elevation: 0,
       pressElevation: 0,
@@ -518,7 +514,7 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       constraints: const BoxConstraints(maxWidth: 640),
       dragHandleColor: k.border,
       dragHandleSize: Size(40, 4),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: k.card,
@@ -545,9 +541,9 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
     ),
     dividerTheme: DividerThemeData(color: k.border, thickness: 1, space: 1),
     badgeTheme: BadgeThemeData(
-      // Badges keep a strong red fill in both appearances.
-      backgroundColor: AppColors.danger,
-      textColor: Colors.white,
+      // Count badges are wheat with ink text in both appearances.
+      backgroundColor: k.accent,
+      textColor: k.onAccent,
       textStyle: text.labelSmall?.copyWith(fontSize: 10),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: k.primary),

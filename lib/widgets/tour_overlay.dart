@@ -17,7 +17,7 @@ import '../core/tour.dart';
 import 'services_sheet.dart';
 import 'ui.dart';
 
-const _dim = Color(0xB80F1713); // rgba(15,23,19,0.72)
+const _dim = Color(0xB814180E); // rgba(20,24,14,0.72)
 const _pad = 6.0; // breathing room around a spotlit target
 const _cardSpace = 220.0;
 // Retry while the target screen mounts and lays out. Starts at 0 so same-screen
@@ -208,30 +208,30 @@ class _TourOverlayState extends ConsumerState<TourOverlay> {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.border),
+            color: context.c.card,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: Border.all(color: context.c.border),
             boxShadow: const [BoxShadow(color: Color(0x2E000000), blurRadius: 14, offset: Offset(0, 6))],
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
-                child: Text(t.tr(step.titleKey), style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: AppColors.foreground)),
+                child: Text(t.tr(step.titleKey), style: displayStyle(size: AppFont.lg, weight: FontWeight.w700, color: context.c.foreground)),
               ),
               const SizedBox(width: AppSpacing.sm),
               // Progress: "5 / 21" reads better than 21 dots.
               Padding(
                 padding: const EdgeInsets.only(top: 3),
                 child: Text('${tour.stepIndex + 1} / ${kTourSteps.length}',
-                    style: const TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: AppColors.mutedSoft, fontFeatures: [FontFeature.tabularFigures()])),
+                    style: TextStyle(fontSize: AppFont.xs, fontWeight: FontWeight.w700, color: context.c.mutedSoft, fontFeatures: const [FontFeature.tabularFigures()])),
               ),
             ]),
             const SizedBox(height: AppSpacing.sm),
-            Text(t.tr(step.bodyKey), style: const TextStyle(fontSize: AppFont.sm, color: AppColors.muted, height: 1.45)),
+            Text(t.tr(step.bodyKey), style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, height: 1.45)),
             const SizedBox(height: AppSpacing.md),
             Row(children: [
               if (!isLast)
-                TextLink(t.tour.skip, bold: false, style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600, fontSize: AppFont.sm), onPressed: ref.read(tourProvider.notifier).skip),
+                TextLink(t.tour.skip, bold: false, style: TextStyle(color: context.c.muted, fontWeight: FontWeight.w600, fontSize: AppFont.sm), onPressed: ref.read(tourProvider.notifier).skip),
               const Spacer(),
               AppButton(
                 isLast ? t.tour.done : t.tour.next,
@@ -315,7 +315,7 @@ class _Spotlight extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = AppColors.primary,
+        ..color = AppColors.accent, // wheat reads on the dim in both appearances
     );
   }
 

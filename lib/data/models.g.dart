@@ -2700,6 +2700,7 @@ class WeatherDay {
 class Weather {
   const Weather({
     this.place,
+    this.town,
     required this.source,
     required this.lat,
     required this.lng,
@@ -2714,6 +2715,8 @@ class Weather {
 
   /// The farm's name when there is one, else the nearest settlement.
   final String? place;
+  /// The settlement, never the farm's name (the home chip).
+  final String? town;
   final String source;
   final double lat;
   final double lng;
@@ -2728,6 +2731,7 @@ class Weather {
 
   factory Weather.fromJson(Map<String, dynamic> j) => Weather(
         place: j['place'] == null ? null : J.str(j['place']),
+        town: j['town'] == null ? null : J.str(j['town']),
         source: J.str(j['source']),
         lat: J.dbl(j['lat']),
         lng: J.dbl(j['lng']),
@@ -2742,6 +2746,7 @@ class Weather {
 
   Map<String, dynamic> toJson() => {
         'place': place,
+        'town': town,
         'source': source,
         'lat': lat,
         'lng': lng,
@@ -2756,6 +2761,7 @@ class Weather {
 
   Weather copyWith({
     Object? place = _unset,
+    Object? town = _unset,
     Object? source = _unset,
     Object? lat = _unset,
     Object? lng = _unset,
@@ -2769,6 +2775,7 @@ class Weather {
   }) =>
       Weather(
         place: identical(place, _unset) ? this.place : place as String?,
+        town: identical(town, _unset) ? this.town : town as String?,
         source: identical(source, _unset) ? this.source : source as String,
         lat: identical(lat, _unset) ? this.lat : lat as double,
         lng: identical(lng, _unset) ? this.lng : lng as double,
@@ -2786,6 +2793,7 @@ class Weather {
       identical(this, other) ||
       other is Weather &&
           place == other.place &&
+          town == other.town &&
           source == other.source &&
           lat == other.lat &&
           lng == other.lng &&
@@ -2800,6 +2808,7 @@ class Weather {
   @override
   int get hashCode => Object.hashAll([
         place,
+        town,
         source,
         lat,
         lng,
@@ -4975,6 +4984,11 @@ class TractorService {
     required this.fuelLPerHa,
     this.operatorRatePerHa,
     this.icon,
+    this.imageUrl,
+    this.seasonMonths,
+    this.inSeason,
+    this.parentName,
+    this.ordersLast90d,
     required this.sortOrder,
   });
 
@@ -4987,6 +5001,15 @@ class TractorService {
   final double fuelLPerHa;
   final double? operatorRatePerHa;
   final String? icon;
+  /// Admin-uploaded photo; null = the app's bundled one (Photos.forService).
+  final String? imageUrl;
+  /// Months 1–12 it is in season.
+  final List<int>? seasonMonths;
+  /// In season this month (Baku).
+  final bool? inSeason;
+  final String? parentName;
+  /// Tractor jobs posted for it in the last 90 days (public catalogue only).
+  final int? ordersLast90d;
   final int sortOrder;
 
   factory TractorService.fromJson(Map<String, dynamic> j) => TractorService(
@@ -4999,6 +5022,11 @@ class TractorService {
         fuelLPerHa: J.dbl(j['fuel_l_per_ha']),
         operatorRatePerHa: j['operator_rate_per_ha'] == null ? null : J.dbl(j['operator_rate_per_ha']),
         icon: j['icon'] == null ? null : J.str(j['icon']),
+        imageUrl: j['image_url'] == null ? null : J.str(j['image_url']),
+        seasonMonths: j['season_months'] == null ? null : J.list(j['season_months'], (x) => J.int_(x)),
+        inSeason: j['in_season'] == null ? null : J.boolean(j['in_season']),
+        parentName: j['parent_name'] == null ? null : J.str(j['parent_name']),
+        ordersLast90d: j['orders_last_90d'] == null ? null : J.int_(j['orders_last_90d']),
         sortOrder: J.int_(j['sort_order']),
       );
 
@@ -5012,6 +5040,11 @@ class TractorService {
         'fuel_l_per_ha': fuelLPerHa,
         'operator_rate_per_ha': operatorRatePerHa,
         'icon': icon,
+        'image_url': imageUrl,
+        'season_months': seasonMonths,
+        'in_season': inSeason,
+        'parent_name': parentName,
+        'orders_last_90d': ordersLast90d,
         'sort_order': sortOrder,
       };
 
@@ -5025,6 +5058,11 @@ class TractorService {
     Object? fuelLPerHa = _unset,
     Object? operatorRatePerHa = _unset,
     Object? icon = _unset,
+    Object? imageUrl = _unset,
+    Object? seasonMonths = _unset,
+    Object? inSeason = _unset,
+    Object? parentName = _unset,
+    Object? ordersLast90d = _unset,
     Object? sortOrder = _unset,
   }) =>
       TractorService(
@@ -5037,6 +5075,11 @@ class TractorService {
         fuelLPerHa: identical(fuelLPerHa, _unset) ? this.fuelLPerHa : fuelLPerHa as double,
         operatorRatePerHa: identical(operatorRatePerHa, _unset) ? this.operatorRatePerHa : operatorRatePerHa as double?,
         icon: identical(icon, _unset) ? this.icon : icon as String?,
+        imageUrl: identical(imageUrl, _unset) ? this.imageUrl : imageUrl as String?,
+        seasonMonths: identical(seasonMonths, _unset) ? this.seasonMonths : seasonMonths as List<int>?,
+        inSeason: identical(inSeason, _unset) ? this.inSeason : inSeason as bool?,
+        parentName: identical(parentName, _unset) ? this.parentName : parentName as String?,
+        ordersLast90d: identical(ordersLast90d, _unset) ? this.ordersLast90d : ordersLast90d as int?,
         sortOrder: identical(sortOrder, _unset) ? this.sortOrder : sortOrder as int,
       );
 
@@ -5053,6 +5096,11 @@ class TractorService {
           fuelLPerHa == other.fuelLPerHa &&
           operatorRatePerHa == other.operatorRatePerHa &&
           icon == other.icon &&
+          imageUrl == other.imageUrl &&
+          _deep.equals(seasonMonths, other.seasonMonths) &&
+          inSeason == other.inSeason &&
+          parentName == other.parentName &&
+          ordersLast90d == other.ordersLast90d &&
           sortOrder == other.sortOrder;
 
   @override
@@ -5066,6 +5114,11 @@ class TractorService {
         fuelLPerHa,
         operatorRatePerHa,
         icon,
+        imageUrl,
+        _deep.hash(seasonMonths),
+        inSeason,
+        parentName,
+        ordersLast90d,
         sortOrder,
       ]);
 }
@@ -5286,6 +5339,9 @@ class MatchingTractor {
     required this.distanceKm,
     required this.free,
     this.busy,
+    this.daysNeeded,
+    this.suggestedStart,
+    this.suggestedEnd,
   });
 
   final int id;
@@ -5294,6 +5350,11 @@ class MatchingTractor {
   final double distanceKm;
   final bool free;
   final List<BusyRange>? busy;
+  /// Whole days the tractor needs for the area (at least one).
+  final double? daysNeeded;
+  /// The first run of free days in the window (Y-m-d), prefilled in the offer.
+  final String? suggestedStart;
+  final String? suggestedEnd;
 
   factory MatchingTractor.fromJson(Map<String, dynamic> j) => MatchingTractor(
         id: J.int_(j['id']),
@@ -5302,6 +5363,9 @@ class MatchingTractor {
         distanceKm: J.dbl(j['distance_km']),
         free: J.boolean(j['free']),
         busy: j['busy'] == null ? null : J.list(j['busy'], (x) => BusyRange.fromJson(J.map(x))),
+        daysNeeded: j['days_needed'] == null ? null : J.dbl(j['days_needed']),
+        suggestedStart: j['suggested_start'] == null ? null : J.str(j['suggested_start']),
+        suggestedEnd: j['suggested_end'] == null ? null : J.str(j['suggested_end']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -5311,6 +5375,9 @@ class MatchingTractor {
         'distance_km': distanceKm,
         'free': free,
         'busy': busy?.map((e) => e.toJson()).toList(),
+        'days_needed': daysNeeded,
+        'suggested_start': suggestedStart,
+        'suggested_end': suggestedEnd,
       };
 
   MatchingTractor copyWith({
@@ -5320,6 +5387,9 @@ class MatchingTractor {
     Object? distanceKm = _unset,
     Object? free = _unset,
     Object? busy = _unset,
+    Object? daysNeeded = _unset,
+    Object? suggestedStart = _unset,
+    Object? suggestedEnd = _unset,
   }) =>
       MatchingTractor(
         id: identical(id, _unset) ? this.id : id as int,
@@ -5328,6 +5398,9 @@ class MatchingTractor {
         distanceKm: identical(distanceKm, _unset) ? this.distanceKm : distanceKm as double,
         free: identical(free, _unset) ? this.free : free as bool,
         busy: identical(busy, _unset) ? this.busy : busy as List<BusyRange>?,
+        daysNeeded: identical(daysNeeded, _unset) ? this.daysNeeded : daysNeeded as double?,
+        suggestedStart: identical(suggestedStart, _unset) ? this.suggestedStart : suggestedStart as String?,
+        suggestedEnd: identical(suggestedEnd, _unset) ? this.suggestedEnd : suggestedEnd as String?,
       );
 
   @override
@@ -5339,7 +5412,10 @@ class MatchingTractor {
           rate == other.rate &&
           distanceKm == other.distanceKm &&
           free == other.free &&
-          _deep.equals(busy, other.busy);
+          _deep.equals(busy, other.busy) &&
+          daysNeeded == other.daysNeeded &&
+          suggestedStart == other.suggestedStart &&
+          suggestedEnd == other.suggestedEnd;
 
   @override
   int get hashCode => Object.hashAll([
@@ -5349,6 +5425,9 @@ class MatchingTractor {
         distanceKm,
         free,
         _deep.hash(busy),
+        daysNeeded,
+        suggestedStart,
+        suggestedEnd,
       ]);
 }
 

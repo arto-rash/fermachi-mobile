@@ -95,13 +95,12 @@ String _prettyType(String type) {
 String? _destination(AppNotification n) {
   final d = n.data;
   final type = d['type'];
-  if (type == 'open_request') return '/requests';
+  // MARKET (disabled): requests and listings land on İşlərim / the console.
+  if (type == 'open_request') return '/bookings';
   if (type == 'support_reply') return '/support';
   if (type == 'support_message') return d['support_thread_id'] != null ? '/admin/support/${d['support_thread_id']}' : '/admin/support';
-  if (type == 'listing_submitted') return d['listing_id'] != null ? '/admin/listings/${d['listing_id']}' : '/admin/listings';
-  if (type == 'listing_approved' || type == 'listing_rejected' || type == 'listing_photos_removed') {
-    return d['listing_id'] != null ? '/listings/${d['listing_id']}' : '/listings';
-  }
+  if (type == 'listing_submitted') return '/admin';
+  if (type == 'listing_approved' || type == 'listing_rejected' || type == 'listing_photos_removed') return '/bookings';
   // A won or unpaid lot is really about the order.
   if (d['booking_id'] != null) return '/booking/${d['booking_id']}';
   // HƏRRAC (disabled): if (d['auction_id'] != null) return '/auction/${d['auction_id']}';

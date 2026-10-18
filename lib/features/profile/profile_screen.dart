@@ -13,6 +13,7 @@ import 'package:ionicons/ionicons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/shell.dart';
+import '../../core/role.dart';
 import '../../core/api/api_error.dart';
 import '../../core/auth.dart';
 import '../../core/countries.g.dart';
@@ -190,6 +191,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final user = auth.user;
     if (user == null) return const SizedBox.shrink();
     final isAdmin = auth.hasRole('admin');
+    final role = roleOf(user);
     final locale = context.locale;
     final sellerDirty = _sellerName.text.trim() != _sellerOrig.name || _sellerVoen.text.trim() != _sellerOrig.voen;
     const gap = SizedBox(height: AppSpacing.lg);
@@ -210,42 +212,52 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xxl),
             children: [
-              // Who am I: photo, name, number (not email: the number is the account).
+              // Who am I: photo in a wheat ring, name, number (the number is the account).
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Column(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Row(
                   children: [
-                    AvatarPicker(uri: user.avatarUrl, name: user.name, size: 98, uploading: _avatarBusy, onPick: _pickAvatar),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      user.name,
-                      style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground),
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(color: context.c.accent, shape: BoxShape.circle),
+                      child: AvatarPicker(uri: user.avatarUrl, name: user.name, size: 68, uploading: _avatarBusy, onPick: _pickAvatar),
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    MutedText(user.phone ?? '–'),
-                    if ((user.ratingCount ?? 0) > 0) ...[const SizedBox(height: AppSpacing.sm), Stars(value: user.ratingAvg, count: user.ratingCount)],
-                    const SizedBox(height: AppSpacing.sm),
-                    // Roles and how long they've been here, as on web.
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        for (final r in user.roles)
-                          AppBadge(switch (r) {
-                            'admin' => t.profile.roleAdmin,
-                            'operator' => t.profile.roleOperator,
-                            _ => t.profile.roleMember,
-                          }, tone: r == 'admin' ? StatusTone.gray : StatusTone.green),
-                        if (user.createdAt.isNotEmpty)
-                          MutedText('${t.profile.memberSince}: ${fmtDate(user.createdAt)}', style: const TextStyle(fontSize: AppFont.xs)),
-                      ],
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(user.name, style: displayStyle(size: 26, color: context.c.foreground)),
+                          const SizedBox(height: 2),
+                          Text(user.phone ?? '–', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.c.muted)),
+                          if ((user.ratingCount ?? 0) > 0) ...[const SizedBox(height: 4), Stars(value: user.ratingAvg, count: user.ratingCount)],
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              gap,
+              const SizedBox(height: AppSpacing.sm),
+              // Roles and how long they've been here, as on web.
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final r in user.roles)
+                    Tag(switch (r) {
+                      'admin' => t.profile.roleAdmin,
+                      'operator' => t.profile.roleOperator,
+                      _ => t.profile.roleMember,
+                    }, tone: r == 'admin' ? TagTone.neutral : TagTone.ok),
+                  if (user.createdAt.isNotEmpty)
+                    MutedText('${t.profile.memberSince}: ${fmtDate(user.createdAt)}', style: const TextStyle(fontSize: AppFont.xs)),
+                ],
+              ),
+              // Fermer / Traktor sahibi / Sürücü: one of them.
+              _Eyebrow(t.kiss.myRole),
+              const AccountTypesCard(),
+              _Eyebrow(t.profile.settings),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,8 +313,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              // Seller details: the VÖEN gates the first Goods sale.
-              if (user.isSeller ?? false) ...[
+              // MARKET (disabled): the seller details (VÖEN) are off with selling.
+              if (kMarketEnabled && (user.isSeller ?? false)) ...[
                 gap,
                 AppCard(
                   child: Column(
@@ -389,9 +401,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              gap,
-              // Fermer / Təchizatçı / Texnika sahibi / Operator.
-              const AccountTypesCard(),
               if (isAdmin) ...[
                 gap,
                 linkCard([_LinkRow(icon: Ionicons.shieldCheckmark, label: t.admin.panel, onPressed: () => context.go(Routes.admin))]),
@@ -400,9 +409,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               TourTarget(
                 id: 'profile.links',
                 child: linkCard([
-                  _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, onPressed: () => context.go(Routes.myListings)),
-                  _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push(Routes.farms)),
-                  _LinkRow(icon: Ionicons.construct, label: t.equipment.myEquipment, onPressed: () => context.push(Routes.equipment)),
+                  // MARKET (disabled): _LinkRow(icon: Ionicons.pricetags, label: t.profile.myListings, …Routes.myListings)
+                  if (role == AppRole.farmer) _LinkRow(icon: Ionicons.map, label: t.profile.myFarms, onPressed: () => context.push(Routes.farms)),
+                  if (role == AppRole.owner) ...[
+                    _LinkRow(icon: Ionicons.construct, label: t.kiss.myTractors, onPressed: () => context.push(Routes.equipment)),
+                    _LinkRow(icon: Ionicons.navigate, label: t.tractorJob.nearbyTitle, onPressed: () => context.push(Routes.tractorNearby)),
+                    _LinkRow(icon: Ionicons.calendar, label: t.planning.title, onPressed: () => context.push(Routes.tractorPlanning)),
+                  ],
+                  if (role == AppRole.driver || (user.isOperator ?? false))
+                    _LinkRow(icon: Ionicons.mail, label: t.kiss.invites, onPressed: () => context.push(Routes.tractorInvites)),
+                  _LinkRow(icon: Ionicons.sparkles, label: 'FermachiAI', onPressed: () => context.push(Routes.aiList)),
+                  _LinkRow(icon: Ionicons.partlySunny, label: t.kiss.weather, onPressed: () => context.push(Routes.weather)),
+                  _LinkRow(icon: Ionicons.newspaper, label: t.kiss.news, onPressed: () => context.push(Routes.news)),
                   _LinkRow(icon: Ionicons.card, label: t.profile.billing, onPressed: () => context.push(Routes.billing)),
                   _LinkRow(icon: Ionicons.notifications, label: t.profile.notifications, onPressed: () => context.push(Routes.notifications)),
                 ]),
@@ -554,6 +572,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }
 }
 
+/// A muted uppercase section label ("HESAB NÖVLƏRİ").
+class _Eyebrow extends StatelessWidget {
+  const _Eyebrow(this.label);
+  final String label;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, AppSpacing.xl, 4, AppSpacing.sm),
+    child: Text(label.toUpperCase(), style: eyebrowStyle(color: context.c.muted)),
+  );
+}
+
 class _LinkRow extends StatelessWidget {
   const _LinkRow({required this.icon, required this.label, required this.onPressed});
   final IconData icon;
@@ -567,20 +596,15 @@ class _LinkRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 11),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
-            child: Icon(icon, size: 19, color: context.c.primary),
-          ),
+          SizedBox(width: 28, child: Icon(icon, size: 20, color: context.c.subtle)),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               label,
-              style: TextStyle(fontSize: AppFont.md, color: context.c.foreground, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 15, color: context.c.foreground, fontWeight: FontWeight.w700),
             ),
           ),
-          Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
+          Icon(Ionicons.chevronForward, size: 16, color: context.c.muted),
         ],
       ),
     ),

@@ -18,6 +18,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/cards.dart';
+import '../../widgets/ui.dart' show Pressable, cacheW;
 
 /// The gold FermachiAI panel.
 class AiBanner extends StatelessWidget {
@@ -34,15 +35,15 @@ class AiBanner extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.ai.title, style: const TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: Color(0xFF33240A))),
+              Text(t.ai.title, style: displayStyle(size: AppFont.lg, weight: FontWeight.w700, color: context.c.onAccent)),
               const SizedBox(height: 2),
-              Text(t.ai.subtitle, style: const TextStyle(fontSize: AppFont.sm, color: Color(0xFF52400F))),
+              Text(t.ai.subtitle, style: TextStyle(fontSize: AppFont.sm, color: context.c.onAccent.withValues(alpha: 0.75))),
             ]),
           ),
           const SizedBox(width: AppSpacing.md),
           const MiniBot(),
           const SizedBox(width: AppSpacing.md),
-          const Icon(Ionicons.chevronForward, size: 20, color: Color(0xFF52400F)),
+          Icon(Ionicons.chevronForward, size: 20, color: context.c.onAccent.withValues(alpha: 0.75)),
         ]),
       ),
     );
@@ -192,7 +193,7 @@ class NewsBanner extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.lg)),
+              decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
               child: Icon(Ionicons.newspaperOutline, size: 22, color: context.c.primary),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -217,6 +218,67 @@ class NewsBanner extends StatelessWidget {
 const double _aspect = 16 / 9, _maxHeight = 260;
 
 /// Admin promo banners: swipeable, auto-advance every 5 s, tap opens the link.
+/// Bazar's slim promo strip (E · Tarla): the first banner as a 104pt photo
+/// band, darkened from the left under its title. Nothing without banners.
+class BannerStrip extends StatelessWidget {
+  const BannerStrip({super.key});
+
+  @override
+  Widget build(BuildContext context) => QueryBuilder<List<PromoBanner>>(
+        queryKey: Qk.banners,
+        fetch: BannersApi.list,
+        staleTime: const Duration(minutes: 5),
+        builder: (context, q) {
+          final b = q.data?.firstOrNull;
+          if (b == null) return const SizedBox.shrink();
+          final caption = (b.title ?? '').isNotEmpty && b.showTitle;
+          return Pressable(
+            onPressed: () => openBannerLink(context, b),
+            semanticLabel: b.title ?? '',
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: SizedBox(
+                height: 104,
+                child: Stack(fit: StackFit.expand, children: [
+                  ColoredBox(color: context.c.borderSoft),
+                  CachedNetworkImage(imageUrl: b.imageUrl, fit: BoxFit.cover, memCacheWidth: cacheW(context, MediaQuery.sizeOf(context).width)),
+                  if (caption) ...[
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [Color(0xD114180E), Color(0x1A14180E)]),
+                      ),
+                    ),
+                    Positioned(
+                      left: 16,
+                      right: 90,
+                      top: 0,
+                      bottom: 0,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(b.title!, maxLines: 2, overflow: TextOverflow.ellipsis,
+                            style: displayStyle(size: 20, color: context.c.onPhoto)),
+                      ),
+                    ),
+                  ],
+                ]),
+              ),
+            ),
+          );
+        },
+      );
+}
+
+/// Opens a banner's link: a web address outside the app, a path inside it.
+void openBannerLink(BuildContext context, PromoBanner b) {
+  final link = b.linkUrl?.trim() ?? '';
+  if (link.isEmpty) return;
+  if (RegExp(r'^https?://', caseSensitive: false).hasMatch(link)) {
+    launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
+  } else {
+    context.push(link);
+  }
+}
+
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({super.key});
   @override
@@ -248,15 +310,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     });
   }
 
-  void _open(PromoBanner b) {
-    final link = b.linkUrl?.trim() ?? '';
-    if (link.isEmpty) return;
-    if (RegExp(r'^https?://', caseSensitive: false).hasMatch(link)) {
-      launchUrl(Uri.parse(link), mode: LaunchMode.externalApplication);
-    } else {
-      context.push(link);
-    }
-  }
+  void _open(PromoBanner b) => openBannerLink(context, b);
 
   @override
   Widget build(BuildContext context) => QueryBuilder<List<PromoBanner>>(
@@ -358,7 +412,7 @@ class _Slide extends StatelessWidget {
                 bottom: 0,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xl, AppSpacing.lg, AppSpacing.md),
-                  color: const Color(0xFF0F1A14).withValues(alpha: 0.45),
+                  color: const Color(0xFF14180E).withValues(alpha: 0.55),
                   child: Text(banner.title!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

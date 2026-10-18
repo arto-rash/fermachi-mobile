@@ -8,186 +8,128 @@ import '../../core/auth.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
 import '../../core/query_keys.dart';
+import '../../core/role.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/tour.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
-import '../../widgets/cards.dart';
-import '../../widgets/chips.dart';
 import '../../widgets/ui.dart';
-import '../../core/tour.dart';
 import '../../app/routes.dart';
+import '../tractor/job_card.dart';
 
-const _filters = <(String, List<String>?)>[
-  ('active', ['pending', 'accepted', 'in_progress', 'scheduled']),
-  ('completed', ['completed']),
-  ('cancelled', ['cancelled', 'declined']),
-  ('all', null),
-];
-
-/// Orders: status chips, and the orders that need MY action float to the
-/// top.
+/// İşlərim: my tractor jobs, whichever side I'm on. The ones waiting on me
+/// come first under "Sənin növbən"; one switch between active and past.
+/// MARKET (disabled): marketplace orders no longer list here; an old one
+/// still opens from its notification.
 class BookingsScreen extends ConsumerStatefulWidget {
   const BookingsScreen({super.key});
   @override
   ConsumerState<BookingsScreen> createState() => _BookingsScreenState();
 }
 
+enum _Show { active, past }
+
 class _BookingsScreenState extends ConsumerState<BookingsScreen> {
-  String _status = 'active';
-  // Owners and operators also see whose side a job is on.
-  String _role = 'all';
+  _Show _show = _Show.active;
+
+  static bool _isPast(Booking b) => const ['completed', 'cancelled'].contains(b.stage ?? b.status) && !(b.stage == 'completed' && b.hasMyReview != true);
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final user = ref.watch(authProvider).user;
-    final me = user?.id;
-    final j = t.tractorJob;
-    final roles = <(String, String)>[
-      ('all', j.roleAll),
-      ('customer', j.roleMine),
-      if (user?.isTractorOwner == true) ('provider', j.roleOwner),
-      if (user?.isOperator == true) ('operator', j.roleOperator),
-    ];
-    String label(String k) => switch (k) {
-      'active' => t.bookings.active,
-      'completed' => t.bookings.completed,
-      'cancelled' => t.bookings.cancelled,
-      _ => t.common.all,
-    };
+    final k = t.kiss;
+    final role = roleOf(ref.watch(authProvider).user);
     return TabScaffold(
-      title: t.tabs.orders,
+      title: t.tabs.jobs,
       readingWidth: true,
-      floating: Fab(onPressed: () => context.push(Routes.book()), semanticLabel: t.home.placeAnOrder),
       body: Column(
         children: [
-          // Open requests near you: the work feed one tap away.
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
             child: TourTarget(
-              id: 'bookings.requests',
-              child: Pressable(
-              onPressed: () => context.push(Routes.requests),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: AppSpacing.md),
-                decoration: BoxDecoration(color: context.c.primarySoft, borderRadius: BorderRadius.circular(AppRadius.md)),
-                child: Row(
-                  children: [
-                    Icon(Ionicons.megaphoneOutline, size: 18, color: context.c.primary),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        t.requests.title,
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppFont.sm, color: context.c.primary),
+              id: 'bookings.filters',
+              child: SegmentedPills<_Show>(
+                options: [
+                  (value: _Show.active, label: k.active, icon: null),
+                  (value: _Show.past, label: k.past, icon: null),
+                ],
+                value: _show,
+                onChanged: (v) => setState(() => _show = v),
+              ),
+            ),
+          ),
+          Expanded(
+            child: QueryBuilder<TractorCatalog>(
+              queryKey: const ['tractor-catalog'],
+              fetch: TractorApi.catalog,
+              builder: (context, cat) => InfiniteQueryBuilder<Booking>(
+                queryKey: [...Qk.bookings(const {'kind': 'tractor_job'}), 'feed'],
+                fetchPage: (page) => BookingApi.list({'page': page, 'kind': 'tractor_job'}),
+                builder: (context, q) {
+                  if (q.loading) return const LoadingView();
+                  if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
+                  final shown = [for (final b in q.items) if (_isPast(b) == (_show == _Show.past)) b];
+                  final mine = _show == _Show.active ? [for (final b in shown) if (isMyTurn(b, t)) b] : const <Booking>[];
+                  final rest = [for (final b in shown) if (!mine.contains(b)) b];
+                  if (q.hasMore && !q.loadingMore && shown.length < 8) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) => q.loadMore());
+                  }
+                  Widget card(Booking b) => Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                        child: TractorJobCard(job: b, catalog: cat.data),
+                      );
+                  return RefreshIndicator(
+                    color: context.c.primary,
+                    onRefresh: q.refetch,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (n) {
+                        if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) q.loadMore();
+                        return false;
+                      },
+                      child: ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, 96),
+                        children: [
+                          if (shown.isEmpty)
+                            SizedBox(
+                              height: 360,
+                              child: EmptyState(
+                                icon: Ionicons.clipboardOutline,
+                                title: role == AppRole.farmer ? k.jobsEmptyFarmer : k.jobsEmpty,
+                                action: role == AppRole.farmer && _show == _Show.active
+                                    ? AppButton(k.orderCta, icon: Icons.agriculture, variant: ButtonVariant.accent,
+                                        onPressed: () => context.push(Routes.tractorOrder))
+                                    : null,
+                              ),
+                            ),
+                          if (mine.isNotEmpty) ...[
+                            _Label(k.yourTurn, accent: true),
+                            for (final b in mine) card(b),
+                            if (rest.isNotEmpty) _Label(t.tabs.jobs),
+                          ],
+                          for (final b in rest) card(b),
+                          InfiniteFooter(loading: q.loadingMore),
+                        ],
                       ),
                     ),
-                    Icon(Ionicons.chevronForward, size: 16, color: context.c.primary),
-                  ],
-                ),
+                  );
+                },
               ),
-            ),
-            ),
-          ),
-          TourTarget(
-            id: 'bookings.filters',
-            child: SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(48) + AppSpacing.xs * 2, // pills' 48dp touch area
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                children: [
-                  for (final f in _filters)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: Pill(label(f.$1), active: _status == f.$1, onPressed: () => setState(() => _status = f.$1)),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (roles.length > 2)
-            SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(48) + AppSpacing.xs * 2,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
-                children: [
-                  for (final r in roles)
-                    Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
-                      child: Pill(r.$2, small: true, active: _role == r.$1, onPressed: () => setState(() => _role = r.$1)),
-                    ),
-                ],
-              ),
-            ),
-          Expanded(
-            child: InfiniteQueryBuilder<Booking>(
-              queryKey: [...Qk.bookings(const {}), 'feed'],
-              fetchPage: (page) => BookingApi.list({'page': page}),
-              builder: (context, q) {
-                if (q.loading) return const LoadingView();
-                if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
-                final statuses = _filters.firstWhere((f) => f.$1 == _status).$2;
-                // Tractor jobs say which side I'm on (an operator is neither customer nor owner).
-                bool asCustomer(Booking b) => b.myRole != null ? b.myRole == 'customer' : b.provider?.id != me;
-                bool roleMatch(Booking b) => switch (_role) {
-                      'customer' => asCustomer(b),
-                      'provider' => b.provider?.id == me,
-                      'operator' => b.operator?.id == me,
-                      _ => true,
-                    };
-                final items = [
-                  for (final (i, b) in q.items.indexed)
-                    if ((statuses == null || statuses.contains(b.status)) && roleMatch(b))
-                      (b: b, i: i, act: bookingHint(b, asCustomer: asCustomer(b), t: t)?.act ?? false),
-                ]..sort((x, y) => x.act == y.act ? x.i - y.i : (x.act ? -1 : 1));
-                // Client-side filtering can leave too few rows to scroll: keep
-                // pulling pages until the screen is filled.
-                if (q.hasMore && !q.loadingMore && items.length < 8) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) => q.loadMore());
-                }
-                return RefreshIndicator(
-                  color: context.c.primary,
-                  onRefresh: q.refetch,
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (n) {
-                      if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) q.loadMore();
-                      return false;
-                    },
-                    child: items.isEmpty
-                        ? ListView(
-                            children: [
-                              SizedBox(
-                                height: 360,
-                                child: q.items.isEmpty
-                                    ? EmptyState(
-                                        icon: Ionicons.receiptOutline,
-                                        title: t.bookings.nothingHereYet,
-                                        message: t.bookings.ordersWillAppear,
-                                        action: AppButton(t.home.placeAnOrder, icon: Ionicons.add, onPressed: () => context.push(Routes.book())),
-                                      )
-                                    : EmptyState(icon: Ionicons.funnelOutline, title: t.bookings.noneForFilter),
-                              ),
-                            ],
-                          )
-                        : ListView.separated(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 96),
-                            itemCount: items.length + 1,
-                            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-                            itemBuilder: (context, i) {
-                              if (i == items.length) return InfiniteFooter(loading: q.loadingMore);
-                              final b = items[i].b;
-                              return BookingCard(booking: b, asCustomer: asCustomer(b), onPressed: () => context.push(Routes.booking(b.id)));
-                            },
-                          ),
-                  ),
-                );
-              },
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text, {this.accent = false});
+  final String text;
+  final bool accent;
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm, top: AppSpacing.xs),
+        child: Text(text.toUpperCase(), style: eyebrowStyle(color: accent ? context.c.amber : context.c.muted)),
+      );
 }

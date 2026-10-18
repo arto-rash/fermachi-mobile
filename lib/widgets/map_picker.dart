@@ -249,7 +249,7 @@ class _MapPickerState extends State<MapPicker> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(AppRadius.pill)),
               child: Text('${ha.toStringAsFixed(2)} ${t.common.ha}',
-                  style: const TextStyle(color: Colors.white, fontSize: AppFont.sm, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: cs.onPrimary, fontSize: AppFont.sm, fontWeight: FontWeight.w700)),
             ),
           ),
         if (widget.mode == MapMode.polygon && _editable)

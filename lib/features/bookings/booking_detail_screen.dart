@@ -1102,6 +1102,10 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
   double get _amount => b.totalDue ?? b.finalPrice ?? b.agreedPrice ?? b.quotedPrice ?? 0;
   bool get _isFee => b.status == 'cancelled';
 
+  /// Tractor jobs are paid by card only (the server refuses the rest): only a
+  /// card payment can really be held until the work is confirmed.
+  bool get _cardOnly => b.kind == 'tractor_job';
+
   @override
   void initState() {
     super.initState();
@@ -1125,6 +1129,11 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
     widget.onDone();
     final nav = Navigator.of(context);
     nav.pop();
+    // A tractor job says it on the screen ("Pul qorunur"): no second dialog.
+    if (_cardOnly) {
+      showToast(nav.context, _isFee ? t.booking.paymentComplete : t.booking.escrowHeldTitle);
+      return;
+    }
     await showAlert(nav.context, _isFee ? t.booking.paymentComplete : t.booking.escrowHeldTitle, _isFee ? t.booking.paymentRecorded : t.booking.escrowHeldBody);
   }
 
@@ -1135,7 +1144,7 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
       _err = null;
     });
     try {
-      final p = await BookingApi.pay(b.id, {'amount': _amount, 'method': _method, 'currency': b.currency ?? 'AZN'});
+      final p = await BookingApi.pay(b.id, {'amount': _amount, 'method': _cardOnly ? 'card' : _method, 'currency': b.currency ?? 'AZN'});
       if (p.checkoutUrl != null && p.checkoutUrl!.isNotEmpty) {
         setState(() => _pendingId = p.id);
         final ok = await launchUrl(Uri.parse(p.checkoutUrl!), mode: LaunchMode.externalApplication);
@@ -1202,6 +1211,17 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
       'mobile_money' => t.booking.methodMobile,
       _ => t.booking.methodBank,
     };
+    if (_cardOnly) {
+      final label = t.kiss.payCard(amount: fmtMoney(_amount, b.currency));
+      return _PanelShell(
+        title: '${t.booking.pay} ${fmtMoney(_amount, b.currency)}',
+        error: _err,
+        children: [
+          if (!_isFee) MutedText(t.kiss.payCardNote),
+          AppButton(label, icon: Ionicons.cardOutline, full: true, large: true, loading: _paying, onPressed: _pay),
+        ],
+      );
+    }
     return _PanelShell(
       title: '${t.booking.pay} ${fmtMoney(_amount, b.currency)}',
       error: _err,

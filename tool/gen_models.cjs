@@ -13,7 +13,7 @@ sf.forEachChild((n) => {
   if (ts.isTypeAliasDeclaration(n)) aliases.set(n.name.text, n.type);
 });
 
-const INT_HINT = /(^id$|_id$|^count$|_count$|^alias_no$|_no$|^sort_order$|^lot_number$|seconds|^extension_count$|^bid_count$|^bidder_count$|^duration_days$|^humidity$|^rain_chance$|^rating$|^runs_|^run_no$|^current_page$|^last_page$|^per_page$|^total$|^image_width$|^image_height$|^lot_interval_seconds$|^horsepower$|^year$|^experience_years$|^radius_km$|^service_radius_km$|^watchers_count$|^message_count$|^unread_count$|_remaining$|_by$|_ids$|^listings_pending$|^approvals_pending$|^support_awaiting$|_attention$|^position$|^offers_count$|^tractor_strikes$|^tractors$|^dates_proposed_by$)/;
+const INT_HINT = /(^id$|_id$|^count$|_count$|^alias_no$|_no$|^sort_order$|^lot_number$|seconds|^extension_count$|^bid_count$|^bidder_count$|^duration_days$|^humidity$|^rain_chance$|^rating$|^runs_|^run_no$|^current_page$|^last_page$|^per_page$|^total$|^image_width$|^image_height$|^lot_interval_seconds$|^horsepower$|^year$|^experience_years$|^radius_km$|^service_radius_km$|^watchers_count$|^message_count$|^unread_count$|_remaining$|_by$|_ids$|^listings_pending$|^approvals_pending$|^support_awaiting$|_attention$|^position$|^offers_count$|^tractor_strikes$|^tractors$|^dates_proposed_by$|^orders_last_90d$|^season_months$)/;
 
 const extraClasses = [];
 const extraNames = { has: (n) => extraClasses.some(([x]) => x === n) };

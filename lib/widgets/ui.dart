@@ -223,7 +223,7 @@ class SegmentedPills<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: c.card,
                     borderRadius: BorderRadius.circular(AppRadius.pill),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 1))],
+                    border: Border.all(color: c.border),
                   ),
                 ),
               ),
@@ -282,7 +282,7 @@ class AppCard extends StatelessWidget {
     final shape = Theme.of(context).cardTheme.shape as RoundedRectangleBorder?;
     return Container(
       margin: margin,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.xl), boxShadow: AppShadow.card),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.xl)),
       child: Card(
         color: color,
         clipBehavior: onPressed == null ? Clip.none : Clip.antiAlias,
@@ -294,10 +294,15 @@ class AppCard extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------- Button
-enum ButtonVariant { primary, outline, ghost, danger }
+/// [accent] is the wheat button for the one most important action on a
+/// screen; [glass] is the translucent white button that sits on photos;
+/// [warn] is the quiet rust outline for backing out (cancel), [danger] the
+/// solid red for confirming something destructive.
+enum ButtonVariant { primary, accent, outline, ghost, danger, glass, warn }
 
-/// The app's button: FilledButton / OutlinedButton / TextButton styled by the
-/// theme, keeping the brand's glow on the primary action.
+/// The app's button: a pill (FilledButton / OutlinedButton / TextButton styled
+/// by the theme), keeping the brand's glow on the primary action. Heights: 48,
+/// 36 when [small], 54 when [large] (bottom bars, heroes).
 class AppButton extends StatelessWidget {
   const AppButton(
     this.title, {
@@ -307,6 +312,7 @@ class AppButton extends StatelessWidget {
     this.loading = false,
     this.icon,
     this.small = false,
+    this.large = false,
     this.full = false,
   });
   final String title;
@@ -315,15 +321,20 @@ class AppButton extends StatelessWidget {
   final bool loading;
   final IconData? icon;
   final bool small;
+  final bool large;
   final bool full;
 
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
     final disabled = onPressed == null || loading;
+    final k = context.c;
     final fg = switch (variant) {
       ButtonVariant.primary => cs.onPrimary,
+      ButtonVariant.accent => k.onAccent,
       ButtonVariant.danger => cs.onError,
+      ButtonVariant.glass => k.onPhoto,
+      ButtonVariant.warn => k.amber,
       _ => cs.onSurface,
     };
     final label = Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -340,8 +351,9 @@ class AppButton extends StatelessWidget {
           )
         : label;
     final size = ButtonStyle(
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: small ? 7 : 12, horizontal: small ? 12 : 16)),
-      minimumSize: WidgetStatePropertyAll(Size(full ? double.infinity : 0, small ? 34 : 44)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: small ? 7 : 12, horizontal: small ? 14 : (large ? 24 : 20))),
+      minimumSize: WidgetStatePropertyAll(Size(full ? double.infinity : 0, small ? 36 : (large ? 54 : 48))),
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
       textStyle: WidgetStatePropertyAll(small ? context.tt.labelMedium : context.tt.labelLarge),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     );
@@ -358,18 +370,39 @@ class AppButton extends StatelessWidget {
           )),
           child: content,
         ),
+      ButtonVariant.accent => FilledButton(
+          onPressed: onTap,
+          style: size.merge(FilledButton.styleFrom(
+            backgroundColor: k.accent,
+            foregroundColor: k.onAccent,
+            disabledBackgroundColor: k.accent.withValues(alpha: 0.5),
+            disabledForegroundColor: k.onAccent.withValues(alpha: 0.7),
+          )),
+          child: content,
+        ),
+      ButtonVariant.glass => OutlinedButton(
+          onPressed: onTap,
+          style: size.merge(OutlinedButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.18),
+            foregroundColor: k.onPhoto,
+            side: BorderSide(color: Colors.white.withValues(alpha: 0.38)),
+          )),
+          child: content,
+        ),
       ButtonVariant.outline => OutlinedButton(onPressed: onTap, style: size, child: content),
+      ButtonVariant.warn => OutlinedButton(
+          onPressed: onTap,
+          style: size.merge(OutlinedButton.styleFrom(foregroundColor: k.amber, side: BorderSide(color: k.border))),
+          child: content,
+        ),
       ButtonVariant.ghost => TextButton(
           onPressed: onTap,
           style: size.merge(TextButton.styleFrom(foregroundColor: cs.onSurface)),
           child: content,
         ),
     };
-    if (variant != ButtonVariant.primary || disabled) return button;
-    return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppShadow.primary),
-      child: button,
-    );
+    // Flat: no lift under the primary button.
+    return button;
   }
 }
 
@@ -384,6 +417,107 @@ class AppBadge extends StatelessWidget {
         decoration: BoxDecoration(color: tone.bgOf(context), borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Text(label, style: context.tt.labelSmall!.copyWith(color: tone.fgOf(context))),
       );
+}
+
+// ---------------------------------------------------------------- Icon button
+/// How an [AppIconButton] is filled. The icon colour always follows the tone
+/// (never the parent), so an icon can't end up dark on a dark fill.
+enum IconTone { outline, primary, accent, glass, plain }
+
+/// A 44pt round icon button (call, chat, back on a photo, header actions).
+/// [label] is required: it's what screen readers announce.
+class AppIconButton extends StatelessWidget {
+  const AppIconButton(this.icon, {super.key, required this.label, required this.onPressed, this.tone = IconTone.outline, this.size = 44, this.iconSize = 20, this.badge = false});
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final IconTone tone;
+  final double size;
+  final double iconSize;
+
+  /// A small wheat dot (unread notifications).
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = context.c;
+    final (Color bg, Color fg, Color? border) = switch (tone) {
+      IconTone.primary => (k.primary, k.primaryForeground, null),
+      IconTone.accent => (k.accent, k.onAccent, null),
+      IconTone.glass => (Colors.white.withValues(alpha: 0.18), k.onPhoto, Colors.white.withValues(alpha: 0.38)),
+      IconTone.outline => (k.card, k.foreground, k.border),
+      IconTone.plain => (Colors.transparent, k.foreground, null),
+    };
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: Pressable(
+        onPressed: onPressed,
+        semanticLabel: label,
+        pressedScale: 0.94,
+        child: SizedBox(
+          width: size < 44 ? 44 : size,
+          height: size < 44 ? 44 : size,
+          child: Center(
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                color: bg,
+                shape: BoxShape.circle,
+                border: border == null ? null : Border.all(color: border),
+              ),
+              child: Stack(alignment: Alignment.center, children: [
+                Icon(icon, size: iconSize, color: onPressed == null ? fg.withValues(alpha: 0.5) : fg),
+                if (badge)
+                  Positioned(
+                    top: size * 0.22,
+                    right: size * 0.24,
+                    child: Container(width: 8, height: 8, decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle)),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Tag
+/// Small rounded labels: ok (leaf), warn (rust), accent (wheat), glass (on a
+/// photo) and neutral (straw).
+enum TagTone { ok, warn, accent, glass, neutral }
+
+class Tag extends StatelessWidget {
+  const Tag(this.label, {super.key, this.tone = TagTone.neutral, this.icon});
+  final String label;
+  final TagTone tone;
+  final IconData? icon;
+  @override
+  Widget build(BuildContext context) {
+    final k = context.c;
+    final (Color bg, Color fg) = switch (tone) {
+      TagTone.ok => (k.greenSoft, k.green),
+      TagTone.warn => (k.amberSoft, k.amber),
+      TagTone.accent => (k.accent, k.onAccent),
+      TagTone.glass => (const Color(0x8C14180E), k.onPhoto),
+      TagTone.neutral => (k.surface2, k.subtle),
+    };
+    return Container(
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
+        // Shrinks with an ellipsis when a row is tight, never overflows.
+        Flexible(
+          child: Text(label,
+              maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: fg, height: 1.1)),
+        ),
+      ]),
+    );
+  }
 }
 
 // ---------------------------------------------------------------- Input

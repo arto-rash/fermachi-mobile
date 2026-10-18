@@ -66,90 +66,102 @@ class ListingDetailScreen extends ConsumerWidget {
         ];
         final bottom = MediaQuery.paddingOf(context).bottom;
 
+        final k = context.c;
+        final top = MediaQuery.paddingOf(context).top;
+        final seller = l.provider;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(l.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-            actions: [ShareButton(title: l.title, webPath: '/marketplace/${l.id}')],
-          ),
           body: Stack(children: [
             ListView(padding: const EdgeInsets.only(bottom: 120), children: [
-              ListingGallery(listing: l, height: 240),
-              if (l.videoUrl != null && l.videoUrl!.isNotEmpty) ListingVideo(url: l.videoUrl!),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(
-                    azUpper(catLabel.isNotEmpty ? catLabel : (catName.isNotEmpty ? catName : typeLabel(t, l.type))),
-                    maxLines: 2,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: context.c.primary),
+              // The photos, full bleed, with the back and share buttons on them.
+              Stack(children: [
+                ListingGallery(listing: l, height: 380, cover: true),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 140,
+                  child: const IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x8C14180E), Color(0x0014180E)]),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 6),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(
-                      child: Text(l.title, style: TextStyle(fontSize: AppFont.xl, fontWeight: FontWeight.w800, color: context.c.foreground)),
-                    ),
-                    if (l.status != 'available') ...[const SizedBox(width: AppSpacing.sm), StatusBadge(status: l.status)],
+                ),
+                Positioned(
+                  top: top + 10,
+                  left: 18,
+                  right: 18,
+                  child: Row(children: [
+                    AppIconButton(Ionicons.chevronBack, label: t.common.back, tone: IconTone.glass,
+                        onPressed: () => context.canPop() ? context.pop() : context.go(Routes.bazar)),
+                    const Spacer(),
+                    ShareButton(title: l.title, webPath: '/marketplace/${l.id}', glass: true),
                   ]),
-                  const SizedBox(height: 6),
-                  Text(priceLabel(l, t), style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: context.c.primary)),
-                  // A rating only once someone left one: "0.0" reads as bad.
-                  if (l.ratingCount > 0) ...[const SizedBox(height: 6), Stars(value: l.ratingAvg, count: l.ratingCount)],
-                  if (facts.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(attrs.isNotEmpty ? t.listing.specs : t.listing.details),
-                        _FactTiles(facts),
+                ),
+              ]),
+              Transform.translate(
+                offset: const Offset(0, -28),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: k.background, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 6, 22, AppSpacing.lg + 6, 0),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                        Tag(typeLabel(t, l.type), tone: TagTone.ok),
+                        if (l.location.cityName?.isNotEmpty ?? false)
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(Ionicons.locationOutline, size: 14, color: k.muted),
+                            const SizedBox(width: 4),
+                            Text(l.location.cityName!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: k.muted)),
+                          ]),
+                        if (l.status != 'available') StatusBadge(status: l.status),
                       ]),
-                    ),
-                  ],
-                  if ((l.description ?? '').isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(t.listing.about),
-                        BodyText(l.description!, style: TextStyle(color: context.c.muted)),
-                      ]),
-                    ),
-                  ],
-                  // No member behind an imported listing: name the partner shop.
-                  if (l.provider == null && (l.externalStoreName ?? '').isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(t.listing.provider),
-                        Row(children: [
-                          Avatar(name: l.externalStoreName, size: 44),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(l.externalStoreName!,
-                                style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
-                          ),
-                        ]),
-                      ]),
-                    ),
-                  ],
-                  if (l.provider != null) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    AppCard(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        SectionHeader(t.listing.provider),
-                        Row(children: [
-                          Avatar(name: l.provider!.name, uri: l.provider!.avatarUrl, size: 44),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(l.provider!.name, style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
-                              if ((l.provider!.region ?? '').isNotEmpty) MutedText(titleCase(l.provider!.region)),
-                            ]),
-                          ),
-                          Stars(value: l.provider!.ratingAvg, count: l.provider!.ratingCount, size: 12),
-                        ]),
-                      ]),
-                    ),
-                  ],
-                  _Similar(listing: l),
-                ]),
+                      const SizedBox(height: 8),
+                      Text(l.title, style: displayStyle(size: 30, color: k.foreground)),
+                      if (catLabel.isNotEmpty || catName.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(catLabel.isNotEmpty ? catLabel : catName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: k.muted)),
+                      ],
+                      // A rating only once someone left one: "0.0" reads as bad.
+                      if (l.ratingCount > 0) ...[const SizedBox(height: 6), Stars(value: l.ratingAvg, count: l.ratingCount)],
+                      if (l.videoUrl != null && l.videoUrl!.isNotEmpty) ...[const SizedBox(height: AppSpacing.md), ListingVideo(url: l.videoUrl!)],
+                      if (facts.isNotEmpty) ...[const SizedBox(height: AppSpacing.lg), _FactTiles(facts)],
+                      // Who sells: a member, or the partner shop of an imported listing.
+                      if (seller != null || (l.externalStoreName ?? '').isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        AppCard(
+                          padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+                          child: Row(children: [
+                            Avatar(name: seller?.name ?? l.externalStoreName, uri: seller?.avatarUrl, size: 48),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(seller?.name ?? l.externalStoreName!,
+                                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: k.foreground)),
+                                if (seller != null)
+                                  Text(
+                                    [
+                                      if (seller.ratingCount != null && seller.ratingCount! > 0) '★ ${seller.ratingAvg.toStringAsFixed(1)}',
+                                      if ((seller.region ?? '').isNotEmpty) titleCase(seller.region),
+                                    ].join(' · '),
+                                    style: TextStyle(fontSize: 12, color: k.muted),
+                                  )
+                                else
+                                  Text(t.listing.provider, style: TextStyle(fontSize: 12, color: k.muted)),
+                              ]),
+                            ),
+                          ]),
+                        ),
+                      ],
+                      if ((l.description ?? '').isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        BodyText(l.description!, style: TextStyle(fontSize: 14, height: 1.5, color: k.subtle)),
+                      ],
+                      _Similar(listing: l),
+                    ]),
+                  ),
+                ),
               ),
             ]),
             if (bookable || external)
@@ -158,18 +170,25 @@ class ListingDetailScreen extends ConsumerWidget {
                 right: 0,
                 bottom: 0,
                 child: Container(
-                  padding: EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, bottom + AppSpacing.md),
-                  decoration: BoxDecoration(color: context.c.card, border: Border(top: BorderSide(color: context.c.border))),
+                  padding: EdgeInsets.fromLTRB(AppSpacing.lg + 6, 14, AppSpacing.lg + 6, bottom + 14),
+                  decoration: BoxDecoration(color: k.card, border: Border(top: BorderSide(color: k.border))),
                   child: external
                       ? ContactReveal(listingId: l.id)
                       : isAdmin
-                          ? Text(t.listing.adminBrowseOnly, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.sm, color: context.c.muted))
-                          : AppButton(
-                              l.type == 'goods' ? t.listing.orderThis : t.listing.requestThis,
-                              icon: l.type == 'goods' ? Ionicons.cart : Ionicons.calendar,
-                              full: true,
-                              onPressed: () => context.push(Routes.book(listingId: l.id)),
-                            ),
+                          ? Text(t.listing.adminBrowseOnly, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.sm, color: k.muted))
+                          : Row(children: [
+                              Expanded(
+                                child: Text(priceLabel(l, t), maxLines: 1, overflow: TextOverflow.ellipsis,
+                                    style: displayStyle(size: 24, color: k.foreground)),
+                              ),
+                              const SizedBox(width: 12),
+                              AppButton(
+                                l.type == 'goods' ? t.listing.orderThis : t.listing.requestThis,
+                                icon: l.type == 'goods' ? Ionicons.cart : Ionicons.calendar,
+                                large: true,
+                                onPressed: () => context.push(Routes.book(listingId: l.id)),
+                              ),
+                            ]),
                 ),
               ),
           ]),
@@ -189,7 +208,7 @@ class _FactTiles extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       const gap = AppSpacing.sm;
-      final cols = box.maxWidth >= 520 ? 3 : 2;
+      final cols = box.maxWidth >= 520 ? 4 : 3;
       final w = (box.maxWidth - gap * (cols - 1)) / cols;
       return Wrap(
         spacing: gap,
@@ -199,7 +218,11 @@ class _FactTiles extends StatelessWidget {
             Container(
               width: w,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: context.c.borderSoft, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: context.c.card,
+                border: Border.all(color: context.c.border),
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -207,12 +230,12 @@ class _FactTiles extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: AppFont.xs, color: context.c.muted),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: context.c.muted),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.c.foreground),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: context.c.foreground),
                   ),
                 ],
               ),

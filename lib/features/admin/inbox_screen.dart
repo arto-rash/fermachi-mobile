@@ -97,6 +97,7 @@ class _Queues extends StatelessWidget {
           return q.loading ? const SizedBox(height: 200, child: LoadingView()) : ErrorView(message: adminErr(context, q.error), onRetry: q.refetch);
         }
         final c = ib.counts;
+        // ignore: unused_local_variable
         final listing = (
           icon: Ionicons.shieldCheckmarkOutline,
           title: t.admin.inbox.listings,
@@ -193,7 +194,8 @@ class _Queues extends StatelessWidget {
           ],
         );
         // Busiest first, so the work leads.
-        final queues = [listing, support, bookings, approvals /* HƏRRAC (disabled): , auctions */]..sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0));
+        // MARKET (disabled): the listing queue (`listing`) is off with the marketplace.
+        final queues = [support, bookings, approvals /* HƏRRAC (disabled): , auctions */]..sort((a, b) => (b.count > 0 ? 1 : 0) - (a.count > 0 ? 1 : 0));
 
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (c.total == 0)

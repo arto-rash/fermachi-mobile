@@ -36,11 +36,12 @@ void main() {
   test('admin pages are for admins; admins land on their console', () {
     expect(go(member, '/admin'), '/');
     expect(go(member, '/admin/listings'), '/');
+    expect(go(admin, '/admin/listings'), '/admin');
+    expect(go(admin, '/admin/listings/4'), '/admin');
     expect(go(member, '/'), isNull);
     expect(go(admin, '/'), '/admin');
     expect(go(admin, '/', query: {'browse': '1'}), isNull);
     expect(go(admin, '/admin/support'), isNull);
-    expect(go(admin, '/listing/5'), isNull);
     // The console's lookup and detail screens are admin-only too.
     expect(go(member, '/admin/users/3'), '/');
     expect(go(member, '/admin/bookings/3'), '/');
@@ -59,5 +60,21 @@ void main() {
     // A farmer goes home; signing in (not up) goes home too.
     expect(go(signedUp({'is_farmer': true}), '/register'), '/');
     expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none'}), '/login'), '/');
+  });
+
+  // MARKET (disabled): every marketplace screen is unreachable, whoever asks.
+  test('the marketplace is closed: its paths land home or on İşlərim', () {
+    for (final a in [member, admin]) {
+      for (final loc in ['/bazar', '/discover', '/book', '/listing/5', '/marketplace/5']) {
+        expect(go(a, loc), '/', reason: loc);
+      }
+      for (final loc in ['/listings', '/listings/new', '/listings/7', '/requests']) {
+        expect(go(a, loc), '/bookings', reason: loc);
+      }
+    }
+    // The tractor side stays open.
+    for (final loc in ['/tractor/new', '/tractor/jobs', '/bookings', '/messages', '/booking/3']) {
+      expect(go(member, loc), isNull, reason: loc);
+    }
   });
 }

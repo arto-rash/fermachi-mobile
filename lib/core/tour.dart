@@ -35,29 +35,17 @@ const _home = Routes.browse;
 TourStep _s(String id, String route, String? target, String key, {bool optional = false, TourAction action = TourAction.none}) =>
     TourStep(id, route, target, 'tour.${key}Title', 'tour.${key}Body', optional: optional, action: action);
 
-/// The whole app in screen order: Home top to bottom, the header, the "+"
-/// menu, then the other tabs.
+/// The whole app, short (KISS): Əsas and its main button, the bell, the
+/// three other tabs, then language and support in Profil.
+/// MARKET (disabled): the marketplace steps (search, shelves, listing cards,
+/// near-me, the "+" menu, my listings, open requests) are gone with it.
 final kTourSteps = <TourStep>[
   _s('welcome', _home, null, 'welcome'),
-  _s('ai', _home, 'home.ai', 'ai'),
-  _s('weather', _home, 'home.weather', 'weather', optional: true),
-  // HƏRRAC (disabled): _s('auctions', _home, 'home.auctions', 'auctions'),
-  _s('news', _home, 'home.news', 'news', optional: true),
-  _s('search', _home, 'home.search', 'search'),
-  _s('nearMe', _home, 'home.nearMe', 'nearMe'),
-  _s('shelves', _home, 'home.shelves', 'shelves'),
-  _s('card', _home, 'home.firstCard', 'card', optional: true),
-  _s('messages', _home, 'messages', 'messages'),
-  _s('notifications', _home, 'notifications', 'notifications'),
-  _s('whatsapp', _home, 'whatsapp', 'whatsapp', optional: true),
-  _s('create', _home, 'create', 'create'),
-  _s('servicesCreate', _home, 'services.create', 'servicesCreate', action: TourAction.servicesSheet),
-  _s('servicesMore', _home, 'services.more', 'servicesMore', action: TourAction.servicesSheet),
-  _s('listings', Routes.myListings, 'listings.add', 'listings'),
-  _s('requests', Routes.bookings, 'bookings.requests', 'requests'),
-  _s('orders', Routes.bookings, 'bookings.filters', 'orders'),
+  _s('home', _home, 'home.main', 'home', optional: true),
+  _s('notifications', _home, 'notifications', 'notifications', optional: true),
+  _s('orders', Routes.bookings, 'tab.1', 'orders'),
+  _s('messages', Routes.messages, 'tab.2', 'messages'),
   _s('language', Routes.profile, 'profile.language', 'language'),
-  _s('profileLinks', Routes.profile, 'profile.links', 'profileLinks'),
   _s('support', Routes.profile, 'profile.support', 'support'),
   _s('done', _home, null, 'done'),
 ];

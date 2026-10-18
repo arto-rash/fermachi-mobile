@@ -39,11 +39,14 @@ Segment? segmentFromParam(String? type) => switch (type) {
 };
 
 class MarketBrowser extends ConsumerStatefulWidget {
-  const MarketBrowser({super.key, this.headerTop, this.initialSegment});
+  const MarketBrowser({super.key, this.headerTop, this.initialSegment, this.initialQuery});
   final Widget? headerTop;
 
   /// Deep links (?type=rental) land on an already-filtered shelf.
   final Segment? initialSegment;
+
+  /// A search handed over from Əsas (?q=…).
+  final String? initialQuery;
 
   @override
   ConsumerState<MarketBrowser> createState() => _MarketBrowserState();
@@ -64,7 +67,14 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
   void initState() {
     super.initState();
     _segment = widget.initialSegment;
+    _setQuery(widget.initialQuery);
     _restoreNearMe();
+  }
+
+  void _setQuery(String? q) {
+    if (q == null) return;
+    _search.text = q;
+    _q = q;
   }
 
   @override
@@ -76,6 +86,7 @@ class _MarketBrowserState extends ConsumerState<MarketBrowser> {
         _categoryId = null;
       });
     }
+    if (widget.initialQuery != null && widget.initialQuery != old.initialQuery) setState(() => _setQuery(widget.initialQuery));
   }
 
   @override

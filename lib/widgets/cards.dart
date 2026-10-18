@@ -99,9 +99,11 @@ String priceLabel(Listing l, Translations t) {
       _ => (bg: context.c.amberSoft, fg: context.c.amber),
     };
 
-/// Listing photo (contained, never cropped), or the tinted field placeholder.
+/// Listing photo, or the tinted field placeholder. Contained (never cropped)
+/// by default; the E · Tarla grid cards fill their box ([cover]).
 class ListingPhoto extends StatelessWidget {
-  const ListingPhoto({super.key, required this.type, this.photoUrl, this.categoryPath, this.width, this.height, this.aspectRatio});
+  const ListingPhoto({super.key, required this.type, this.photoUrl, this.categoryPath, this.width, this.height, this.aspectRatio, this.cover = false});
+  final bool cover;
   final String type;
   /// Picks the placeholder drawing (sceneFor) when there's no photo.
   final List<CategoryPathNode>? categoryPath;
@@ -115,7 +117,7 @@ class ListingPhoto extends StatelessWidget {
             color: context.c.borderSoft,
             child: CachedNetworkImage(
               imageUrl: photoUrl!,
-              fit: BoxFit.contain,
+              fit: cover ? BoxFit.cover : BoxFit.contain,
               width: double.infinity,
               height: double.infinity,
               // Decode at display size: a fixed width, half the screen for grid
@@ -149,9 +151,12 @@ class _FieldPlaceholder extends StatelessWidget {
 /// Full-width swipeable gallery with dots; falls back to one image or the
 /// placeholder.
 class ListingGallery extends StatefulWidget {
-  const ListingGallery({super.key, required this.listing, this.height = 220});
+  const ListingGallery({super.key, required this.listing, this.height = 220, this.cover = false});
   final Listing listing;
   final double height;
+
+  /// Fill the box (a full-bleed photo header) instead of showing it whole.
+  final bool cover;
   @override
   State<ListingGallery> createState() => _ListingGalleryState();
 }
@@ -163,7 +168,7 @@ class _ListingGalleryState extends State<ListingGallery> {
     final l = widget.listing;
     final photos = l.photos.isNotEmpty ? l.photos : (l.photoUrl != null ? [l.photoUrl!] : <String>[]);
     if (photos.length <= 1) {
-      return ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: photos.firstOrNull, height: widget.height, width: double.infinity);
+      return ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: photos.firstOrNull, height: widget.height, width: double.infinity, cover: widget.cover);
     }
     return SizedBox(
       height: widget.height,
@@ -172,10 +177,10 @@ class _ListingGalleryState extends State<ListingGallery> {
         PageView.builder(
           itemCount: photos.length,
           onPageChanged: (i) => setState(() => _index = i),
-          itemBuilder: (_, i) => CachedNetworkImage(imageUrl: photos[i], fit: BoxFit.contain),
+          itemBuilder: (_, i) => CachedNetworkImage(imageUrl: photos[i], fit: widget.cover ? BoxFit.cover : BoxFit.contain),
         ),
         Positioned(
-          bottom: 8,
+          bottom: widget.cover ? 36 : 8,
           left: 0,
           right: 0,
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -183,7 +188,7 @@ class _ListingGalleryState extends State<ListingGallery> {
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 margin: const EdgeInsets.symmetric(horizontal: 3),
-                width: i == _index ? 16 : 6,
+                width: i == _index ? 18 : 6,
                 height: 6,
                 decoration: BoxDecoration(
                   color: i == _index ? Colors.white : Colors.white.withValues(alpha: 0.6),
@@ -206,7 +211,6 @@ class PremiumBadge extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.c.accent,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 4, offset: const Offset(0, 1))],
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Ionicons.star, size: 11, color: Colors.white),
@@ -268,8 +272,10 @@ class ListingGridCard extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Stack(children: [
-            ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: l.photoUrl, aspectRatio: 4 / 3),
-            if (l.isPremium ?? false) const Positioned(top: 8, left: 8, child: PremiumBadge()),
+            ListingPhoto(type: l.type, categoryPath: l.categoryPath, photoUrl: l.photoUrl, aspectRatio: 4 / 3, cover: true),
+            if (l.isPremium ?? false) const Positioned(top: 8, left: 8, child: PremiumBadge())
+            else if (!ownerBadges && const ['rental', 'service'].contains(l.type))
+              Positioned(top: 8, left: 8, child: Tag(typeLabel(t, l.type), tone: TagTone.glass)),
             // Where it is: city and distance together, on the photo.
             if (place.isNotEmpty)
               Positioned(
@@ -280,17 +286,16 @@ class ListingGridCard extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    decoration: BoxDecoration(color: const Color(0x8C14180E), borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Ionicons.location, size: 11, color: AppColors.danger),
+                      Icon(Ionicons.location, size: 11, color: context.c.onPhoto),
                       const SizedBox(width: 3),
                       Flexible(
                         child: Text(place,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            // The pill is white on the photo in both appearances, so its
-                            // text is the fixed dark ink, not the theme's foreground.
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.foreground)),
+                            // A dark glass tag on the photo in both appearances: white text.
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.c.onPhoto)),
                       ),
                     ]),
                   ),
@@ -342,7 +347,7 @@ class ListingGridCard extends StatelessWidget {
                   child: Text(priceLabel(l, t),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w800, color: context.c.primary)),
+                      style: displayStyle(size: 17, color: context.c.foreground)),
                 ),
                 const SizedBox(width: 6),
                 if (onOrder != null)

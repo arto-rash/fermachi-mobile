@@ -20,7 +20,7 @@ Future<void> _shoot(WidgetTester tester, String name, Widget Function() build, L
   final key = GlobalKey();
   await tester.pumpWidget(MaterialApp(
     debugShowCheckedModeBanner: false,
-    home: RepaintBoundary(key: key, child: ColoredBox(color: const Color(0xFFF6F7F2), child: build())),
+    home: RepaintBoundary(key: key, child: ColoredBox(color: const Color(0xFFF6F1E7), child: build())),
   ));
   var elapsed = 0;
   final dir = Directory('build/delight_shots')..createSync(recursive: true);

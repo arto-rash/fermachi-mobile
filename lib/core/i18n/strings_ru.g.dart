@@ -84,6 +84,7 @@ class TranslationsRu extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$tractorJob$ru tractorJob = _Translations$tractorJob$ru._(_root);
 	@override late final _Translations$adminTractor$ru adminTractor = _Translations$adminTractor$ru._(_root);
 	@override late final _Translations$planning$ru planning = _Translations$planning$ru._(_root);
+	@override late final _Translations$kiss$ru kiss = _Translations$kiss$ru._(_root);
 }
 
 // Path: onboarding
@@ -96,12 +97,12 @@ class _Translations$onboarding$ru extends Translations$onboarding$az {
 	@override String get skip => 'Пропустить';
 	@override String get next => 'Далее';
 	@override String get getStarted => 'Начать';
-	@override String get s1Title => 'Один аккаунт – весь маркетплейс';
-	@override String get s1Body => 'Находите технику, услуги и товары в одном месте – и продавайте сами.';
-	@override String get s2Title => 'Арендуйте технику, заказывайте услуги';
-	@override String get s2Body => 'Тракторы, дроны, агрономия и рабочие от проверенных поставщиков рядом.';
-	@override String get s3Title => 'Договоритесь, работайте, платите безопасно';
-	@override String get s3Body => 'Согласуйте цену вместе и оплатите в приложении по завершении. Прозрачный сервисный сбор.';
+	@override String get s1Title => 'Нужен трактор? Вызови.';
+	@override String get s1Body => 'Владельцы тракторов рядом присылают предложения, ты выбираешь.';
+	@override String get s2Title => 'Есть трактор? Зарабатывай.';
+	@override String get s2Body => 'Смотри работы рядом и отправляй предложения. Води сам или найди тракториста.';
+	@override String get s3Title => 'Деньги в сохранности';
+	@override String get s3Body => 'Ты платишь картой, деньги хранятся до конца работы.';
 	@override String get s4Title => 'Помощник FermachiAI';
 	@override String get s4Body => 'Спросите о вашей ферме и получите совет – на вашем языке.';
 }
@@ -114,7 +115,7 @@ class _Translations$tour$ru extends Translations$tour$az {
 
 	// Translations
 	@override String get welcomeTitle => 'Давайте начнём';
-	@override String get welcomeBody => 'Пройдёмся по главным разделам приложения. Нажмите «Пропустить», чтобы остановить.';
+	@override String get welcomeBody => 'Короткая экскурсия. Нажми «Пропустить» в любой момент.';
 	@override String get aiTitle => 'Помощник FermachiAI';
 	@override String get aiBody => 'Спросите о вашей ферме и получите мгновенный ответ.';
 	@override String get weatherTitle => 'Погода и советы';
@@ -130,9 +131,9 @@ class _Translations$tour$ru extends Translations$tour$az {
 	@override String get cardTitle => 'Объявления';
 	@override String get cardBody => 'Нажмите на объявление: детали, цена и заказ.';
 	@override String get messagesTitle => 'Сообщения';
-	@override String get messagesBody => 'Общайтесь с покупателями и продавцами прямо здесь.';
+	@override String get messagesBody => 'Фермеры, владельцы и трактористы переписываются здесь.';
 	@override String get notificationsTitle => 'Уведомления';
-	@override String get notificationsBody => 'Новости по заказам и ставкам появляются здесь.';
+	@override String get notificationsBody => 'Новости о предложениях и работах появляются здесь.';
 	@override String get whatsappTitle => 'Напишите нам';
 	@override String get whatsappBody => 'Есть вопросы? Пишите нам прямо в WhatsApp.';
 	@override String get createTitle => 'Кнопка «+»';
@@ -145,8 +146,8 @@ class _Translations$tour$ru extends Translations$tour$az {
 	@override String get listingsBody => 'Здесь ваши объявления. Новое добавляется этой кнопкой.';
 	@override String get requestsTitle => 'Заявки рядом';
 	@override String get requestsBody => 'Смотрите открытые работы рядом и берите их.';
-	@override String get ordersTitle => 'Ваши заказы';
-	@override String get ordersBody => 'Все ваши заказы здесь. Фильтруйте по статусу.';
+	@override String get ordersTitle => 'Мои работы';
+	@override String get ordersBody => 'Все твои работы здесь. Те, что ждут тебя, сверху.';
 	@override String get languageTitle => 'Язык';
 	@override String get languageBody => 'Меняйте язык приложения в любое время: азербайджанский, английский, русский.';
 	@override String get profileLinksTitle => 'Ваш аккаунт';
@@ -167,6 +168,8 @@ class _Translations$tour$ru extends Translations$tour$az {
 	@override String get demoClose => 'Закрыть';
 	@override String get newsTitle => 'Аграрные новости';
 	@override String get newsBody => 'Новости министерства и отрасли, обновляются каждый день.';
+	@override String get homeTitle => 'Главная';
+	@override String get homeBody => 'Твой следующий шаг всегда здесь.';
 }
 
 // Path: listingModeration
@@ -532,7 +535,7 @@ class _Translations$tabs$ru extends Translations$tabs$az {
 	// Translations
 	@override String get home => 'Главная';
 	@override String get discover => 'Рынок';
-	@override String get jobs => 'Мои работы';
+	@override String get jobs => 'Мои дела';
 	@override String get orders => 'Мои заказы';
 	@override String get listings => 'Мои объявления';
 	@override String get messages => 'Сообщения';
@@ -566,6 +569,19 @@ class _Translations$home$ru extends Translations$home$az {
 	@override String get postListing => 'Разместить объявление';
 	@override String get nearbyRequests => 'Заявки рядом';
 	@override String get nearbyRequestsHint => 'Смотрите открытые заявки рядом и берите работу';
+	@override String get heroTitle => 'Поле готово. Зовите трактор.';
+	@override String get newListings => 'Новые объявления';
+	@override String get tileRequest => 'Запрос';
+	@override String get seasonTitle => 'Сезонные работы';
+	@override String get yourOrder => 'Ваш заказ';
+	@override String avgPerHa({required Object price}) => 'в среднем ${price} ₼/га';
+	@override String allN({required Object n}) => 'Все (${n})';
+	@override String offersIn({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Пришло ${n} предложение. Выберите.',
+		few: 'Пришло ${n} предложения. Выберите.',
+		many: 'Пришло ${n} предложений. Выберите.',
+		other: 'Пришло ${n} предложения. Выберите.',
+	);
 }
 
 // Path: discover
@@ -923,21 +939,21 @@ class _Translations$booking$ru extends Translations$booking$az {
 	@override String get payIntoEscrow => 'Оплатить безопасно';
 	@override String get inEscrow => 'На удержании';
 	@override String get released => 'Выплачено';
-	@override String get markDone => 'Отметить выполненным';
-	@override String get confirmDone => 'Подтвердить';
-	@override String get confirmDoneCta => 'Подтвердить и выплатить';
-	@override String get confirmDoneBody => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.';
+	@override String get markDone => 'Работа выполнена';
+	@override String get confirmDone => 'Подтвердить работу';
+	@override String get confirmDoneCta => 'Подтвердить работу';
+	@override String get confirmDoneBody => 'Подтверди, если работа сделана. Деньги будут выплачены.';
 	@override String get confirmDonePrompt => 'Работа выполнена? Подтвердите, чтобы выплатить.';
 	@override String get awaitingCustomerConfirm => 'Ожидается подтверждение клиента. После него оплата поступит вам.';
 	@override String get nextWaitingAccept => 'Ждём, пока продавец примет заказ.';
 	@override String get nextAgreePrice => 'Согласуйте цену, чтобы продолжить.';
-	@override String get nextFund => 'Оплатите безопасно, чтобы начать. Деньги удерживаются до выполнения.';
-	@override String get nextConfirm => 'Работа выполнена? Подтвердите, чтобы выплатить.';
-	@override String get nextWaitingWork => 'Платёж удержан. Продавец выполняет работу.';
+	@override String get nextFund => 'Твой ход: оплати. Деньги хранятся до конца работы.';
+	@override String get nextConfirm => 'Твой ход: подтверди работу.';
+	@override String get nextWaitingWork => 'Деньги в сохранности. Работа выполняется.';
 	@override String get nextReviewRequest => 'Просмотрите заказ, затем примите его или предложите цену.';
-	@override String get nextWaitingPayment => 'Ждём оплату от покупателя.';
-	@override String get nextWaitingCustomerConfirm => 'Ждём подтверждения покупателя. Затем оплата ваша.';
-	@override String get nextDoWork => 'Выполните работу, затем отметьте её выполненной.';
+	@override String get nextWaitingPayment => 'Ждём оплату фермера.';
+	@override String get nextWaitingCustomerConfirm => 'Ждём подтверждения фермера.';
+	@override String get nextDoWork => 'Сделай работу и нажми «Работа выполнена».';
 	@override String get couldNotConfirm => 'Не удалось подтвердить';
 	@override String get escrowNote => 'Ваш платёж надёжно удерживается и переводится исполнителю только после того, как обе стороны подтвердят выполнение.';
 	@override String get escrowHeldTitle => 'Платёж удержан';
@@ -1173,6 +1189,7 @@ class _Translations$profile$ru extends Translations$profile$az {
 	@override String get themeSystem => 'Системная';
 	@override String get themeLight => 'Светлая';
 	@override String get themeDark => 'Тёмная';
+	@override String get settings => 'Настройки';
 }
 
 // Path: notifications
@@ -1717,10 +1734,6 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get orderTitle => 'Заказать трактор';
 	@override String get orderShort => 'Заказ трактора';
 	@override String get stepWork => 'Какая работа?';
-	@override String get stepWhere => 'Где?';
-	@override String get stepWhen => 'Когда?';
-	@override String get stepPrice => 'Цена';
-	@override String get stepReview => 'Проверьте';
 	@override String referencePrice({required Object price}) => 'Обычно ${price} ₼/га';
 	@override String get farm => 'Хозяйство';
 	@override String get pickOnMap => 'Выберите место на карте';
@@ -1744,7 +1757,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get notOpen => 'Заказ трактора скоро откроется.';
 	@override Map<String, String> get stage => {
 		'open': 'Ждём предложения',
-		'needs_operator': 'Назначается оператор',
+		'needs_operator': 'Выбор тракториста',
 		'awaiting_funding': 'Ожидает оплаты',
 		'ready': 'Готово',
 		'in_progress': 'Идёт работа',
@@ -1790,7 +1803,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get sendOffer => 'Отправить предложение';
 	@override String get editOffer => 'Изменить предложение';
 	@override String get withdrawOffer => 'Отозвать';
-	@override String myOffer({required Object price}) => 'Ваше предложение: ${price} ₼/га';
+	@override String myOffer({required Object price}) => 'Твоё предложение: ${price} ₼/га';
 	@override String get offerTractor => 'Трактор';
 	@override String get tractorBusy => 'Занят';
 	@override String get offerPrice => 'Цена (₼/га)';
@@ -1798,10 +1811,10 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get selfOperated => 'Сам поведу';
 	@override String get offerNote => 'Комментарий';
 	@override String get offerSent => 'Предложение отправлено';
-	@override String get noFreeTractor => 'В эти дни нет свободного трактора.';
-	@override String get operator => 'Оператор';
-	@override String get findOperator => 'Найти оператора';
-	@override String get driveMyself => 'Сам поведу';
+	@override String get noFreeTractor => 'На эти даты нет свободного трактора.';
+	@override String get operator => 'Тракторист';
+	@override String get findOperator => 'Выбрать тракториста';
+	@override String get driveMyself => 'Поведу сам';
 	@override String get operatorsEmpty => 'В эти дни рядом нет свободных операторов.';
 	@override String get inviteTitle => 'Пригласить оператора';
 	@override String get operatorPayPerHa => 'Оплата оператора (₼/га)';
@@ -1820,15 +1833,15 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	);
 	@override String minRate({required Object price}) => 'От ${price} ₼/га';
 	@override String get operatorPay => 'Оплата оператора';
-	@override String get yourPay => 'Ваша оплата';
+	@override String get yourPay => 'Твоя оплата';
 	@override String get withdrawOperator => 'Отказаться от работы';
 	@override String get withdrawOperatorTitle => 'Отказаться от работы?';
 	@override String get withdrawOperatorBody => 'Владелец трактора будет искать нового оператора.';
-	@override String get invitesTitle => 'Приглашения на работу';
+	@override String get invitesTitle => 'Приглашения';
 	@override String get invitesEmpty => 'Приглашений пока нет.';
-	@override String get notApprovedOperator => 'Приглашения появятся после подтверждения аккаунта.';
+	@override String get notApprovedOperator => 'Приглашения придут после подтверждения аккаунта.';
 	@override String get decline => 'Отказаться';
-	@override String get inviteAccepted => 'Работа ваша';
+	@override String get inviteAccepted => 'Работа твоя';
 	@override String get phoneAfterFunding => 'Телефон появится после оплаты.';
 	@override String get call => 'Позвонить';
 	@override Map<String, String> get inviteStatus => {
@@ -1838,9 +1851,9 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 		'expired': 'Истекло',
 		'cancelled': 'Отменено',
 	};
-	@override String get hintPickOffer => 'Выберите предложение';
-	@override String get hintFindOperator => 'Найдите оператора';
-	@override String get hintWaitOperator => 'Ждём оператора';
+	@override String get hintPickOffer => 'Твой ход: выбери предложение.';
+	@override String get hintFindOperator => 'Твой ход: выбери тракториста.';
+	@override String get hintWaitOperator => 'Владелец выбирает тракториста.';
 	@override String get roleAll => 'Все';
 	@override String get roleMine => 'Мои заказы';
 	@override String get roleOwner => 'Работы техники';
@@ -1854,15 +1867,65 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get settlement => 'Расчёт';
 	@override String get ownerNet => 'Владельцу';
 	@override String get commission => 'Комиссия Fermachi';
-	@override String get confirmWork => 'Подтвердите выполненную работу';
+	@override String get confirmWork => 'Подтвердить работу';
 	@override String reviewPerson({required Object name}) => 'Отзыв: ${name}';
 	@override String get withdrawJob => 'Отказаться от работы';
 	@override String get withdrawJobHint => 'Работа снова откроется для предложений. Если до начала меньше 7 дней, это засчитается как нарушение.';
 	@override String get callFarmer => 'Позвонить фермеру';
-	@override String get allWorks => 'Все работы';
 	@override String busyDays({required Object dates}) => 'Занят: ${dates}';
 	@override String payLow({required Object price}) => 'Обычно платят ${price} ₼/га. За меньшее могут отказаться.';
 	@override String payBelowMin({required Object name, required Object price}) => '${name} просит не меньше ${price} ₼/га.';
+	@override String get wizStep1 => 'Какая работа нужна?';
+	@override String get wizStep1Sub => 'Цены средние по рынку, за гектар.';
+	@override String get wizStep2 => 'Где и когда?';
+	@override String get wizStep3 => 'Сколько за гектар?';
+	@override String wideWindow({required Object range}) => '${range}. Широкое окно, больше предложений.';
+	@override String get change => 'Изменить';
+	@override String avgTag({required Object price}) => 'Средн. ${price}';
+	@override String get estimate => 'Примерно';
+	@override String get escrowNote => 'Вы платите до работы. Деньги хранятся, пока она не закончена.';
+	@override String pickOne({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} предложение. Выберите.',
+		few: '${n} предложения. Выберите.',
+		many: '${n} предложений. Выберите.',
+		other: '${n} предложения. Выберите.',
+	);
+	@override String get tagEarliest => 'раньше всех';
+	@override String get tagCheapest => 'дешевле всех';
+	@override String tagAbove({required Object price}) => 'на ${price} ₼ дороже';
+	@override String agreeWith({required Object name}) => 'Договориться: ${name}';
+	@override String haTimes({required Object ha, required Object price}) => '${ha} га × ${price} ₼';
+	@override String startsOn({required Object date}) => 'Начало ${date}';
+	@override String moneyHeld({required Object total}) => '${total} под защитой';
+	@override String get moneyHeldHint => 'Выплачивается после вашего подтверждения.';
+	@override String get tlOffer => 'Предложение выбрано';
+	@override String get tlOperator => 'Тракторист назначен';
+	@override String get tlPaid => 'Оплачено';
+	@override String get tlStart => 'Начало работ';
+	@override String get tlWorking => 'Работа идёт';
+	@override String get tlConfirm => 'Фермер подтвердил';
+	@override String get tlDone => 'Готово';
+	@override String get ownerEyebrow => 'Владелец техники';
+	@override String nearbySub({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} работа в радиусе ваших тракторов',
+		few: '${n} работы в радиусе ваших тракторов',
+		many: '${n} работ в радиусе ваших тракторов',
+		other: '${n} работы в радиусе ваших тракторов',
+	);
+	@override String get newTag => 'Новое';
+	@override String inRange({required Object price}) => 'Ваши ${price} ₼ в диапазоне';
+	@override String overRange({required Object price, required Object diff}) => 'Ваши ${price} ₼, на ${diff} ₼ дороже';
+	@override String get details => 'Подробнее';
+	@override String invitedBy({required Object name}) => '${name} зовёт вас';
+	@override String hoursLeft({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: 'Остался ${n} час',
+		few: 'Осталось ${n} часа',
+		many: 'Осталось ${n} часов',
+		other: 'Осталось ${n} часа',
+	);
+	@override String get earnings => 'Ваш заработок';
+	@override String get moneySafe => 'Деньги защищены';
+	@override String get phonePrivate => 'Фермер увидит ваш номер после оплаты.';
 }
 
 // Path: adminTractor
@@ -1934,6 +1997,91 @@ class _Translations$planning$ru extends Translations$planning$az {
 	@override String get noTractors => 'Добавьте трактор для планирования.';
 	@override String get noDemand => 'В этом году рядом нет спроса.';
 	@override String get notApproved => 'Планирование откроется после подтверждения аккаунта.';
+}
+
+// Path: kiss
+class _Translations$kiss$ru extends Translations$kiss$az {
+	_Translations$kiss$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get orderCta => 'Вызвать трактор';
+	@override String get heroSub => 'Владельцы тракторов рядом пришлют предложения.';
+	@override String get yourJobs => 'Твои работы';
+	@override String get jobsEmptyFarmer => 'Вызови трактор, и работа появится здесь.';
+	@override String get jobsEmpty => 'Твои работы появятся здесь.';
+	@override String get nearbyNone => 'Рядом пока нет работ';
+	@override String get ownerHeroSub => 'Отправь предложение и получи работу.';
+	@override String get addTractorTitle => 'Добавь свой трактор';
+	@override String get addTractorBody => 'Добавь трактор, чтобы видеть работы рядом.';
+	@override String get addTractor => 'Добавить трактор';
+	@override String get checkingTitle => 'Проверяем твои документы';
+	@override String get checkingBody => 'Обычно это занимает день. Мы сообщим.';
+	@override String get rejectedTitle => 'Документы не приняты';
+	@override String get resend => 'Отправить снова';
+	@override String get finishTitle => 'Заверши профиль';
+	@override String get finishBody => 'Отправь документы, чтобы начать.';
+	@override String get finish => 'Завершить';
+	@override String get driverHero => 'Води трактор и зарабатывай.';
+	@override String get invites => 'Приглашения';
+	@override String get noInvites => 'Пока нет приглашений';
+	@override String get whatNeeded => 'Что нужно?';
+	@override String get where => 'Где?';
+	@override String get when => 'Когда?';
+	@override String get thisWeek => 'На этой неделе';
+	@override String get nextWeek => 'На следующей неделе';
+	@override String get pickDates => 'Выбрать даты';
+	@override String usualPrice({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼';
+	@override String get priceInfo => 'Цену предлагают владельцы тракторов, ты выбираешь.';
+	@override String get send => 'Отправить';
+	@override String get change => 'Изменить';
+	@override String get onMap => 'Выбрать на карте';
+	@override String get yourTurn => 'Твой ход';
+	@override String get active => 'Активные';
+	@override String get past => 'Прошлые';
+	@override String payCard({required Object amount}) => 'Оплатить картой ${amount}';
+	@override String get payCardNote => 'Деньги хранятся, пока работа не завершена.';
+	@override String get reviewTitle => 'Как всё прошло?';
+	@override String get reviewSent => 'Спасибо за отзыв';
+	@override String get myRole => 'Моя роль';
+	@override String get roleQuestion => 'Кто ты?';
+	@override String get roleHint => 'Выбери одно. Потом можно сменить в Профиле.';
+	@override String get roleFarmer => 'Фермер';
+	@override String get roleFarmerDesc => 'Мне нужен трактор';
+	@override String get roleOwner => 'Владелец трактора';
+	@override String get roleOwnerDesc => 'У меня есть трактор';
+	@override String get roleDriver => 'Тракторист';
+	@override String get roleDriverDesc => 'Я вожу трактор';
+	@override String get rolePick => 'Выбери одно';
+	@override String get drivesQuestion => 'Водишь трактор сам?';
+	@override String get yes => 'Да';
+	@override String get no => 'Нет';
+	@override String get switchRoleTitle => 'Сменить роль?';
+	@override String get switchRoleBody => 'Главный экран изменится под новую роль.';
+	@override String get myTractors => 'Мои тракторы';
+	@override String get news => 'Новости';
+	@override String get weather => 'Погода';
+	@override String get nextStep => 'Следующий шаг';
+	@override String get waitingOffers => 'Ждём предложения. Мы сообщим.';
+	@override String driverComes({required Object date}) => 'Деньги в сохранности. Тракторист приедет ${date}.';
+	@override String get workGoing => 'Работа идёт.';
+	@override String startOn({required Object date}) => 'Начни работу ${date}.';
+	@override String get finishWork => 'Нажми, когда закончишь.';
+	@override String get doneThanks => 'Работа завершена. Оставь отзыв.';
+	@override String get allDone => 'Работа завершена. Спасибо!';
+	@override String get cancelled => 'Эта работа отменена.';
+	@override String get people => 'Участники';
+	@override String get farmer => 'Фермер';
+	@override String get driver => 'Тракторист';
+	@override String get call => 'Позвонить';
+	@override String get chat => 'Написать';
+	@override String nearbyHero({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} работа рядом',
+		few: '${n} работы рядом',
+		many: '${n} работ рядом',
+		other: '${n} работы рядом',
+	);
 }
 
 // Path: admin.tabs
@@ -2108,16 +2256,16 @@ extension on TranslationsRu {
 			'onboarding.skip' => 'Пропустить',
 			'onboarding.next' => 'Далее',
 			'onboarding.getStarted' => 'Начать',
-			'onboarding.s1Title' => 'Один аккаунт – весь маркетплейс',
-			'onboarding.s1Body' => 'Находите технику, услуги и товары в одном месте – и продавайте сами.',
-			'onboarding.s2Title' => 'Арендуйте технику, заказывайте услуги',
-			'onboarding.s2Body' => 'Тракторы, дроны, агрономия и рабочие от проверенных поставщиков рядом.',
-			'onboarding.s3Title' => 'Договоритесь, работайте, платите безопасно',
-			'onboarding.s3Body' => 'Согласуйте цену вместе и оплатите в приложении по завершении. Прозрачный сервисный сбор.',
+			'onboarding.s1Title' => 'Нужен трактор? Вызови.',
+			'onboarding.s1Body' => 'Владельцы тракторов рядом присылают предложения, ты выбираешь.',
+			'onboarding.s2Title' => 'Есть трактор? Зарабатывай.',
+			'onboarding.s2Body' => 'Смотри работы рядом и отправляй предложения. Води сам или найди тракториста.',
+			'onboarding.s3Title' => 'Деньги в сохранности',
+			'onboarding.s3Body' => 'Ты платишь картой, деньги хранятся до конца работы.',
 			'onboarding.s4Title' => 'Помощник FermachiAI',
 			'onboarding.s4Body' => 'Спросите о вашей ферме и получите совет – на вашем языке.',
 			'tour.welcomeTitle' => 'Давайте начнём',
-			'tour.welcomeBody' => 'Пройдёмся по главным разделам приложения. Нажмите «Пропустить», чтобы остановить.',
+			'tour.welcomeBody' => 'Короткая экскурсия. Нажми «Пропустить» в любой момент.',
 			'tour.aiTitle' => 'Помощник FermachiAI',
 			'tour.aiBody' => 'Спросите о вашей ферме и получите мгновенный ответ.',
 			'tour.weatherTitle' => 'Погода и советы',
@@ -2133,9 +2281,9 @@ extension on TranslationsRu {
 			'tour.cardTitle' => 'Объявления',
 			'tour.cardBody' => 'Нажмите на объявление: детали, цена и заказ.',
 			'tour.messagesTitle' => 'Сообщения',
-			'tour.messagesBody' => 'Общайтесь с покупателями и продавцами прямо здесь.',
+			'tour.messagesBody' => 'Фермеры, владельцы и трактористы переписываются здесь.',
 			'tour.notificationsTitle' => 'Уведомления',
-			'tour.notificationsBody' => 'Новости по заказам и ставкам появляются здесь.',
+			'tour.notificationsBody' => 'Новости о предложениях и работах появляются здесь.',
 			'tour.whatsappTitle' => 'Напишите нам',
 			'tour.whatsappBody' => 'Есть вопросы? Пишите нам прямо в WhatsApp.',
 			'tour.createTitle' => 'Кнопка «+»',
@@ -2148,8 +2296,8 @@ extension on TranslationsRu {
 			'tour.listingsBody' => 'Здесь ваши объявления. Новое добавляется этой кнопкой.',
 			'tour.requestsTitle' => 'Заявки рядом',
 			'tour.requestsBody' => 'Смотрите открытые работы рядом и берите их.',
-			'tour.ordersTitle' => 'Ваши заказы',
-			'tour.ordersBody' => 'Все ваши заказы здесь. Фильтруйте по статусу.',
+			'tour.ordersTitle' => 'Мои работы',
+			'tour.ordersBody' => 'Все твои работы здесь. Те, что ждут тебя, сверху.',
 			'tour.languageTitle' => 'Язык',
 			'tour.languageBody' => 'Меняйте язык приложения в любое время: азербайджанский, английский, русский.',
 			'tour.profileLinksTitle' => 'Ваш аккаунт',
@@ -2170,6 +2318,8 @@ extension on TranslationsRu {
 			'tour.demoClose' => 'Закрыть',
 			'tour.newsTitle' => 'Аграрные новости',
 			'tour.newsBody' => 'Новости министерства и отрасли, обновляются каждый день.',
+			'tour.homeTitle' => 'Главная',
+			'tour.homeBody' => 'Твой следующий шаг всегда здесь.',
 			'listingModeration.pending' => 'На проверке',
 			'listingModeration.approved' => 'Одобрено',
 			'listingModeration.rejected' => 'Отклонено',
@@ -2515,7 +2665,7 @@ extension on TranslationsRu {
 			'auth.roleOperatorDesc' => 'Своего трактора нет, вожу чужие',
 			'tabs.home' => 'Главная',
 			'tabs.discover' => 'Рынок',
-			'tabs.jobs' => 'Мои работы',
+			'tabs.jobs' => 'Мои дела',
 			'tabs.orders' => 'Мои заказы',
 			'tabs.listings' => 'Мои объявления',
 			'tabs.messages' => 'Сообщения',
@@ -2540,6 +2690,14 @@ extension on TranslationsRu {
 			'home.postListing' => 'Разместить объявление',
 			'home.nearbyRequests' => 'Заявки рядом',
 			'home.nearbyRequestsHint' => 'Смотрите открытые заявки рядом и берите работу',
+			'home.heroTitle' => 'Поле готово. Зовите трактор.',
+			'home.newListings' => 'Новые объявления',
+			'home.tileRequest' => 'Запрос',
+			'home.seasonTitle' => 'Сезонные работы',
+			'home.yourOrder' => 'Ваш заказ',
+			'home.avgPerHa' => ({required Object price}) => 'в среднем ${price} ₼/га',
+			'home.allN' => ({required Object n}) => 'Все (${n})',
+			'home.offersIn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Пришло ${n} предложение. Выберите.', few: 'Пришло ${n} предложения. Выберите.', many: 'Пришло ${n} предложений. Выберите.', other: 'Пришло ${n} предложения. Выберите.', ), 
 			'discover.locationUnavailable' => 'Не удалось определить место. Проверьте доступ к геолокации.',
 			'discover.searchPlaceholder' => 'Поиск техники, услуг и товаров',
 			'discover.equipment' => 'Техника',
@@ -2607,6 +2765,8 @@ extension on TranslationsRu {
 			'attribute.production_country' => 'Страна происхождения',
 			'attribute.production_year' => 'Год выпуска',
 			'attribute.horsepower' => 'Мощность',
+			_ => null,
+		} ?? switch (path) {
 			'attribute.make' => 'Марка',
 			'attribute.model' => 'Модель',
 			'attribute.year' => 'Год',
@@ -2617,8 +2777,6 @@ extension on TranslationsRu {
 			'attribute.grade' => 'Класс',
 			'attribute.mkt_code' => 'Код MKT',
 			'attribute.barcode' => 'Штрихкод',
-			_ => null,
-		} ?? switch (path) {
 			'external.showContact' => 'Показать контакты',
 			'external.contactHint' => 'Свяжитесь с продавцом напрямую.',
 			'external.noContact' => 'Контактов этого продавца нет.',
@@ -2773,21 +2931,21 @@ extension on TranslationsRu {
 			'booking.payIntoEscrow' => 'Оплатить безопасно',
 			'booking.inEscrow' => 'На удержании',
 			'booking.released' => 'Выплачено',
-			'booking.markDone' => 'Отметить выполненным',
-			'booking.confirmDone' => 'Подтвердить',
-			'booking.confirmDoneCta' => 'Подтвердить и выплатить',
-			'booking.confirmDoneBody' => 'Подтвердите, что работа выполнена. Деньги из эскроу будут переведены исполнителю.',
+			'booking.markDone' => 'Работа выполнена',
+			'booking.confirmDone' => 'Подтвердить работу',
+			'booking.confirmDoneCta' => 'Подтвердить работу',
+			'booking.confirmDoneBody' => 'Подтверди, если работа сделана. Деньги будут выплачены.',
 			'booking.confirmDonePrompt' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
 			'booking.awaitingCustomerConfirm' => 'Ожидается подтверждение клиента. После него оплата поступит вам.',
 			'booking.nextWaitingAccept' => 'Ждём, пока продавец примет заказ.',
 			'booking.nextAgreePrice' => 'Согласуйте цену, чтобы продолжить.',
-			'booking.nextFund' => 'Оплатите безопасно, чтобы начать. Деньги удерживаются до выполнения.',
-			'booking.nextConfirm' => 'Работа выполнена? Подтвердите, чтобы выплатить.',
-			'booking.nextWaitingWork' => 'Платёж удержан. Продавец выполняет работу.',
+			'booking.nextFund' => 'Твой ход: оплати. Деньги хранятся до конца работы.',
+			'booking.nextConfirm' => 'Твой ход: подтверди работу.',
+			'booking.nextWaitingWork' => 'Деньги в сохранности. Работа выполняется.',
 			'booking.nextReviewRequest' => 'Просмотрите заказ, затем примите его или предложите цену.',
-			'booking.nextWaitingPayment' => 'Ждём оплату от покупателя.',
-			'booking.nextWaitingCustomerConfirm' => 'Ждём подтверждения покупателя. Затем оплата ваша.',
-			'booking.nextDoWork' => 'Выполните работу, затем отметьте её выполненной.',
+			'booking.nextWaitingPayment' => 'Ждём оплату фермера.',
+			'booking.nextWaitingCustomerConfirm' => 'Ждём подтверждения фермера.',
+			'booking.nextDoWork' => 'Сделай работу и нажми «Работа выполнена».',
 			'booking.couldNotConfirm' => 'Не удалось подтвердить',
 			'booking.escrowNote' => 'Ваш платёж надёжно удерживается и переводится исполнителю только после того, как обе стороны подтвердят выполнение.',
 			'booking.escrowHeldTitle' => 'Платёж удержан',
@@ -2996,6 +3154,7 @@ extension on TranslationsRu {
 			'profile.themeSystem' => 'Системная',
 			'profile.themeLight' => 'Светлая',
 			'profile.themeDark' => 'Тёмная',
+			'profile.settings' => 'Настройки',
 			'notifications.title' => 'Уведомления',
 			'notifications.markAllRead' => 'Отметить все',
 			'notifications.noNotifications' => 'Нет уведомлений',
@@ -3120,6 +3279,8 @@ extension on TranslationsRu {
 			'weather.humidity' => ({required Object pct}) => 'Влажность ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Вероятность дождя ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Ночью ${t}°',
+			_ => null,
+		} ?? switch (path) {
 			'weather.outlook' => 'Ближайшие дни',
 			'weather.today' => 'Сегодня',
 			'weather.tomorrow' => 'Завтра',
@@ -3131,8 +3292,6 @@ extension on TranslationsRu {
 			'weather.unavailable' => 'Прогноз сейчас недоступен.',
 			'weather.attribution' => 'Источник: OpenWeather',
 			'weather.conditionClear' => 'Ясно',
-			_ => null,
-		} ?? switch (path) {
 			'weather.conditionPartlyCloudy' => 'Малооблачно',
 			'weather.conditionCloudy' => 'Облачно',
 			'weather.conditionRain' => 'Дождь',
@@ -3386,10 +3545,6 @@ extension on TranslationsRu {
 			'tractorJob.orderTitle' => 'Заказать трактор',
 			'tractorJob.orderShort' => 'Заказ трактора',
 			'tractorJob.stepWork' => 'Какая работа?',
-			'tractorJob.stepWhere' => 'Где?',
-			'tractorJob.stepWhen' => 'Когда?',
-			'tractorJob.stepPrice' => 'Цена',
-			'tractorJob.stepReview' => 'Проверьте',
 			'tractorJob.referencePrice' => ({required Object price}) => 'Обычно ${price} ₼/га',
 			'tractorJob.farm' => 'Хозяйство',
 			'tractorJob.pickOnMap' => 'Выберите место на карте',
@@ -3412,7 +3567,7 @@ extension on TranslationsRu {
 			'tractorJob.needWindow' => 'Выберите период.',
 			'tractorJob.notOpen' => 'Заказ трактора скоро откроется.',
 			'tractorJob.stage.open' => 'Ждём предложения',
-			'tractorJob.stage.needs_operator' => 'Назначается оператор',
+			'tractorJob.stage.needs_operator' => 'Выбор тракториста',
 			'tractorJob.stage.awaiting_funding' => 'Ожидает оплаты',
 			'tractorJob.stage.ready' => 'Готово',
 			'tractorJob.stage.in_progress' => 'Идёт работа',
@@ -3452,7 +3607,7 @@ extension on TranslationsRu {
 			'tractorJob.sendOffer' => 'Отправить предложение',
 			'tractorJob.editOffer' => 'Изменить предложение',
 			'tractorJob.withdrawOffer' => 'Отозвать',
-			'tractorJob.myOffer' => ({required Object price}) => 'Ваше предложение: ${price} ₼/га',
+			'tractorJob.myOffer' => ({required Object price}) => 'Твоё предложение: ${price} ₼/га',
 			'tractorJob.offerTractor' => 'Трактор',
 			'tractorJob.tractorBusy' => 'Занят',
 			'tractorJob.offerPrice' => 'Цена (₼/га)',
@@ -3460,10 +3615,10 @@ extension on TranslationsRu {
 			'tractorJob.selfOperated' => 'Сам поведу',
 			'tractorJob.offerNote' => 'Комментарий',
 			'tractorJob.offerSent' => 'Предложение отправлено',
-			'tractorJob.noFreeTractor' => 'В эти дни нет свободного трактора.',
-			'tractorJob.operator' => 'Оператор',
-			'tractorJob.findOperator' => 'Найти оператора',
-			'tractorJob.driveMyself' => 'Сам поведу',
+			'tractorJob.noFreeTractor' => 'На эти даты нет свободного трактора.',
+			'tractorJob.operator' => 'Тракторист',
+			'tractorJob.findOperator' => 'Выбрать тракториста',
+			'tractorJob.driveMyself' => 'Поведу сам',
 			'tractorJob.operatorsEmpty' => 'В эти дни рядом нет свободных операторов.',
 			'tractorJob.inviteTitle' => 'Пригласить оператора',
 			'tractorJob.operatorPayPerHa' => 'Оплата оператора (₼/га)',
@@ -3477,15 +3632,15 @@ extension on TranslationsRu {
 			'tractorJob.experienceYears' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Опыт ${n} год', few: 'Опыт ${n} года', many: 'Опыт ${n} лет', other: 'Опыт ${n} года', ), 
 			'tractorJob.minRate' => ({required Object price}) => 'От ${price} ₼/га',
 			'tractorJob.operatorPay' => 'Оплата оператора',
-			'tractorJob.yourPay' => 'Ваша оплата',
+			'tractorJob.yourPay' => 'Твоя оплата',
 			'tractorJob.withdrawOperator' => 'Отказаться от работы',
 			'tractorJob.withdrawOperatorTitle' => 'Отказаться от работы?',
 			'tractorJob.withdrawOperatorBody' => 'Владелец трактора будет искать нового оператора.',
-			'tractorJob.invitesTitle' => 'Приглашения на работу',
+			'tractorJob.invitesTitle' => 'Приглашения',
 			'tractorJob.invitesEmpty' => 'Приглашений пока нет.',
-			'tractorJob.notApprovedOperator' => 'Приглашения появятся после подтверждения аккаунта.',
+			'tractorJob.notApprovedOperator' => 'Приглашения придут после подтверждения аккаунта.',
 			'tractorJob.decline' => 'Отказаться',
-			'tractorJob.inviteAccepted' => 'Работа ваша',
+			'tractorJob.inviteAccepted' => 'Работа твоя',
 			'tractorJob.phoneAfterFunding' => 'Телефон появится после оплаты.',
 			'tractorJob.call' => 'Позвонить',
 			'tractorJob.inviteStatus.pending' => 'Ждёт ответа',
@@ -3493,9 +3648,9 @@ extension on TranslationsRu {
 			'tractorJob.inviteStatus.declined' => 'Отклонено',
 			'tractorJob.inviteStatus.expired' => 'Истекло',
 			'tractorJob.inviteStatus.cancelled' => 'Отменено',
-			'tractorJob.hintPickOffer' => 'Выберите предложение',
-			'tractorJob.hintFindOperator' => 'Найдите оператора',
-			'tractorJob.hintWaitOperator' => 'Ждём оператора',
+			'tractorJob.hintPickOffer' => 'Твой ход: выбери предложение.',
+			'tractorJob.hintFindOperator' => 'Твой ход: выбери тракториста.',
+			'tractorJob.hintWaitOperator' => 'Владелец выбирает тракториста.',
 			'tractorJob.roleAll' => 'Все',
 			'tractorJob.roleMine' => 'Мои заказы',
 			'tractorJob.roleOwner' => 'Работы техники',
@@ -3509,15 +3664,50 @@ extension on TranslationsRu {
 			'tractorJob.settlement' => 'Расчёт',
 			'tractorJob.ownerNet' => 'Владельцу',
 			'tractorJob.commission' => 'Комиссия Fermachi',
-			'tractorJob.confirmWork' => 'Подтвердите выполненную работу',
+			'tractorJob.confirmWork' => 'Подтвердить работу',
 			'tractorJob.reviewPerson' => ({required Object name}) => 'Отзыв: ${name}',
 			'tractorJob.withdrawJob' => 'Отказаться от работы',
 			'tractorJob.withdrawJobHint' => 'Работа снова откроется для предложений. Если до начала меньше 7 дней, это засчитается как нарушение.',
 			'tractorJob.callFarmer' => 'Позвонить фермеру',
-			'tractorJob.allWorks' => 'Все работы',
 			'tractorJob.busyDays' => ({required Object dates}) => 'Занят: ${dates}',
 			'tractorJob.payLow' => ({required Object price}) => 'Обычно платят ${price} ₼/га. За меньшее могут отказаться.',
 			'tractorJob.payBelowMin' => ({required Object name, required Object price}) => '${name} просит не меньше ${price} ₼/га.',
+			'tractorJob.wizStep1' => 'Какая работа нужна?',
+			'tractorJob.wizStep1Sub' => 'Цены средние по рынку, за гектар.',
+			'tractorJob.wizStep2' => 'Где и когда?',
+			'tractorJob.wizStep3' => 'Сколько за гектар?',
+			'tractorJob.wideWindow' => ({required Object range}) => '${range}. Широкое окно, больше предложений.',
+			'tractorJob.change' => 'Изменить',
+			'tractorJob.avgTag' => ({required Object price}) => 'Средн. ${price}',
+			'tractorJob.estimate' => 'Примерно',
+			'tractorJob.escrowNote' => 'Вы платите до работы. Деньги хранятся, пока она не закончена.',
+			'tractorJob.pickOne' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} предложение. Выберите.', few: '${n} предложения. Выберите.', many: '${n} предложений. Выберите.', other: '${n} предложения. Выберите.', ), 
+			'tractorJob.tagEarliest' => 'раньше всех',
+			'tractorJob.tagCheapest' => 'дешевле всех',
+			'tractorJob.tagAbove' => ({required Object price}) => 'на ${price} ₼ дороже',
+			'tractorJob.agreeWith' => ({required Object name}) => 'Договориться: ${name}',
+			'tractorJob.haTimes' => ({required Object ha, required Object price}) => '${ha} га × ${price} ₼',
+			'tractorJob.startsOn' => ({required Object date}) => 'Начало ${date}',
+			'tractorJob.moneyHeld' => ({required Object total}) => '${total} под защитой',
+			'tractorJob.moneyHeldHint' => 'Выплачивается после вашего подтверждения.',
+			'tractorJob.tlOffer' => 'Предложение выбрано',
+			'tractorJob.tlOperator' => 'Тракторист назначен',
+			'tractorJob.tlPaid' => 'Оплачено',
+			'tractorJob.tlStart' => 'Начало работ',
+			'tractorJob.tlWorking' => 'Работа идёт',
+			'tractorJob.tlConfirm' => 'Фермер подтвердил',
+			'tractorJob.tlDone' => 'Готово',
+			'tractorJob.ownerEyebrow' => 'Владелец техники',
+			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} работа в радиусе ваших тракторов', few: '${n} работы в радиусе ваших тракторов', many: '${n} работ в радиусе ваших тракторов', other: '${n} работы в радиусе ваших тракторов', ), 
+			'tractorJob.newTag' => 'Новое',
+			'tractorJob.inRange' => ({required Object price}) => 'Ваши ${price} ₼ в диапазоне',
+			'tractorJob.overRange' => ({required Object price, required Object diff}) => 'Ваши ${price} ₼, на ${diff} ₼ дороже',
+			'tractorJob.details' => 'Подробнее',
+			'tractorJob.invitedBy' => ({required Object name}) => '${name} зовёт вас',
+			'tractorJob.hoursLeft' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: 'Остался ${n} час', few: 'Осталось ${n} часа', many: 'Осталось ${n} часов', other: 'Осталось ${n} часа', ), 
+			'tractorJob.earnings' => 'Ваш заработок',
+			'tractorJob.moneySafe' => 'Деньги защищены',
+			'tractorJob.phonePrivate' => 'Фермер увидит ваш номер после оплаты.',
 			'adminTractor.approvalsTitle' => 'Проверка аккаунтов',
 			'adminTractor.approvalsEmpty' => 'Заявок нет',
 			'adminTractor.owner' => 'Владелец трактора',
@@ -3571,6 +3761,79 @@ extension on TranslationsRu {
 			'planning.noTractors' => 'Добавьте трактор для планирования.',
 			'planning.noDemand' => 'В этом году рядом нет спроса.',
 			'planning.notApproved' => 'Планирование откроется после подтверждения аккаунта.',
+			'kiss.orderCta' => 'Вызвать трактор',
+			'kiss.heroSub' => 'Владельцы тракторов рядом пришлют предложения.',
+			'kiss.yourJobs' => 'Твои работы',
+			'kiss.jobsEmptyFarmer' => 'Вызови трактор, и работа появится здесь.',
+			'kiss.jobsEmpty' => 'Твои работы появятся здесь.',
+			'kiss.nearbyNone' => 'Рядом пока нет работ',
+			'kiss.ownerHeroSub' => 'Отправь предложение и получи работу.',
+			'kiss.addTractorTitle' => 'Добавь свой трактор',
+			'kiss.addTractorBody' => 'Добавь трактор, чтобы видеть работы рядом.',
+			'kiss.addTractor' => 'Добавить трактор',
+			'kiss.checkingTitle' => 'Проверяем твои документы',
+			'kiss.checkingBody' => 'Обычно это занимает день. Мы сообщим.',
+			'kiss.rejectedTitle' => 'Документы не приняты',
+			'kiss.resend' => 'Отправить снова',
+			'kiss.finishTitle' => 'Заверши профиль',
+			'kiss.finishBody' => 'Отправь документы, чтобы начать.',
+			'kiss.finish' => 'Завершить',
+			'kiss.driverHero' => 'Води трактор и зарабатывай.',
+			'kiss.invites' => 'Приглашения',
+			'kiss.noInvites' => 'Пока нет приглашений',
+			'kiss.whatNeeded' => 'Что нужно?',
+			'kiss.where' => 'Где?',
+			'kiss.when' => 'Когда?',
+			'kiss.thisWeek' => 'На этой неделе',
+			'kiss.nextWeek' => 'На следующей неделе',
+			'kiss.pickDates' => 'Выбрать даты',
+			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼',
+			'kiss.priceInfo' => 'Цену предлагают владельцы тракторов, ты выбираешь.',
+			'kiss.send' => 'Отправить',
+			'kiss.change' => 'Изменить',
+			'kiss.onMap' => 'Выбрать на карте',
+			'kiss.yourTurn' => 'Твой ход',
+			_ => null,
+		} ?? switch (path) {
+			'kiss.active' => 'Активные',
+			'kiss.past' => 'Прошлые',
+			'kiss.payCard' => ({required Object amount}) => 'Оплатить картой ${amount}',
+			'kiss.payCardNote' => 'Деньги хранятся, пока работа не завершена.',
+			'kiss.reviewTitle' => 'Как всё прошло?',
+			'kiss.reviewSent' => 'Спасибо за отзыв',
+			'kiss.myRole' => 'Моя роль',
+			'kiss.roleQuestion' => 'Кто ты?',
+			'kiss.roleHint' => 'Выбери одно. Потом можно сменить в Профиле.',
+			'kiss.roleFarmer' => 'Фермер',
+			'kiss.roleFarmerDesc' => 'Мне нужен трактор',
+			'kiss.roleOwner' => 'Владелец трактора',
+			'kiss.roleOwnerDesc' => 'У меня есть трактор',
+			'kiss.roleDriver' => 'Тракторист',
+			'kiss.roleDriverDesc' => 'Я вожу трактор',
+			'kiss.rolePick' => 'Выбери одно',
+			'kiss.drivesQuestion' => 'Водишь трактор сам?',
+			'kiss.yes' => 'Да',
+			'kiss.no' => 'Нет',
+			'kiss.switchRoleTitle' => 'Сменить роль?',
+			'kiss.switchRoleBody' => 'Главный экран изменится под новую роль.',
+			'kiss.myTractors' => 'Мои тракторы',
+			'kiss.news' => 'Новости',
+			'kiss.weather' => 'Погода',
+			'kiss.nextStep' => 'Следующий шаг',
+			'kiss.waitingOffers' => 'Ждём предложения. Мы сообщим.',
+			'kiss.driverComes' => ({required Object date}) => 'Деньги в сохранности. Тракторист приедет ${date}.',
+			'kiss.workGoing' => 'Работа идёт.',
+			'kiss.startOn' => ({required Object date}) => 'Начни работу ${date}.',
+			'kiss.finishWork' => 'Нажми, когда закончишь.',
+			'kiss.doneThanks' => 'Работа завершена. Оставь отзыв.',
+			'kiss.allDone' => 'Работа завершена. Спасибо!',
+			'kiss.cancelled' => 'Эта работа отменена.',
+			'kiss.people' => 'Участники',
+			'kiss.farmer' => 'Фермер',
+			'kiss.driver' => 'Тракторист',
+			'kiss.call' => 'Позвонить',
+			'kiss.chat' => 'Написать',
+			'kiss.nearbyHero' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} работа рядом', few: '${n} работы рядом', many: '${n} работ рядом', other: '${n} работы рядом', ), 
 			_ => null,
 		};
 	}

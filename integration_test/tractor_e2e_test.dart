@@ -98,12 +98,14 @@ void main() {
     }
 
     /// Tap a button by its label, scrolling it into view first.
-    Future<void> tapText(String text, {Finder? within}) async {
-      final f = within == null ? find.text(text) : find.descendant(of: within, matching: find.text(text));
-      await pumpUntil(tester, f);
-      await tester.ensureVisible(f.last);
+    Future<void> tapText(String text, {Finder? within, bool first = false, bool containing = false}) async {
+      final f0 = containing ? find.textContaining(text) : find.text(text);
+      final all = within == null ? f0 : find.descendant(of: within, matching: f0);
+      await pumpUntil(tester, all);
+      final f = first ? all.first : all.last;
+      await tester.ensureVisible(f);
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(f.last);
+      await tester.tap(f);
       await tester.pump(const Duration(milliseconds: 500));
     }
 
@@ -111,14 +113,12 @@ void main() {
       // 1. The farmer compares the offers and takes the owner's.
       await signInAs(_farmer);
       await openJob();
-      await pumpUntil(tester, find.text(j.offers));
       await pumpUntil(tester, find.text(_ownerName));
       await shot(tester, '1-offers');
-      final card = find.ancestor(of: find.text(_ownerName), matching: find.byType(AppCard)).first;
-      await tapText(j.accept, within: card);
-      await pumpUntil(tester, find.text(j.acceptTitle));
-      // The confirm dialog (Cupertino on iOS) sits on top: its button is the last "Qəbul et".
-      await tester.tap(find.text(j.accept).last);
+      // Pick the owner's offer, then agree in the bottom bar.
+      await tapText(_ownerName);
+      // One tap: the button names the owner, no second question.
+      await tapText(j.agreeWith(name: _ownerName));
       await pumpUntil(tester, find.text(j.stage['needs_operator']!));
       await shot(tester, '2-accepted');
     }
@@ -143,7 +143,8 @@ void main() {
       await pumpUntil(tester, find.byType(InvitesScreen));
       await pumpUntil(tester, find.text(j.decline));
       await shot(tester, '5-invite');
-      await tapText(j.accept);
+      // With several pending invites the list shows the newest (this job) first.
+      await tapText(j.accept, first: true);
       await pumpUntil(tester, find.byType(TractorJobScreen));
       await pumpUntil(tester, find.text(j.yourPay));
       await shot(tester, '6-operator-job');
@@ -153,16 +154,16 @@ void main() {
       // 4. The farmer pays into escrow.
       await signInAs(_farmer);
       await openJob();
-      await pumpUntil(tester, find.text(j.stage['awaiting_funding']!));
-      await tapText(t.booking.payIntoEscrow);
-      await pumpUntil(tester, find.text(t.booking.choosePaymentMethod));
+      // My turn: one "Kartla ödə" button, card only (no method to pick).
+      await pumpUntil(tester, find.text(t.kiss.yourTurn));
+      final payLabel = find.textContaining(t.kiss.payCard(amount: '').trim());
+      await tapText(t.kiss.payCard(amount: '').trim(), first: true, containing: true);
+      final payButton = find.descendant(of: find.byType(BottomSheet), matching: payLabel);
+      await pumpUntil(tester, payButton);
+      expect(find.text(t.booking.choosePaymentMethod), findsNothing);
       await shot(tester, '7-pay');
-      // The sheet's title and its button both read "Ödə 945 ₼": the button is last.
-      final payButton = find.descendant(of: find.byType(BottomSheet), matching: find.textContaining('${t.booking.pay} '));
       await tester.ensureVisible(payButton.last);
       await tester.tap(payButton.last);
-      await pumpUntil(tester, find.text('OK'));
-      await tester.tap(find.text('OK'));
       await pumpUntil(tester, find.text(j.stage['ready']!));
       await shot(tester, '8-ready');
     }
@@ -172,7 +173,7 @@ void main() {
       await signInAs(_operator);
       await openJob();
       await tapText(t.booking.startJob);
-      await pumpUntil(tester, find.text(j.stage['in_progress']!));
+      await pumpUntil(tester, find.text(t.booking.markDone));
       await tapText(t.booking.markDone);
       await pumpUntil(tester, find.text(t.booking.actualHectares));
       final ha = find.descendant(of: find.byType(BottomSheet), matching: find.byType(EditableText)).first;
@@ -190,23 +191,21 @@ void main() {
       await pumpUntil(tester, find.text(j.settlement));
       await shot(tester, '11-settlement');
       if (find.text(j.stage['completed']!).evaluate().isEmpty) {
-        await tapText(t.booking.confirmDone);
-        await pumpUntil(tester, find.text(t.booking.confirmDoneCta));
+        await tapText(t.booking.confirmDone, first: true);
+        // The one question kept: it releases the money.
+        await pumpUntil(tester, find.text(t.booking.confirmDoneBody));
         await tester.tap(find.text(t.booking.confirmDoneCta).last);
       }
-      // Completed: the review buttons appear (the stage badge may be scrolled away).
-      await pumpUntil(tester, find.text(j.reviewPerson(name: _ownerName)));
+      // Completed: one "Rəy yaz" for everyone (the owner and the driver).
+      await pumpUntil(tester, find.text(t.booking.leaveReview));
       await shot(tester, '12-completed');
-      // An owner who drove himself is one person to rate, not two.
-      final people = [_ownerName, if (_operatorName != _ownerName) _operatorName];
-      for (final name in people) {
-        if (find.text(j.reviewPerson(name: name)).evaluate().isEmpty) continue;
-        await tapText(j.reviewPerson(name: name));
-        await pumpUntil(tester, find.text(t.booking.submitReview));
-        await tester.enterText(find.descendant(of: find.byType(BottomSheet), matching: find.byType(EditableText)).first, 'Hər şey vaxtında oldu.');
-        await tapText(t.booking.submitReview, within: find.byType(BottomSheet));
-        await pumpUntil(tester, find.text(j.reviewPerson(name: name)).hitTestable(), timeout: const Duration(seconds: 2)).catchError((_) {});
-      }
+      await tapText(t.booking.leaveReview);
+      await pumpUntil(tester, find.text(t.kiss.reviewTitle));
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(_ownerName)), findsOneWidget);
+      await tester.enterText(find.descendant(of: find.byType(BottomSheet), matching: find.byType(EditableText)).first, 'Hər şey vaxtında oldu.');
+      await tapText(t.kiss.send, within: find.byType(BottomSheet));
+      await pumpUntil(tester, find.text(t.booking.leaveReview), timeout: const Duration(seconds: 3)).catchError((_) {});
+      expect(find.text(t.booking.leaveReview).hitTestable(), findsNothing);
       await shot(tester, '13-reviewed');
     }
 
@@ -216,9 +215,10 @@ void main() {
         await signInAs(who);
         await openJob();
         await pumpUntil(tester, find.text(j.settlement));
-        await tapText(j.reviewPerson(name: _farmerName));
-        await pumpUntil(tester, find.text(t.booking.submitReview));
-        await tapText(t.booking.submitReview, within: find.byType(BottomSheet));
+        await tapText(t.booking.leaveReview);
+        await pumpUntil(tester, find.text(t.kiss.reviewTitle));
+        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(_farmerName)), findsOneWidget);
+        await tapText(t.kiss.send, within: find.byType(BottomSheet));
         await tester.pump(const Duration(seconds: 2));
         await shot(tester, '14-paid-${who == _owner ? 'owner' : 'operator'}');
       }

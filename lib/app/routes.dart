@@ -14,7 +14,9 @@ abstract final class Routes {
 
   /// Home for an admin (who otherwise lands on the console).
   static const browse = '/?browse=1';
-  static String homeShelf(String? type) => _q('/', {'type': type});
+  static const bazar = '/bazar';
+  static String bazarShelf(String? type) => _q('/bazar', {'type': type});
+  static String bazarSearch(String q) => _q('/bazar', {'q': q.trim().isEmpty ? null : q.trim()});
   static const myListings = '/listings';
   static const bookings = '/bookings';
   static const profile = '/profile';

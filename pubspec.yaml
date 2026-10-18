@@ -54,6 +54,31 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/photos/
+  # E · Tarla type: Onest for text, Geologica for headlines and prices.
+  # Static instances subset to Latin, Latin Ext-A, Ə ə, Cyrillic and ₼
+  # (OFL licences in assets/fonts/).
+  fonts:
+    - family: Onest
+      fonts:
+        - asset: assets/fonts/Onest-400.ttf
+          weight: 400
+        - asset: assets/fonts/Onest-500.ttf
+          weight: 500
+        - asset: assets/fonts/Onest-600.ttf
+          weight: 600
+        - asset: assets/fonts/Onest-700.ttf
+          weight: 700
+        - asset: assets/fonts/Onest-800.ttf
+          weight: 800
+    - family: Geologica
+      fonts:
+        - asset: assets/fonts/Geologica-600.ttf
+          weight: 600
+        - asset: assets/fonts/Geologica-700.ttf
+          weight: 700
+        - asset: assets/fonts/Geologica-800.ttf
+          weight: 800
 
 # App icon + launch screen, generated from the RN app's brand assets:
 #   dart run flutter_launcher_icons && dart run flutter_native_splash:create

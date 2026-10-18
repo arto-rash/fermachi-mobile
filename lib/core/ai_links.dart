@@ -1,5 +1,5 @@
 // FermachiAI in-app links. The assistant emits Markdown links whose URL is a
-// `fermachi:` token (e.g. `fermachi:listing/42`, `fermachi:discover?type=rental`);
+// `fermachi:` token (e.g. `fermachi:tractor/new`, `fermachi:orders`);
 // this maps each to an app route. Anything else is an external link (null).
 
 String? resolveAiLink(String? url) {
@@ -9,17 +9,19 @@ String? resolveAiLink(String? url) {
   final parts = m.group(1)!.split('?');
   final segs = parts.first.split('/').where((s) => s.isNotEmpty).toList();
   if (segs.isEmpty) return null;
-  final type = parts.length > 1 ? Uri.splitQueryString(parts[1])['type'] : null;
+  // MARKET (disabled): restore the market tokens with the marketplace:
+  //   discover/bazar → '/bazar?type=…', listing/N → '/listing/N',
+  //   requests → '/requests', sell → '/listings/new'.
+  // Older answers may still carry them; they open Əsas instead.
   return switch (segs.first) {
-    'discover' => type != null && type.isNotEmpty ? '/?type=${Uri.encodeQueryComponent(type)}' : '/',
-    'listing' => segs.length > 1 ? '/listing/${segs[1]}' : null,
-    'orders' => '/bookings',
-    'requests' => '/requests',
+    'tractor' => '/tractor/new',
+    'orders' || 'jobs' => '/bookings',
     'farms' => '/farms',
     'equipment' => '/equipment',
-    'sell' => '/listings/new',
+    'weather' => '/weather',
     'support' => '/support',
     'ai' => '/ai',
+    'discover' || 'bazar' || 'listing' || 'requests' || 'sell' => '/',
     _ => null,
   };
 }

@@ -90,6 +90,22 @@ String fmtDate(String? iso) {
   return '${_pad2(d.day)} ${_monthShort(d)} ${d.year}';
 }
 
+/// "12 Okt" (no year), for headlines and tags.
+String fmtDayMonth(String? iso) {
+  final d = parseIso(iso);
+  if (d == null) return '–';
+  return '${d.day} ${_monthShort(d)}';
+}
+
+/// A short span for tags: "3–4 Noy" in one month, "31 Okt – 1 Noy" across two.
+String fmtShortRange(String? a, String? b) {
+  final x = parseIso(a), y = parseIso(b);
+  if (x == null) return '–';
+  if (y == null || (y.year == x.year && y.month == x.month && y.day == x.day)) return fmtDayMonth(a);
+  if (y.year == x.year && y.month == x.month) return '${x.day}–${y.day} ${_monthShort(y)}';
+  return '${fmtDayMonth(a)} – ${fmtDayMonth(b)}';
+}
+
 /// "İyun 2026".
 String fmtMonthYear(DateTime d) => '${_monthLong(d)} ${d.year}';
 

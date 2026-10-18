@@ -84,15 +84,19 @@ void main() {
 
   group('resolveAiLink', () {
     test('maps fermachi: tokens to routes', () {
-      expect(resolveAiLink('fermachi:listing/42'), '/listing/42');
-      expect(resolveAiLink('fermachi://discover?type=rental'), '/?type=rental');
+      expect(resolveAiLink('fermachi:tractor/new'), '/tractor/new');
       expect(resolveAiLink('fermachi:orders'), '/bookings');
       expect(resolveAiLink('fermachi:farms'), '/farms');
-      expect(resolveAiLink('fermachi:sell'), '/listings/new');
+      expect(resolveAiLink('fermachi:equipment'), '/equipment');
+      expect(resolveAiLink('fermachi:weather'), '/weather');
+      // MARKET (disabled): older answers' market links open Əsas.
+      expect(resolveAiLink('fermachi:listing/42'), '/');
+      expect(resolveAiLink('fermachi://discover?type=rental'), '/');
+      expect(resolveAiLink('fermachi:sell'), '/');
+      expect(resolveAiLink('fermachi:requests'), '/');
     });
     test('leaves other links alone', () {
       expect(resolveAiLink('https://example.com'), isNull);
-      expect(resolveAiLink('fermachi:listing'), isNull);
       expect(resolveAiLink('fermachi:unknown'), isNull);
       expect(resolveAiLink(null), isNull);
     });
@@ -150,7 +154,11 @@ void main() {
   group('web links → app paths', () {
     String? p(String url) => appPathForWebUri(Uri.parse(url));
     test('listing, lot, sale, news', () {
-      expect(p('https://fermachi.com/marketplace/42'), '/listing/42');
+      // MARKET (disabled): listing links open home. Restore: '/listing/42'.
+      expect(p('https://fermachi.com/marketplace/42'), '/');
+      expect(p('https://fermachi.com/bazar?type=rental'), '/');
+      expect(p('https://fermachi.com/tractor/new'), '/tractor/new');
+      expect(p('https://fermachi.com/bookings/12'), '/booking/12');
       // HƏRRAC (disabled): auction links open home. Restore:
       // '/auction/7', '/auctions/sale/ganja-sept', '/auctions'.
       expect(p('https://fermachi.com/auctions/7'), '/');
@@ -175,8 +183,10 @@ void main() {
       expect(Routes.postRequest, '/book?mode=request');
       expect(Routes.newListing(editId: 9), '/listings/new?id=9');
       expect(Routes.newListing(mode: 'auction'), '/listings/new?mode=auction');
-      expect(Routes.homeShelf('rental'), '/?type=rental');
-      expect(Routes.homeShelf(null), '/');
+      expect(Routes.bazarShelf('rental'), '/bazar?type=rental');
+      expect(Routes.bazarShelf(null), '/bazar');
+      expect(Routes.bazarSearch(' toxum '), '/bazar?q=toxum');
+      expect(Routes.bazarSearch(''), '/bazar');
       expect(Routes.sale('ganja sept'), '/auctions/sale/ganja%20sept');
     });
   });

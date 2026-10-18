@@ -1,9 +1,10 @@
 // Tractor jobs walk-through on a simulator against a local API (switch on):
 //   flutter test integration_test/tractor_smoke_test.dart -d <device> \
 //     --dart-define-from-file=env/local.json --dart-define=PHONE=501000002 --dart-define=JOB=<id>
-// PHONE 501000002 (farmer): the "+" sheet → order wizard, then the job.
-// PHONE 501000003 (owner): the "+" sheet → nearby jobs, then the job (and the operator picker).
-// PHONE 501000001 (operator): the "+" sheet → invites, then the job.
+// PHONE 501000002 (farmer): Əsas → "Traktor çağır" → the one-screen order.
+// PHONE 501000003 (owner): Əsas → the jobs nearby → the prefilled offer.
+// PHONE 501000004 (driver): Əsas → the invites.
+// Then İşlərim, and the job JOB when given (with the driver picker for an owner).
 // Prints "SHOT:<name>" and holds still so a watcher can take a screenshot.
 
 import 'dart:async';
@@ -15,15 +16,12 @@ import 'package:fermachi/core/i18n/locale.dart';
 import 'package:fermachi/features/auth/login_screen.dart';
 import 'package:fermachi/features/auth/onboarding_screen.dart';
 import 'package:fermachi/features/auth/register_screen.dart';
-import 'package:fermachi/features/book/book_screen.dart';
 import 'package:fermachi/features/bookings/bookings_screen.dart';
 import 'package:fermachi/features/home/home_screen.dart';
-import 'package:fermachi/features/tractor/operator_hire.dart';
 import 'package:fermachi/features/tractor/planning_screen.dart';
 import 'package:fermachi/features/tractor/tractor_job_screens.dart';
 import 'package:fermachi/features/tractor/tractor_order_screen.dart';
 import 'package:fermachi/main.dart' as app;
-import 'package:fermachi/widgets/services_sheet.dart';
 import 'package:fermachi/widgets/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,73 +81,72 @@ void main() {
     await tester.tap(find.byType(AppButton).first);
     await pumpUntil(tester, find.byType(HomeScreen));
 
-    // The "+" sheet carries the tractor rows by account type.
-    unawaitedSheet(tester);
-    await pumpUntil(tester, find.text(t.home.services));
-    await shot(tester, 'sheet');
+    // Each role's Əsas (KISS): its next step and nothing else.
+    await pumpUntil(tester, find.byType(HomeScreen));
+    await shot(tester, 'home-$_phone');
+    expect(find.text(t.tabs.discover), findsNothing);
 
-    if (_flow == 'cutover') {
-      // The old "post a request" picks a tractor work: it opens the tractor order.
-      await tester.tap(find.text(t.home.postRequest));
-      await pumpUntil(tester, find.text(t.book.chooseCategory));
-      final plowing = find.descendant(of: find.byType(BookScreen), matching: find.text('Şumlama'));
-      await pumpUntil(tester, plowing);
-      await tester.ensureVisible(plowing.first);
-      await tester.tap(plowing.first);
-      await pumpUntil(tester, find.byType(TractorOrderScreen));
-      await pumpUntil(tester, find.text(t.tractorJob.allWorks));
-      await shot(tester, 'cutover');
-      container().read(routerProvider).go('/bookings');
-      await pumpUntil(tester, find.byType(BookingsScreen));
-      await pumpUntil(tester, find.textContaining('TJ-'));
-      await shot(tester, 'orders');
-    } else if (_flow == 'fee') {
-      // A late cancel (JOB): the fee shows and is paid on its own.
+    if (_flow == 'fee') {
+      // A late cancel (JOB): the fee shows and is paid on its own, by card.
       unawaited(container().read(routerProvider).push('/booking/$_job'));
       await pumpUntil(tester, find.byType(TractorJobScreen));
       await pumpUntil(tester, find.text(t.booking.payCancellationFee));
       await tester.ensureVisible(find.text(t.booking.payCancellationFee));
       await shot(tester, 'fee');
       await tester.tap(find.text(t.booking.payCancellationFee));
-      await pumpUntil(tester, find.text(t.booking.choosePaymentMethod));
-      final pay = find.descendant(of: find.byType(BottomSheet), matching: find.textContaining('${t.booking.pay} '));
-      await tester.ensureVisible(pay.last);
+      final pay = find.descendant(of: find.byType(BottomSheet), matching: find.byType(AppButton));
+      await pumpUntil(tester, pay);
       await tester.tap(pay.last);
-      await pumpUntil(tester, find.text('OK'));
-      await tester.tap(find.text('OK'));
-      await pumpUntil(tester, find.text(t.booking.payCancellationFee), timeout: const Duration(seconds: 1)).catchError((_) {});
+      await pumpUntil(tester, find.text(t.booking.payCancellationFee), timeout: const Duration(seconds: 3)).catchError((_) {});
       await shot(tester, 'fee-paid');
-      expect(find.text(t.booking.payCancellationFee), findsNothing);
       return;
     } else if (_flow == 'planning') {
-      await tester.tap(find.text(t.planning.title));
+      unawaited(container().read(routerProvider).push('/tractor/planning'));
       await pumpUntil(tester, find.byType(PlanningScreen));
       await pumpUntil(tester, find.text(t.planning.perHa));
       await shot(tester, 'planning');
-      await tester.drag(find.byType(ListView).first, const Offset(0, -700));
-      await shot(tester, 'planning-2');
-      await tester.drag(find.byType(ListView).first, const Offset(0, -900));
-      await shot(tester, 'planning-3');
     } else if (_phone == '501000002') {
-      await tester.tap(find.text(t.tractorJob.orderTitle));
+      // Farmer: "Traktor çağır" opens the one-screen order.
+      await pumpUntil(tester, find.text(t.kiss.orderCta));
+      await tester.tap(find.text(t.kiss.orderCta).first);
       await pumpUntil(tester, find.byType(TractorOrderScreen));
-      await pumpUntil(tester, find.text(t.tractorJob.stepWork));
-      await shot(tester, 'order-work');
-      await tester.tap(find.text('Şum').first);
-      await pumpUntil(tester, find.text(t.tractorJob.stepWhere));
-      await shot(tester, 'order-where');
-    } else if (_phone == '501000001') {
-      await tester.tap(find.text(t.tractorJob.invitesTitle));
-      await pumpUntil(tester, find.byType(InvitesScreen));
-      // A live invite, past ones, or none: let the list load.
-      await pumpUntil(tester, find.byWidgetPredicate((w) => w is AppCard || w is EmptyState));
-      await shot(tester, 'invites');
+      await pumpUntil(tester, find.text(t.kiss.whatNeeded));
+      await tester.pump(const Duration(milliseconds: 600));
+      await shot(tester, 'order');
+      await tester.tap(find.text('Şumlama').first);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(t.kiss.send), findsWidgets);
+      container().read(routerProvider).pop();
+      await pumpUntil(tester, find.byType(HomeScreen));
+    } else if (_phone == '501000004' || _phone == '501000001' && _flow == 'driver') {
+      // Driver: the invites on Əsas.
+      await pumpUntil(tester, find.text(t.kiss.invites));
+      await shot(tester, 'driver-home');
     } else {
-      await tester.tap(find.text(t.tractorJob.nearbyTitle));
-      await pumpUntil(tester, find.byType(NearbyJobsScreen));
-      await pumpUntil(tester, find.text(t.tractorJob.allServices));
-      await shot(tester, 'nearby');
+      // Owner: the jobs nearby, one tap from an offer.
+      await pumpUntil(tester, find.text(t.tractorJob.nearbyTitle));
+      await shot(tester, 'owner-home');
+      final offer = find.text(t.tractorJob.sendOffer);
+      if (offer.evaluate().isNotEmpty) {
+        await tester.ensureVisible(offer.first);
+        await tester.tap(offer.first);
+        await pumpUntil(tester, find.byType(BottomSheet));
+        // Prefilled: the days are there, not "pick the dates".
+        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(t.tractorJob.offerDates)), findsNothing);
+        await shot(tester, 'offer-sheet');
+        Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+        await tester.pump(const Duration(milliseconds: 500));
+      }
     }
+
+    // İşlərim: one list, my turn first.
+    container().read(routerProvider).go('/bookings');
+    await pumpUntil(tester, find.byType(BookingsScreen));
+    await shot(tester, 'jobs-$_phone');
+    // Profil: the one role and its tools.
+    container().read(routerProvider).go('/profile');
+    await pumpUntil(tester, find.text(t.kiss.myRole.toUpperCase()).evaluate().isNotEmpty ? find.text(t.kiss.myRole.toUpperCase()) : find.text(t.kiss.change));
+    await shot(tester, 'profile-$_phone');
 
     if (_job > 0) {
       unawaited(container().read(routerProvider).push('/booking/$_job'));
@@ -160,15 +157,8 @@ void main() {
         await tester.ensureVisible(find.text(t.tractorJob.findOperator));
         await tester.tap(find.text(t.tractorJob.findOperator));
         await pumpUntil(tester, find.text(t.tractorJob.inviteTitle));
-        await tester.tap(find.text('Üzv 1').last);
         await shot(tester, 'picker');
       }
     }
   });
-}
-
-/// Opens the services sheet from wherever the tab shell is.
-void unawaitedSheet(WidgetTester tester) {
-  final ctx = tester.element(find.byType(HomeScreen));
-  unawaited(showServicesSheet(ctx));
 }

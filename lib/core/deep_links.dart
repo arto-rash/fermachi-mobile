@@ -24,12 +24,15 @@ String? appPathForWebUri(Uri uri) {
   final s = uri.pathSegments.where((p) => p.isNotEmpty).toList();
   bool isId(String v) => int.tryParse(v) != null;
   return switch (s) {
-    ['marketplace', final id] when isId(id) => '/listing/$id',
+    // MARKET (disabled): ['marketplace', final id] when isId(id) => '/listing/$id',
     // HƏRRAC (disabled): ['auctions', 'sales', final slug] => '/auctions/sale/$slug',
     // HƏRRAC (disabled): ['auctions', final id] when isId(id) => '/auction/$id',
     // HƏRRAC (disabled): ['auctions', ...] => '/auctions',
     ['blog', final slug] => '/news/$slug',
     ['blog'] => '/news',
+    // MARKET (disabled): ['bazar'] => '/bazar?type=…'. Market links open Əsas.
+    ['tractor', 'new'] => '/tractor/new',
+    ['bookings', final id] when isId(id) => '/booking/$id',
     _ => '/',
   };
 }

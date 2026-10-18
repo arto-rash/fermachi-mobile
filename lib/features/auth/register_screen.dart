@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 import '../../widgets/mdi_icons.g.dart';
 
+import '../../core/role.dart';
+import '../tractor/account_types_card.dart' show RoleChoice;
 import '../../core/api/api_error.dart';
 import '../../core/auth.dart';
 import '../../core/format.dart';
@@ -20,7 +22,9 @@ import '../../core/i18n/locale.dart';
 import '../../core/onboarding.dart';
 import '../../core/query.dart';
 import '../../core/query_keys.dart';
+import '../../core/photos.dart';
 import '../../core/theme/tokens.dart';
+import '../../widgets/photo_header.dart';
 import '../../core/tour.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
@@ -69,8 +73,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   int _resendIn = 60;
   bool _verifying = false;
 
-  // Role.
-  bool _farmer = false, _seller = false, _owner = false, _operator = false;
+  // Role: exactly one (KISS). An owner also says whether they drive.
+  AppRole? _role;
+  bool? _drives;
+  bool get _farmer => _role == AppRole.farmer;
+  bool get _owner => _role == AppRole.owner;
+  bool get _operator => _role == AppRole.driver;
+  // MARKET (disabled): no seller accounts while the marketplace is off.
+  bool get _seller => false;
   final Set<int> _picked = {};
 
   // Seller.
@@ -200,7 +210,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       case _Step.otp:
         if (_code.length == 6) await _verify(_code);
       case _Step.role:
-        if (!_farmer && !_seller && !_owner && !_operator) return setState(() => _errors['role'] = t.auth.rolePickOne);
+        if (_role == null) return setState(() => _errors['role'] = t.kiss.rolePick);
+        if (_owner && _drives == null) return setState(() => _errors['role'] = t.kiss.drivesQuestion);
+        ownerDrivesSelfHint = _owner ? _drives : null;
         setState(() => _errors.remove('role'));
         _setStep(_step + 1);
       case _Step.seller:
@@ -315,7 +327,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final titles = {
       _Step.credentials: (t.auth.createYourAccount, t.auth.registerIntro),
       _Step.otp: (t.auth.otpTitle, t.auth.otpSentTo(phone: _phone)),
-      _Step.role: (t.auth.roleTitle, t.auth.roleHint),
+      _Step.role: (t.kiss.roleQuestion, t.kiss.roleHint),
       _Step.farming: (t.auth.sectorsTitle, t.auth.sectorsHint),
       _Step.seller: (t.auth.sellerTitle, t.auth.sellerHint),
       _Step.photo: (t.auth.photoTitle, t.auth.photoHint),
@@ -329,55 +341,59 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       backgroundColor: context.c.background,
       body: Column(
         children: [
-          // Green header: back + skip + step title (light status-bar icons).
+          // Photo header: back + skip + step title (light status-bar icons).
           AnnotatedRegion<SystemUiOverlayStyle>(
             value: SystemUiOverlayStyle.light,
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.fromLTRB(AppSpacing.xl, top + AppSpacing.md, AppSpacing.xl, AppSpacing.lg),
-              decoration: BoxDecoration(
-                color: AppColors.primary, // brand green header, both appearances
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
+              child: Stack(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Pressable(
-                        onPressed: _back,
-                        semanticLabel: t.common.back,
-                        child: Row(
+                  const Positioned.fill(child: PhotoFill(asset: Photos.field, alignment: Alignment(0.1, 0), bottomFade: 1)),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.fromLTRB(AppSpacing.xl, top + AppSpacing.md, AppSpacing.xl, AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(Ionicons.chevronBack, size: 20, color: Colors.white.withValues(alpha: 0.9)),
-                            const SizedBox(width: 4),
-                            Text(
-                              t.common.back,
-                              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: AppFont.sm),
+                            Pressable(
+                              onPressed: _back,
+                              semanticLabel: t.common.back,
+                              child: Row(
+                                children: [
+                                  Icon(Ionicons.chevronBack, size: 20, color: Colors.white.withValues(alpha: 0.9)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    t.common.back,
+                                    style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: AppFont.sm),
+                                  ),
+                                ],
+                              ),
                             ),
+                            if (canSkip)
+                              Pressable(
+                                onPressed: _submitting ? null : () => _finish(false),
+                                child: Text(
+                                  t.onboarding.skip,
+                                  style: const TextStyle(color: Colors.white, fontSize: AppFont.sm, fontWeight: FontWeight.w700),
+                                ),
+                              ),
                           ],
                         ),
-                      ),
-                      if (canSkip)
-                        Pressable(
-                          onPressed: _submitting ? null : () => _finish(false),
-                          child: Text(
-                            t.onboarding.skip,
-                            style: const TextStyle(color: Colors.white, fontSize: AppFont.sm, fontWeight: FontWeight.w700),
-                          ),
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          title,
+                          style: displayStyle(size: AppFont.xxl, color: Colors.white),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    title,
-                    style: const TextStyle(fontSize: AppFont.xxl, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.4),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(fontSize: AppFont.sm, color: Colors.white.withValues(alpha: 0.85)),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          style: TextStyle(fontSize: AppFont.sm, color: Colors.white.withValues(alpha: 0.85)),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -534,34 +550,33 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       case _Step.role:
         return StepPane(
           children: [
-            _RoleCard(
-              icon: mdi('sprout', MdiIcons.leaf),
-              title: t.auth.roleFarmer,
-              desc: t.auth.roleFarmerDesc,
-              on: _farmer,
-              onPressed: () => setState(() => _farmer = !_farmer),
-            ),
-            _RoleCard(
-              icon: MdiIcons.storefrontOutline,
-              title: t.auth.roleSupplier,
-              desc: t.auth.roleSupplierDesc,
-              on: _seller,
-              onPressed: () => setState(() => _seller = !_seller),
-            ),
-            _RoleCard(
-              icon: mdi('tractor', MdiIcons.tractorVariant),
-              title: t.auth.roleOwner,
-              desc: t.auth.roleOwnerDesc,
-              on: _owner,
-              onPressed: () => setState(() => _owner = !_owner),
-            ),
-            _RoleCard(
-              icon: mdi('steering', MdiIcons.cog),
-              title: t.auth.roleOperator,
-              desc: t.auth.roleOperatorDesc,
-              on: _operator,
-              onPressed: () => setState(() => _operator = !_operator),
-            ),
+            for (final r in AppRole.values)
+              RoleChoice(
+                role: r,
+                on: _role == r,
+                onPressed: () => setState(() {
+                  _role = r;
+                  _errors.remove('role');
+                }),
+              ),
+            // An owner who drives gets the driver side with the same papers.
+            if (_owner) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(t.kiss.drivesQuestion, style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground)),
+              Row(children: [
+                for (final (v, label) in [(true, t.kiss.yes), (false, t.kiss.no)]) ...[
+                  Expanded(
+                    child: AppButton(label, full: true, large: true,
+                        variant: _drives == v ? ButtonVariant.primary : ButtonVariant.outline,
+                        onPressed: () => setState(() {
+                          _drives = v;
+                          _errors.remove('role');
+                        })),
+                  ),
+                  if (v) const SizedBox(width: AppSpacing.sm),
+                ],
+              ]),
+            ],
             if (_errors['role'] != null)
               Text(
                 _errors['role']!,
@@ -727,56 +742,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
     );
   }
-}
-
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({required this.icon, required this.title, required this.desc, required this.on, required this.onPressed});
-  final IconData icon;
-  final String title, desc;
-  final bool on;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Pressable(
-    onPressed: onPressed,
-    selected: on,
-    child: Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: context.c.card,
-        border: Border.all(color: on ? context.c.primary : context.c.border, width: 2),
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: on ? AppShadow.card : null,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(color: on ? context.c.primary : context.c.primarySoft, shape: BoxShape.circle),
-            child: Icon(icon, size: 30, color: on ? context.c.primaryForeground : context.c.primary),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  desc,
-                  style: TextStyle(fontSize: AppFont.sm, color: context.c.muted),
-                ),
-              ],
-            ),
-          ),
-          Icon(on ? Ionicons.checkmarkCircle : Ionicons.ellipseOutline, size: 26, color: on ? context.c.primary : context.c.border),
-        ],
-      ),
-    ),
-  );
 }
 
 /// Two tiles per row (RN flexBasis 46% + flexGrow).

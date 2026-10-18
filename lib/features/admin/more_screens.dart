@@ -43,7 +43,7 @@ class AdminMoreScreen extends StatelessWidget {
         link(Ionicons.timeOutline, t.admin.activity.title, () => context.push(Routes.adminActivity)),
         link(Ionicons.eyeOutline, t.admin.conversations, () => context.push(Routes.adminConversations)),
         const SizedBox(height: AppSpacing.md),
-        link(Ionicons.storefrontOutline, t.admin.more.goMarket, () => context.go(Routes.browse)),
+        // MARKET (disabled): link(Ionicons.storefrontOutline, t.admin.more.goMarket, () => context.go(Routes.bazar)),
         link(Ionicons.personCircleOutline, t.admin.more.profile, () => context.go(Routes.profile)),
       ]),
     );

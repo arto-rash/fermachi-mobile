@@ -530,6 +530,8 @@ export interface WeatherDay {
 export interface Weather {
   /** The farm's name when there is one, else the nearest settlement. */
   place: string | null;
+  /** The settlement, never the farm's name (the home chip). */
+  town?: string | null;
   source: "farm" | "home";
   lat: number;
   lng: number;
@@ -880,6 +882,15 @@ export interface TractorService {
   fuel_l_per_ha: number;
   operator_rate_per_ha: number | null;
   icon: string | null;
+  /** Admin-uploaded photo; null = the app's bundled one (Photos.forService). */
+  image_url?: string | null;
+  /** Months 1–12 it is in season. */
+  season_months?: number[];
+  /** In season this month (Baku). */
+  in_season?: boolean;
+  parent_name?: string | null;
+  /** Tractor jobs posted for it in the last 90 days (public catalogue only). */
+  orders_last_90d?: number;
   sort_order: number;
 }
 
@@ -918,6 +929,11 @@ export interface MatchingTractor {
   distance_km: number;
   free: boolean;
   busy?: BusyRange[];
+  /** Whole days the tractor needs for the area (at least one). */
+  days_needed?: number;
+  /** The first run of free days in the window (Y-m-d), prefilled in the offer. */
+  suggested_start?: string | null;
+  suggested_end?: string | null;
 }
 
 export interface JobOfferTractor {

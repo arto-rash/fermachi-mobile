@@ -29,6 +29,7 @@ import '../features/equipment/equipment_form_screen.dart';
 import '../features/equipment/equipment_screen.dart';
 import '../features/farms/farm_form_screen.dart';
 import '../features/farms/farms_screen.dart';
+import '../features/home/bazar_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/requests/requests_screen.dart';
 import '../features/support/support_screen.dart';
@@ -80,10 +81,27 @@ String? gateRedirect({required AuthState auth, required bool? onboarded, require
   }
   // Role gates live here, not in screens: nothing renders and then bounces.
   final isAdmin = auth.hasRole('admin');
+  // MARKET (disabled): Fermachi is tractor sharing for now. The marketplace
+  // screens stay in the code but nothing reaches them: old links, pushes,
+  // banners and AI answers land home (İşlərim for "my listings"/requests).
+  if (isMarketPath(loc)) return loc.startsWith('/admin') ? (isAdmin ? '/admin' : '/') : (loc.startsWith('/listings') || loc == '/requests' ? '/bookings' : '/');
   if (loc.startsWith('/admin') && !isAdmin) return '/';
   if (isAdmin && loc == '/' && query['browse'] != '1') return '/admin';
   return null;
 }
+
+/// MARKET (disabled): the marketplace's screens, unreachable while it is off.
+bool isMarketPath(String loc) =>
+    loc == '/bazar' ||
+    loc == '/discover' ||
+    loc == '/book' ||
+    loc == '/requests' ||
+    loc == '/listings' ||
+    loc.startsWith('/listings/') ||
+    loc.startsWith('/listing/') ||
+    loc.startsWith('/marketplace') ||
+    loc == '/admin/listings' ||
+    loc.startsWith('/admin/listings/');
 
 /// Re-runs the router's redirect whenever auth or onboarding changes.
 class _GateRefresh extends ChangeNotifier {
@@ -158,25 +176,19 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/',
-                builder: (c, s) => HomeScreen(type: s.uri.queryParameters['type']),
+                builder: (c, s) => const HomeScreen(),
                 routes: [
-                  // Home is the marketplace. Old "/discover?type=…" links (banners,
-                  // AI answers) land on Home with that shelf picked.
-                  GoRoute(
-                    path: 'discover',
-                    redirect: (c, s) => Uri(path: '/', queryParameters: {'type': ?s.uri.queryParameters['type']}).toString(),
-                  ),
-                  GoRoute(path: 'messages', builder: (c, s) => const MessagesScreen()),
                   GoRoute(path: 'farms', builder: (c, s) => const FarmsScreen()),
                 ],
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [GoRoute(path: '/listings', builder: (c, s) => const MyListingsScreen())],
-          ),
+          // İşlərim: the member's tractor jobs.
           StatefulShellBranch(
             routes: [GoRoute(path: '/bookings', builder: (c, s) => const BookingsScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/messages', builder: (c, s) => const MessagesScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen())],
@@ -189,7 +201,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (c, s, shell) => AdminShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/admin', builder: (c, s) => const AdminInboxScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/admin/listings', builder: (c, s) => const AdminListingsScreen())]),
+          // MARKET (disabled): StatefulShellBranch(routes: [GoRoute(path: '/admin/listings', builder: (c, s) => const AdminListingsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/admin/support', builder: (c, s) => const AdminSupportInboxScreen())]),
           StatefulShellBranch(
             routes: [
@@ -204,7 +216,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Stack screens (root navigator, above the tab bar).
+      // MARKET (disabled): the marketplace screens; the gate above sends
+      // these paths home, the routes stay so links still resolve.
       _screen('/listing/:id', (s) => _withId(s, (id) => ListingDetailScreen(id: id))),
+      _screen('/bazar', (s) => BazarScreen(type: s.uri.queryParameters['type'], q: s.uri.queryParameters['q'])),
+      GoRoute(path: '/discover', redirect: (c, s) => '/'),
+      GoRoute(path: '/marketplace/:id', redirect: (c, s) => '/'),
+      _screen('/listings', (s) => const MyListingsScreen()),
       _screen('/booking/:id', (s) => _withId(s, (id) => BookingDetailScreen(id: id))),
       _screen('/book', (s) => BookScreen(listingId: int.tryParse(s.uri.queryParameters['listing_id'] ?? ''), mode: s.uri.queryParameters['mode']), modal: true),
       _screen('/farm/new', (s) => const FarmFormScreen(), modal: true),
@@ -242,7 +260,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/billing', (s) => const BillingScreen()),
       _screen('/legal/:slug', (s) => LegalScreen(slug: s.pathParameters['slug'] ?? 'terms')),
       _screen('/demo-walkthrough', (s) => const DemoWalkthroughScreen(), modal: true),
-      _screen('/admin/listings/:id', (s) => _withId(s, (id) => AdminListingReviewScreen(id: id))),
+      _screen('/admin/listings', (s) => const AdminListingsScreen()), // MARKET (disabled)
+      _screen('/admin/listings/:id', (s) => _withId(s, (id) => AdminListingReviewScreen(id: id))), // MARKET (disabled)
       _screen('/admin/support/:id', (s) => _withId(s, (id) => AdminSupportThreadScreen(id: id))),
       _screen('/admin/users/:id', (s) => _withId(s, (id) => AdminUserScreen(id: id))),
       _screen('/admin/approvals', (s) => const AdminApprovalsScreen()),

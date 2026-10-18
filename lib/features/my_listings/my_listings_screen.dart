@@ -14,8 +14,9 @@ import '../../widgets/cards.dart';
 import '../../widgets/ui.dart';
 import '../../app/routes.dart';
 import '../../app/layout.dart';
+import '../bookings/work_header.dart';
 
-/// The member's own listings, laid out exactly like the marketplace grid,
+/// İşlərim, listings half: the member's own listings, laid out exactly like the marketplace grid,
 /// plus owner-only status/moderation badges.
 class MyListingsScreen extends StatelessWidget {
   const MyListingsScreen({super.key});
@@ -23,12 +24,16 @@ class MyListingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     return TabScaffold(
-      title: t.tabs.listings,
+      title: t.tabs.jobs,
       floating: TourTarget(
         id: 'listings.add',
         child: Fab(onPressed: () => context.push(Routes.newListing()), semanticLabel: t.home.postListing),
       ),
-      body: InfiniteQueryBuilder<Listing>(
+      body: Column(
+        children: [
+          const WorkHeader(current: WorkTab.listings),
+          Expanded(
+            child: InfiniteQueryBuilder<Listing>(
         queryKey: [...Qk.providerListings, 'feed'],
         fetchPage: ProviderApi.list,
         builder: (context, q) {
@@ -86,6 +91,9 @@ class MyListingsScreen extends StatelessWidget {
                   ),
           );
         },
+            ),
+          ),
+        ],
       ),
     );
   }

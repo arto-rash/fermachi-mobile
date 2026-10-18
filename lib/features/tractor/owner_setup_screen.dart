@@ -10,6 +10,7 @@ import 'package:ionicons/ionicons.dart';
 import '../../app/routes.dart';
 import '../../core/api/api_error.dart';
 import '../../core/auth.dart';
+import '../../core/role.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
 import '../../core/theme/tokens.dart';
@@ -54,7 +55,7 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
   late final _voen = TextEditingController(text: _p?.voen ?? '');
   // The FIN comes back masked; an edit leaves it empty to keep it.
   final _fin = TextEditingController();
-  late bool _drives = _p?.drivesSelf ?? true;
+  late bool _drives = _p?.drivesSelf ?? ownerDrivesSelfHint ?? true;
   String? _idDoc, _licence;
   Map<String, String> _errors = {};
   String? _error;

@@ -29,7 +29,7 @@ class AdminShell extends StatelessWidget {
         final counts = q.data;
         final tabs = <({IconData icon, String label, int count})>[
           (icon: Ionicons.fileTrayFullOutline, label: t.admin.tabs.inbox, count: counts?.total ?? 0),
-          (icon: Ionicons.shieldCheckmarkOutline, label: t.admin.tabs.listings, count: counts?.listingsPending ?? 0),
+          // MARKET (disabled): (icon: Ionicons.shieldCheckmarkOutline, label: t.admin.tabs.listings, count: counts?.listingsPending ?? 0),
           (icon: Ionicons.chatbubblesOutline, label: t.admin.tabs.support, count: counts?.supportAwaiting ?? 0),
           (icon: Ionicons.searchOutline, label: t.admin.tabs.lookup, count: 0),
           (icon: Ionicons.menuOutline, label: t.admin.tabs.more, count: 0),

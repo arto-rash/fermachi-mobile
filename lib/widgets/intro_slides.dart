@@ -20,7 +20,7 @@ class _IntroSlidesState extends State<IntroSlides> {
   final _pc = PageController();
   int _index = 0;
 
-  static const _icons = [Ionicons.storefrontOutline, Ionicons.constructOutline, Ionicons.cashOutline, Ionicons.sparklesOutline];
+  static const _icons = [Ionicons.leafOutline, Ionicons.constructOutline, Ionicons.shieldCheckmarkOutline, Ionicons.sparklesOutline];
 
   @override
   void dispose() {
