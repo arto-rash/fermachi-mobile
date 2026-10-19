@@ -21,6 +21,7 @@ import '../../widgets/ui.dart';
 import '../tractor/job_card.dart';
 import '../tractor/operator_hire.dart' show InviteCard;
 import '../tractor/tractor_job_screens.dart' show NearbyJobRow;
+import 'banners.dart' show BannerCarousel;
 import 'home_extras.dart';
 
 /// Əsas (KISS): one photo hero with the role's next step, then only what that
@@ -50,6 +51,7 @@ class HomeScreen extends ConsumerWidget {
               queryClient.invalidate(const ['tractor-nearby']);
               queryClient.invalidate(const ['tractor-invites']);
               queryClient.invalidate(Qk.equipment);
+              queryClient.invalidate(Qk.banners);
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -97,7 +99,8 @@ class _Hero extends ConsumerWidget {
       sheet: ContentWidth(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, 0, AppSpacing.lg + 4, 110),
-          child: sheet,
+          // The admin's promo banners first, for every role.
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const BannerCarousel(), sheet]),
         ),
       ),
     );
