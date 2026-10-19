@@ -2,6 +2,7 @@
 /// the web's public/photos). Screens fall back to these until an admin
 /// uploads a photo for a banner, service or category.
 abstract final class Photos {
+  static const hero = 'assets/photos/hero.jpg'; // red tractor cultivating, from above (Əsas, every role)
   static const field = 'assets/photos/field-1.jpg'; // red tractor spraying green rows
   static const plough = 'assets/photos/tractor-1.jpg'; // tractor ploughing under the mountains
   static const cab = 'assets/photos/tractor-2.jpg'; // operator in a tractor cab

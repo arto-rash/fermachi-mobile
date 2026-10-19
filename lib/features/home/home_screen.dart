@@ -122,7 +122,7 @@ class _FarmerHome extends StatelessWidget {
     void order([TractorService? w]) =>
         context.push(!signedIn ? Routes.register : (w == null ? Routes.tractorOrder : Routes.tractorOrderFor(w.categoryId)));
     return _Hero(
-      asset: Photos.field,
+      asset: Photos.hero,
       height: height,
       title: t.home.heroTitle,
       subtitle: t.kiss.heroSub,
@@ -158,7 +158,7 @@ class _OwnerHome extends StatelessWidget {
           final jobs = q.data ?? const <Booking>[];
           final noTractor = eq.data != null && !hasTractor;
           return _Hero(
-            asset: Photos.plough,
+            asset: Photos.hero,
             height: height,
             title: noTractor ? k.addTractorTitle : (jobs.isEmpty ? k.nearbyNone : k.nearbyHero(n: jobs.length)),
             subtitle: noTractor ? k.addTractorBody : k.ownerHeroSub,
@@ -212,7 +212,7 @@ class _DriverHome extends StatelessWidget {
       builder: (context, q) {
         final live = (q.data ?? const <OperatorInvite>[]).where((i) => i.status == 'pending').toList();
         return _Hero(
-          asset: Photos.cab,
+          asset: Photos.hero,
           height: height,
           title: k.driverHero,
           subtitle: live.isEmpty ? k.noInvites : '${k.invites}: ${live.length}',
@@ -253,7 +253,7 @@ class _SetupHome extends StatelessWidget {
       _ => (k.finishTitle, k.finishBody, k.finish),
     };
     return _Hero(
-      asset: owner ? Photos.plough : Photos.cab,
+      asset: Photos.hero,
       height: height,
       title: title,
       subtitle: sub,
