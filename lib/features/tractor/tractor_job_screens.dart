@@ -565,7 +565,6 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
     if (canTakeJob(b)) {
       return AppButton(
         k.take,
-        icon: Ionicons.checkmarkCircleOutline,
         small: widget.small,
         full: !widget.small,
         loading: _busy,
