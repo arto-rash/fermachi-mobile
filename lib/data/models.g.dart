@@ -41,8 +41,6 @@ class User {
     this.canSellGoods,
     this.sellerProfile,
     this.ownerProfile,
-    this.aiPremiumActive,
-    this.aiFreeRemaining,
     required this.createdAt,
   });
 
@@ -87,10 +85,6 @@ class User {
   final SellerProfile? sellerProfile;
   /// A tractor owner's identity (themselves and admins only).
   final OwnerProfile? ownerProfile;
-  /// FermachiAI subscription state (only present for the current user, on /me).
-  final bool? aiPremiumActive;
-  /// Free FermachiAI messages left this month (self only).
-  final int? aiFreeRemaining;
   final String createdAt;
 
   factory User.fromJson(Map<String, dynamic> j) => User(
@@ -123,8 +117,6 @@ class User {
         canSellGoods: j['can_sell_goods'] == null ? null : J.boolean(j['can_sell_goods']),
         sellerProfile: j['seller_profile'] == null ? null : SellerProfile.fromJson(J.map(j['seller_profile'])),
         ownerProfile: j['owner_profile'] == null ? null : OwnerProfile.fromJson(J.map(j['owner_profile'])),
-        aiPremiumActive: j['ai_premium_active'] == null ? null : J.boolean(j['ai_premium_active']),
-        aiFreeRemaining: j['ai_free_remaining'] == null ? null : J.int_(j['ai_free_remaining']),
         createdAt: J.str(j['created_at']),
       );
 
@@ -158,8 +150,6 @@ class User {
         'can_sell_goods': canSellGoods,
         'seller_profile': sellerProfile?.toJson(),
         'owner_profile': ownerProfile?.toJson(),
-        'ai_premium_active': aiPremiumActive,
-        'ai_free_remaining': aiFreeRemaining,
         'created_at': createdAt,
       };
 
@@ -193,8 +183,6 @@ class User {
     Object? canSellGoods = _unset,
     Object? sellerProfile = _unset,
     Object? ownerProfile = _unset,
-    Object? aiPremiumActive = _unset,
-    Object? aiFreeRemaining = _unset,
     Object? createdAt = _unset,
   }) =>
       User(
@@ -227,8 +215,6 @@ class User {
         canSellGoods: identical(canSellGoods, _unset) ? this.canSellGoods : canSellGoods as bool?,
         sellerProfile: identical(sellerProfile, _unset) ? this.sellerProfile : sellerProfile as SellerProfile?,
         ownerProfile: identical(ownerProfile, _unset) ? this.ownerProfile : ownerProfile as OwnerProfile?,
-        aiPremiumActive: identical(aiPremiumActive, _unset) ? this.aiPremiumActive : aiPremiumActive as bool?,
-        aiFreeRemaining: identical(aiFreeRemaining, _unset) ? this.aiFreeRemaining : aiFreeRemaining as int?,
         createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
       );
 
@@ -265,8 +251,6 @@ class User {
           canSellGoods == other.canSellGoods &&
           sellerProfile == other.sellerProfile &&
           ownerProfile == other.ownerProfile &&
-          aiPremiumActive == other.aiPremiumActive &&
-          aiFreeRemaining == other.aiFreeRemaining &&
           createdAt == other.createdAt;
 
   @override
@@ -300,8 +284,6 @@ class User {
         canSellGoods,
         sellerProfile,
         ownerProfile,
-        aiPremiumActive,
-        aiFreeRemaining,
         createdAt,
       ]);
 }

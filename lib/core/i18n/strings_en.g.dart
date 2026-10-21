@@ -1278,9 +1278,6 @@ class _Translations$ai$en extends Translations$ai$az {
 	@override String get sendFailed => 'Couldn\'t get a reply. Please try again.';
 	@override String get retry => 'Try again';
 	@override String get disclaimer => 'FermachiAI can make mistakes. Check important details.';
-	@override String get paywallTitle => 'Monthly limit reached';
-	@override String get paywallBody => '10 free messages a month. Subscribe for 5 AZN/month for unlimited use.';
-	@override String get subscribeCta => 'Subscribe · 5 AZN/mo';
 	@override String greeting({required Object name}) => 'Hi, ${name}';
 	@override String get greetingAnon => 'Hi there!';
 	@override String get welcomeHint => 'What would you like to ask about your farm?';
@@ -3220,9 +3217,6 @@ extension on TranslationsEn {
 			'ai.sendFailed' => 'Couldn\'t get a reply. Please try again.',
 			'ai.retry' => 'Try again',
 			'ai.disclaimer' => 'FermachiAI can make mistakes. Check important details.',
-			'ai.paywallTitle' => 'Monthly limit reached',
-			'ai.paywallBody' => '10 free messages a month. Subscribe for 5 AZN/month for unlimited use.',
-			'ai.subscribeCta' => 'Subscribe · 5 AZN/mo',
 			'ai.greeting' => ({required Object name}) => 'Hi, ${name}',
 			'ai.greetingAnon' => 'Hi there!',
 			'ai.welcomeHint' => 'What would you like to ask about your farm?',
@@ -3284,11 +3278,11 @@ extension on TranslationsEn {
 			'weather.humidity' => ({required Object pct}) => 'Humidity ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => '${pct}% chance of rain',
 			'weather.nightLow' => ({required Object t}) => '${t}° tonight',
-			_ => null,
-		} ?? switch (path) {
 			'weather.outlook' => 'The days ahead',
 			'weather.today' => 'Today',
 			'weather.tomorrow' => 'Tomorrow',
+			_ => null,
+		} ?? switch (path) {
 			'weather.noLocation' => 'Add a farm and we will show its forecast.',
 			'weather.askTitle' => 'Weather',
 			'weather.askBlurb' => 'You have no farm yet. Use this device\'s location?',
@@ -3798,11 +3792,11 @@ extension on TranslationsEn {
 			'kiss.choose' => 'Choose',
 			'kiss.prevMonth' => 'Previous month',
 			'kiss.nextMonth' => 'Next month',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼',
 			'kiss.priceInfo' => 'The first tractor owner to take it works for this price. Your money is held until the work is done.',
 			'kiss.send' => 'Send',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.change' => 'Change',
 			'kiss.onMap' => 'Pick on the map',
 			'kiss.newPlace' => 'New place',

@@ -88,9 +88,23 @@ Test without verification: `adb shell am start -a android.intent.action.VIEW -d 
 - `lib/features/<area>/` screens, one folder per area of the app
 - `lib/widgets/` the design system and shared components
 
+## Store release
+
+`tool/release.sh ios|android` builds against production (`env/prod.json`, refuses a
+non-https API) with `--no-tree-shake-icons`; bump the `+build` in `pubspec.yaml`
+for every upload.
+
+- Android: release is signed by the upload key in `android/key.properties`
+  (gitignored: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`); without
+  it, release falls back to the debug key. Play App Signing holds the app key.
+- iOS: iPhone only. Set the Team ID in `ios/ExportOptions.plist` (and in Xcode
+  signing), then `flutter build ipa`. Push (`aps-environment`) and the privacy
+  manifest (`Runner/PrivacyInfo.xcprivacy`) are in place; permission prompts are
+  localized in `Runner/{az,en,ru}.lproj/InfoPlist.strings`.
+
 ## Not done yet
 
-- iOS device / TestFlight builds need an Apple Developer account and signing.
-- Play-ready release signing needs a keystore (release APKs are debug-signed today).
+- Apple Developer account and signing team (TestFlight / App Store).
 - Push needs the Firebase project files (see REALTIME.md in the workspace root).
 - App links need `APPLE_TEAM_ID` and `ANDROID_CERT_SHA256` on Vercel (see Links and sharing).
+- `MAPTILER_KEY` in `env/prod.json` (empty = public OSM tiles).

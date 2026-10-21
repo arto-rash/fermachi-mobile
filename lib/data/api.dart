@@ -772,7 +772,6 @@ abstract final class AiApi {
         return AiConversation.fromJson(J.map(_j(r)['conversation']));
       });
 
-  static Future<User> subscribe() => call(() async => _data(await http.post<dynamic>('/ai/subscribe', data: {}), User.fromJson));
 }
 
 // ---------------------------------------------------------------- Notifications

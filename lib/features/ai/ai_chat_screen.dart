@@ -109,6 +109,8 @@ class _AiChatState extends ConsumerState<_AiChat> {
   String? _streaming;
   bool _active = false, _sending = false;
   String? _failed, _inflight;
+  // The server's own words when it refuses (the daily cap), else the generic line.
+  String? _failedMsg;
   Timer? _fallback;
   final _unlisten = <void Function()>[];
   // The conversation; created on the first send when this starts as a draft.
@@ -199,6 +201,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
     setState(() {
       _attachment = null;
       _failed = null;
+      _failedMsg = null;
       _pending = (content: content, attachment: image);
       _streaming = '';
       _active = true;
@@ -227,17 +230,11 @@ class _AiChatState extends ConsumerState<_AiChat> {
         _streaming = null;
         _pending = null;
         _failed = content;
+        _failedMsg = e is ApiError && e.status == 429 ? e.message : null;
       });
-      // 402 = free monthly quota spent → the subscribe sheet.
-      if (e is ApiError && e.status == 402) unawaited(_paywall());
     } finally {
       if (mounted) setState(() => _sending = false);
     }
-  }
-
-  Future<void> _paywall() async {
-    final subscribed = await showDialog<bool>(context: context, builder: (_) => const _PaywallDialog());
-    if (subscribed == true && _failed != null) unawaited(_submit(_failed));
   }
 
   Future<void> _pickImage() async {
@@ -299,7 +296,7 @@ class _AiChatState extends ConsumerState<_AiChat> {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    t.ai.sendFailed,
+                    _failedMsg ?? t.ai.sendFailed,
                     style: TextStyle(fontSize: AppFont.sm, color: context.c.danger),
                   ),
                 ),
@@ -810,79 +807,6 @@ class _TopicCards extends StatelessWidget {
             );
         return Column(children: [row(0), const SizedBox(height: AppSpacing.sm), row(2)]);
       },
-    );
-  }
-}
-
-/// Blocks FermachiAI once the free monthly quota is spent. Subscribing is
-/// stubbed (payments aren't wired): it activates premium and the caller retries.
-class _PaywallDialog extends ConsumerStatefulWidget {
-  const _PaywallDialog();
-  @override
-  ConsumerState<_PaywallDialog> createState() => _PaywallDialogState();
-}
-
-class _PaywallDialogState extends ConsumerState<_PaywallDialog> {
-  bool _busy = false;
-
-  Future<void> _subscribe() async {
-    setState(() => _busy = true);
-    try {
-      await AiApi.subscribe();
-      await ref.read(authProvider.notifier).refresh();
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) unawaited(showAlert(context, context.t.common.error, e is ApiError ? e.message : '$e'));
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    return Dialog(
-      backgroundColor: context.c.background,
-      insetPadding: const EdgeInsets.all(AppSpacing.lg),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(color: context.c.primarySoft, shape: BoxShape.circle),
-                child: Icon(Ionicons.sparkles, size: 28, color: context.c.primary),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              t.ai.paywallTitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              t.ai.paywallBody,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppFont.sm, color: context.c.muted, height: 1.4),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppButton(t.ai.subscribeCta, icon: Ionicons.sparkles, full: true, loading: _busy, onPressed: _subscribe),
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(
-                t.common.cancel,
-                style: TextStyle(color: context.c.muted, fontSize: AppFont.sm),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

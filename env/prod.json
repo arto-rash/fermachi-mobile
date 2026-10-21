@@ -1,5 +1,6 @@
 {
   "API_BASE_URL": "https://api.fermachi.com",
   "WEB_BASE_URL": "https://fermachi.com",
-  "REVERB_KEY": "5xttexbrhjcfr5lfzot4"
+  "REVERB_KEY": "5xttexbrhjcfr5lfzot4",
+  "MAPTILER_KEY": ""
 }

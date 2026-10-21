@@ -1282,9 +1282,6 @@ class _Translations$ai$ru extends Translations$ai$az {
 	@override String get sendFailed => 'Не удалось получить ответ. Попробуйте ещё раз.';
 	@override String get retry => 'Повторить';
 	@override String get disclaimer => 'FermachiAI может ошибаться. Проверяйте важные детали.';
-	@override String get paywallTitle => 'Месячный лимит исчерпан';
-	@override String get paywallBody => '10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.';
-	@override String get subscribeCta => 'Подписка · 5 AZN/мес';
 	@override String greeting({required Object name}) => 'Здравствуйте, ${name}';
 	@override String get greetingAnon => 'Здравствуйте!';
 	@override String get welcomeHint => 'Что вы хотите узнать о своём хозяйстве?';
@@ -3246,9 +3243,6 @@ extension on TranslationsRu {
 			'ai.sendFailed' => 'Не удалось получить ответ. Попробуйте ещё раз.',
 			'ai.retry' => 'Повторить',
 			'ai.disclaimer' => 'FermachiAI может ошибаться. Проверяйте важные детали.',
-			'ai.paywallTitle' => 'Месячный лимит исчерпан',
-			'ai.paywallBody' => '10 бесплатных сообщений в месяц. Подпишитесь за 5 AZN/мес для безлимита.',
-			'ai.subscribeCta' => 'Подписка · 5 AZN/мес',
 			'ai.greeting' => ({required Object name}) => 'Здравствуйте, ${name}',
 			'ai.greetingAnon' => 'Здравствуйте!',
 			'ai.welcomeHint' => 'Что вы хотите узнать о своём хозяйстве?',
@@ -3310,11 +3304,11 @@ extension on TranslationsRu {
 			'weather.humidity' => ({required Object pct}) => 'Влажность ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Вероятность дождя ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Ночью ${t}°',
-			_ => null,
-		} ?? switch (path) {
 			'weather.outlook' => 'Ближайшие дни',
 			'weather.today' => 'Сегодня',
 			'weather.tomorrow' => 'Завтра',
+			_ => null,
+		} ?? switch (path) {
 			'weather.noLocation' => 'Добавьте хозяйство, и мы покажем прогноз.',
 			'weather.askTitle' => 'Погода',
 			'weather.askBlurb' => 'Хозяйства пока нет. Использовать местоположение устройства?',
@@ -3824,11 +3818,11 @@ extension on TranslationsRu {
 			'kiss.choose' => 'Выбрать',
 			'kiss.prevMonth' => 'Предыдущий месяц',
 			'kiss.nextMonth' => 'Следующий месяц',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼',
 			'kiss.priceInfo' => 'Первый принявший владелец трактора работает по этой цене. Деньги хранятся, пока работа не закончена.',
 			'kiss.send' => 'Отправить',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.change' => 'Изменить',
 			'kiss.onMap' => 'Выбрать на карте',
 			'kiss.newPlace' => 'Новое место',

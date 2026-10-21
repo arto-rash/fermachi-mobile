@@ -1,0 +1,5 @@
+/* Permission prompts, in the language the phone is set to. */
+"CFBundleDisplayName" = "Fermachi";
+"NSCameraUsageDescription" = "Fermachi использует камеру, чтобы вы могли сделать фото для профиля, документов или сообщения.";
+"NSLocationWhenInUseUsageDescription" = "Fermachi использует ваше местоположение, чтобы показать хозяйство на карте, погоду и работы рядом.";
+"NSPhotoLibraryUsageDescription" = "Fermachi использует ваши фото, чтобы вы могли добавить снимок в профиль, документы или сообщение.";

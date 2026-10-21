@@ -2914,15 +2914,6 @@ class Translations$ai$az {
 	/// az: 'FermachiAI səhv edə bilər. Vacib məsələləri yoxlayın.'
 	String get disclaimer => 'FermachiAI səhv edə bilər. Vacib məsələləri yoxlayın.';
 
-	/// az: 'Aylıq limit bitdi'
-	String get paywallTitle => 'Aylıq limit bitdi';
-
-	/// az: 'Ayda 10 pulsuz mesaj. Limitsiz istifadə üçün ayda 5 AZN abunə olun.'
-	String get paywallBody => 'Ayda 10 pulsuz mesaj. Limitsiz istifadə üçün ayda 5 AZN abunə olun.';
-
-	/// az: 'Abunə ol · 5 AZN/ay'
-	String get subscribeCta => 'Abunə ol · 5 AZN/ay';
-
 	/// az: 'Salam, {name}'
 	String greeting({required Object name}) => 'Salam, ${name}';
 
@@ -6283,9 +6274,6 @@ extension on Translations {
 			'ai.sendFailed' => 'Cavab alınmadı. Yenidən cəhd edin.',
 			'ai.retry' => 'Yenidən cəhd et',
 			'ai.disclaimer' => 'FermachiAI səhv edə bilər. Vacib məsələləri yoxlayın.',
-			'ai.paywallTitle' => 'Aylıq limit bitdi',
-			'ai.paywallBody' => 'Ayda 10 pulsuz mesaj. Limitsiz istifadə üçün ayda 5 AZN abunə olun.',
-			'ai.subscribeCta' => 'Abunə ol · 5 AZN/ay',
 			'ai.greeting' => ({required Object name}) => 'Salam, ${name}',
 			'ai.greetingAnon' => 'Salam!',
 			'ai.welcomeHint' => 'Təsərrüfatınız haqqında nə soruşmaq istəyirsiniz?',
@@ -6347,11 +6335,11 @@ extension on Translations {
 			'weather.humidity' => ({required Object pct}) => 'Rütubət ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Yağış ehtimalı ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Gecə ${t}°',
-			_ => null,
-		} ?? switch (path) {
 			'weather.outlook' => 'Növbəti günlər',
 			'weather.today' => 'Bu gün',
 			'weather.tomorrow' => 'Sabah',
+			_ => null,
+		} ?? switch (path) {
 			'weather.noLocation' => 'Təsərrüfat əlavə edin ki, hava proqnozunu göstərək.',
 			'weather.askTitle' => 'Hava proqnozu',
 			'weather.askBlurb' => 'Təsərrüfatınız yoxdur. Cihazın yerini istifadə edək?',
@@ -6861,11 +6849,11 @@ extension on Translations {
 			'kiss.choose' => 'Seç',
 			'kiss.prevMonth' => 'Əvvəlki ay',
 			'kiss.nextMonth' => 'Növbəti ay',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼',
 			'kiss.priceInfo' => 'İlk qəbul edən traktor sahibi bu qiymətə işləyir. Pul iş bitənə qədər qorunur.',
 			'kiss.send' => 'Göndər',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.change' => 'Dəyiş',
 			'kiss.onMap' => 'Xəritədə seç',
 			'kiss.newPlace' => 'Yeni yer',

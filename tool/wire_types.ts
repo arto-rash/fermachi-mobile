@@ -87,10 +87,6 @@ export interface User {
   seller_profile?: SellerProfile | null;
   /** A tractor owner's identity (themselves and admins only). */
   owner_profile?: OwnerProfile | null;
-  /** FermachiAI subscription state (only present for the current user, on /me). */
-  ai_premium_active?: boolean;
-  /** Free FermachiAI messages left this month (self only). */
-  ai_free_remaining?: number;
   created_at: string;
 }
 

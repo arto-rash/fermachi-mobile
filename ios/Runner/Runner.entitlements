@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Push (APNs through Firebase). Takes effect once the app is signed by the
+	     Apple team with the Push Notifications capability. -->
+	<key>aps-environment</key>
+	<string>production</string>
 	<!-- Universal links: fermachi.com URLs open the app. Live once the web
 	     serves /.well-known/apple-app-site-association (APPLE_TEAM_ID on Vercel)
 	     and the app is signed by that team. -->

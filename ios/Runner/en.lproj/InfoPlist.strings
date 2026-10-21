@@ -1,0 +1,5 @@
+/* Permission prompts, in the language the phone is set to. */
+"CFBundleDisplayName" = "Fermachi";
+"NSCameraUsageDescription" = "Fermachi uses the camera so you can take a photo for your profile, your documents or a message.";
+"NSLocationWhenInUseUsageDescription" = "Fermachi uses your location to place your farm on the map and show the weather and jobs near you.";
+"NSPhotoLibraryUsageDescription" = "Fermachi uses your photos so you can add a picture to your profile, your documents or a message.";
