@@ -2043,6 +2043,11 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get send => 'Отправить';
 	@override String get change => 'Изменить';
 	@override String get onMap => 'Выбрать на карте';
+	@override String get newPlace => 'Новое место';
+	@override String get drawField => 'Обвести поле (по желанию)';
+	@override String get pinnedPlace => 'Место на карте';
+	@override String get openInMaps => 'Открыть на карте';
+	@override String get place => 'Место';
 	@override String get yourTurn => 'Твой ход';
 	@override String get active => 'Активные';
 	@override String get past => 'Прошлые';
@@ -3826,6 +3831,11 @@ extension on TranslationsRu {
 			'kiss.send' => 'Отправить',
 			'kiss.change' => 'Изменить',
 			'kiss.onMap' => 'Выбрать на карте',
+			'kiss.newPlace' => 'Новое место',
+			'kiss.drawField' => 'Обвести поле (по желанию)',
+			'kiss.pinnedPlace' => 'Место на карте',
+			'kiss.openInMaps' => 'Открыть на карте',
+			'kiss.place' => 'Место',
 			'kiss.yourTurn' => 'Твой ход',
 			'kiss.active' => 'Активные',
 			'kiss.past' => 'Прошлые',

@@ -77,3 +77,25 @@ Future<String?> reverseGeocodeRegion(double lat, double lng, [String lang = 'az'
     return null;
   }
 }
+
+/// A short place name for a point ("Hirkan, Lənkəran rayonu"): the
+/// settlement, then the district. Null when nothing is known. Never throws.
+Future<String?> reverseGeocodePlace(double lat, double lng, [String lang = 'az']) async {
+  try {
+    final r = await _nominatim.get<dynamic>('/reverse',
+        queryParameters: {'format': 'jsonv2', 'lat': lat, 'lon': lng, 'accept-language': lang, 'zoom': 14});
+    final a = (r.data is Map ? r.data['address'] : null) as Map? ?? const {};
+    String? first(List<String> keys) {
+      for (final k in keys) {
+        final v = a[k];
+        if (v is String && v.isNotEmpty) return v;
+      }
+      return null;
+    }
+
+    final parts = <String>{?first(const ['village', 'town', 'city', 'hamlet', 'suburb']), ?first(const ['county', 'state', 'region'])};
+    return parts.isEmpty ? null : parts.join(', ');
+  } catch (_) {
+    return null;
+  }
+}

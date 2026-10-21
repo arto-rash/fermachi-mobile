@@ -83,7 +83,7 @@ void main() {
     // Work picked (the first), farm and area from the farm, this week: send.
     expect(find.text(t.kiss.thisWeek), findsOneWidget);
     await shot(tester, 'smoke-order');
-    await tester.tap(find.text(t.kiss.send).last);
+    await tester.tap(find.textContaining(t.kiss.send).last);
     await shot(tester, 'smoke-sent');
     await pumpUntil(tester, find.byType(TractorJobScreen));
     await pumpUntil(tester, find.text(t.kiss.waitingOffers));

@@ -4793,6 +4793,21 @@ class Translations$kiss$az {
 	/// az: 'Xəritədə seç'
 	String get onMap => 'Xəritədə seç';
 
+	/// az: 'Yeni yer'
+	String get newPlace => 'Yeni yer';
+
+	/// az: 'Sahəni çək (istəyə bağlı)'
+	String get drawField => 'Sahəni çək (istəyə bağlı)';
+
+	/// az: 'Xəritədə seçilən yer'
+	String get pinnedPlace => 'Xəritədə seçilən yer';
+
+	/// az: 'Xəritədə aç'
+	String get openInMaps => 'Xəritədə aç';
+
+	/// az: 'Yer'
+	String get place => 'Yer';
+
 	/// az: 'Sənin növbən'
 	String get yourTurn => 'Sənin növbən';
 
@@ -6853,6 +6868,11 @@ extension on Translations {
 			'kiss.send' => 'Göndər',
 			'kiss.change' => 'Dəyiş',
 			'kiss.onMap' => 'Xəritədə seç',
+			'kiss.newPlace' => 'Yeni yer',
+			'kiss.drawField' => 'Sahəni çək (istəyə bağlı)',
+			'kiss.pinnedPlace' => 'Xəritədə seçilən yer',
+			'kiss.openInMaps' => 'Xəritədə aç',
+			'kiss.place' => 'Yer',
 			'kiss.yourTurn' => 'Sənin növbən',
 			'kiss.active' => 'Aktiv',
 			'kiss.past' => 'Keçmiş',

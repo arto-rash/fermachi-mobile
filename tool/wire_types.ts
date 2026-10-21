@@ -677,6 +677,10 @@ export interface Booking {
     lat: number | null;
     lng: number | null;
     address: string | null;
+    /** The field to work (GeoJSON Polygon): drawn with the order, else the farm's. */
+    boundary?: Record<string, unknown> | null;
+    /** The nearest place on our list ("Lənkəran"). */
+    region_label?: string | null;
   } | null;
   customer?: User;
   provider?: User | null;

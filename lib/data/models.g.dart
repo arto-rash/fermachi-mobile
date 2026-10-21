@@ -7141,33 +7141,47 @@ class BookingLocation {
     this.lat,
     this.lng,
     this.address,
+    this.boundary,
+    this.regionLabel,
   });
 
   final double? lat;
   final double? lng;
   final String? address;
+  /// The field to work (GeoJSON Polygon): drawn with the order, else the farm's.
+  final Map<String, dynamic>? boundary;
+  /// The nearest place on our list ("Lənkəran").
+  final String? regionLabel;
 
   factory BookingLocation.fromJson(Map<String, dynamic> j) => BookingLocation(
         lat: j['lat'] == null ? null : J.dbl(j['lat']),
         lng: j['lng'] == null ? null : J.dbl(j['lng']),
         address: j['address'] == null ? null : J.str(j['address']),
+        boundary: j['boundary'] == null ? null : J.map(j['boundary']),
+        regionLabel: j['region_label'] == null ? null : J.str(j['region_label']),
       );
 
   Map<String, dynamic> toJson() => {
         'lat': lat,
         'lng': lng,
         'address': address,
+        'boundary': boundary,
+        'region_label': regionLabel,
       };
 
   BookingLocation copyWith({
     Object? lat = _unset,
     Object? lng = _unset,
     Object? address = _unset,
+    Object? boundary = _unset,
+    Object? regionLabel = _unset,
   }) =>
       BookingLocation(
         lat: identical(lat, _unset) ? this.lat : lat as double?,
         lng: identical(lng, _unset) ? this.lng : lng as double?,
         address: identical(address, _unset) ? this.address : address as String?,
+        boundary: identical(boundary, _unset) ? this.boundary : boundary as Map<String, dynamic>?,
+        regionLabel: identical(regionLabel, _unset) ? this.regionLabel : regionLabel as String?,
       );
 
   @override
@@ -7176,13 +7190,17 @@ class BookingLocation {
       other is BookingLocation &&
           lat == other.lat &&
           lng == other.lng &&
-          address == other.address;
+          address == other.address &&
+          _deep.equals(boundary, other.boundary) &&
+          regionLabel == other.regionLabel;
 
   @override
   int get hashCode => Object.hashAll([
         lat,
         lng,
         address,
+        _deep.hash(boundary),
+        regionLabel,
       ]);
 }
 

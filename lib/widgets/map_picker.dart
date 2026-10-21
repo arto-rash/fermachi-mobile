@@ -71,6 +71,7 @@ class MapPicker extends StatefulWidget {
     this.onPoint,
     this.onPolygon,
     this.readOnly = false,
+    this.showArea = true,
     this.height = 360,
     this.borderRadius = AppRadius.lg,
   });
@@ -87,6 +88,9 @@ class MapPicker extends StatefulWidget {
   /// Polygon mode: traced boundary, or null when cleared.
   final ValueChanged<PolygonResult?>? onPolygon;
   final bool readOnly;
+
+  /// The drawn area pill. Off where the screen already states the hectares.
+  final bool showArea;
   final double height;
   final double borderRadius;
 
@@ -241,7 +245,7 @@ class _MapPickerState extends State<MapPicker> {
               ),
             ),
           ),
-        if (widget.mode == MapMode.polygon && _pts.length >= 3)
+        if (widget.mode == MapMode.polygon && _pts.length >= 3 && widget.showArea)
           Positioned(
             right: 12,
             bottom: _editable ? 64 : 12,

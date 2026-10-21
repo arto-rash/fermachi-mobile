@@ -6,12 +6,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 
 import '../../app/routes.dart';
 import '../../core/api/api_error.dart';
+import '../../core/cities.dart';
 import '../../core/format.dart';
+import '../../core/geo.dart';
 import '../../core/photos.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
@@ -27,7 +30,9 @@ import '../../widgets/photo_header.dart';
 import '../../widgets/ui.dart';
 
 String isoDate(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-String trimNum(num v) => v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+String trimNum(num v) => v == v.roundToDouble()
+    ? v.round().toString()
+    : v.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
 
 /// "John Deere 6R 150 hp", else the tractor's name.
 String tractorLabel(String name, String? make, String? model, int? hp) {
@@ -57,7 +62,9 @@ class TractorOrderScreen extends StatelessWidget {
         fetch: TractorApi.catalog,
         builder: (context, cat) {
           final c = cat.data;
-          if (c == null) return cat.loading ? const LoadingView() : ErrorView(message: cat.errorMessage, onRetry: cat.refetch);
+          if (c == null) {
+            return cat.loading ? const LoadingView() : ErrorView(message: cat.errorMessage, onRetry: cat.refetch);
+          }
           if (!c.enabled) return EmptyState(icon: Ionicons.timeOutline, title: t.tractorJob.notOpen);
           return QueryBuilder<List<Category>>(
             queryKey: Qk.categories(),
@@ -69,7 +76,9 @@ class TractorOrderScreen extends StatelessWidget {
                 // The form starts from the farm: wait for it, or it opens on the map.
                 if (farms.data == null && farms.loading) return const LoadingView();
                 final initial = c.services.where((s) => s.categoryId == work).firstOrNull;
-                final group = initial == null ? (cats.data ?? const <Category>[]).where((x) => x.id == work).firstOrNull?.slug : null;
+                final group = initial == null
+                    ? (cats.data ?? const <Category>[]).where((x) => x.id == work).firstOrNull?.slug
+                    : null;
                 return _OrderForm(works: c.services, farms: farms.data ?? const [], initialWork: initial, group: group);
               },
             ),
@@ -99,8 +108,13 @@ class _OrderFormState extends State<_OrderForm> {
   late TractorService? _work = widget.initialWork ?? _firstOf(widget.group) ?? widget.works.firstOrNull;
   late String? _group = _work?.parentSlug;
   late int? _farmId = widget.farms.firstOrNull?.id;
-  PointResult? _pin;
+  // "Yeni yer": a place for this order only (not saved as a farm), a pin
+  // and, if drawn, its field.
   late bool _onMap = widget.farms.isEmpty;
+  PointResult? _pin;
+  PolygonResult? _field;
+  bool _drawing = false;
+  String _adHocHa = '';
   late final _ha = TextEditingController(text: _farmHa(widget.farms.firstOrNull));
   _When _when = _When.thisWeek;
   DateTimeRange? _picked;
@@ -111,7 +125,8 @@ class _OrderFormState extends State<_OrderForm> {
   static String _farmHa(Farm? f) => f?.sizeHectares == null ? '' : trimNum(f!.sizeHectares!);
 
   /// A group's first work (from a link that names a group).
-  TractorService? _firstOf(String? group) => group == null ? null : widget.works.where((s) => s.parentSlug == group).firstOrNull;
+  TractorService? _firstOf(String? group) =>
+      group == null ? null : widget.works.where((s) => s.parentSlug == group).firstOrNull;
 
   @override
   void dispose() {
@@ -128,14 +143,15 @@ class _OrderFormState extends State<_OrderForm> {
     final seen = <String>{};
     return [
       for (final s in widget.works)
-        if (s.parentSlug != null && seen.add(s.parentSlug!)) (s.parentSlug!, categoryName(s.parentName ?? s.parentSlug, s.parentSlug)),
+        if (s.parentSlug != null && seen.add(s.parentSlug!))
+          (s.parentSlug!, categoryName(s.parentName ?? s.parentSlug, s.parentSlug)),
     ];
   }
 
   void _pickWork(TractorService w) => setState(() {
-        _work = w;
-        _group = w.parentSlug;
-      });
+    _work = w;
+    _group = w.parentSlug;
+  });
 
   void _stepHa(double d) {
     final v = ((_hectares ?? 0) + d).clamp(0, 100000).toDouble();
@@ -150,14 +166,14 @@ class _OrderFormState extends State<_OrderForm> {
   /// The window to send: today only, today..+6, next Monday..Sunday, or the
   /// picked one. A job for today may run on into the next days.
   DateTimeRange? get _window => switch (_when) {
-        _When.now => DateTimeRange(start: _today, end: _today),
-        _When.thisWeek => DateTimeRange(start: _today, end: _today.add(const Duration(days: 6))),
-        _When.nextWeek => () {
-            final monday = _today.add(Duration(days: 8 - _today.weekday));
-            return DateTimeRange(start: monday, end: monday.add(const Duration(days: 6)));
-          }(),
-        _When.pick => _picked,
-      };
+    _When.now => DateTimeRange(start: _today, end: _today),
+    _When.thisWeek => DateTimeRange(start: _today, end: _today.add(const Duration(days: 6))),
+    _When.nextWeek => () {
+      final monday = _today.add(Duration(days: 8 - _today.weekday));
+      return DateTimeRange(start: monday, end: monday.add(const Duration(days: 6)));
+    }(),
+    _When.pick => _picked,
+  };
 
   Future<void> _pickWindow() async {
     // At most 60 days, as the server allows; the sheet greys out the rest.
@@ -176,42 +192,27 @@ class _OrderFormState extends State<_OrderForm> {
     });
   }
 
-  Future<void> _changeFarm() async {
-    final k = context.t.kiss;
-    final picked = await showModalBottomSheet<int>(
-      context: context,
-      showDragHandle: true,
-      useSafeArea: true,
-      builder: (ctx) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final f in widget.farms)
-            ListTile(
-              leading: Icon(Ionicons.mapOutline, color: ctx.c.primary),
-              title: Text(f.name),
-              subtitle: (f.regionLabel ?? '').isEmpty ? null : Text(f.regionLabel!),
-              trailing: !_onMap && f.id == _farmId ? Icon(Ionicons.checkmarkCircle, color: ctx.c.primary) : null,
-              onTap: () => Navigator.of(ctx).pop(f.id),
-            ),
-          ListTile(
-            leading: Icon(Ionicons.locationOutline, color: ctx.c.primary),
-            title: Text(k.onMap),
-            onTap: () => Navigator.of(ctx).pop(-1),
-          ),
-        ]),
-      ),
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      if (picked == -1) {
-        _onMap = true;
-      } else {
-        _onMap = false;
-        _farmId = picked;
-        _pin = null;
-        _ha.text = _farmHa(_farm);
-      }
-    });
-  }
+  void _pickFarm(Farm f) => setState(() {
+    if (_onMap) _adHocHa = _ha.text;
+    _onMap = false;
+    _farmId = f.id;
+    _ha.text = _farmHa(f);
+  });
+
+  void _pickNewPlace() => setState(() {
+    if (_onMap) return;
+    _onMap = true;
+    _ha.text = _adHocHa;
+  });
+
+  /// A drawn field moves the pin to its middle and fills the area.
+  void _onField(PolygonResult? p) => setState(() {
+    _field = p;
+    if (p != null) {
+      _pin = PointResult(p.centroidLat, p.centroidLng);
+      _ha.text = trimNum((p.areaHectares * 10).round() / 10);
+    }
+  });
 
   Future<void> _submit() async {
     final j = context.t.tractorJob;
@@ -222,10 +223,21 @@ class _OrderFormState extends State<_OrderForm> {
     if ((_hectares ?? 0) <= 0) return setState(() => _error = j.needHectares);
     if (w == null) return setState(() => _error = j.needWindow);
     setState(() => _saving = true);
+    final lang = context.locale.name;
+    final fallback = context.t.kiss.pinnedPlace;
     try {
+      // A place that isn't a farm gets a readable name for the owner.
+      final address = _farm == null ? await reverseGeocodePlace(_pin!.lat, _pin!.lng, lang) ?? fallback : null;
       final job = await TractorApi.createJob({
         'category_id': _work!.categoryId,
-        if (_farm != null) 'farm_id': _farm!.id else ...{'location_lat': _pin!.lat, 'location_lng': _pin!.lng},
+        if (_farm != null)
+          'farm_id': _farm!.id
+        else ...{
+          'location_lat': _pin!.lat,
+          'location_lng': _pin!.lng,
+          'location_address': address,
+          if (_field != null) 'location_boundary': _field!.boundary,
+        },
         'hectares': _hectares,
         'window_start': isoDate(w.start),
         'window_end': isoDate(w.end),
@@ -243,9 +255,12 @@ class _OrderFormState extends State<_OrderForm> {
   }
 
   Widget _label(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
-        child: Text(text, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.c.foreground)),
-      );
+    padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+    child: Text(
+      text,
+      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.c.foreground),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -258,148 +273,260 @@ class _OrderFormState extends State<_OrderForm> {
     final ha = _hectares ?? 0;
     final ref = _work?.referencePricePerHa;
 
-    return Column(children: [
-      Expanded(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, 0, AppSpacing.lg + 4, AppSpacing.xl),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // What.
-            _label(context, k.whatNeeded),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              child: Row(children: [
-                for (final g in _groups)
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: Pill(g.$2, active: _group == g.$1, onPressed: () {
-                      final first = widget.works.where((s) => s.parentSlug == g.$1).firstOrNull;
-                      if (first != null) _pickWork(first);
-                    }),
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, 0, AppSpacing.lg + 4, AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // What.
+                _label(context, k.whatNeeded),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      for (final g in _groups)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: Pill(
+                            g.$2,
+                            active: _group == g.$1,
+                            onPressed: () {
+                              final first = widget.works.where((s) => s.parentSlug == g.$1).firstOrNull;
+                              if (first != null) _pickWork(first);
+                            },
+                          ),
+                        ),
+                    ],
                   ),
-              ]),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            if (_work != null) _ChosenWork(work: _work!),
-            if (inGroup.length > 1) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-                for (final s in inGroup)
-                  Pill(categoryName(s.name, s.slug), small: true, active: s.id == _work?.id, onPressed: () => _pickWork(s)),
-              ]),
-            ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (_work != null) _ChosenWork(work: _work!),
+                if (inGroup.length > 1) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final s in inGroup)
+                        Pill(
+                          categoryName(s.name, s.slug),
+                          small: true,
+                          active: s.id == _work?.id,
+                          onPressed: () => _pickWork(s),
+                        ),
+                    ],
+                  ),
+                ],
 
-            // Where and how much.
-            _label(context, k.where),
-            if (!_onMap && _farm != null)
-              AppCard(
-                padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
-                child: Row(children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(Photos.aerial, width: 52, height: 52, fit: BoxFit.cover, cacheWidth: 156),
+                // Where and how much.
+                _label(context, k.where),
+                // The farms as chips, plus a new place for this order only.
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      for (final f in widget.farms)
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: Pill(f.name, active: !_onMap && f.id == _farmId, onPressed: () => _pickFarm(f)),
+                        ),
+                      Pill(k.newPlace, icon: Ionicons.add, active: _onMap, onPressed: _pickNewPlace),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(_farm!.name, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: c.foreground)),
-                      if ((_farm!.regionLabel ?? _farm!.region ?? '').isNotEmpty) Text(_farm!.regionLabel ?? _farm!.region!, style: TextStyle(fontSize: 13, color: c.muted)),
-                    ]),
-                  ),
-                  TextLink(k.change, onPressed: _changeFarm),
-                ]),
-              )
-            else ...[
-              if (widget.farms.isNotEmpty) Align(alignment: Alignment.centerRight, child: TextLink(k.change, onPressed: _changeFarm)),
-              MapPicker(
-                mode: MapMode.point,
-                centerLat: _pin?.lat ?? 40.4,
-                centerLng: _pin?.lng ?? 47.7,
-                zoom: _pin != null ? 11 : 6.5,
-                initialPoint: _pin,
-                height: 200,
-                onPoint: (p) => setState(() => _pin = p),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            // The area: a big number with − / + (or type it).
-            AppCard(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(j.area, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.muted)),
-                    Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                      IntrinsicWidth(
-                        child: TextField(
-                          controller: _ha,
-                          onChanged: (_) => setState(() {}),
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          style: displayStyle(size: 26, color: c.foreground),
-                          decoration: const InputDecoration.collapsed(hintText: '0'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (!_onMap && _farm != null)
+                  _FarmMap(farm: _farm!)
+                else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          k.drawField,
+                          style: TextStyle(fontSize: AppFont.sm, color: c.muted),
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      Text(t.common.ha, style: displayStyle(size: 26, color: c.foreground)),
-                    ]),
-                  ]),
-                ),
-                AppIconButton(Ionicons.remove, label: '−1 ${t.common.ha}', onPressed: ha > 1 ? () => _stepHa(-1) : null),
-                const SizedBox(width: 8),
-                AppIconButton(Ionicons.add, label: '+1 ${t.common.ha}', tone: IconTone.primary, onPressed: () => _stepHa(1)),
-              ]),
-            ),
-
-            // When.
-            _label(context, k.when),
-            Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-              Pill(k.now, active: _when == _When.now, onPressed: () => setState(() => _when = _When.now)),
-              Pill(k.thisWeek, active: _when == _When.thisWeek, onPressed: () => setState(() => _when = _When.thisWeek)),
-              Pill(k.nextWeek, active: _when == _When.nextWeek, onPressed: () => setState(() => _when = _When.nextWeek)),
-              Pill(_when == _When.pick && _picked != null ? dateRange(isoDate(_picked!.start), isoDate(_picked!.end)) : k.pickDates,
-                  icon: Ionicons.calendarOutline, active: _when == _When.pick, onPressed: _pickWindow),
-            ]),
-            if (w != null && _when != _When.pick && _when != _When.now)
-              Padding(padding: const EdgeInsets.only(top: 6), child: MutedText(dateRange(isoDate(w.start), isoDate(w.end)))),
-
-            // The usual price: the one the job is sent at.
-            if (ref != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(18)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                    k.usualPrice(p: trimNum(ref), total: ha > 0 ? trimNum((ref * ha).roundToDouble()) : '–'),
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: c.foreground),
+                      Switch.adaptive(
+                        value: _drawing,
+                        activeTrackColor: c.primary,
+                        onChanged: (v) => setState(() {
+                          _drawing = v;
+                          if (!v) _field = null;
+                        }),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(k.priceInfo, style: TextStyle(fontSize: 13, color: c.subtle)),
-                ]),
-              ),
-            ],
-            const SizedBox(height: AppSpacing.md),
-            AppField(label: j.notes, placeholder: j.notesPlaceholder, controller: _notes, minLines: 1, maxLines: 4),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
-                child: Text(_error!, style: TextStyle(color: c.danger, fontSize: AppFont.sm)),
-              ),
-          ]),
+                  const SizedBox(height: AppSpacing.sm),
+                  MapPicker(
+                    // A new mode is a new map (the picker reads its props once).
+                    key: ValueKey(_drawing ? 'place-field' : 'place-pin'),
+                    mode: _drawing ? MapMode.polygon : MapMode.point,
+                    centerLat: _pin?.lat ?? widget.farms.firstOrNull?.latitude ?? 40.4,
+                    centerLng: _pin?.lng ?? widget.farms.firstOrNull?.longitude ?? 47.7,
+                    zoom: _pin != null
+                        ? 15
+                        : widget.farms.isNotEmpty
+                        ? 12
+                        : 6.5,
+                    initialPoint: _pin,
+                    initialBoundary: _field?.boundary,
+                    height: 260,
+                    onPoint: (p) => setState(() => _pin = p),
+                    onPolygon: _onField,
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                // Where it is and how big, in words.
+                Consumer(
+                  builder: (context, ref, _) {
+                    final cities = ref.watch(citiesProvider).value ?? const <City>[];
+                    final near = _onMap && _pin != null ? nearestCity(cities, _pin!.lat, _pin!.lng) : null;
+                    final place = _onMap
+                        ? (near == null ? null : cityName(near, context.locale))
+                        : (_farm?.regionLabel ?? _farm?.region);
+                    final line = [?place, if (ha > 0) '${trimNum(ha)} ${t.common.ha}'].join(' · ');
+                    return line.isEmpty ? const SizedBox.shrink() : MutedText(line);
+                  },
+                ),
+                const SizedBox(height: AppSpacing.md),
+                // The area: a big number with − / + (or type it).
+                AppCard(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              j.area,
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: c.muted),
+                            ),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                IntrinsicWidth(
+                                  child: TextField(
+                                    controller: _ha,
+                                    onChanged: (_) => setState(() {}),
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    style: displayStyle(size: 26, color: c.foreground),
+                                    decoration: const InputDecoration.collapsed(hintText: '0'),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(t.common.ha, style: displayStyle(size: 26, color: c.foreground)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      AppIconButton(
+                        Ionicons.remove,
+                        label: '−1 ${t.common.ha}',
+                        onPressed: ha > 1 ? () => _stepHa(-1) : null,
+                      ),
+                      const SizedBox(width: 8),
+                      AppIconButton(
+                        Ionicons.add,
+                        label: '+1 ${t.common.ha}',
+                        tone: IconTone.primary,
+                        onPressed: () => _stepHa(1),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // When.
+                _label(context, k.when),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    Pill(k.now, active: _when == _When.now, onPressed: () => setState(() => _when = _When.now)),
+                    Pill(
+                      k.thisWeek,
+                      active: _when == _When.thisWeek,
+                      onPressed: () => setState(() => _when = _When.thisWeek),
+                    ),
+                    Pill(
+                      k.nextWeek,
+                      active: _when == _When.nextWeek,
+                      onPressed: () => setState(() => _when = _When.nextWeek),
+                    ),
+                    Pill(
+                      _when == _When.pick && _picked != null
+                          ? dateRange(isoDate(_picked!.start), isoDate(_picked!.end))
+                          : k.pickDates,
+                      icon: Ionicons.calendarOutline,
+                      active: _when == _When.pick,
+                      onPressed: _pickWindow,
+                    ),
+                  ],
+                ),
+                if (w != null && _when != _When.pick && _when != _When.now)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: MutedText(dateRange(isoDate(w.start), isoDate(w.end))),
+                  ),
+
+                // The usual price: the one the job is sent at.
+                if (ref != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(18)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          k.usualPrice(p: trimNum(ref), total: ha > 0 ? trimNum((ref * ha).roundToDouble()) : '–'),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: c.foreground),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(k.priceInfo, style: TextStyle(fontSize: 13, color: c.subtle)),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                AppField(label: j.notes, placeholder: j.notesPlaceholder, controller: _notes, minLines: 1, maxLines: 4),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.md),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(color: c.danger, fontSize: AppFont.sm),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
-      ),
-      SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, AppSpacing.sm, AppSpacing.lg + 4, AppSpacing.sm),
-          // The price inside the button: what the farmer agrees to by sending.
-          child: AppButton(ref != null && ha > 0 ? k.sendTotal(total: fmtMoney(ref * ha)) : k.send,
-              icon: Ionicons.paperPlane, large: true, full: true, loading: _saving,
-              onPressed: _saving || _work == null ? null : _submit),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, AppSpacing.sm, AppSpacing.lg + 4, AppSpacing.sm),
+            // The price inside the button: what the farmer agrees to by sending.
+            child: AppButton(
+              ref != null && ha > 0 ? k.sendTotal(total: fmtMoney(ref * ha)) : k.send,
+              icon: Ionicons.paperPlane,
+              large: true,
+              full: true,
+              loading: _saving,
+              onPressed: _saving || _work == null ? null : _submit,
+            ),
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -412,38 +539,81 @@ class _ChosenWork extends StatelessWidget {
     final k = context.c;
     return Container(
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(25), border: Border.all(color: k.primary, width: 3)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: k.primary, width: 3),
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
           height: 180,
-          child: Stack(fit: StackFit.expand, children: [
-            PhotoFill(url: work.imageUrl, asset: servicePhotoAsset(work.parentSlug), topFade: 0, bottomFade: 0.65),
-            Positioned(
-              top: 12,
-              right: 12,
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle),
-                child: Icon(Ionicons.checkmark, size: 18, color: k.onAccent),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              PhotoFill(url: work.imageUrl, asset: servicePhotoAsset(work.parentSlug), topFade: 0, bottomFade: 0.65),
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle),
+                  child: Icon(Ionicons.checkmark, size: 18, color: k.onAccent),
+                ),
               ),
-            ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 14,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Expanded(child: Text(categoryName(work.name, work.slug), style: displayStyle(size: 26, color: k.onPhoto))),
-                Text.rich(TextSpan(children: [
-                  TextSpan(text: '${trimNum(work.referencePricePerHa)} ₼', style: displayStyle(size: 28, color: k.onPhoto)),
-                  TextSpan(text: ' /${context.t.common.ha}', style: TextStyle(fontSize: 13, color: k.onPhoto.withValues(alpha: 0.9))),
-                ])),
-              ]),
-            ),
-          ]),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 14,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Text(categoryName(work.name, work.slug), style: displayStyle(size: 26, color: k.onPhoto)),
+                    ),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '${trimNum(work.referencePricePerHa)} ₼',
+                            style: displayStyle(size: 28, color: k.onPhoto),
+                          ),
+                          TextSpan(
+                            text: ' /${context.t.common.ha}',
+                            style: TextStyle(fontSize: 13, color: k.onPhoto.withValues(alpha: 0.9)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// A saved farm on the map, zoomed in: its field when drawn, else its pin.
+class _FarmMap extends StatelessWidget {
+  const _FarmMap({required this.farm});
+  final Farm farm;
+  @override
+  Widget build(BuildContext context) {
+    final field = farm.boundary?.toJson();
+    return MapPicker(
+      key: ValueKey('farm-${farm.id}'),
+      mode: field != null ? MapMode.polygon : MapMode.point,
+      readOnly: true,
+      showArea: false,
+      centerLat: farm.latitude,
+      centerLng: farm.longitude,
+      zoom: 15,
+      initialPoint: PointResult(farm.latitude, farm.longitude),
+      initialBoundary: field,
+      height: 220,
     );
   }
 }

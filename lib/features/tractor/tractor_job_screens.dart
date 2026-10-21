@@ -24,6 +24,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/map_picker.dart';
 import '../../widgets/ui.dart';
 import '../../core/photos.dart';
 import '../../widgets/photo_header.dart';
@@ -38,7 +39,8 @@ void _refreshJob(int id) {
   queryClient.invalidate(const ['tractor-nearby']);
 }
 
-String _err(BuildContext context, Object e) => e is ApiError ? (e.errors?.values.first.first ?? e.message) : context.t.common.error;
+String _err(BuildContext context, Object e) =>
+    e is ApiError ? (e.errors?.values.first.first ?? e.message) : context.t.common.error;
 
 // ---------------------------------------------------------------- One job
 
@@ -46,13 +48,13 @@ String _err(BuildContext context, Object e) => e is ApiError ? (e.errors?.values
 /// the index of the current step in [_Timeline]. Null when there's no way
 /// left (open or cancelled).
 int? _timelineAt(String? stage) => switch (stage) {
-      'needs_operator' || 'awaiting_funding' => 1,
-      'ready' => 2,
-      'in_progress' => 3,
-      'awaiting_confirmation' => 4,
-      'completed' => 5,
-      _ => null,
-    };
+  'needs_operator' || 'awaiting_funding' => 1,
+  'ready' => 2,
+  'in_progress' => 3,
+  'awaiting_confirmation' => 4,
+  'completed' => 5,
+  _ => null,
+};
 
 class TractorJobScreen extends ConsumerWidget {
   const TractorJobScreen({super.key, required this.booking});
@@ -91,8 +93,12 @@ class _JobHeader extends StatelessWidget {
       imageUrl: photo.url,
       asset: photo.asset,
       height: 250,
-      leading: AppIconButton(Ionicons.chevronBack, label: t.common.back, tone: IconTone.glass,
-          onPressed: () => context.canPop() ? context.pop() : context.go(Routes.bookings)),
+      leading: AppIconButton(
+        Ionicons.chevronBack,
+        label: t.common.back,
+        tone: IconTone.glass,
+        onPressed: () => context.canPop() ? context.pop() : context.go(Routes.bookings),
+      ),
       trailing: stage == null ? null : Tag(stage, tone: turn ? TagTone.warn : TagTone.accent),
       title: title,
       subtitle: subtitle,
@@ -122,12 +128,18 @@ class _JobScaffold extends StatelessWidget {
     final title = open
         ? '$work, $ha'
         : b.startDate != null && const ['needs_operator', 'awaiting_funding', 'ready'].contains(stage)
-            ? j.startsOn(date: fmtDayMonth(b.startDate))
-            : work;
+        ? j.startsOn(date: fmtDayMonth(b.startDate))
+        : work;
     final subtitle = open
-        ? [fmtShortRange(b.windowStart, b.windowEnd), if (b.distanceKm != null) j.distance(km: trimNum(b.distanceKm!))].join(' · ')
+        ? [
+            fmtShortRange(b.windowStart, b.windowEnd),
+            if (b.distanceKm != null) j.distance(km: trimNum(b.distanceKm!)),
+          ].join(' · ')
         // The other side: the owner sees the farmer, everyone else the owner.
-        : [if (title != work) '$work, $ha' else ha, ?(b.myRole == 'provider' ? b.customer?.name : b.provider?.name)].join(' · ');
+        : [
+            if (title != work) '$work, $ha' else ha,
+            ?(b.myRole == 'provider' ? b.customer?.name : b.provider?.name),
+          ].join(' · ');
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async => _refreshJob(b.id),
@@ -140,39 +152,69 @@ class _JobScaffold extends StatelessWidget {
             subtitle: subtitle,
             sheet: Padding(
               padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 2, 0, AppSpacing.lg + 2, AppSpacing.xxl),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (open) ...[
-                  // The farmer waits for the first taker; an owner takes it (or learns why not).
-                  if (isCustomer) _WaitingForOwner(job: b) else AppCard(child: JobTakeBlock(job: b)),
-                  const SizedBox(height: AppSpacing.md),
-                  AppCard(
-                    child: Column(children: [
-                      InfoRow(icon: Ionicons.resize, label: j.area, value: ha),
-                      InfoRow(icon: Ionicons.calendarOutline, label: j.window, value: dateRange(b.windowStart, b.windowEnd)),
-                      if (b.farm != null) InfoRow(icon: Ionicons.mapOutline, label: j.farm, value: [b.farm!.name, ?b.farm!.regionLabel].join(', ')),
-                      if (!isCustomer && b.customer != null) InfoRow(icon: Ionicons.personOutline, label: t.kiss.farmer, value: b.customer!.name),
-                      if (b.offeredTotal != null)
-                        InfoRow(icon: Ionicons.cash, label: t.kiss.price,
-                            value: '${fmtMoney(b.offeredTotal)} · ${j.perHa(price: trimNum(b.offeredPricePerHa ?? 0))}'),
-                    ]),
-                  ),
-                  if ((b.notes ?? '').isNotEmpty) ...[const SizedBox(height: AppSpacing.sm), MutedText(b.notes!)],
-                ] else ...[
-                  // The next step first: what happens now, and the one thing to press, in one card.
-                  _NextStep(job: b, me: me),
-                  const SizedBox(height: AppSpacing.md),
-                  if (b.isFunded == true && stage != 'cancelled') ...[_Escrow(job: b), const SizedBox(height: AppSpacing.md)],
-                  TractorJobActions(job: b, me: me),
-                  _Agreed(job: b),
-                  if (_timelineAt(stage) != null) ...[const SizedBox(height: AppSpacing.md), _Timeline(job: b)],
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (open) ...[
+                    // The farmer waits for the first taker; an owner takes it (or learns why not).
+                    if (isCustomer) _WaitingForOwner(job: b) else AppCard(child: JobTakeBlock(job: b)),
+                    const SizedBox(height: AppSpacing.md),
+                    _JobMap(job: b),
+                    AppCard(
+                      child: Column(
+                        children: [
+                          InfoRow(icon: Ionicons.resize, label: j.area, value: ha),
+                          InfoRow(
+                            icon: Ionicons.calendarOutline,
+                            label: j.window,
+                            value: dateRange(b.windowStart, b.windowEnd),
+                          ),
+                          if (b.farm != null)
+                            InfoRow(
+                              icon: Ionicons.mapOutline,
+                              label: j.farm,
+                              value: [b.farm!.name, ?b.farm!.regionLabel].join(', '),
+                            ),
+                          if (b.farm == null && b.location != null) _PlaceRow(job: b),
+                          if (!isCustomer && b.customer != null)
+                            InfoRow(icon: Ionicons.personOutline, label: t.kiss.farmer, value: b.customer!.name),
+                          if (b.offeredTotal != null)
+                            InfoRow(
+                              icon: Ionicons.cash,
+                              label: t.kiss.price,
+                              value:
+                                  '${fmtMoney(b.offeredTotal)} · ${j.perHa(price: trimNum(b.offeredPricePerHa ?? 0))}',
+                            ),
+                        ],
+                      ),
+                    ),
+                    if ((b.notes ?? '').isNotEmpty) ...[const SizedBox(height: AppSpacing.sm), MutedText(b.notes!)],
+                  ] else ...[
+                    // The next step first: what happens now, and the one thing to press, in one card.
+                    _NextStep(job: b, me: me),
+                    const SizedBox(height: AppSpacing.md),
+                    if (b.isFunded == true && stage != 'cancelled') ...[
+                      _Escrow(job: b),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    TractorJobActions(job: b, me: me),
+                    _Agreed(job: b),
+                    _JobMap(job: b, top: AppSpacing.md),
+                    if (_timelineAt(stage) != null) ...[const SizedBox(height: AppSpacing.md), _Timeline(job: b)],
+                  ],
+                  // The job's own chat: the farmer, the owner and the operator.
+                  if (b.conversationId != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      t.kiss.chat,
+                      icon: Ionicons.chatbubbleOutline,
+                      variant: ButtonVariant.outline,
+                      full: true,
+                      onPressed: () => context.push(Routes.conversation(b.conversationId!)),
+                    ),
+                  ],
                 ],
-                // The job's own chat: the farmer, the owner and the operator.
-                if (b.conversationId != null) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  AppButton(t.kiss.chat, icon: Ionicons.chatbubbleOutline, variant: ButtonVariant.outline, full: true,
-                      onPressed: () => context.push(Routes.conversation(b.conversationId!))),
-                ],
-              ]),
+              ),
             ),
           ),
         ),
@@ -196,7 +238,11 @@ class _NextStep extends StatelessWidget {
     final (text, icon, act) = switch (b.stage) {
       'cancelled' => (t.kiss.cancelled, Ionicons.closeCircleOutline, false),
       'completed' when hint == null => (t.kiss.allDone, Ionicons.checkmarkCircleOutline, false),
-      'ready' when b.myRole == 'customer' => (t.kiss.driverComes(date: fmtDayMonth(b.startDate)), Ionicons.shieldCheckmarkOutline, false),
+      'ready' when b.myRole == 'customer' => (
+        t.kiss.driverComes(date: fmtDayMonth(b.startDate)),
+        Ionicons.shieldCheckmarkOutline,
+        false,
+      ),
       _ when hint != null => (hint.label, hint.icon, hint.act),
       _ => (t.tractorJob.stage[b.stage ?? ''] ?? '', Ionicons.timeOutline, false),
     };
@@ -208,21 +254,35 @@ class _NextStep extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: act ? k.accent : k.border),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Icon(icon, size: 24, color: act ? k.amber : k.subtle),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text((act ? t.kiss.yourTurn : t.kiss.nextStep).toUpperCase(), style: eyebrowStyle(color: act ? k.amber : k.muted, size: 11)),
-              const SizedBox(height: 2),
-              Text(text, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: k.foreground)),
-            ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 24, color: act ? k.amber : k.subtle),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      (act ? t.kiss.yourTurn : t.kiss.nextStep).toUpperCase(),
+                      style: eyebrowStyle(color: act ? k.amber : k.muted, size: 11),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      text,
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: k.foreground),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ]),
-        // The one button; nothing when the step is someone else's.
-        TractorJobActions(job: b, me: me, part: JobActionsPart.main),
-      ]),
+          // The one button; nothing when the step is someone else's.
+          TractorJobActions(job: b, me: me, part: JobActionsPart.main),
+        ],
+      ),
     );
   }
 }
@@ -239,16 +299,24 @@ class _Escrow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(color: k.greenSoft, borderRadius: BorderRadius.circular(18)),
-      child: Row(children: [
-        Icon(Ionicons.shieldCheckmarkOutline, size: 24, color: k.green),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(j.moneyHeld(total: fmtMoney(total)), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: k.foreground)),
-            Text(j.moneyHeldHint, style: TextStyle(fontSize: 12, color: k.subtle)),
-          ]),
-        ),
-      ]),
+      child: Row(
+        children: [
+          Icon(Ionicons.shieldCheckmarkOutline, size: 24, color: k.green),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  j.moneyHeld(total: fmtMoney(total)),
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: k.foreground),
+                ),
+                Text(j.moneyHeldHint, style: TextStyle(fontSize: 12, color: k.subtle)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -274,47 +342,80 @@ class _Timeline extends StatelessWidget {
     ];
     return AppCard(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-      child: Column(children: [
-        for (final (i, (label, date)) in steps.indexed)
-          SizedBox(
-            height: 34,
-            child: Stack(children: [
-              if (i < steps.length - 1)
-                Positioned(left: 10, top: 24, bottom: -2, child: Container(width: 2, color: i < at ? k.primary : k.border)),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (i < at || (i == at && at == steps.length - 1 && b.stage == 'completed' && b.hasMyReview == true))
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(color: k.primary, shape: BoxShape.circle),
-                    child: Icon(Ionicons.checkmark, size: 13, color: k.primaryForeground),
-                  )
-                else if (i == at)
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle, border: Border.all(color: k.amberSoft, width: 5)),
-                  )
-                else
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(color: k.card, shape: BoxShape.circle, border: Border.all(color: k.border, width: 2)),
+      child: Column(
+        children: [
+          for (final (i, (label, date)) in steps.indexed)
+            SizedBox(
+              height: 34,
+              child: Stack(
+                children: [
+                  if (i < steps.length - 1)
+                    Positioned(
+                      left: 10,
+                      top: 24,
+                      bottom: -2,
+                      child: Container(width: 2, color: i < at ? k.primary : k.border),
+                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (i < at ||
+                          (i == at && at == steps.length - 1 && b.stage == 'completed' && b.hasMyReview == true))
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(color: k.primary, shape: BoxShape.circle),
+                          child: Icon(Ionicons.checkmark, size: 13, color: k.primaryForeground),
+                        )
+                      else if (i == at)
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: k.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: k.amberSoft, width: 5),
+                          ),
+                        )
+                      else
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: k.card,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: k.border, width: 2),
+                          ),
+                        ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: i == at ? FontWeight.w800 : FontWeight.w600,
+                              color: i <= at ? k.foreground : k.muted,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (date != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 3),
+                          child: Text(
+                            date,
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: k.muted),
+                          ),
+                        ),
+                    ],
                   ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(label,
-                        style: TextStyle(fontSize: 14, fontWeight: i == at ? FontWeight.w800 : FontWeight.w600, color: i <= at ? k.foreground : k.muted)),
-                  ),
-                ),
-                if (date != null)
-                  Padding(padding: const EdgeInsets.only(top: 3), child: Text(date, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: k.muted))),
-              ]),
-            ]),
-          ),
-      ]),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -329,27 +430,44 @@ class _Agreed extends StatelessWidget {
     final tr = b.tractor;
     final t = context.t;
     return AppCard(
-      child: Column(children: [
-        InfoRow(icon: Ionicons.leafOutline, label: j.stepWork,
-            value: '${categoryName(b.category?.name, b.category?.slug)}, ${trimNum(b.estimatedHectares ?? 0)} ${t.common.ha}'),
-        if (b.farm != null) InfoRow(icon: Ionicons.mapOutline, label: j.farm, value: [b.farm!.name, ?b.farm!.regionLabel].join(', ')),
-        if (b.myRole != 'customer' && b.customer != null) InfoRow(icon: Ionicons.personOutline, label: t.kiss.farmer, value: b.customer!.name),
-        if (b.provider != null && b.myRole != 'provider') InfoRow(icon: Ionicons.businessOutline, label: j.owner, value: b.provider!.name),
-        if (tr != null)
+      child: Column(
+        children: [
           InfoRow(
-            icon: Ionicons.construct,
-            label: j.tractor,
-            value: tractorLabel(tr.name, tr.make, tr.model, tr.horsepower),
+            icon: Ionicons.leafOutline,
+            label: j.stepWork,
+            value:
+                '${categoryName(b.category?.name, b.category?.slug)}, ${trimNum(b.estimatedHectares ?? 0)} ${t.common.ha}',
           ),
-        InfoRow(icon: Ionicons.calendar, label: j.workDays, value: dateRange(b.startDate, b.endDate)),
-        if (b.myRole != 'operator')
-          InfoRow(icon: Ionicons.cash, label: j.agreed, value: '${fmtMoney(b.agreedPrice)} · ${j.perHa(price: trimNum(b.pricePerHa ?? 0))}'),
-        if (b.fundingDueAt != null && const ['needs_operator', 'awaiting_funding'].contains(b.stage))
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Align(alignment: Alignment.centerLeft, child: MutedText(j.fundingDue(date: fmtDateTime(b.fundingDueAt)))),
-          ),
-      ]),
+          if (b.farm != null)
+            InfoRow(icon: Ionicons.mapOutline, label: j.farm, value: [b.farm!.name, ?b.farm!.regionLabel].join(', ')),
+          if (b.farm == null && b.location != null) _PlaceRow(job: b),
+          if (b.myRole != 'customer' && b.customer != null)
+            InfoRow(icon: Ionicons.personOutline, label: t.kiss.farmer, value: b.customer!.name),
+          if (b.provider != null && b.myRole != 'provider')
+            InfoRow(icon: Ionicons.businessOutline, label: j.owner, value: b.provider!.name),
+          if (tr != null)
+            InfoRow(
+              icon: Ionicons.construct,
+              label: j.tractor,
+              value: tractorLabel(tr.name, tr.make, tr.model, tr.horsepower),
+            ),
+          InfoRow(icon: Ionicons.calendar, label: j.workDays, value: dateRange(b.startDate, b.endDate)),
+          if (b.myRole != 'operator')
+            InfoRow(
+              icon: Ionicons.cash,
+              label: j.agreed,
+              value: '${fmtMoney(b.agreedPrice)} · ${j.perHa(price: trimNum(b.pricePerHa ?? 0))}',
+            ),
+          if (b.fundingDueAt != null && const ['needs_operator', 'awaiting_funding'].contains(b.stage))
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: MutedText(j.fundingDue(date: fmtDateTime(b.fundingDueAt))),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -365,18 +483,31 @@ class _WaitingForOwner extends StatelessWidget {
     final c = context.c;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(18), border: Border.all(color: c.border)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Ionicons.timeOutline, size: 24, color: c.subtle),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(k.waitingOwner, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: c.foreground)),
-            const SizedBox(height: 2),
-            Text(k.waitingOwnerBody, style: TextStyle(fontSize: 13, color: c.subtle)),
-          ]),
-        ),
-      ]),
+      decoration: BoxDecoration(
+        color: c.surface2,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Ionicons.timeOutline, size: 24, color: c.subtle),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  k.waitingOwner,
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: c.foreground),
+                ),
+                const SizedBox(height: 2),
+                Text(k.waitingOwnerBody, style: TextStyle(fontSize: 13, color: c.subtle)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -432,8 +563,14 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
     final c = context.c;
     final b = widget.job;
     if (canTakeJob(b)) {
-      return AppButton(k.take, icon: Ionicons.checkmarkCircleOutline, small: widget.small, full: !widget.small, loading: _busy,
-          onPressed: _busy ? null : _take);
+      return AppButton(
+        k.take,
+        icon: Ionicons.checkmarkCircleOutline,
+        small: widget.small,
+        full: !widget.small,
+        loading: _busy,
+        onPressed: _busy ? null : _take,
+      );
     }
     final reason = b.cannotTakeReason;
     final text = switch (reason) {
@@ -443,17 +580,24 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
       'not_approved' => k.reasonNotApproved,
       _ => null,
     };
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      if (text != null)
-        reason == 'no_tractor'
-            ? Align(alignment: Alignment.centerLeft, child: TextLink(text, onPressed: () => context.push(Routes.equipment)))
-            : Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.subtle)),
-      // Waiting for approval is not something the team can speed up per job.
-      if (reason != 'not_approved') ...[
-        if (text != null) const SizedBox(height: 6),
-        const _WhatsAppAsk(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (text != null)
+          reason == 'no_tractor'
+              ? Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextLink(text, onPressed: () => context.push(Routes.equipment)),
+                )
+              : Text(
+                  text,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.subtle),
+                ),
+        // Waiting for approval is not something the team can speed up per job.
+        if (reason != 'not_approved') ...[if (text != null) const SizedBox(height: 6), const _WhatsAppAsk()],
       ],
-    ]);
+    );
   }
 }
 
@@ -463,39 +607,47 @@ class _WhatsAppAsk extends StatelessWidget {
   const _WhatsAppAsk();
   @override
   Widget build(BuildContext context) => QueryBuilder<ContactSettings>(
-        queryKey: Qk.contact,
-        fetch: SettingsApi.contact,
-        staleTime: const Duration(minutes: 30),
-        builder: (context, q) {
-          final n = (q.data?.whatsapp?.isNotEmpty ?? false) ? q.data!.whatsapp! : (q.data?.phone ?? '');
-          final digits = n.replaceAll(RegExp(r'[^\d]'), '');
-          if (digits.isEmpty) return const SizedBox.shrink();
-          final c = context.c;
-          return Pressable(
-            pressedOpacity: 0.6,
-            semanticLabel: 'WhatsApp $n',
-            onPressed: () => launchUrl(Uri.parse('https://wa.me/$digits'), mode: LaunchMode.externalApplication),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(color: context.palette.whatsapp, shape: BoxShape.circle),
-                  child: const Icon(Ionicons.logoWhatsapp, size: 17, color: Colors.white),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.t.kiss.whatsappAsk, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.foreground)),
+    queryKey: Qk.contact,
+    fetch: SettingsApi.contact,
+    staleTime: const Duration(minutes: 30),
+    builder: (context, q) {
+      final n = (q.data?.whatsapp?.isNotEmpty ?? false) ? q.data!.whatsapp! : (q.data?.phone ?? '');
+      final digits = n.replaceAll(RegExp(r'[^\d]'), '');
+      if (digits.isEmpty) return const SizedBox.shrink();
+      final c = context.c;
+      return Pressable(
+        pressedOpacity: 0.6,
+        semanticLabel: 'WhatsApp $n',
+        onPressed: () => launchUrl(Uri.parse('https://wa.me/$digits'), mode: LaunchMode.externalApplication),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(color: context.palette.whatsapp, shape: BoxShape.circle),
+                child: const Icon(Ionicons.logoWhatsapp, size: 17, color: Colors.white),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.t.kiss.whatsappAsk,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.foreground),
+                    ),
                     Text(n, style: TextStyle(fontSize: 12, color: c.muted)),
-                  ]),
+                  ],
                 ),
-              ]),
-            ),
-          );
-        },
+              ),
+            ],
+          ),
+        ),
       );
+    },
+  );
 }
 
 // ---------------------------------------------------------------- Open jobs (tractor side)
@@ -519,65 +671,85 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
     return Scaffold(
       appBar: AppBar(),
       body: QueryBuilder<TractorCatalog>(
-              queryKey: const ['tractor-catalog'],
-              fetch: TractorApi.catalog,
-              builder: (context, cat) => QueryBuilder<NearbyJobs>(
-                queryKey: ['tractor-nearby', _work],
-                fetch: () => TractorApi.nearby(categoryId: _work),
-                refetchInterval: const Duration(seconds: 60),
-                builder: (context, q) {
-                  final jobs = q.data?.jobs ?? const <Booking>[];
-                  final takeable = jobs.where(canTakeJob).length;
-                  final missed = q.data?.missedWorks ?? const <MissedWork>[];
-                  return RefreshIndicator(
-                    onRefresh: q.refetch,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 2, 0, AppSpacing.lg + 2, AppSpacing.xl),
+        queryKey: const ['tractor-catalog'],
+        fetch: TractorApi.catalog,
+        builder: (context, cat) => QueryBuilder<NearbyJobs>(
+          queryKey: ['tractor-nearby', _work],
+          fetch: () => TractorApi.nearby(categoryId: _work),
+          refetchInterval: const Duration(seconds: 60),
+          builder: (context, q) {
+            final jobs = q.data?.jobs ?? const <Booking>[];
+            final takeable = jobs.where(canTakeJob).length;
+            final missed = q.data?.missedWorks ?? const <MissedWork>[];
+            return RefreshIndicator(
+              onRefresh: q.refetch,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 2, 0, AppSpacing.lg + 2, AppSpacing.xl),
+                children: [
+                  Text(j.ownerEyebrow.toUpperCase(), style: eyebrowStyle(color: k.green)),
+                  const SizedBox(height: 2),
+                  Text(j.nearbyTitle, style: displayStyle(size: 32, color: k.foreground)),
+                  if (q.data != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        j.nearbySub(n: takeable),
+                        style: TextStyle(fontSize: 14, color: k.muted),
+                      ),
+                    ),
+                  const SizedBox(height: AppSpacing.md),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    clipBehavior: Clip.none,
+                    child: Row(
                       children: [
-                        Text(j.ownerEyebrow.toUpperCase(), style: eyebrowStyle(color: k.green)),
-                        const SizedBox(height: 2),
-                        Text(j.nearbyTitle, style: displayStyle(size: 32, color: k.foreground)),
-                        if (q.data != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Text(j.nearbySub(n: takeable), style: TextStyle(fontSize: 14, color: k.muted)),
+                        Padding(
+                          padding: const EdgeInsets.only(right: AppSpacing.sm),
+                          child: Pill(
+                            j.allServices,
+                            active: _work == null,
+                            onPressed: () => setState(() => _work = null),
                           ),
-                        const SizedBox(height: AppSpacing.md),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
-                          child: Row(children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: AppSpacing.sm),
-                              child: Pill(j.allServices, active: _work == null, onPressed: () => setState(() => _work = null)),
-                            ),
-                            for (final s in cat.data?.services ?? const <TractorService>[])
-                              Padding(
-                                padding: const EdgeInsets.only(right: AppSpacing.sm),
-                                child: Pill(categoryName(s.name, s.slug), active: _work == s.categoryId,
-                                    onPressed: () => setState(() => _work = s.categoryId)),
-                              ),
-                          ]),
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        if (q.loading && q.data == null)
-                          const SizedBox(height: 240, child: LoadingView())
-                        else if (jobs.isEmpty)
-                          SizedBox(height: 320, child: EmptyState(icon: Ionicons.leafOutline, title: j.nearbyEmpty))
-                        else
-                          for (final (i, job) in jobs.indexed)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: i == 0 && canTakeJob(job) ? _NearbyCard(job: job, catalog: cat.data) : NearbyJobRow(job: job, catalog: cat.data),
+                        for (final s in cat.data?.services ?? const <TractorService>[])
+                          Padding(
+                            padding: const EdgeInsets.only(right: AppSpacing.sm),
+                            child: Pill(
+                              categoryName(s.name, s.slug),
+                              active: _work == s.categoryId,
+                              onPressed: () => setState(() => _work = s.categoryId),
                             ),
-                        if (_work == null && missed.isNotEmpty)
-                          Padding(padding: const EdgeInsets.only(top: 4), child: MissedWorksCard(works: missed)),
+                          ),
                       ],
                     ),
-                  );
-                },
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (q.loading && q.data == null)
+                    const SizedBox(height: 240, child: LoadingView())
+                  else if (jobs.isEmpty)
+                    SizedBox(
+                      height: 320,
+                      child: EmptyState(icon: Ionicons.leafOutline, title: j.nearbyEmpty),
+                    )
+                  else
+                    for (final (i, job) in jobs.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: i == 0 && canTakeJob(job)
+                            ? _NearbyCard(job: job, catalog: cat.data)
+                            : NearbyJobRow(job: job, catalog: cat.data),
+                      ),
+                  if (_work == null && missed.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: MissedWorksCard(works: missed),
+                    ),
+                ],
               ),
-            ),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -606,40 +778,74 @@ class _NearbyCard extends StatelessWidget {
     return AppCard(
       padding: EdgeInsets.zero,
       onPressed: () => context.push(Routes.booking(b.id)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ClipRRect(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
-          child: SizedBox(
-            height: 120,
-            child: Stack(fit: StackFit.expand, children: [
-              PhotoFill(url: photo.url, asset: photo.asset, topFade: 0, bottomFade: 0),
-              if (b.distanceKm != null)
-                Positioned(left: 10, top: 10, child: Tag(j.distance(km: trimNum(b.distanceKm!)), tone: TagTone.glass, icon: Ionicons.location)),
-              if (_isNew(b)) Positioned(right: 10, top: 10, child: Tag(j.newTag, tone: TagTone.accent)),
-            ]),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              Expanded(
-                child: Text('${categoryName(b.category?.name, b.category?.slug)}, ${trimNum(ha)} ${t.common.ha}',
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: k.foreground)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
+            child: SizedBox(
+              height: 120,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PhotoFill(url: photo.url, asset: photo.asset, topFade: 0, bottomFade: 0),
+                  if (b.distanceKm != null)
+                    Positioned(
+                      left: 10,
+                      top: 10,
+                      child: Tag(
+                        j.distance(km: trimNum(b.distanceKm!)),
+                        tone: TagTone.glass,
+                        icon: Ionicons.location,
+                      ),
+                    ),
+                  if (_isNew(b)) Positioned(right: 10, top: 10, child: Tag(j.newTag, tone: TagTone.accent)),
+                ],
               ),
-              if (total != null && ha > 0) Text(fmtMoney(total), style: displayStyle(size: 20, color: k.foreground)),
-            ]),
-            const SizedBox(height: 2),
-            Text([?b.farm?.regionLabel, fmtShortRange(b.windowStart, b.windowEnd)].join(' · '), style: TextStyle(fontSize: 13, color: k.muted)),
-            const SizedBox(height: 14),
-            Row(children: [
-              Expanded(child: JobTakeBlock(job: b, openAfter: true)),
-              const SizedBox(width: 10),
-              AppButton(j.details, variant: ButtonVariant.outline, onPressed: () => context.push(Routes.booking(b.id))),
-            ]),
-          ]),
-        ),
-      ]),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${categoryName(b.category?.name, b.category?.slug)}, ${trimNum(ha)} ${t.common.ha}',
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: k.foreground),
+                      ),
+                    ),
+                    if (total != null && ha > 0)
+                      Text(fmtMoney(total), style: displayStyle(size: 20, color: k.foreground)),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [
+                    ?(b.farm?.regionLabel ?? b.location?.regionLabel),
+                    fmtShortRange(b.windowStart, b.windowEnd),
+                  ].join(' · '),
+                  style: TextStyle(fontSize: 13, color: k.muted),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(child: JobTakeBlock(job: b, openAfter: true)),
+                    const SizedBox(width: 10),
+                    AppButton(
+                      j.details,
+                      variant: ButtonVariant.outline,
+                      onPressed: () => context.push(Routes.booking(b.id)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -661,32 +867,53 @@ class NearbyJobRow extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.all(12),
       onPressed: () => context.push(Routes.booking(b.id)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        RoundedPhoto(size: 64, url: photo.url, asset: photo.asset),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text('${categoryName(b.category?.name, b.category?.slug)}, ${trimNum(b.estimatedHectares ?? 0)} ${t.common.ha}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: k.foreground)),
-              ),
-              if (b.distanceKm != null)
-                Text(j.distance(km: trimNum(b.distanceKm!)), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: k.muted)),
-            ]),
-            const SizedBox(height: 3),
-            Text(
-              [?b.farm?.regionLabel, fmtShortRange(b.windowStart, b.windowEnd), if (total != null) fmtMoney(total)].join(' · '),
-              style: TextStyle(fontSize: 12, color: k.muted),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RoundedPhoto(size: 64, url: photo.url, asset: photo.asset),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${categoryName(b.category?.name, b.category?.slug)}, ${trimNum(b.estimatedHectares ?? 0)} ${t.common.ha}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: k.foreground),
+                      ),
+                    ),
+                    if (b.distanceKm != null)
+                      Text(
+                        j.distance(km: trimNum(b.distanceKm!)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: k.muted),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  [
+                    ?(b.farm?.regionLabel ?? b.location?.regionLabel),
+                    fmtShortRange(b.windowStart, b.windowEnd),
+                    if (total != null) fmtMoney(total),
+                  ].join(' · '),
+                  style: TextStyle(fontSize: 12, color: k.muted),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: JobTakeBlock(job: b, openAfter: true, small: true),
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Align(alignment: Alignment.centerLeft, child: JobTakeBlock(job: b, openAfter: true, small: true)),
-            ),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -703,19 +930,88 @@ class MissedWorksCard extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.all(14),
       onPressed: () => context.push(Routes.equipment),
-      child: Row(children: [
-        Icon(Icons.agriculture, color: c.primary, size: 26),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(k.missedWorks(works: works.map((w) => categoryName(w.name, w.slug)).join(', ')),
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.foreground)),
-            const SizedBox(height: 2),
-            Text(k.addWork, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: c.primary)),
-          ]),
-        ),
-        Icon(Ionicons.chevronForward, size: 18, color: c.muted),
-      ]),
+      child: Row(
+        children: [
+          Icon(Icons.agriculture, color: c.primary, size: 26),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  k.missedWorks(works: works.map((w) => categoryName(w.name, w.slug)).join(', ')),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.foreground),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  k.addWork,
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: c.primary),
+                ),
+              ],
+            ),
+          ),
+          Icon(Ionicons.chevronForward, size: 18, color: c.muted),
+        ],
+      ),
+    );
+  }
+}
+
+/// A place that isn't a saved farm: its name, and the nearest town.
+class _PlaceRow extends StatelessWidget {
+  const _PlaceRow({required this.job});
+  final Booking job;
+  @override
+  Widget build(BuildContext context) {
+    final l = job.location!;
+    final region = l.regionLabel;
+    final value = [?l.address, if (region != null && !(l.address ?? '').contains(region)) region].join(', ');
+    if (value.isEmpty) return const SizedBox.shrink();
+    return InfoRow(icon: Ionicons.locationOutline, label: context.t.kiss.place, value: value);
+  }
+}
+
+/// Where the job is, on a map: the field (drawn with the order, else the
+/// farm's) or the pin, and a link to open it in the phone's maps for the way.
+class _JobMap extends StatelessWidget {
+  const _JobMap({required this.job, this.top = 0});
+  final Booking job;
+  final double top;
+  @override
+  Widget build(BuildContext context) {
+    final b = job;
+    final lat = b.location?.lat ?? b.farm?.latitude;
+    final lng = b.location?.lng ?? b.farm?.longitude;
+    if (lat == null || lng == null) return const SizedBox.shrink();
+    final field = b.location?.boundary ?? b.farm?.boundary?.toJson();
+    return Padding(
+      padding: EdgeInsets.only(top: top, bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MapPicker(
+            key: ValueKey('job-map-${b.id}-${field != null}'),
+            mode: field != null ? MapMode.polygon : MapMode.point,
+            readOnly: true,
+            showArea: false,
+            centerLat: lat,
+            centerLng: lng,
+            zoom: 15,
+            initialPoint: PointResult(lat, lng),
+            initialBoundary: field,
+            height: 200,
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextLink(
+              context.t.kiss.openInMaps,
+              onPressed: () => unawaited(
+                launchUrl(Uri.parse('https://www.google.com/maps?q=$lat,$lng'), mode: LaunchMode.externalApplication),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

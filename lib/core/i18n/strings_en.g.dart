@@ -2019,6 +2019,11 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get send => 'Send';
 	@override String get change => 'Change';
 	@override String get onMap => 'Pick on the map';
+	@override String get newPlace => 'New place';
+	@override String get drawField => 'Draw the field (optional)';
+	@override String get pinnedPlace => 'Place picked on the map';
+	@override String get openInMaps => 'Open in maps';
+	@override String get place => 'Place';
 	@override String get yourTurn => 'Your turn';
 	@override String get active => 'Active';
 	@override String get past => 'Past';
@@ -3800,6 +3805,11 @@ extension on TranslationsEn {
 			'kiss.send' => 'Send',
 			'kiss.change' => 'Change',
 			'kiss.onMap' => 'Pick on the map',
+			'kiss.newPlace' => 'New place',
+			'kiss.drawField' => 'Draw the field (optional)',
+			'kiss.pinnedPlace' => 'Place picked on the map',
+			'kiss.openInMaps' => 'Open in maps',
+			'kiss.place' => 'Place',
 			'kiss.yourTurn' => 'Your turn',
 			'kiss.active' => 'Active',
 			'kiss.past' => 'Past',
