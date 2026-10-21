@@ -669,7 +669,7 @@ class FarmCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final where = [farm.address, farm.region].whereType<String>().where((s) => s.isNotEmpty).join(', ');
+    final where = [farm.address, farm.regionLabel ?? farm.region].whereType<String>().where((s) => s.isNotEmpty).join(', ');
     return Bouncy(
       onPressed: onPressed,
       child: AppCard(

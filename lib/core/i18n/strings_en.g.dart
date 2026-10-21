@@ -98,9 +98,9 @@ class _Translations$onboarding$en extends Translations$onboarding$az {
 	@override String get next => 'Next';
 	@override String get getStarted => 'Get started';
 	@override String get s1Title => 'Need a tractor? Call one.';
-	@override String get s1Body => 'Tractor owners nearby send offers, you pick one.';
+	@override String get s1Body => 'Order at a fixed price. The first owner to take it comes.';
 	@override String get s2Title => 'Have a tractor? Earn.';
-	@override String get s2Body => 'See jobs nearby and send offers. Drive yourself or find a driver.';
+	@override String get s2Body => 'See every job and take the ones near you. You drive your own tractor.';
 	@override String get s3Title => 'Your money is safe';
 	@override String get s3Body => 'You pay by card and the money is held until the work is done.';
 	@override String get s4Title => 'Your FermachiAI assistant';
@@ -457,7 +457,7 @@ class _Translations$auth$en extends Translations$auth$az {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get intro => 'Find equipment, services & supplies across Azerbaijan – or list your own.';
+	@override String get intro => 'Farmers call a tractor, tractor owners find work.';
 	@override String get signIn => 'Sign in';
 	@override String get password => 'Password';
 	@override String get enterCredentials => 'Enter your number and password.';
@@ -2008,6 +2008,12 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get thisWeek => 'This week';
 	@override String get nextWeek => 'Next week';
 	@override String get pickDates => 'Pick dates';
+	@override String get rangeStart => 'Pick the first day';
+	@override String get rangeEnd => 'Pick the last day';
+	@override String rangeMax({required Object n}) => 'Up to ${n} days';
+	@override String get choose => 'Choose';
+	@override String get prevMonth => 'Previous month';
+	@override String get nextMonth => 'Next month';
 	@override String usualPrice({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼';
 	@override String get priceInfo => 'The first tractor owner to take it works for this price. Your money is held until the work is done.';
 	@override String get send => 'Send';
@@ -2251,9 +2257,9 @@ extension on TranslationsEn {
 			'onboarding.next' => 'Next',
 			'onboarding.getStarted' => 'Get started',
 			'onboarding.s1Title' => 'Need a tractor? Call one.',
-			'onboarding.s1Body' => 'Tractor owners nearby send offers, you pick one.',
+			'onboarding.s1Body' => 'Order at a fixed price. The first owner to take it comes.',
 			'onboarding.s2Title' => 'Have a tractor? Earn.',
-			'onboarding.s2Body' => 'See jobs nearby and send offers. Drive yourself or find a driver.',
+			'onboarding.s2Body' => 'See every job and take the ones near you. You drive your own tractor.',
 			'onboarding.s3Title' => 'Your money is safe',
 			'onboarding.s3Body' => 'You pay by card and the money is held until the work is done.',
 			'onboarding.s4Title' => 'Your FermachiAI assistant',
@@ -2590,7 +2596,7 @@ extension on TranslationsEn {
 			'map.noBoundary' => 'No boundary drawn',
 			'map.zoomIn' => 'Zoom in',
 			'map.zoomOut' => 'Zoom out',
-			'auth.intro' => 'Find equipment, services & supplies across Azerbaijan – or list your own.',
+			'auth.intro' => 'Farmers call a tractor, tractor owners find work.',
 			'auth.signIn' => 'Sign in',
 			'auth.password' => 'Password',
 			'auth.enterCredentials' => 'Enter your number and password.',
@@ -3781,14 +3787,20 @@ extension on TranslationsEn {
 			'kiss.thisWeek' => 'This week',
 			'kiss.nextWeek' => 'Next week',
 			'kiss.pickDates' => 'Pick dates',
+			'kiss.rangeStart' => 'Pick the first day',
+			'kiss.rangeEnd' => 'Pick the last day',
+			'kiss.rangeMax' => ({required Object n}) => 'Up to ${n} days',
+			'kiss.choose' => 'Choose',
+			'kiss.prevMonth' => 'Previous month',
+			'kiss.nextMonth' => 'Next month',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼',
 			'kiss.priceInfo' => 'The first tractor owner to take it works for this price. Your money is held until the work is done.',
 			'kiss.send' => 'Send',
 			'kiss.change' => 'Change',
 			'kiss.onMap' => 'Pick on the map',
 			'kiss.yourTurn' => 'Your turn',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.active' => 'Active',
 			'kiss.past' => 'Past',
 			'kiss.payCard' => ({required Object amount}) => 'Pay ${amount} by card',

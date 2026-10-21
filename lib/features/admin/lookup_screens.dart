@@ -283,7 +283,7 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
                 child: Column(children: [
                   InfoRow(icon: Ionicons.callOutline, label: ut.phone, value: u.phone ?? '–'),
                   InfoRow(icon: Ionicons.mailOutline, label: ut.email, value: u.email ?? '–'),
-                  InfoRow(icon: Ionicons.locationOutline, label: ut.region, value: u.region ?? '–'),
+                  InfoRow(icon: Ionicons.locationOutline, label: ut.region, value: u.regionLabel ?? u.region ?? '–'),
                   InfoRow(icon: Ionicons.calendarOutline, label: ut.joined, value: fmtDate(u.createdAt)),
                 ]),
               ),

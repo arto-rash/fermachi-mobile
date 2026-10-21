@@ -109,14 +109,14 @@ class Translations$onboarding$az {
 	/// az: 'Traktor lazımdır? Çağır.'
 	String get s1Title => 'Traktor lazımdır? Çağır.';
 
-	/// az: 'Yaxınlıqdakı traktor sahibləri təklif göndərir, sən seçirsən.'
-	String get s1Body => 'Yaxınlıqdakı traktor sahibləri təklif göndərir, sən seçirsən.';
+	/// az: 'Sabit qiymətə sifariş ver. İlk qəbul edən traktor sahibi gəlir.'
+	String get s1Body => 'Sabit qiymətə sifariş ver. İlk qəbul edən traktor sahibi gəlir.';
 
 	/// az: 'Traktorun var? Qazan.'
 	String get s2Title => 'Traktorun var? Qazan.';
 
-	/// az: 'Yaxınlıqdakı işləri gör, təklif göndər. Özün sür və ya sürücü tap.'
-	String get s2Body => 'Yaxınlıqdakı işləri gör, təklif göndər. Özün sür və ya sürücü tap.';
+	/// az: 'Bütün işləri gör, yaxındakını qəbul et. Traktorunu özün sür.'
+	String get s2Body => 'Bütün işləri gör, yaxındakını qəbul et. Traktorunu özün sür.';
 
 	/// az: 'Pul qorunur'
 	String get s3Title => 'Pul qorunur';
@@ -859,8 +859,8 @@ class Translations$auth$az {
 
 	// Translations
 
-	/// az: 'Azərbaycan boyu texnika, xidmət və ləvazimat tapın – və ya öz elanınızı yerləşdirin.'
-	String get intro => 'Azərbaycan boyu texnika, xidmət və ləvazimat tapın – və ya öz elanınızı yerləşdirin.';
+	/// az: 'Fermerlər traktor çağırır, traktor sahibləri iş tapır.'
+	String get intro => 'Fermerlər traktor çağırır, traktor sahibləri iş tapır.';
 
 	/// az: 'Daxil ol'
 	String get signIn => 'Daxil ol';
@@ -4760,6 +4760,24 @@ class Translations$kiss$az {
 	/// az: 'Tarix seç'
 	String get pickDates => 'Tarix seç';
 
+	/// az: 'Başlanğıc gününü seç'
+	String get rangeStart => 'Başlanğıc gününü seç';
+
+	/// az: 'Son günü seç'
+	String get rangeEnd => 'Son günü seç';
+
+	/// az: 'Ən çox {n} gün'
+	String rangeMax({required Object n}) => 'Ən çox ${n} gün';
+
+	/// az: 'Seç'
+	String get choose => 'Seç';
+
+	/// az: 'Əvvəlki ay'
+	String get prevMonth => 'Əvvəlki ay';
+
+	/// az: 'Növbəti ay'
+	String get nextMonth => 'Növbəti ay';
+
 	/// az: 'Adi qiymət: {p} ₼/ha · təxminən {total} ₼'
 	String usualPrice({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼';
 
@@ -5292,9 +5310,9 @@ extension on Translations {
 			'onboarding.next' => 'Növbəti',
 			'onboarding.getStarted' => 'Başlayaq',
 			'onboarding.s1Title' => 'Traktor lazımdır? Çağır.',
-			'onboarding.s1Body' => 'Yaxınlıqdakı traktor sahibləri təklif göndərir, sən seçirsən.',
+			'onboarding.s1Body' => 'Sabit qiymətə sifariş ver. İlk qəbul edən traktor sahibi gəlir.',
 			'onboarding.s2Title' => 'Traktorun var? Qazan.',
-			'onboarding.s2Body' => 'Yaxınlıqdakı işləri gör, təklif göndər. Özün sür və ya sürücü tap.',
+			'onboarding.s2Body' => 'Bütün işləri gör, yaxındakını qəbul et. Traktorunu özün sür.',
 			'onboarding.s3Title' => 'Pul qorunur',
 			'onboarding.s3Body' => 'Kartla ödəyirsən, pul iş bitənə qədər qorunur.',
 			'onboarding.s4Title' => 'FermachiAI köməkçin',
@@ -5631,7 +5649,7 @@ extension on Translations {
 			'map.noBoundary' => 'Sərhəd çəkilməyib',
 			'map.zoomIn' => 'Yaxınlaşdır',
 			'map.zoomOut' => 'Uzaqlaşdır',
-			'auth.intro' => 'Azərbaycan boyu texnika, xidmət və ləvazimat tapın – və ya öz elanınızı yerləşdirin.',
+			'auth.intro' => 'Fermerlər traktor çağırır, traktor sahibləri iş tapır.',
 			'auth.signIn' => 'Daxil ol',
 			'auth.password' => 'Şifrə',
 			'auth.enterCredentials' => 'Nömrənizi və şifrənizi daxil edin.',
@@ -6822,14 +6840,20 @@ extension on Translations {
 			'kiss.thisWeek' => 'Bu həftə',
 			'kiss.nextWeek' => 'Gələn həftə',
 			'kiss.pickDates' => 'Tarix seç',
+			'kiss.rangeStart' => 'Başlanğıc gününü seç',
+			'kiss.rangeEnd' => 'Son günü seç',
+			'kiss.rangeMax' => ({required Object n}) => 'Ən çox ${n} gün',
+			'kiss.choose' => 'Seç',
+			'kiss.prevMonth' => 'Əvvəlki ay',
+			'kiss.nextMonth' => 'Növbəti ay',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼',
 			'kiss.priceInfo' => 'İlk qəbul edən traktor sahibi bu qiymətə işləyir. Pul iş bitənə qədər qorunur.',
 			'kiss.send' => 'Göndər',
 			'kiss.change' => 'Dəyiş',
 			'kiss.onMap' => 'Xəritədə seç',
 			'kiss.yourTurn' => 'Sənin növbən',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.active' => 'Aktiv',
 			'kiss.past' => 'Keçmiş',
 			'kiss.payCard' => ({required Object amount}) => 'Kartla ödə ${amount}',

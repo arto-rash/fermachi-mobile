@@ -20,6 +20,7 @@ import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/chips.dart';
+import '../../widgets/date_range_sheet.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/photo_header.dart';
@@ -159,15 +160,15 @@ class _OrderFormState extends State<_OrderForm> {
       };
 
   Future<void> _pickWindow() async {
-    final r = await showDateRangePicker(
-      context: context,
-      firstDate: _today,
-      lastDate: DateTime(_today.year + 1, _today.month, _today.day),
-      initialDateRange: _picked,
-      helpText: context.t.kiss.when,
+    // At most 60 days, as the server allows; the sheet greys out the rest.
+    final r = await showDateRangeSheet(
+      context,
+      first: _today,
+      last: DateTime(_today.year + 1, _today.month, _today.day),
+      initial: _picked,
+      maxSpanDays: 60,
     );
-    if (r == null) return;
-    // At most 60 days, as the server allows.
+    if (r == null || !mounted) return;
     final end = r.end.difference(r.start).inDays >= 60 ? r.start.add(const Duration(days: 59)) : r.end;
     setState(() {
       _picked = DateTimeRange(start: r.start, end: end);
@@ -303,7 +304,7 @@ class _OrderFormState extends State<_OrderForm> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(_farm!.name, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: c.foreground)),
-                      if ((_farm!.region ?? '').isNotEmpty) Text(_farm!.region!, style: TextStyle(fontSize: 13, color: c.muted)),
+                      if ((_farm!.regionLabel ?? _farm!.region ?? '').isNotEmpty) Text(_farm!.regionLabel ?? _farm!.region!, style: TextStyle(fontSize: 13, color: c.muted)),
                     ]),
                   ),
                   TextLink(k.change, onPressed: _changeFarm),

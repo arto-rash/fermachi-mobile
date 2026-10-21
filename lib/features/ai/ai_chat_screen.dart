@@ -715,7 +715,7 @@ class _FarmLine extends StatelessWidget {
         final f = q.data?.firstOrNull;
         final parts = f == null
             ? <String>[]
-            : [f.name, f.primaryCrop ?? '', f.region ?? ''].map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+            : [f.name, f.primaryCrop ?? '', f.regionLabel ?? f.region ?? ''].map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
         return Text(
           parts.isEmpty ? t.ai.welcomeHint : parts.join(' · '),
           textAlign: TextAlign.center,

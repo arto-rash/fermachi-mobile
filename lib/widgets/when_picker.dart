@@ -4,14 +4,13 @@ import 'package:ionicons/ionicons.dart';
 import '../core/format.dart';
 import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
+import 'month_grid.dart';
 import 'ui.dart';
 
 const _minuteStep = 5;
 const _quickHours = [8, 10, 12, 14, 16];
 
 String _p(int n) => n.toString().padLeft(2, '0');
-bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
-DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Tap-to-expand date + time picker: an inline month calendar (past days
 /// disabled) and a custom time row.
@@ -68,7 +67,7 @@ class _Body extends StatefulWidget {
 
 class _BodyState extends State<_Body> {
   late int _y = widget.value.year, _m = widget.value.month;
-  final _min = _dateOnly(DateTime.now());
+  final _min = dateOnly(DateTime.now());
 
   void _setTime(int h, int m) {
     final v = widget.value;
@@ -93,13 +92,6 @@ class _BodyState extends State<_Body> {
   Widget build(BuildContext context) {
     final t = context.t;
     final v = widget.value;
-    final firstWeekday = (DateTime(_y, _m, 1).weekday + 6) % 7; // Monday-first
-    final daysInMonth = DateTime(_y, _m + 1, 0).day;
-    final cells = <int?>[...List.filled(firstWeekday, null), for (var d = 1; d <= daysInMonth; d++) d];
-    while (cells.length % 7 != 0) {
-      cells.add(null);
-    }
-    final today = DateTime.now();
     final timeNum = TextStyle(fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: context.c.foreground);
 
     BoxDecoration box() => BoxDecoration(
@@ -112,74 +104,17 @@ class _BodyState extends State<_Body> {
       Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: box(),
-        child: Column(children: [
-          Row(children: [
-            Expanded(
-              child: Text(fmtMonthYear(DateTime(_y, _m, 1)),
-                  style: TextStyle(fontSize: AppFont.base, fontWeight: FontWeight.w700, color: context.c.foreground)),
-            ),
-            _navBtn(Ionicons.chevronBack, () => setState(() {
-                  final d = DateTime(_y, _m - 1, 1);
-                  _y = d.year;
-                  _m = d.month;
-                })),
-            const SizedBox(width: AppSpacing.sm),
-            _navBtn(Ionicons.chevronForward, () => setState(() {
-                  final d = DateTime(_y, _m + 1, 1);
-                  _y = d.year;
-                  _m = d.month;
-                })),
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          Row(children: [
-            for (final w in weekdayLabels())
-              Expanded(child: Text(w, textAlign: TextAlign.center, style: TextStyle(fontSize: AppFont.xs, color: context.c.mutedSoft))),
-          ]),
-          const SizedBox(height: 4),
-          for (var i = 0; i < cells.length; i += 7)
-            Row(children: [
-              for (final day in cells.sublist(i, i + 7))
-                Expanded(
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: day == null
-                        ? const SizedBox()
-                        : Builder(builder: (_) {
-                            final d = DateTime(_y, _m, day);
-                            final disabled = _dateOnly(d).isBefore(_min) || (widget.max != null && _dateOnly(d).isAfter(_dateOnly(widget.max!)));
-                            final sel = _sameDay(d, v);
-                            final isToday = _sameDay(d, today);
-                            return Padding(
-                              padding: const EdgeInsets.all(2),
-                              child: Pressable(
-                                onPressed: disabled ? null : () => widget.onChange(DateTime(_y, _m, day, v.hour, v.minute)),
-                                child: Container(
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: sel ? context.c.primary : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                                    border: !sel && isToday ? Border.all(color: context.c.primary, width: 1.5) : null,
-                                  ),
-                                  child: Text('$day',
-                                      style: TextStyle(
-                                        fontSize: AppFont.sm,
-                                        fontWeight: sel || isToday ? FontWeight.w700 : FontWeight.w500,
-                                        color: sel
-                                            ? context.c.primaryForeground
-                                            : disabled
-                                                ? context.c.borderSoft
-                                                : isToday
-                                                    ? context.c.primary
-                                                    : context.c.foreground,
-                                      )),
-                                ),
-                              ),
-                            );
-                          }),
-                  ),
-                ),
-            ]),
-        ]),
+        child: MonthGrid(
+          year: _y,
+          month: _m,
+          onMonth: (d) => setState(() {
+            _y = d.year;
+            _m = d.month;
+          }),
+          isDisabled: (d) => d.isBefore(_min) || (widget.max != null && d.isAfter(dateOnly(widget.max!))),
+          markOf: (d) => sameDay(d, v) ? DayMark.picked : DayMark.none,
+          onTap: (d) => widget.onChange(DateTime(d.year, d.month, d.day, v.hour, v.minute)),
+        ),
       ),
       const SizedBox(height: AppSpacing.md),
       Container(

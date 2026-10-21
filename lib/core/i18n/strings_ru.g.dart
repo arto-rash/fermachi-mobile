@@ -98,9 +98,9 @@ class _Translations$onboarding$ru extends Translations$onboarding$az {
 	@override String get next => 'Далее';
 	@override String get getStarted => 'Начать';
 	@override String get s1Title => 'Нужен трактор? Вызови.';
-	@override String get s1Body => 'Владельцы тракторов рядом присылают предложения, ты выбираешь.';
+	@override String get s1Body => 'Закажите по фиксированной цене. Приедет первый владелец, принявший заказ.';
 	@override String get s2Title => 'Есть трактор? Зарабатывай.';
-	@override String get s2Body => 'Смотри работы рядом и отправляй предложения. Води сам или найди тракториста.';
+	@override String get s2Body => 'Смотрите все работы и принимайте те, что рядом. Работаете на своём тракторе.';
 	@override String get s3Title => 'Деньги в сохранности';
 	@override String get s3Body => 'Ты платишь картой, деньги хранятся до конца работы.';
 	@override String get s4Title => 'Помощник FermachiAI';
@@ -457,7 +457,7 @@ class _Translations$auth$ru extends Translations$auth$az {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get intro => 'Найдите технику, услуги и товары по всему Азербайджану – или разместите своё объявление.';
+	@override String get intro => 'Фермеры вызывают трактор, владельцы тракторов находят работу.';
 	@override String get signIn => 'Войти';
 	@override String get password => 'Пароль';
 	@override String get enterCredentials => 'Введите номер и пароль.';
@@ -2032,6 +2032,12 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get thisWeek => 'На этой неделе';
 	@override String get nextWeek => 'На следующей неделе';
 	@override String get pickDates => 'Выбрать даты';
+	@override String get rangeStart => 'Выберите первый день';
+	@override String get rangeEnd => 'Выберите последний день';
+	@override String rangeMax({required Object n}) => 'Не больше ${n} дней';
+	@override String get choose => 'Выбрать';
+	@override String get prevMonth => 'Предыдущий месяц';
+	@override String get nextMonth => 'Следующий месяц';
 	@override String usualPrice({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼';
 	@override String get priceInfo => 'Первый принявший владелец трактора работает по этой цене. Деньги хранятся, пока работа не закончена.';
 	@override String get send => 'Отправить';
@@ -2277,9 +2283,9 @@ extension on TranslationsRu {
 			'onboarding.next' => 'Далее',
 			'onboarding.getStarted' => 'Начать',
 			'onboarding.s1Title' => 'Нужен трактор? Вызови.',
-			'onboarding.s1Body' => 'Владельцы тракторов рядом присылают предложения, ты выбираешь.',
+			'onboarding.s1Body' => 'Закажите по фиксированной цене. Приедет первый владелец, принявший заказ.',
 			'onboarding.s2Title' => 'Есть трактор? Зарабатывай.',
-			'onboarding.s2Body' => 'Смотри работы рядом и отправляй предложения. Води сам или найди тракториста.',
+			'onboarding.s2Body' => 'Смотрите все работы и принимайте те, что рядом. Работаете на своём тракторе.',
 			'onboarding.s3Title' => 'Деньги в сохранности',
 			'onboarding.s3Body' => 'Ты платишь картой, деньги хранятся до конца работы.',
 			'onboarding.s4Title' => 'Помощник FermachiAI',
@@ -2616,7 +2622,7 @@ extension on TranslationsRu {
 			'map.noBoundary' => 'Граница не обведена',
 			'map.zoomIn' => 'Приблизить',
 			'map.zoomOut' => 'Отдалить',
-			'auth.intro' => 'Найдите технику, услуги и товары по всему Азербайджану – или разместите своё объявление.',
+			'auth.intro' => 'Фермеры вызывают трактор, владельцы тракторов находят работу.',
 			'auth.signIn' => 'Войти',
 			'auth.password' => 'Пароль',
 			'auth.enterCredentials' => 'Введите номер и пароль.',
@@ -3807,14 +3813,20 @@ extension on TranslationsRu {
 			'kiss.thisWeek' => 'На этой неделе',
 			'kiss.nextWeek' => 'На следующей неделе',
 			'kiss.pickDates' => 'Выбрать даты',
+			'kiss.rangeStart' => 'Выберите первый день',
+			'kiss.rangeEnd' => 'Выберите последний день',
+			'kiss.rangeMax' => ({required Object n}) => 'Не больше ${n} дней',
+			'kiss.choose' => 'Выбрать',
+			'kiss.prevMonth' => 'Предыдущий месяц',
+			'kiss.nextMonth' => 'Следующий месяц',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼',
 			'kiss.priceInfo' => 'Первый принявший владелец трактора работает по этой цене. Деньги хранятся, пока работа не закончена.',
 			'kiss.send' => 'Отправить',
 			'kiss.change' => 'Изменить',
 			'kiss.onMap' => 'Выбрать на карте',
 			'kiss.yourTurn' => 'Твой ход',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.active' => 'Активные',
 			'kiss.past' => 'Прошлые',
 			'kiss.payCard' => ({required Object amount}) => 'Оплатить картой ${amount}',
