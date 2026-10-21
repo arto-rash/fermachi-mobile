@@ -38,7 +38,8 @@ class TractorJobCard extends StatelessWidget {
     // The other side: the farmer sees the owner, the owner and driver the farmer.
     final other = b.myRole == 'customer' ? b.provider?.name : b.customer?.name;
     final days = b.startDate != null ? fmtShortRange(b.startDate, b.endDate) : fmtShortRange(b.windowStart, b.windowEnd);
-    final price = b.finalPrice ?? b.agreedPrice;
+    // An open job shows the price it was ordered at.
+    final price = b.finalPrice ?? b.agreedPrice ?? b.offeredTotal;
     final done = const ['completed', 'cancelled'].contains(b.stage);
     return AppCard(
       padding: const EdgeInsets.all(12),

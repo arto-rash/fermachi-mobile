@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth.dart';
+import '../core/role.dart';
 import '../core/onboarding.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -72,11 +73,11 @@ String? gateRedirect({required AuthState auth, required bool? onboarded, require
   final inAuth = _authPaths.contains(loc);
   if (!auth.signedIn && !inAuth) return '/login';
   if (auth.signedIn && inAuth) {
-    // A new tractor owner or operator finishes their setup first: nothing on
-    // the tractor side opens until an admin has checked it.
+    // A new tractor owner (or driver: one tractor side since 21 Oct 2026)
+    // finishes the owner setup first: nothing on the tractor side opens
+    // until an admin has checked it.
     final u = auth.user!;
-    if (loc == '/register' && (u.isTractorOwner ?? false) && (u.ownerStatus ?? 'none') == 'none') return Routes.ownerSetup;
-    if (loc == '/register' && (u.isOperator ?? false) && (u.operatorStatus ?? 'none') == 'none') return Routes.operatorSetup;
+    if (loc == '/register' && roleOf(u) == AppRole.owner && roleStatus(u) == 'none') return Routes.ownerSetup;
     return '/';
   }
   // Role gates live here, not in screens: nothing renders and then bounces.
@@ -85,6 +86,9 @@ String? gateRedirect({required AuthState auth, required bool? onboarded, require
   // screens stay in the code but nothing reaches them: old links, pushes,
   // banners and AI answers land home (İşlərim for "my listings"/requests).
   if (isMarketPath(loc)) return loc.startsWith('/admin') ? (isAdmin ? '/admin' : '/') : (loc.startsWith('/listings') || loc == '/requests' ? '/bookings' : '/');
+  // OFFERS (disabled): driver invites are gone (the taker drives); old
+  // links and pushes land home.
+  if (loc == Routes.tractorInvites) return '/';
   if (loc.startsWith('/admin') && !isAdmin) return '/';
   if (isAdmin && loc == '/' && query['browse'] != '1') return '/admin';
   return null;

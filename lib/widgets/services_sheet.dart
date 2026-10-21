@@ -75,7 +75,8 @@ List<_Row> _tractorRows(bool farmer, bool owner, bool operator, bool open) => [
       if (farmer && open) _Row((c) => c.t.tractorJob.orderTitle, Icons.agriculture, Routes.tractorOrder),
       if (owner) _Row((c) => c.t.tractorJob.nearbyTitle, Ionicons.navigate, Routes.tractorNearby),
       if (owner) _Row((c) => c.t.planning.title, Ionicons.barChart, Routes.tractorPlanning),
-      if (operator) _Row((c) => c.t.tractorJob.invitesTitle, Ionicons.mail, Routes.tractorInvites),
+      // OFFERS (disabled): no driver invites; a driver is on the owner's side.
+      if (operator && !owner) _Row((c) => c.t.tractorJob.nearbyTitle, Ionicons.navigate, Routes.tractorNearby),
     ];
 
 class _ServicesSheet extends ConsumerWidget {

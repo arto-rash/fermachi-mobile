@@ -18,8 +18,9 @@ abstract final class Fmt {
   static final Map<AppLocale, NumberFormat> _money = {};
 
   static NumberFormat get money => _money.putIfAbsent(locale, () {
+        // Whole units unless there are cents: a tractor job is ha × ₼/ha, often 837.5 ₼.
         final f = NumberFormat.decimalPattern(_tags[locale]);
-        f.maximumFractionDigits = 0;
+        f.maximumFractionDigits = 2;
         return f;
       });
 }

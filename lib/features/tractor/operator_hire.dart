@@ -1,3 +1,7 @@
+// OFFERS (disabled) since 21 Oct 2026: the owner who takes a job drives it,
+// so nothing reaches these screens (the router sends /tractor/invites home).
+// Kept to bring driver invites back.
+//
 // Hiring the operator for a won tractor job (FLOWS.md "Traktor işi" →
 // Operator): the owner picks a nearby approved operator and invites them at a
 // pay per hectare; the operator accepts or declines in their Dəvətlər inbox.

@@ -19,16 +19,16 @@ import '../../widgets/header_actions.dart';
 import '../../widgets/photo_header.dart';
 import '../../widgets/ui.dart';
 import '../tractor/job_card.dart';
-import '../tractor/operator_hire.dart' show InviteCard;
-import '../tractor/tractor_job_screens.dart' show MissedWorksCard, NearbyJobRow;
+import '../tractor/tractor_job_screens.dart' show MissedWorksCard, NearbyJobRow, canTakeJob;
 import 'banners.dart' show BannerCarousel;
 import 'home_extras.dart';
 
 /// Əsas (KISS): one photo hero with the role's next step, then only what that
-/// role needs. Farmer: "Traktor çağır", my jobs, the season's works. Owner:
-/// the jobs nearby to offer on (or adding a tractor / the approval status),
-/// my jobs. Driver: invites, my jobs. Guest: the farmer's view, ordering
-/// starts with signing up. (Admins land on their console: see the router.)
+/// role needs. Farmer: "Traktor çağır", my jobs, the season's works. Tractor
+/// owner (a driver from sign-up too): every open job, the ones to take first
+/// (or adding a tractor / the approval status), my jobs. Guest: the farmer's
+/// view, ordering starts with signing up. (Admins land on their console: see
+/// the router.)
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -49,15 +49,13 @@ class HomeScreen extends ConsumerWidget {
             onRefresh: () async {
               queryClient.invalidate(const ['bookings']);
               queryClient.invalidate(const ['tractor-nearby']);
-              queryClient.invalidate(const ['tractor-invites']);
               queryClient.invalidate(Qk.equipment);
               queryClient.invalidate(Qk.banners);
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: switch (role) {
-                AppRole.owner when ready => _OwnerHome(catalog: cq.data, height: width >= 600 ? 380 : 330),
-                AppRole.driver when ready => _DriverHome(catalog: cq.data, height: width >= 600 ? 380 : 330),
+                AppRole.owner || AppRole.driver when ready => _OwnerHome(catalog: cq.data, height: width >= 600 ? 380 : 330),
                 AppRole.owner || AppRole.driver => _SetupHome(user: user!, height: width >= 600 ? 420 : 380),
                 AppRole.farmer => _FarmerHome(catalog: cq.data, signedIn: user != null, height: width >= 600 ? 420 : 380),
               },
@@ -156,19 +154,21 @@ class _OwnerHome extends StatelessWidget {
         builder: (context, q) {
           final hasTractor = (eq.data ?? const <Equipment>[]).any((e) => e.typeSlug == 'tractor');
           final jobs = q.data?.jobs ?? const <Booking>[];
+          // Takeable first (the server sorts them so); far ones say why not.
+          final takeable = jobs.where(canTakeJob).length;
           final missed = q.data?.missedWorks ?? const <MissedWork>[];
           final noTractor = eq.data != null && !hasTractor;
           return _Hero(
             asset: Photos.hero,
             height: height,
-            title: noTractor ? k.addTractorTitle : (jobs.isEmpty ? k.nearbyNone : k.nearbyHero(n: jobs.length)),
+            title: noTractor ? k.addTractorTitle : (takeable == 0 ? k.nearbyNone : k.nearbyHero(n: takeable)),
             subtitle: noTractor ? k.addTractorBody : k.ownerHeroSub,
             actions: noTractor
                 ? AppButton(k.addTractor, variant: ButtonVariant.accent, icon: Ionicons.add, large: true, onPressed: () => context.push(Routes.newEquipment))
                 : null,
             sheet: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // The hero already says when there are none.
-              if (!noTractor && (jobs.isNotEmpty || q.loading)) ...[
+              // Every open job, near or far; the hero already says when there are none.
+              if (jobs.isNotEmpty || q.loading) ...[
                 _SectionTitle(t.tractorJob.nearbyTitle, onAll: jobs.isEmpty ? null : () => context.push(Routes.tractorNearby)),
                 if (q.loading && q.data == null)
                   const SizedBox(height: 120, child: LoadingView())
@@ -176,12 +176,12 @@ class _OwnerHome extends StatelessWidget {
                   for (final j in jobs.take(5))
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: NearbyJobRow(job: j, catalog: catalog, withOffer: true),
+                      child: NearbyJobRow(job: j, catalog: catalog),
                     ),
                 const SizedBox(height: AppSpacing.md),
               ],
               // No job fits, but some in reach ask for a work my tractors don't do.
-              if (!noTractor && jobs.isEmpty && missed.isNotEmpty) ...[
+              if (!noTractor && takeable == 0 && missed.isNotEmpty) ...[
                 MissedWorksCard(works: missed),
                 const SizedBox(height: AppSpacing.lg),
               ],
@@ -201,44 +201,6 @@ class _OwnerHome extends StatelessWidget {
   }
 }
 
-// ---------------------------------------------------------------- Driver
-
-class _DriverHome extends StatelessWidget {
-  const _DriverHome({required this.catalog, required this.height});
-  final TractorCatalog? catalog;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final k = context.t.kiss;
-    return QueryBuilder<List<OperatorInvite>>(
-      queryKey: const ['tractor-invites'],
-      fetch: TractorApi.invites,
-      refetchInterval: const Duration(seconds: 30),
-      builder: (context, q) {
-        final live = (q.data ?? const <OperatorInvite>[]).where((i) => i.status == 'pending').toList();
-        return _Hero(
-          asset: Photos.hero,
-          height: height,
-          title: k.driverHero,
-          subtitle: live.isEmpty ? k.noInvites : '${k.invites}: ${live.length}',
-          sheet: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            _SectionTitle(k.invites),
-            if (q.loading && q.data == null)
-              const SizedBox(height: 120, child: LoadingView())
-            else if (live.isEmpty)
-              _Empty(text: k.noInvites)
-            else
-              for (final i in live) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.md), child: InviteCard(invite: i)),
-            const SizedBox(height: AppSpacing.md),
-            _MyJobs(catalog: catalog),
-          ]),
-        );
-      },
-    );
-  }
-}
-
 // ---------------------------------------------------------------- Owner / driver not approved yet
 
 class _SetupHome extends StatelessWidget {
@@ -249,10 +211,10 @@ class _SetupHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final k = context.t.kiss;
-    final owner = roleOf(user) == AppRole.owner;
+    // One tractor side: the owner form covers a driver from sign-up too.
     final status = roleStatus(user);
-    final reason = owner ? user.ownerRejectionReason : user.operatorRejectionReason;
-    final setup = owner ? Routes.ownerSetup : Routes.operatorSetup;
+    final reason = user.ownerRejectionReason ?? user.operatorRejectionReason;
+    const setup = Routes.ownerSetup;
     final (title, sub, cta) = switch (status) {
       'pending' => (k.checkingTitle, k.checkingBody, null),
       'rejected' => (k.rejectedTitle, (reason ?? '').isEmpty ? k.finishBody : reason!, k.resend),
@@ -265,8 +227,8 @@ class _SetupHome extends StatelessWidget {
       subtitle: sub,
       actions: cta == null ? null : AppButton(cta, variant: ButtonVariant.accent, large: true, onPressed: () => context.push(setup)),
       sheet: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        // An owner can add the tractor while the papers are checked.
-        if (owner && status == 'pending')
+        // The tractor can be added while the papers are checked.
+        if (status == 'pending')
           QueryBuilder<List<Equipment>>(
             queryKey: Qk.equipment,
             fetch: EquipmentApi.list,
@@ -331,16 +293,5 @@ class _SectionTitle extends StatelessWidget {
           Expanded(child: Text(text, style: context.tt.titleLarge)),
           if (onAll != null) TextLink(context.t.common.all, onPressed: onAll!),
         ]),
-      );
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.text});
-  final String text;
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
-        decoration: BoxDecoration(color: context.c.surface2, borderRadius: BorderRadius.circular(18)),
-        child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.c.subtle)),
       );
 }

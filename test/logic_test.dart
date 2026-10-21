@@ -8,6 +8,7 @@ import 'package:fermachi/core/deep_links.dart';
 import 'package:fermachi/core/format.dart';
 import 'package:fermachi/core/i18n/i18n_runtime.dart';
 import 'package:fermachi/core/i18n/locale.dart';
+import 'package:fermachi/core/role.dart';
 import 'package:fermachi/data/api.dart';
 import 'package:fermachi/data/models.g.dart';
 import 'package:fermachi/data/news.dart';
@@ -25,6 +26,18 @@ Set<String> _keys(Map<String, dynamic> m, [String p = '']) => {
     };
 
 void main() {
+  test('owner and driver are one tractor side, approved on either form', () {
+    User u(Map<String, Object?> extra) => User.fromJson({'id': 1, 'name': 'X', 'roles': ['member'], 'rating_avg': 0, 'created_at': '', ...extra});
+    expect(roleOf(u({'is_farmer': true})), AppRole.farmer);
+    expect(roleOf(u({'is_operator': true})), AppRole.owner);
+    expect(roleOf(u({'is_tractor_owner': true})), AppRole.owner);
+    expect(roleStatus(u({'is_operator': true, 'operator_status': 'approved'})), 'approved');
+    expect(roleStatus(u({'is_tractor_owner': true, 'owner_status': 'none', 'is_operator': true, 'operator_status': 'approved'})), 'approved');
+    expect(roleStatus(u({'is_tractor_owner': true, 'owner_status': 'pending'})), 'pending');
+    expect(roleStatus(u({'is_tractor_owner': true})), 'none');
+    expect(roleStatus(u({'is_farmer': true})), 'approved');
+  });
+
   group('relatedNews', () {
     NewsItem n(String slug, String title, String iso) =>
         NewsItem(slug: slug, title: title, excerpt: '', iso: iso, source: 'KT', sourceUrl: '');
@@ -107,6 +120,9 @@ void main() {
       expect(fmtMoney(null), '–');
       expect(fmtMoney(80, 'AZN'), contains('₼'));
       expect(fmtMoney(80, 'GBP'), startsWith('GBP '));
+      // Cents survive (ha × ₼/ha), whole amounts stay whole.
+      expect(fmtMoney(837.5, 'AZN'), isNot(contains('838')));
+      expect(fmtMoney(800, 'AZN'), isNot(contains(',0')));
     });
     test('azUpper handles dotted and dotless i', () {
       expect(azUpper('istifadəçi'), 'İSTİFADƏÇİ');

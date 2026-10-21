@@ -1,14 +1,14 @@
-// Full tractor-job walk-through on a simulator, three accounts taking turns
-// (FLOWS.md "Traktor işi"): the farmer accepts an offer, the owner hires the
-// operator, the operator accepts, the farmer pays, the operator works it, the
-// farmer confirms and everyone reviews. Needs a local API with the switch on,
-// job JOB already posted with an offer from OWNER, and OPERATOR approved:
+// Full tractor-job walk-through on a simulator, two accounts taking turns
+// (FLOWS.md "Traktor işi", first come, first served): the owner takes the
+// farmer's job and drives it, the farmer pays, the owner works it, the farmer
+// confirms and both review. Needs a local API with the switch on, job JOB
+// already posted for today ("İndi") by FARMER, and OWNER approved with a
+// tractor in reach that does the work:
 //   flutter test integration_test/tractor_e2e_test.dart -d <device> \
 //     --dart-define-from-file=env/local.json --dart-define=JOB=51 \
 //     --dart-define=FARMER=559900101 --dart-define=OWNER=559900102 \
-//     --dart-define=OPERATOR=559900103 --dart-define=PASSWORD=password123 \
-//     --dart-define=OWNER_NAME="E2E Sahib" --dart-define=OPERATOR_NAME="E2E Operator" \
-//     --dart-define=FARMER_NAME="E2E Fermer"
+//     --dart-define=PASSWORD=password123 \
+//     --dart-define=OWNER_NAME="E2E Sahib" --dart-define=FARMER_NAME="E2E Fermer"
 // Prints "SHOT:<name>" and holds still so a watcher can take a screenshot.
 
 import 'dart:async';
@@ -21,7 +21,6 @@ import 'package:fermachi/features/auth/login_screen.dart';
 import 'package:fermachi/features/auth/onboarding_screen.dart';
 import 'package:fermachi/features/auth/register_screen.dart';
 import 'package:fermachi/features/home/home_screen.dart';
-import 'package:fermachi/features/tractor/operator_hire.dart';
 import 'package:fermachi/features/tractor/tractor_job_screens.dart';
 import 'package:fermachi/main.dart' as app;
 import 'package:fermachi/widgets/ui.dart';
@@ -33,14 +32,12 @@ import 'package:integration_test/integration_test.dart';
 const _job = int.fromEnvironment('JOB');
 const _farmer = String.fromEnvironment('FARMER');
 const _owner = String.fromEnvironment('OWNER');
-const _operator = String.fromEnvironment('OPERATOR');
 const _password = String.fromEnvironment('PASSWORD', defaultValue: 'password');
 const _ownerName = String.fromEnvironment('OWNER_NAME');
-const _operatorName = String.fromEnvironment('OPERATOR_NAME');
 const _farmerName = String.fromEnvironment('FARMER_NAME');
-/// Resume from this step (1–7) when earlier ones already happened.
+/// Resume from this step (1–5) when earlier ones already happened.
 const _from = int.fromEnvironment('FROM', defaultValue: 1);
-const _to = int.fromEnvironment('TO', defaultValue: 7);
+const _to = int.fromEnvironment('TO', defaultValue: 5);
 
 Future<void> pumpUntil(WidgetTester tester, Finder f, {Duration timeout = const Duration(seconds: 40)}) async {
   final end = DateTime.now().add(timeout);
@@ -72,7 +69,7 @@ void main() {
     ProviderContainer container() => ProviderScope.containerOf(tester.element(find.byType(MaterialApp).first));
 
     Future<void> signInAs(String phone) async {
-      await pumpUntil(tester, find.byWidgetPredicate((w) => w is OnboardingScreen || w is LoginScreen || w is HomeScreen || w is TractorJobScreen || w is InvitesScreen));
+      await pumpUntil(tester, find.byWidgetPredicate((w) => w is OnboardingScreen || w is LoginScreen || w is HomeScreen || w is TractorJobScreen));
       if (container().read(authProvider).user != null) {
         await container().read(authProvider.notifier).signOut();
         await pumpUntil(tester, find.byWidgetPredicate((w) => w is OnboardingScreen || w is LoginScreen || w is RegisterScreen));
@@ -110,48 +107,17 @@ void main() {
     }
 
     if (_from <= 1 && 1 <= _to) {
-      // 1. The farmer compares the offers and takes the owner's.
-      await signInAs(_farmer);
+      // 1. The owner takes the farmer's job (first come, first served) and drives it.
+      await signInAs(_owner);
       await openJob();
-      await pumpUntil(tester, find.text(_ownerName));
-      await shot(tester, '1-offers');
-      // Pick the owner's offer, then agree in the bottom bar.
-      await tapText(_ownerName);
-      // One tap: the button names the owner, no second question.
-      await tapText(j.agreeWith(name: _ownerName));
-      await pumpUntil(tester, find.text(j.stage['needs_operator']!));
-      await shot(tester, '2-accepted');
+      await shot(tester, '1-open');
+      await tapText(t.kiss.take);
+      await pumpUntil(tester, find.text(j.stage['awaiting_funding']!));
+      await shot(tester, '2-taken');
     }
 
     if (_from <= 2 && 2 <= _to) {
-      // 2. The owner hires the operator.
-      await signInAs(_owner);
-      await openJob();
-      await tapText(j.findOperator);
-      await pumpUntil(tester, find.text(j.inviteTitle));
-      await tapText(_operatorName);
-      await shot(tester, '3-picker');
-      await tapText(j.sendInvite);
-      await pumpUntil(tester, find.textContaining(_operatorName));
-      await shot(tester, '4-invited');
-    }
-
-    if (_from <= 3 && 3 <= _to) {
-      // 3. The operator accepts in Dəvətlər.
-      await signInAs(_operator);
-      unawaited(container().read(routerProvider).push('/tractor/invites'));
-      await pumpUntil(tester, find.byType(InvitesScreen));
-      await pumpUntil(tester, find.text(j.decline));
-      await shot(tester, '5-invite');
-      // With several pending invites the list shows the newest (this job) first.
-      await tapText(j.accept, first: true);
-      await pumpUntil(tester, find.byType(TractorJobScreen));
-      await pumpUntil(tester, find.text(j.yourPay));
-      await shot(tester, '6-operator-job');
-    }
-
-    if (_from <= 4 && 4 <= _to) {
-      // 4. The farmer pays into escrow.
+      // 2. The farmer pays into escrow.
       await signInAs(_farmer);
       await openJob();
       // My turn: one "Kartla ödə" button, card only (no method to pick).
@@ -168,9 +134,9 @@ void main() {
       await shot(tester, '8-ready');
     }
 
-    if (_from <= 5 && 5 <= _to) {
-      // 5. The operator starts and marks it done with the hectares worked.
-      await signInAs(_operator);
+    if (_from <= 3 && 3 <= _to) {
+      // 3. The owner, who drives, starts and marks it done with the hectares worked.
+      await signInAs(_owner);
       await openJob();
       await tapText(t.booking.startJob);
       await pumpUntil(tester, find.text(t.booking.markDone));
@@ -184,8 +150,8 @@ void main() {
       await shot(tester, '10-awaiting');
     }
 
-    if (_from <= 6 && 6 <= _to) {
-      // 6. The farmer sees the bill, confirms, and rates both.
+    if (_from <= 4 && 4 <= _to) {
+      // 4. The farmer sees the bill, confirms, and rates the owner.
       await signInAs(_farmer);
       await openJob();
       await pumpUntil(tester, find.text(j.settlement));
@@ -196,7 +162,7 @@ void main() {
         await pumpUntil(tester, find.text(t.booking.confirmDoneBody));
         await tester.tap(find.text(t.booking.confirmDoneCta).last);
       }
-      // Completed: one "Rəy yaz" for everyone (the owner and the driver).
+      // Completed: one "Rəy yaz" (the owner drove, so one person to rate).
       await pumpUntil(tester, find.text(t.booking.leaveReview));
       await shot(tester, '12-completed');
       await tapText(t.booking.leaveReview);
@@ -209,19 +175,17 @@ void main() {
       await shot(tester, '13-reviewed');
     }
 
-    if (_from <= 7 && 7 <= _to) {
-      // 7. The owner and the operator see their share and rate the farmer.
-      for (final who in [_owner, _operator]) {
-        await signInAs(who);
-        await openJob();
-        await pumpUntil(tester, find.text(j.settlement));
-        await tapText(t.booking.leaveReview);
-        await pumpUntil(tester, find.text(t.kiss.reviewTitle));
-        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(_farmerName)), findsOneWidget);
-        await tapText(t.kiss.send, within: find.byType(BottomSheet));
-        await tester.pump(const Duration(seconds: 2));
-        await shot(tester, '14-paid-${who == _owner ? 'owner' : 'operator'}');
-      }
+    if (_from <= 5 && 5 <= _to) {
+      // 5. The owner sees their share and rates the farmer.
+      await signInAs(_owner);
+      await openJob();
+      await pumpUntil(tester, find.text(j.settlement));
+      await tapText(t.booking.leaveReview);
+      await pumpUntil(tester, find.text(t.kiss.reviewTitle));
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(_farmerName)), findsOneWidget);
+      await tapText(t.kiss.send, within: find.byType(BottomSheet));
+      await tester.pump(const Duration(seconds: 2));
+      await shot(tester, '14-paid-owner');
     }
   });
 }

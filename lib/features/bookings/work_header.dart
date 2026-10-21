@@ -24,11 +24,10 @@ class WorkHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final user = ref.watch(authProvider).user;
-    final owner = user?.isTractorOwner == true;
-    final operator = user?.isOperator == true;
+    // One tractor side (owner or driver); OFFERS (disabled): no driver invites.
+    final owner = user?.isTractorOwner == true || user?.isOperator == true;
     final shortcuts = <(String, IconData, String)>[
       if (owner) (t.tractorJob.nearbyTitle, Ionicons.navigateOutline, Routes.tractorNearby),
-      if (operator) (t.tractorJob.invitesTitle, Ionicons.mailOutline, Routes.tractorInvites),
       if (owner) (t.planning.title, Ionicons.barChartOutline, Routes.tractorPlanning),
     ];
     return Column(

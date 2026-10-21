@@ -1742,7 +1742,7 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get needWindow => 'Pick the date window.';
 	@override String get notOpen => 'Tractor booking opens soon.';
 	@override Map<String, String> get stage => {
-		'open': 'Waiting for offers',
+		'open': 'Waiting for a tractor owner',
 		'needs_operator': 'Picking a driver',
 		'awaiting_funding': 'Waiting for payment',
 		'ready': 'Ready',
@@ -1773,8 +1773,8 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get agreeDates => 'Agree';
 	@override String get waitingDates => 'Waiting for a reply';
 	@override String fundingDue({required Object date}) => 'Payment due: ${date}';
-	@override String get nearbyTitle => 'Jobs nearby';
-	@override String get nearbyEmpty => 'No jobs nearby.';
+	@override String get nearbyTitle => 'Jobs';
+	@override String get nearbyEmpty => 'No open jobs yet.';
 	@override String get notApprovedOwner => 'You will see jobs once your account is approved.';
 	@override String get allServices => 'All';
 	@override String distance({required Object km}) => '${km} km';
@@ -1878,7 +1878,7 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String startsOn({required Object date}) => 'Starts ${date}';
 	@override String moneyHeld({required Object total}) => '${total} held safely';
 	@override String get moneyHeldHint => 'Paid out once you confirm the work.';
-	@override String get tlOffer => 'Offer chosen';
+	@override String get tlOffer => 'Owner took it';
 	@override String get tlOperator => 'Driver assigned';
 	@override String get tlPaid => 'Paid';
 	@override String get tlStart => 'Work starts';
@@ -1983,12 +1983,12 @@ class _Translations$kiss$en extends Translations$kiss$az {
 
 	// Translations
 	@override String get orderCta => 'Call a tractor';
-	@override String get heroSub => 'Tractor owners nearby send you offers.';
+	@override String get heroSub => 'A tractor owner nearby takes it and comes.';
 	@override String get yourJobs => 'Your jobs';
 	@override String get jobsEmptyFarmer => 'Call a tractor and your job shows up here.';
 	@override String get jobsEmpty => 'Your jobs show up here.';
 	@override String get nearbyNone => 'No jobs nearby yet';
-	@override String get ownerHeroSub => 'Send an offer, win the job.';
+	@override String get ownerHeroSub => 'The first to take a job gets it.';
 	@override String get addTractorTitle => 'Add your tractor';
 	@override String get addTractorBody => 'Add your tractor to see the jobs nearby.';
 	@override String get addTractor => 'Add tractor';
@@ -2009,7 +2009,7 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get nextWeek => 'Next week';
 	@override String get pickDates => 'Pick dates';
 	@override String usualPrice({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼';
-	@override String get priceInfo => 'Tractor owners offer a price, you choose.';
+	@override String get priceInfo => 'The first tractor owner to take it works for this price. Your money is held until the work is done.';
 	@override String get send => 'Send';
 	@override String get change => 'Change';
 	@override String get onMap => 'Pick on the map';
@@ -2044,7 +2044,7 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get news => 'News';
 	@override String get weather => 'Weather';
 	@override String get nextStep => 'Next step';
-	@override String get waitingOffers => 'Waiting for offers. We will let you know.';
+	@override String get waitingOffers => 'Waiting for a tractor owner. We will let you know when one takes it.';
 	@override String driverComes({required Object date}) => 'The money is held. The driver comes on ${date}.';
 	@override String get workGoing => 'The work is under way.';
 	@override String startOn({required Object date}) => 'Start the work on ${date}.';
@@ -2061,6 +2061,21 @@ class _Translations$kiss$en extends Translations$kiss$az {
 		one: '${n} job nearby',
 		other: '${n} jobs nearby',
 	);
+	@override String get now => 'Now';
+	@override String sendTotal({required Object total}) => 'Send · ${total}';
+	@override String get take => 'Take the job';
+	@override String get takenByOther => 'Someone else has already taken this job.';
+	@override String get takenYours => 'The job is yours. You start once the farmer pays.';
+	@override String reasonTooFar({required Object distance, required Object reach}) => 'Too far: ${distance} km. Your tractor goes up to ${reach} km.';
+	@override String get reasonWork => 'Your tractor does not do this work.';
+	@override String get reasonNoTractor => 'Add your tractor first.';
+	@override String get reasonNotApproved => 'Your account is waiting for approval.';
+	@override String get whatsappAsk => 'Want this job anyway? Write to us on WhatsApp';
+	@override String get waitingOwner => 'Waiting for a tractor owner';
+	@override String get waitingOwnerBody => 'The first tractor owner to take it will come. We will notify you.';
+	@override String get price => 'Price';
+	@override String get region => 'Region';
+	@override String get regionPick => 'Choose a region';
 }
 
 // Path: admin.tabs
@@ -3545,7 +3560,7 @@ extension on TranslationsEn {
 			'tractorJob.needHectares' => 'Enter the area.',
 			'tractorJob.needWindow' => 'Pick the date window.',
 			'tractorJob.notOpen' => 'Tractor booking opens soon.',
-			'tractorJob.stage.open' => 'Waiting for offers',
+			'tractorJob.stage.open' => 'Waiting for a tractor owner',
 			'tractorJob.stage.needs_operator' => 'Picking a driver',
 			'tractorJob.stage.awaiting_funding' => 'Waiting for payment',
 			'tractorJob.stage.ready' => 'Ready',
@@ -3575,8 +3590,8 @@ extension on TranslationsEn {
 			'tractorJob.agreeDates' => 'Agree',
 			'tractorJob.waitingDates' => 'Waiting for a reply',
 			'tractorJob.fundingDue' => ({required Object date}) => 'Payment due: ${date}',
-			'tractorJob.nearbyTitle' => 'Jobs nearby',
-			'tractorJob.nearbyEmpty' => 'No jobs nearby.',
+			'tractorJob.nearbyTitle' => 'Jobs',
+			'tractorJob.nearbyEmpty' => 'No open jobs yet.',
 			'tractorJob.notApprovedOwner' => 'You will see jobs once your account is approved.',
 			'tractorJob.allServices' => 'All',
 			'tractorJob.distance' => ({required Object km}) => '${km} km',
@@ -3669,7 +3684,7 @@ extension on TranslationsEn {
 			'tractorJob.startsOn' => ({required Object date}) => 'Starts ${date}',
 			'tractorJob.moneyHeld' => ({required Object total}) => '${total} held safely',
 			'tractorJob.moneyHeldHint' => 'Paid out once you confirm the work.',
-			'tractorJob.tlOffer' => 'Offer chosen',
+			'tractorJob.tlOffer' => 'Owner took it',
 			'tractorJob.tlOperator' => 'Driver assigned',
 			'tractorJob.tlPaid' => 'Paid',
 			'tractorJob.tlStart' => 'Work starts',
@@ -3741,12 +3756,12 @@ extension on TranslationsEn {
 			'planning.noDemand' => 'No demand nearby this year.',
 			'planning.notApproved' => 'Planning opens once your account is approved.',
 			'kiss.orderCta' => 'Call a tractor',
-			'kiss.heroSub' => 'Tractor owners nearby send you offers.',
+			'kiss.heroSub' => 'A tractor owner nearby takes it and comes.',
 			'kiss.yourJobs' => 'Your jobs',
 			'kiss.jobsEmptyFarmer' => 'Call a tractor and your job shows up here.',
 			'kiss.jobsEmpty' => 'Your jobs show up here.',
 			'kiss.nearbyNone' => 'No jobs nearby yet',
-			'kiss.ownerHeroSub' => 'Send an offer, win the job.',
+			'kiss.ownerHeroSub' => 'The first to take a job gets it.',
 			'kiss.addTractorTitle' => 'Add your tractor',
 			'kiss.addTractorBody' => 'Add your tractor to see the jobs nearby.',
 			'kiss.addTractor' => 'Add tractor',
@@ -3767,7 +3782,7 @@ extension on TranslationsEn {
 			'kiss.nextWeek' => 'Next week',
 			'kiss.pickDates' => 'Pick dates',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼',
-			'kiss.priceInfo' => 'Tractor owners offer a price, you choose.',
+			'kiss.priceInfo' => 'The first tractor owner to take it works for this price. Your money is held until the work is done.',
 			'kiss.send' => 'Send',
 			'kiss.change' => 'Change',
 			'kiss.onMap' => 'Pick on the map',
@@ -3804,7 +3819,7 @@ extension on TranslationsEn {
 			'kiss.news' => 'News',
 			'kiss.weather' => 'Weather',
 			'kiss.nextStep' => 'Next step',
-			'kiss.waitingOffers' => 'Waiting for offers. We will let you know.',
+			'kiss.waitingOffers' => 'Waiting for a tractor owner. We will let you know when one takes it.',
 			'kiss.driverComes' => ({required Object date}) => 'The money is held. The driver comes on ${date}.',
 			'kiss.workGoing' => 'The work is under way.',
 			'kiss.startOn' => ({required Object date}) => 'Start the work on ${date}.',
@@ -3818,6 +3833,21 @@ extension on TranslationsEn {
 			'kiss.call' => 'Call',
 			'kiss.chat' => 'Message',
 			'kiss.nearbyHero' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} job nearby', other: '${n} jobs nearby', ), 
+			'kiss.now' => 'Now',
+			'kiss.sendTotal' => ({required Object total}) => 'Send · ${total}',
+			'kiss.take' => 'Take the job',
+			'kiss.takenByOther' => 'Someone else has already taken this job.',
+			'kiss.takenYours' => 'The job is yours. You start once the farmer pays.',
+			'kiss.reasonTooFar' => ({required Object distance, required Object reach}) => 'Too far: ${distance} km. Your tractor goes up to ${reach} km.',
+			'kiss.reasonWork' => 'Your tractor does not do this work.',
+			'kiss.reasonNoTractor' => 'Add your tractor first.',
+			'kiss.reasonNotApproved' => 'Your account is waiting for approval.',
+			'kiss.whatsappAsk' => 'Want this job anyway? Write to us on WhatsApp',
+			'kiss.waitingOwner' => 'Waiting for a tractor owner',
+			'kiss.waitingOwnerBody' => 'The first tractor owner to take it will come. We will notify you.',
+			'kiss.price' => 'Price',
+			'kiss.region' => 'Region',
+			'kiss.regionPick' => 'Choose a region',
 			_ => null,
 		};
 	}

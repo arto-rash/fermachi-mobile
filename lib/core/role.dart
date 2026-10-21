@@ -1,6 +1,8 @@
-// One role per account (KISS, 18 Oct 2026): Fermer, Traktor sahibi or Sürücü.
-// The server keeps four account flags; the app reads them as one role, the
-// same way the web does.
+// One role per account (KISS, 18 Oct 2026). Since 21 Oct 2026 owner and
+// driver are one in-app role, Traktor sahibi: sign-up still asks Fermer,
+// Traktor sahibi or Sürücü (kept as data), but the app shows two views. The
+// server keeps four account flags; the app reads them as one role, the same
+// way the web does.
 
 import '../data/models.g.dart';
 
@@ -10,11 +12,11 @@ const kMarketEnabled = false;
 
 enum AppRole { farmer, owner, driver }
 
-/// Owner if they have tractors, else driver if they drive, else farmer
-/// (a former seller-only account reads as a farmer).
+/// The tractor side (an owner, or a driver from sign-up) reads as owner;
+/// everyone else as farmer (a former seller-only account too). [AppRole.driver]
+/// is only the sign-up choice.
 AppRole roleOf(User? u) {
-  if (u?.isTractorOwner ?? false) return AppRole.owner;
-  if (u?.isOperator ?? false) return AppRole.driver;
+  if ((u?.isTractorOwner ?? false) || (u?.isOperator ?? false)) return AppRole.owner;
   return AppRole.farmer;
 }
 
@@ -26,13 +28,17 @@ Map<String, Object?> roleBody(AppRole role) => switch (role) {
       AppRole.driver => {'is_operator': true, 'is_tractor_owner': false, 'is_farmer': false, 'is_seller': false},
     };
 
-/// The setup status of the role's side: approved, pending, rejected or none
-/// (a farmer is always ready).
-String roleStatus(User? u) => switch (roleOf(u)) {
-      AppRole.farmer => 'approved',
-      AppRole.owner => u?.ownerStatus ?? 'none',
-      AppRole.driver => u?.operatorStatus ?? 'none',
-    };
+/// The setup status of the tractor side: approved when either form (owner
+/// or driver) is approved, else pending, rejected or none (a farmer is
+/// always ready).
+String roleStatus(User? u) {
+  if (roleOf(u) == AppRole.farmer) return 'approved';
+  final s = [u?.ownerStatus ?? 'none', u?.operatorStatus ?? 'none'];
+  for (final want in const ['approved', 'pending', 'rejected']) {
+    if (s.contains(want)) return want;
+  }
+  return 'none';
+}
 
 /// What a new owner said at sign-up ("Traktoru özün sürürsən?"), the owner
 /// form's starting answer.

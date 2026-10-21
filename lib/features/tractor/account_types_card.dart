@@ -1,6 +1,7 @@
-// Profile → Rolum: the account's one role (Fermer, Traktor sahibi, Sürücü).
-// Owner and driver need an admin's approval, so it shows where that stands
-// and leads to the setup.
+// Profile → Rolum: the account's one role, Fermer or Traktor sahibi (a
+// driver from sign-up is a Traktor sahibi in the app since 21 Oct 2026). The
+// tractor side needs an admin's approval, so it shows where that stands and
+// leads to the setup.
 
 import 'dart:async';
 
@@ -22,7 +23,7 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 
 /// Profil → Rolum (KISS): one role per account. Shows it, where its approval
-/// stands, and "Dəyiş" to switch to another of the three.
+/// stands, and "Dəyiş" to switch to the other one.
 class AccountTypesCard extends ConsumerStatefulWidget {
   const AccountTypesCard({super.key});
   @override
@@ -52,7 +53,7 @@ class _AccountTypesCardState extends ConsumerState<AccountTypesCard> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(t.kiss.roleQuestion, style: ctx.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: AppSpacing.md),
-            for (final r in AppRole.values)
+            for (final r in const [AppRole.farmer, AppRole.owner])
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: RoleChoice(role: r, on: r == current, onPressed: () => Navigator.of(ctx).pop(r)),
@@ -68,11 +69,10 @@ class _AccountTypesCardState extends ConsumerState<AccountTypesCard> {
     try {
       final after = await ref.read(authProvider.notifier).updateProfile(roleBody(next));
       if (!mounted) return;
-      // A side that needs approval opens its setup straight away.
-      if (next == AppRole.owner && (after.ownerStatus ?? 'none') == 'none') {
+      // The tractor side needs approval: its setup opens straight away
+      // (unless either form was approved already).
+      if (next == AppRole.owner && roleStatus(after) == 'none') {
         unawaited(context.push(Routes.ownerSetup));
-      } else if (next == AppRole.driver && (after.operatorStatus ?? 'none') == 'none') {
-        unawaited(context.push(Routes.operatorSetup));
       }
     } catch (e) {
       if (mounted) showToast(context, e is ApiError ? e.message : t.common.failed);
@@ -89,8 +89,8 @@ class _AccountTypesCardState extends ConsumerState<AccountTypesCard> {
     final role = roleOf(u);
     final (title, desc, photo) = roleLook(t, role);
     final status = roleStatus(u);
-    final setup = role == AppRole.owner ? Routes.ownerSetup : Routes.operatorSetup;
-    final reason = role == AppRole.owner ? u.ownerRejectionReason : u.operatorRejectionReason;
+    const setup = Routes.ownerSetup;
+    final reason = u.ownerRejectionReason ?? u.operatorRejectionReason;
     final drivesSelf = role == AppRole.owner && (u.ownerProfile?.drivesSelf ?? false);
     return AppCard(
       padding: const EdgeInsets.all(14),
@@ -182,10 +182,10 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
-/// Tractors on an account whose role isn't owner never match a job (only
-/// owners see jobs). Says so on My tractors, with the switch one tap away;
-/// like the role picker, an owner with no documents yet opens that form.
-/// Nothing for an owner.
+/// Tractors on a farmer's account never match a job (only the tractor side
+/// sees jobs). Says so on My tractors, with the switch one tap away; like the
+/// role picker, an account with no documents yet opens that form. Nothing for
+/// the tractor side.
 class BecomeOwnerCard extends ConsumerStatefulWidget {
   const BecomeOwnerCard({super.key});
   @override
@@ -201,7 +201,7 @@ class _BecomeOwnerCardState extends ConsumerState<BecomeOwnerCard> {
     try {
       final after = await ref.read(authProvider.notifier).updateProfile(roleBody(AppRole.owner));
       if (!mounted) return;
-      if ((after.ownerStatus ?? 'none') == 'none') unawaited(context.push(Routes.ownerSetup));
+      if (roleStatus(after) == 'none') unawaited(context.push(Routes.ownerSetup));
     } catch (e) {
       if (mounted) showToast(context, e is ApiError ? e.message : t.common.failed);
     } finally {

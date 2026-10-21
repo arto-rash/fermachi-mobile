@@ -4076,7 +4076,7 @@ class Translations$tractorJob$az {
 	String get notOpen => 'Traktor sifarişi tezliklə açılacaq.';
 
 	Map<String, String> get stage => {
-		'open': 'Təkliflər gözlənilir',
+		'open': 'Traktor sahibi gözlənilir',
 		'needs_operator': 'Sürücü seçilir',
 		'awaiting_funding': 'Ödəniş gözlənilir',
 		'ready': 'Hazırdır',
@@ -4152,11 +4152,11 @@ class Translations$tractorJob$az {
 	/// az: 'Ödəniş son tarixi: {date}'
 	String fundingDue({required Object date}) => 'Ödəniş son tarixi: ${date}';
 
-	/// az: 'Yaxın işlər'
-	String get nearbyTitle => 'Yaxın işlər';
+	/// az: 'İşlər'
+	String get nearbyTitle => 'İşlər';
 
-	/// az: 'Yaxınlıqda iş yoxdur.'
-	String get nearbyEmpty => 'Yaxınlıqda iş yoxdur.';
+	/// az: 'Hələ açıq iş yoxdur.'
+	String get nearbyEmpty => 'Hələ açıq iş yoxdur.';
 
 	/// az: 'Hesabın təsdiqlənəndən sonra işləri görəcəksən.'
 	String get notApprovedOwner => 'Hesabın təsdiqlənəndən sonra işləri görəcəksən.';
@@ -4436,8 +4436,8 @@ class Translations$tractorJob$az {
 	/// az: 'İşi təsdiqləyəndən sonra ödənilir.'
 	String get moneyHeldHint => 'İşi təsdiqləyəndən sonra ödənilir.';
 
-	/// az: 'Təklif seçildi'
-	String get tlOffer => 'Təklif seçildi';
+	/// az: 'Traktor sahibi götürdü'
+	String get tlOffer => 'Traktor sahibi götürdü';
 
 	/// az: 'Sürücü təyin edildi'
 	String get tlOperator => 'Sürücü təyin edildi';
@@ -4685,8 +4685,8 @@ class Translations$kiss$az {
 	/// az: 'Traktor çağır'
 	String get orderCta => 'Traktor çağır';
 
-	/// az: 'Yaxınlıqdakı traktor sahibləri təklif göndərir.'
-	String get heroSub => 'Yaxınlıqdakı traktor sahibləri təklif göndərir.';
+	/// az: 'Yaxınlıqdakı traktor sahibi qəbul edən kimi gəlir.'
+	String get heroSub => 'Yaxınlıqdakı traktor sahibi qəbul edən kimi gəlir.';
 
 	/// az: 'Sənin işlərin'
 	String get yourJobs => 'Sənin işlərin';
@@ -4700,8 +4700,8 @@ class Translations$kiss$az {
 	/// az: 'Yaxınlıqda hələ iş yoxdur'
 	String get nearbyNone => 'Yaxınlıqda hələ iş yoxdur';
 
-	/// az: 'Təklif göndər, işi götür.'
-	String get ownerHeroSub => 'Təklif göndər, işi götür.';
+	/// az: 'İlk qəbul edən işi götürür.'
+	String get ownerHeroSub => 'İlk qəbul edən işi götürür.';
 
 	/// az: 'Traktorunu əlavə et'
 	String get addTractorTitle => 'Traktorunu əlavə et';
@@ -4763,8 +4763,8 @@ class Translations$kiss$az {
 	/// az: 'Adi qiymət: {p} ₼/ha · təxminən {total} ₼'
 	String usualPrice({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼';
 
-	/// az: 'Qiyməti traktor sahibləri təklif edir, sən seçirsən.'
-	String get priceInfo => 'Qiyməti traktor sahibləri təklif edir, sən seçirsən.';
+	/// az: 'İlk qəbul edən traktor sahibi bu qiymətə işləyir. Pul iş bitənə qədər qorunur.'
+	String get priceInfo => 'İlk qəbul edən traktor sahibi bu qiymətə işləyir. Pul iş bitənə qədər qorunur.';
 
 	/// az: 'Göndər'
 	String get send => 'Göndər';
@@ -4868,8 +4868,8 @@ class Translations$kiss$az {
 	/// az: 'Növbəti addım'
 	String get nextStep => 'Növbəti addım';
 
-	/// az: 'Təkliflər gözlənilir. Gələndə xəbər verəcəyik.'
-	String get waitingOffers => 'Təkliflər gözlənilir. Gələndə xəbər verəcəyik.';
+	/// az: 'Traktor sahibi gözlənilir. Qəbul edən kimi xəbər verəcəyik.'
+	String get waitingOffers => 'Traktor sahibi gözlənilir. Qəbul edən kimi xəbər verəcəyik.';
 
 	/// az: 'Pul qorunur. Sürücü {date} gələcək.'
 	String driverComes({required Object date}) => 'Pul qorunur. Sürücü ${date} gələcək.';
@@ -4912,6 +4912,51 @@ class Translations$kiss$az {
 		one: '${n} iş yaxınlıqda',
 		other: '${n} iş yaxınlıqda',
 	);
+
+	/// az: 'İndi'
+	String get now => 'İndi';
+
+	/// az: 'Göndər · {total}'
+	String sendTotal({required Object total}) => 'Göndər · ${total}';
+
+	/// az: 'Qəbul et'
+	String get take => 'Qəbul et';
+
+	/// az: 'Bu işi artıq başqası götürdü.'
+	String get takenByOther => 'Bu işi artıq başqası götürdü.';
+
+	/// az: 'İş sənindir. Fermer ödəyəndən sonra başlayırsan.'
+	String get takenYours => 'İş sənindir. Fermer ödəyəndən sonra başlayırsan.';
+
+	/// az: 'Uzaqdır: {distance} km. Traktorun {reach} km-ə qədər gedir.'
+	String reasonTooFar({required Object distance, required Object reach}) => 'Uzaqdır: ${distance} km. Traktorun ${reach} km-ə qədər gedir.';
+
+	/// az: 'Traktorun bu işi görmür.'
+	String get reasonWork => 'Traktorun bu işi görmür.';
+
+	/// az: 'Əvvəlcə traktor əlavə et.'
+	String get reasonNoTractor => 'Əvvəlcə traktor əlavə et.';
+
+	/// az: 'Hesabın təsdiq gözləyir.'
+	String get reasonNotApproved => 'Hesabın təsdiq gözləyir.';
+
+	/// az: 'Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz'
+	String get whatsappAsk => 'Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz';
+
+	/// az: 'Traktor sahibi gözlənilir'
+	String get waitingOwner => 'Traktor sahibi gözlənilir';
+
+	/// az: 'İlk qəbul edən traktor sahibi gələcək, sənə bildiriş gələcək.'
+	String get waitingOwnerBody => 'İlk qəbul edən traktor sahibi gələcək, sənə bildiriş gələcək.';
+
+	/// az: 'Qiymət'
+	String get price => 'Qiymət';
+
+	/// az: 'Rayon'
+	String get region => 'Rayon';
+
+	/// az: 'Rayonu seç'
+	String get regionPick => 'Rayonu seç';
 }
 
 // Path: admin.tabs
@@ -6556,7 +6601,7 @@ extension on Translations {
 			'tractorJob.needHectares' => 'Sahəni yazın.',
 			'tractorJob.needWindow' => 'Tarix aralığını seçin.',
 			'tractorJob.notOpen' => 'Traktor sifarişi tezliklə açılacaq.',
-			'tractorJob.stage.open' => 'Təkliflər gözlənilir',
+			'tractorJob.stage.open' => 'Traktor sahibi gözlənilir',
 			'tractorJob.stage.needs_operator' => 'Sürücü seçilir',
 			'tractorJob.stage.awaiting_funding' => 'Ödəniş gözlənilir',
 			'tractorJob.stage.ready' => 'Hazırdır',
@@ -6586,8 +6631,8 @@ extension on Translations {
 			'tractorJob.agreeDates' => 'Razıyam',
 			'tractorJob.waitingDates' => 'Cavab gözlənilir',
 			'tractorJob.fundingDue' => ({required Object date}) => 'Ödəniş son tarixi: ${date}',
-			'tractorJob.nearbyTitle' => 'Yaxın işlər',
-			'tractorJob.nearbyEmpty' => 'Yaxınlıqda iş yoxdur.',
+			'tractorJob.nearbyTitle' => 'İşlər',
+			'tractorJob.nearbyEmpty' => 'Hələ açıq iş yoxdur.',
 			'tractorJob.notApprovedOwner' => 'Hesabın təsdiqlənəndən sonra işləri görəcəksən.',
 			'tractorJob.allServices' => 'Hamısı',
 			'tractorJob.distance' => ({required Object km}) => '${km} km',
@@ -6680,7 +6725,7 @@ extension on Translations {
 			'tractorJob.startsOn' => ({required Object date}) => '${date} başlayır',
 			'tractorJob.moneyHeld' => ({required Object total}) => '${total} qorunur',
 			'tractorJob.moneyHeldHint' => 'İşi təsdiqləyəndən sonra ödənilir.',
-			'tractorJob.tlOffer' => 'Təklif seçildi',
+			'tractorJob.tlOffer' => 'Traktor sahibi götürdü',
 			'tractorJob.tlOperator' => 'Sürücü təyin edildi',
 			'tractorJob.tlPaid' => 'Ödəniş edildi',
 			'tractorJob.tlStart' => 'İş başlayır',
@@ -6752,12 +6797,12 @@ extension on Translations {
 			'planning.noDemand' => 'Bu il yaxınlıqda tələb yoxdur.',
 			'planning.notApproved' => 'Hesabınız təsdiqləndikdən sonra planlama açılacaq.',
 			'kiss.orderCta' => 'Traktor çağır',
-			'kiss.heroSub' => 'Yaxınlıqdakı traktor sahibləri təklif göndərir.',
+			'kiss.heroSub' => 'Yaxınlıqdakı traktor sahibi qəbul edən kimi gəlir.',
 			'kiss.yourJobs' => 'Sənin işlərin',
 			'kiss.jobsEmptyFarmer' => 'Traktor çağır, işin burada görünəcək.',
 			'kiss.jobsEmpty' => 'İşlərin burada görünəcək.',
 			'kiss.nearbyNone' => 'Yaxınlıqda hələ iş yoxdur',
-			'kiss.ownerHeroSub' => 'Təklif göndər, işi götür.',
+			'kiss.ownerHeroSub' => 'İlk qəbul edən işi götürür.',
 			'kiss.addTractorTitle' => 'Traktorunu əlavə et',
 			'kiss.addTractorBody' => 'Yaxınlıqdakı işləri görmək üçün traktorunu yaz.',
 			'kiss.addTractor' => 'Traktor əlavə et',
@@ -6778,7 +6823,7 @@ extension on Translations {
 			'kiss.nextWeek' => 'Gələn həftə',
 			'kiss.pickDates' => 'Tarix seç',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼',
-			'kiss.priceInfo' => 'Qiyməti traktor sahibləri təklif edir, sən seçirsən.',
+			'kiss.priceInfo' => 'İlk qəbul edən traktor sahibi bu qiymətə işləyir. Pul iş bitənə qədər qorunur.',
 			'kiss.send' => 'Göndər',
 			'kiss.change' => 'Dəyiş',
 			'kiss.onMap' => 'Xəritədə seç',
@@ -6815,7 +6860,7 @@ extension on Translations {
 			'kiss.news' => 'Xəbərlər',
 			'kiss.weather' => 'Hava',
 			'kiss.nextStep' => 'Növbəti addım',
-			'kiss.waitingOffers' => 'Təkliflər gözlənilir. Gələndə xəbər verəcəyik.',
+			'kiss.waitingOffers' => 'Traktor sahibi gözlənilir. Qəbul edən kimi xəbər verəcəyik.',
 			'kiss.driverComes' => ({required Object date}) => 'Pul qorunur. Sürücü ${date} gələcək.',
 			'kiss.workGoing' => 'İş gedir.',
 			'kiss.startOn' => ({required Object date}) => '${date} işə başla.',
@@ -6829,6 +6874,21 @@ extension on Translations {
 			'kiss.call' => 'Zəng et',
 			'kiss.chat' => 'Yaz',
 			'kiss.nearbyHero' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} iş yaxınlıqda', other: '${n} iş yaxınlıqda', ), 
+			'kiss.now' => 'İndi',
+			'kiss.sendTotal' => ({required Object total}) => 'Göndər · ${total}',
+			'kiss.take' => 'Qəbul et',
+			'kiss.takenByOther' => 'Bu işi artıq başqası götürdü.',
+			'kiss.takenYours' => 'İş sənindir. Fermer ödəyəndən sonra başlayırsan.',
+			'kiss.reasonTooFar' => ({required Object distance, required Object reach}) => 'Uzaqdır: ${distance} km. Traktorun ${reach} km-ə qədər gedir.',
+			'kiss.reasonWork' => 'Traktorun bu işi görmür.',
+			'kiss.reasonNoTractor' => 'Əvvəlcə traktor əlavə et.',
+			'kiss.reasonNotApproved' => 'Hesabın təsdiq gözləyir.',
+			'kiss.whatsappAsk' => 'Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz',
+			'kiss.waitingOwner' => 'Traktor sahibi gözlənilir',
+			'kiss.waitingOwnerBody' => 'İlk qəbul edən traktor sahibi gələcək, sənə bildiriş gələcək.',
+			'kiss.price' => 'Qiymət',
+			'kiss.region' => 'Rayon',
+			'kiss.regionPick' => 'Rayonu seç',
 			_ => null,
 		};
 	}

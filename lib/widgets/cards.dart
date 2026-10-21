@@ -526,11 +526,8 @@ BookingHint? _tractorHint(Booking b, Translations t) {
   final role = b.myRole;
   switch (b.stage) {
     case 'open':
-      return role == 'customer'
-          ? ((b.offersCount ?? 0) > 0
-              ? BookingHint(j.hintPickOffer, Ionicons.listOutline, act: true)
-              : BookingHint(j.stage['open'] ?? '', Ionicons.hourglassOutline, act: false))
-          : null;
+      // First come, first served: the farmer waits for a taker.
+      return role == 'customer' ? BookingHint(j.stage['open'] ?? '', Ionicons.hourglassOutline, act: false) : null;
     case 'needs_operator':
       return role == 'provider'
           ? BookingHint(j.hintFindOperator, Ionicons.personAddOutline, act: true)

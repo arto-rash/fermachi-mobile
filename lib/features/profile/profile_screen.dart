@@ -28,6 +28,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart' show SellerProfileCategories;
 import '../../widgets/avatar_picker.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/city_picker.dart';
 import '../../widgets/ui.dart';
 import '../../widgets/delights/pool.dart';
 import '../../app/routes.dart';
@@ -52,7 +53,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _avatarBusy = false;
   late final _email = TextEditingController(text: ref.read(authProvider).user?.email ?? '');
   late final _name = TextEditingController(text: ref.read(authProvider).user?.name ?? '');
-  late final _region = TextEditingController(text: ref.read(authProvider).user?.region ?? '');
+  // One of Azerbaijan's places (a /cities slug), picked from the list.
+  late String? _region = ref.read(authProvider).user?.region;
   bool _emailBusy = false, _emailSaved = false;
   String? _emailError, _nameError, _regionError;
   final _sellerName = TextEditingController();
@@ -73,7 +75,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   void dispose() {
     _email.dispose();
     _name.dispose();
-    _region.dispose();
     _sellerName.dispose();
     _sellerVoen.dispose();
     super.dispose();
@@ -119,7 +120,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       // Empty clears the optional ones.
       String? opt(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
-      await ref.read(authProvider.notifier).updateProfile({'name': _name.text.trim(), 'region': opt(_region), 'email': opt(_email)});
+      await ref.read(authProvider.notifier).updateProfile({'name': _name.text.trim(), 'region': _region, 'email': opt(_email)});
       setState(() => _emailSaved = true);
     } on ApiError catch (e) {
       setState(() {
@@ -275,12 +276,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       }),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    AppField(
+                    CityPicker(
                       label: t.profile.region,
-                      placeholder: t.profile.regionPlaceholder,
-                      controller: _region,
+                      hint: t.kiss.regionPick,
+                      value: _region,
                       error: _regionError,
-                      onChanged: (_) => setState(() {
+                      onChange: (c) => setState(() {
+                        _region = c.slug;
                         _regionError = null;
                         _emailSaved = false;
                       }),
@@ -302,7 +304,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         _emailSaved = false;
                       }),
                     ),
-                    if (_email.text.trim() != (user.email ?? '') || _name.text.trim() != user.name || _region.text.trim() != (user.region ?? '')) ...[
+                    if (_email.text.trim() != (user.email ?? '') || _name.text.trim() != user.name || _region != user.region) ...[
                       const SizedBox(height: AppSpacing.sm),
                       AppButton(t.common.save, onPressed: _saveEmail, loading: _emailBusy, full: true),
                     ],
@@ -416,8 +418,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     _LinkRow(icon: Ionicons.navigate, label: t.tractorJob.nearbyTitle, onPressed: () => context.push(Routes.tractorNearby)),
                     _LinkRow(icon: Ionicons.calendar, label: t.planning.title, onPressed: () => context.push(Routes.tractorPlanning)),
                   ],
-                  if (role == AppRole.driver || (user.isOperator ?? false))
-                    _LinkRow(icon: Ionicons.mail, label: t.kiss.invites, onPressed: () => context.push(Routes.tractorInvites)),
+                  // OFFERS (disabled): no driver invites; the owner who takes a job drives it.
                   _LinkRow(icon: Ionicons.sparkles, label: 'FermachiAI', onPressed: () => context.push(Routes.aiList)),
                   _LinkRow(icon: Ionicons.partlySunny, label: t.kiss.weather, onPressed: () => context.push(Routes.weather)),
                   _LinkRow(icon: Ionicons.newspaper, label: t.kiss.news, onPressed: () => context.push(Routes.news)),

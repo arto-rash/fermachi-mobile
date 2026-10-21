@@ -18,11 +18,15 @@ class CityChoice {
   final bool exact;
 }
 
-/// Where a listing is: a field showing the chosen city that opens a searchable
-/// sheet; "use my location" picks the nearest city and keeps the exact point.
+/// One of Azerbaijan's places (a listing's city, a member's or a farm's
+/// region): a field showing the chosen one that opens a searchable sheet;
+/// "use my location" picks the nearest and keeps the exact point.
 class CityPicker extends ConsumerWidget {
-  const CityPicker({super.key, this.label, required this.value, this.exact = false, required this.onChange, this.error});
+  const CityPicker({super.key, this.label, this.hint, required this.value, this.exact = false, required this.onChange, this.error});
   final String? label;
+
+  /// Shown while nothing is chosen (default: "Şəhər seçin").
+  final String? hint;
   final String? value;
   final bool exact;
   final ValueChanged<CityChoice> onChange;
@@ -57,7 +61,7 @@ class CityPicker extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
-                current != null ? cityName(current, context.locale) : t.newListing.cityPick,
+                current != null ? cityName(current, context.locale) : (hint ?? t.newListing.cityPick),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

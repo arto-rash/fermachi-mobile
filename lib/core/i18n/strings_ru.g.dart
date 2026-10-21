@@ -1756,7 +1756,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get needWindow => 'Выберите период.';
 	@override String get notOpen => 'Заказ трактора скоро откроется.';
 	@override Map<String, String> get stage => {
-		'open': 'Ждём предложения',
+		'open': 'Ждём владельца трактора',
 		'needs_operator': 'Выбор тракториста',
 		'awaiting_funding': 'Ожидает оплаты',
 		'ready': 'Готово',
@@ -1787,8 +1787,8 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get agreeDates => 'Согласен';
 	@override String get waitingDates => 'Ждём ответа';
 	@override String fundingDue({required Object date}) => 'Оплатить до: ${date}';
-	@override String get nearbyTitle => 'Работы рядом';
-	@override String get nearbyEmpty => 'Рядом нет работ.';
+	@override String get nearbyTitle => 'Работы';
+	@override String get nearbyEmpty => 'Открытых работ пока нет.';
 	@override String get notApprovedOwner => 'Работы появятся после подтверждения аккаунта.';
 	@override String get allServices => 'Все';
 	@override String distance({required Object km}) => '${km} км';
@@ -1898,7 +1898,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String startsOn({required Object date}) => 'Начало ${date}';
 	@override String moneyHeld({required Object total}) => '${total} под защитой';
 	@override String get moneyHeldHint => 'Выплачивается после вашего подтверждения.';
-	@override String get tlOffer => 'Предложение выбрано';
+	@override String get tlOffer => 'Владелец принял';
 	@override String get tlOperator => 'Тракторист назначен';
 	@override String get tlPaid => 'Оплачено';
 	@override String get tlStart => 'Начало работ';
@@ -2007,12 +2007,12 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 
 	// Translations
 	@override String get orderCta => 'Вызвать трактор';
-	@override String get heroSub => 'Владельцы тракторов рядом пришлют предложения.';
+	@override String get heroSub => 'Владелец трактора рядом примет заказ и приедет.';
 	@override String get yourJobs => 'Твои работы';
 	@override String get jobsEmptyFarmer => 'Вызови трактор, и работа появится здесь.';
 	@override String get jobsEmpty => 'Твои работы появятся здесь.';
 	@override String get nearbyNone => 'Рядом пока нет работ';
-	@override String get ownerHeroSub => 'Отправь предложение и получи работу.';
+	@override String get ownerHeroSub => 'Кто первым примет, тот и берёт работу.';
 	@override String get addTractorTitle => 'Добавь свой трактор';
 	@override String get addTractorBody => 'Добавь трактор, чтобы видеть работы рядом.';
 	@override String get addTractor => 'Добавить трактор';
@@ -2033,7 +2033,7 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get nextWeek => 'На следующей неделе';
 	@override String get pickDates => 'Выбрать даты';
 	@override String usualPrice({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼';
-	@override String get priceInfo => 'Цену предлагают владельцы тракторов, ты выбираешь.';
+	@override String get priceInfo => 'Первый принявший владелец трактора работает по этой цене. Деньги хранятся, пока работа не закончена.';
 	@override String get send => 'Отправить';
 	@override String get change => 'Изменить';
 	@override String get onMap => 'Выбрать на карте';
@@ -2068,7 +2068,7 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get news => 'Новости';
 	@override String get weather => 'Погода';
 	@override String get nextStep => 'Следующий шаг';
-	@override String get waitingOffers => 'Ждём предложения. Мы сообщим.';
+	@override String get waitingOffers => 'Ждём владельца трактора. Сообщим, когда заказ примут.';
 	@override String driverComes({required Object date}) => 'Деньги в сохранности. Тракторист приедет ${date}.';
 	@override String get workGoing => 'Работа идёт.';
 	@override String startOn({required Object date}) => 'Начни работу ${date}.';
@@ -2087,6 +2087,21 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 		many: '${n} работ рядом',
 		other: '${n} работы рядом',
 	);
+	@override String get now => 'Сейчас';
+	@override String sendTotal({required Object total}) => 'Отправить · ${total}';
+	@override String get take => 'Принять';
+	@override String get takenByOther => 'Эту работу уже взял другой.';
+	@override String get takenYours => 'Работа ваша. Начнёте, когда фермер оплатит.';
+	@override String reasonTooFar({required Object distance, required Object reach}) => 'Далеко: ${distance} км. Ваш трактор ездит до ${reach} км.';
+	@override String get reasonWork => 'Ваш трактор не выполняет эту работу.';
+	@override String get reasonNoTractor => 'Сначала добавьте трактор.';
+	@override String get reasonNotApproved => 'Ваш аккаунт ждёт подтверждения.';
+	@override String get whatsappAsk => 'Хотите взять эту работу? Напишите нам в WhatsApp';
+	@override String get waitingOwner => 'Ждём владельца трактора';
+	@override String get waitingOwnerBody => 'Приедет первый принявший заказ владелец. Мы сообщим.';
+	@override String get price => 'Цена';
+	@override String get region => 'Район';
+	@override String get regionPick => 'Выберите район';
 }
 
 // Path: admin.tabs
@@ -3571,7 +3586,7 @@ extension on TranslationsRu {
 			'tractorJob.needHectares' => 'Укажите площадь.',
 			'tractorJob.needWindow' => 'Выберите период.',
 			'tractorJob.notOpen' => 'Заказ трактора скоро откроется.',
-			'tractorJob.stage.open' => 'Ждём предложения',
+			'tractorJob.stage.open' => 'Ждём владельца трактора',
 			'tractorJob.stage.needs_operator' => 'Выбор тракториста',
 			'tractorJob.stage.awaiting_funding' => 'Ожидает оплаты',
 			'tractorJob.stage.ready' => 'Готово',
@@ -3601,8 +3616,8 @@ extension on TranslationsRu {
 			'tractorJob.agreeDates' => 'Согласен',
 			'tractorJob.waitingDates' => 'Ждём ответа',
 			'tractorJob.fundingDue' => ({required Object date}) => 'Оплатить до: ${date}',
-			'tractorJob.nearbyTitle' => 'Работы рядом',
-			'tractorJob.nearbyEmpty' => 'Рядом нет работ.',
+			'tractorJob.nearbyTitle' => 'Работы',
+			'tractorJob.nearbyEmpty' => 'Открытых работ пока нет.',
 			'tractorJob.notApprovedOwner' => 'Работы появятся после подтверждения аккаунта.',
 			'tractorJob.allServices' => 'Все',
 			'tractorJob.distance' => ({required Object km}) => '${km} км',
@@ -3695,7 +3710,7 @@ extension on TranslationsRu {
 			'tractorJob.startsOn' => ({required Object date}) => 'Начало ${date}',
 			'tractorJob.moneyHeld' => ({required Object total}) => '${total} под защитой',
 			'tractorJob.moneyHeldHint' => 'Выплачивается после вашего подтверждения.',
-			'tractorJob.tlOffer' => 'Предложение выбрано',
+			'tractorJob.tlOffer' => 'Владелец принял',
 			'tractorJob.tlOperator' => 'Тракторист назначен',
 			'tractorJob.tlPaid' => 'Оплачено',
 			'tractorJob.tlStart' => 'Начало работ',
@@ -3767,12 +3782,12 @@ extension on TranslationsRu {
 			'planning.noDemand' => 'В этом году рядом нет спроса.',
 			'planning.notApproved' => 'Планирование откроется после подтверждения аккаунта.',
 			'kiss.orderCta' => 'Вызвать трактор',
-			'kiss.heroSub' => 'Владельцы тракторов рядом пришлют предложения.',
+			'kiss.heroSub' => 'Владелец трактора рядом примет заказ и приедет.',
 			'kiss.yourJobs' => 'Твои работы',
 			'kiss.jobsEmptyFarmer' => 'Вызови трактор, и работа появится здесь.',
 			'kiss.jobsEmpty' => 'Твои работы появятся здесь.',
 			'kiss.nearbyNone' => 'Рядом пока нет работ',
-			'kiss.ownerHeroSub' => 'Отправь предложение и получи работу.',
+			'kiss.ownerHeroSub' => 'Кто первым примет, тот и берёт работу.',
 			'kiss.addTractorTitle' => 'Добавь свой трактор',
 			'kiss.addTractorBody' => 'Добавь трактор, чтобы видеть работы рядом.',
 			'kiss.addTractor' => 'Добавить трактор',
@@ -3793,7 +3808,7 @@ extension on TranslationsRu {
 			'kiss.nextWeek' => 'На следующей неделе',
 			'kiss.pickDates' => 'Выбрать даты',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼',
-			'kiss.priceInfo' => 'Цену предлагают владельцы тракторов, ты выбираешь.',
+			'kiss.priceInfo' => 'Первый принявший владелец трактора работает по этой цене. Деньги хранятся, пока работа не закончена.',
 			'kiss.send' => 'Отправить',
 			'kiss.change' => 'Изменить',
 			'kiss.onMap' => 'Выбрать на карте',
@@ -3830,7 +3845,7 @@ extension on TranslationsRu {
 			'kiss.news' => 'Новости',
 			'kiss.weather' => 'Погода',
 			'kiss.nextStep' => 'Следующий шаг',
-			'kiss.waitingOffers' => 'Ждём предложения. Мы сообщим.',
+			'kiss.waitingOffers' => 'Ждём владельца трактора. Сообщим, когда заказ примут.',
 			'kiss.driverComes' => ({required Object date}) => 'Деньги в сохранности. Тракторист приедет ${date}.',
 			'kiss.workGoing' => 'Работа идёт.',
 			'kiss.startOn' => ({required Object date}) => 'Начни работу ${date}.',
@@ -3844,6 +3859,21 @@ extension on TranslationsRu {
 			'kiss.call' => 'Позвонить',
 			'kiss.chat' => 'Написать',
 			'kiss.nearbyHero' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} работа рядом', few: '${n} работы рядом', many: '${n} работ рядом', other: '${n} работы рядом', ), 
+			'kiss.now' => 'Сейчас',
+			'kiss.sendTotal' => ({required Object total}) => 'Отправить · ${total}',
+			'kiss.take' => 'Принять',
+			'kiss.takenByOther' => 'Эту работу уже взял другой.',
+			'kiss.takenYours' => 'Работа ваша. Начнёте, когда фермер оплатит.',
+			'kiss.reasonTooFar' => ({required Object distance, required Object reach}) => 'Далеко: ${distance} км. Ваш трактор ездит до ${reach} км.',
+			'kiss.reasonWork' => 'Ваш трактор не выполняет эту работу.',
+			'kiss.reasonNoTractor' => 'Сначала добавьте трактор.',
+			'kiss.reasonNotApproved' => 'Ваш аккаунт ждёт подтверждения.',
+			'kiss.whatsappAsk' => 'Хотите взять эту работу? Напишите нам в WhatsApp',
+			'kiss.waitingOwner' => 'Ждём владельца трактора',
+			'kiss.waitingOwnerBody' => 'Приедет первый принявший заказ владелец. Мы сообщим.',
+			'kiss.price' => 'Цена',
+			'kiss.region' => 'Район',
+			'kiss.regionPick' => 'Выберите район',
 			_ => null,
 		};
 	}

@@ -5,10 +5,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 
 import '../../core/api/api_error.dart';
+import '../../core/cities.dart';
 import '../../core/geo.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
@@ -16,6 +18,7 @@ import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
+import '../../widgets/city_picker.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/stepper.dart';
@@ -66,6 +69,8 @@ class _FarmFormState extends State<_FarmForm> {
   late final _soil = TextEditingController(text: farm?.soilType ?? '');
   late final _notes = TextEditingController(text: farm?.notes ?? '');
   late final _size = TextEditingController(text: farm?.sizeHectares != null ? _n(farm!.sizeHectares!) : '');
+  // One of Azerbaijan's places (a /cities slug): the nearest to the pin,
+  // changeable from the list.
   late String? _region = farm?.region;
   late bool _drawing = farm?.boundary != null;
   PolygonResult? _poly;
@@ -110,16 +115,21 @@ class _FarmFormState extends State<_FarmForm> {
     return null;
   }
 
-  /// Non-blocking reverse geocode; a moved point drops the stale region first.
+  /// The region nearest the point, from our own list; a moved point picks
+  /// again (the list stays one tap away to correct it).
   Future<void> _geocode() async {
     final c = _coords;
     if (c == null) return;
     final key = '${c.lat.toStringAsFixed(4)},${c.lng.toStringAsFixed(4)}';
     if (key == _lastGeocoded) return;
-    if (_lastGeocoded.isNotEmpty) setState(() => _region = null);
     _lastGeocoded = key;
-    final r = await reverseGeocodeRegion(c.lat, c.lng, context.locale.name);
-    if (mounted && r != null && key == _lastGeocoded) setState(() => _region = r);
+    try {
+      final list = await ProviderScope.containerOf(context, listen: false).read(citiesProvider.future);
+      final near = nearestCity(list, c.lat, c.lng);
+      if (mounted && near != null && key == _lastGeocoded) setState(() => _region = near.slug);
+    } catch (_) {
+      // Offline: the member picks from the list.
+    }
   }
 
   /// Toggle on without redrawing keeps an edited farm's existing boundary.
@@ -286,7 +296,14 @@ class _FarmFormState extends State<_FarmForm> {
                 )
               else if (!_drawing && _point != null)
                 MutedText('${t.map.locationSelected}: ${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
-              if (_region != null) MutedText('${t.farms.region}: $_region'),
+              const SizedBox(height: AppSpacing.sm),
+              CityPicker(
+                label: t.farms.region,
+                hint: t.kiss.regionPick,
+                value: _region,
+                error: _errors['region'],
+                onChange: (c) => setState(() => _region = c.slug),
+              ),
               if (_errors['boundary'] != null || _errors['location'] != null)
                 Text(
                   _errors['boundary'] ?? _errors['location']!,
@@ -323,7 +340,11 @@ class _FarmFormState extends State<_FarmForm> {
               children: [
                 SummaryRow(icon: Ionicons.leaf, label: t.farms.farmName, value: _name.text.isEmpty ? '–' : _name.text),
                 SummaryRow(icon: Ionicons.location, label: t.common.location, value: locationSummary),
-                if (_region != null) SummaryRow(icon: Ionicons.map, label: t.farms.region, value: _region!),
+                if (_region != null)
+                  Consumer(builder: (context, ref, _) {
+                    final city = (ref.watch(citiesProvider).value ?? const <City>[]).where((c) => c.slug == _region).firstOrNull;
+                    return SummaryRow(icon: Ionicons.map, label: t.farms.region, value: city == null ? _region! : cityName(city, context.locale));
+                  }),
                 if (_crop.text.trim().isNotEmpty) SummaryRow(icon: Ionicons.nutrition, label: t.farms.primaryCrop, value: _crop.text.trim()),
               ],
             ),

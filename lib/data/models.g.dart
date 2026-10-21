@@ -20,6 +20,7 @@ class User {
     required this.roles,
     this.country,
     this.region,
+    this.regionLabel,
     this.locale,
     this.homeLat,
     this.homeLng,
@@ -54,7 +55,10 @@ class User {
   final String? avatarUrl;
   final List<String> roles;
   final String? country;
+  /// A config/cities.php slug (Azerbaijan's places).
   final String? region;
+  /// The region's name in the request language.
+  final String? regionLabel;
   /// App language synced from the client; drives notification/push language.
   final String? locale;
   final double? homeLat;
@@ -98,6 +102,7 @@ class User {
         roles: J.list(j['roles'], (x) => J.str(x)),
         country: j['country'] == null ? null : J.str(j['country']),
         region: j['region'] == null ? null : J.str(j['region']),
+        regionLabel: j['region_label'] == null ? null : J.str(j['region_label']),
         locale: j['locale'] == null ? null : J.str(j['locale']),
         homeLat: j['home_lat'] == null ? null : J.dbl(j['home_lat']),
         homeLng: j['home_lng'] == null ? null : J.dbl(j['home_lng']),
@@ -132,6 +137,7 @@ class User {
         'roles': roles,
         'country': country,
         'region': region,
+        'region_label': regionLabel,
         'locale': locale,
         'home_lat': homeLat,
         'home_lng': homeLng,
@@ -166,6 +172,7 @@ class User {
     Object? roles = _unset,
     Object? country = _unset,
     Object? region = _unset,
+    Object? regionLabel = _unset,
     Object? locale = _unset,
     Object? homeLat = _unset,
     Object? homeLng = _unset,
@@ -199,6 +206,7 @@ class User {
         roles: identical(roles, _unset) ? this.roles : roles as List<String>,
         country: identical(country, _unset) ? this.country : country as String?,
         region: identical(region, _unset) ? this.region : region as String?,
+        regionLabel: identical(regionLabel, _unset) ? this.regionLabel : regionLabel as String?,
         locale: identical(locale, _unset) ? this.locale : locale as String?,
         homeLat: identical(homeLat, _unset) ? this.homeLat : homeLat as double?,
         homeLng: identical(homeLng, _unset) ? this.homeLng : homeLng as double?,
@@ -236,6 +244,7 @@ class User {
           _deep.equals(roles, other.roles) &&
           country == other.country &&
           region == other.region &&
+          regionLabel == other.regionLabel &&
           locale == other.locale &&
           homeLat == other.homeLat &&
           homeLng == other.homeLng &&
@@ -270,6 +279,7 @@ class User {
         _deep.hash(roles),
         country,
         region,
+        regionLabel,
         locale,
         homeLat,
         homeLng,
@@ -1047,6 +1057,7 @@ class Farm {
     required this.name,
     this.address,
     this.region,
+    this.regionLabel,
     this.country,
     required this.latitude,
     required this.longitude,
@@ -1062,7 +1073,10 @@ class Farm {
   final int id;
   final String name;
   final String? address;
+  /// A config/cities.php slug (Azerbaijan's places).
   final String? region;
+  /// The region's name in the request language.
+  final String? regionLabel;
   final String? country;
   final double latitude;
   final double longitude;
@@ -1079,6 +1093,7 @@ class Farm {
         name: J.str(j['name']),
         address: j['address'] == null ? null : J.str(j['address']),
         region: j['region'] == null ? null : J.str(j['region']),
+        regionLabel: j['region_label'] == null ? null : J.str(j['region_label']),
         country: j['country'] == null ? null : J.str(j['country']),
         latitude: J.dbl(j['latitude']),
         longitude: J.dbl(j['longitude']),
@@ -1096,6 +1111,7 @@ class Farm {
         'name': name,
         'address': address,
         'region': region,
+        'region_label': regionLabel,
         'country': country,
         'latitude': latitude,
         'longitude': longitude,
@@ -1113,6 +1129,7 @@ class Farm {
     Object? name = _unset,
     Object? address = _unset,
     Object? region = _unset,
+    Object? regionLabel = _unset,
     Object? country = _unset,
     Object? latitude = _unset,
     Object? longitude = _unset,
@@ -1129,6 +1146,7 @@ class Farm {
         name: identical(name, _unset) ? this.name : name as String,
         address: identical(address, _unset) ? this.address : address as String?,
         region: identical(region, _unset) ? this.region : region as String?,
+        regionLabel: identical(regionLabel, _unset) ? this.regionLabel : regionLabel as String?,
         country: identical(country, _unset) ? this.country : country as String?,
         latitude: identical(latitude, _unset) ? this.latitude : latitude as double,
         longitude: identical(longitude, _unset) ? this.longitude : longitude as double,
@@ -1149,6 +1167,7 @@ class Farm {
           name == other.name &&
           address == other.address &&
           region == other.region &&
+          regionLabel == other.regionLabel &&
           country == other.country &&
           latitude == other.latitude &&
           longitude == other.longitude &&
@@ -1166,6 +1185,7 @@ class Farm {
         name,
         address,
         region,
+        regionLabel,
         country,
         latitude,
         longitude,
@@ -2963,6 +2983,11 @@ class Booking {
     this.operatorPay,
     this.offersCount,
     this.referencePricePerHa,
+    this.offeredPricePerHa,
+    this.offeredTotal,
+    this.canTake,
+    this.cannotTakeReason,
+    this.reachKm,
     this.myRole,
     this.tractor,
     this.operator,
@@ -3045,6 +3070,14 @@ class Booking {
   final double? operatorPay;
   final int? offersCount;
   final double? referencePricePerHa;
+  /// First come, first served: the price the farmer ordered at, and its total.
+  final double? offeredPricePerHa;
+  final double? offeredTotal;
+  /// Open-jobs feed: whether I can take it, else why (not_approved, no_tractor, too_far, work_not_done).
+  final bool? canTake;
+  final String? cannotTakeReason;
+  /// My widest tractor radius (open-jobs feed).
+  final double? reachKm;
   final String? myRole;
   final JobTractor? tractor;
   final User? operator;
@@ -3146,6 +3179,11 @@ class Booking {
         operatorPay: j['operator_pay'] == null ? null : J.dbl(j['operator_pay']),
         offersCount: j['offers_count'] == null ? null : J.int_(j['offers_count']),
         referencePricePerHa: j['reference_price_per_ha'] == null ? null : J.dbl(j['reference_price_per_ha']),
+        offeredPricePerHa: j['offered_price_per_ha'] == null ? null : J.dbl(j['offered_price_per_ha']),
+        offeredTotal: j['offered_total'] == null ? null : J.dbl(j['offered_total']),
+        canTake: j['can_take'] == null ? null : J.boolean(j['can_take']),
+        cannotTakeReason: j['cannot_take_reason'] == null ? null : J.str(j['cannot_take_reason']),
+        reachKm: j['reach_km'] == null ? null : J.dbl(j['reach_km']),
         myRole: j['my_role'] == null ? null : J.str(j['my_role']),
         tractor: j['tractor'] == null ? null : JobTractor.fromJson(J.map(j['tractor'])),
         operator: j['operator'] == null ? null : User.fromJson(J.map(j['operator'])),
@@ -3228,6 +3266,11 @@ class Booking {
         'operator_pay': operatorPay,
         'offers_count': offersCount,
         'reference_price_per_ha': referencePricePerHa,
+        'offered_price_per_ha': offeredPricePerHa,
+        'offered_total': offeredTotal,
+        'can_take': canTake,
+        'cannot_take_reason': cannotTakeReason,
+        'reach_km': reachKm,
         'my_role': myRole,
         'tractor': tractor?.toJson(),
         'operator': operator?.toJson(),
@@ -3310,6 +3353,11 @@ class Booking {
     Object? operatorPay = _unset,
     Object? offersCount = _unset,
     Object? referencePricePerHa = _unset,
+    Object? offeredPricePerHa = _unset,
+    Object? offeredTotal = _unset,
+    Object? canTake = _unset,
+    Object? cannotTakeReason = _unset,
+    Object? reachKm = _unset,
     Object? myRole = _unset,
     Object? tractor = _unset,
     Object? operator = _unset,
@@ -3391,6 +3439,11 @@ class Booking {
         operatorPay: identical(operatorPay, _unset) ? this.operatorPay : operatorPay as double?,
         offersCount: identical(offersCount, _unset) ? this.offersCount : offersCount as int?,
         referencePricePerHa: identical(referencePricePerHa, _unset) ? this.referencePricePerHa : referencePricePerHa as double?,
+        offeredPricePerHa: identical(offeredPricePerHa, _unset) ? this.offeredPricePerHa : offeredPricePerHa as double?,
+        offeredTotal: identical(offeredTotal, _unset) ? this.offeredTotal : offeredTotal as double?,
+        canTake: identical(canTake, _unset) ? this.canTake : canTake as bool?,
+        cannotTakeReason: identical(cannotTakeReason, _unset) ? this.cannotTakeReason : cannotTakeReason as String?,
+        reachKm: identical(reachKm, _unset) ? this.reachKm : reachKm as double?,
         myRole: identical(myRole, _unset) ? this.myRole : myRole as String?,
         tractor: identical(tractor, _unset) ? this.tractor : tractor as JobTractor?,
         operator: identical(operator, _unset) ? this.operator : operator as User?,
@@ -3476,6 +3529,11 @@ class Booking {
           operatorPay == other.operatorPay &&
           offersCount == other.offersCount &&
           referencePricePerHa == other.referencePricePerHa &&
+          offeredPricePerHa == other.offeredPricePerHa &&
+          offeredTotal == other.offeredTotal &&
+          canTake == other.canTake &&
+          cannotTakeReason == other.cannotTakeReason &&
+          reachKm == other.reachKm &&
           myRole == other.myRole &&
           tractor == other.tractor &&
           operator == other.operator &&
@@ -3558,6 +3616,11 @@ class Booking {
         operatorPay,
         offersCount,
         referencePricePerHa,
+        offeredPricePerHa,
+        offeredTotal,
+        canTake,
+        cannotTakeReason,
+        reachKm,
         myRole,
         tractor,
         operator,

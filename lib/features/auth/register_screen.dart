@@ -15,6 +15,7 @@ import '../../widgets/mdi_icons.g.dart';
 import '../../core/role.dart';
 import '../tractor/account_types_card.dart' show RoleChoice;
 import '../../core/api/api_error.dart';
+import '../../core/cities.dart';
 import '../../core/auth.dart';
 import '../../core/format.dart';
 import '../../core/geo.dart';
@@ -133,7 +134,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
-  /// Best-effort friendly region for the chosen point.
+  /// The region (one of Azerbaijan's places, a /cities slug) nearest the
+  /// chosen point.
   Future<void> _geocode() async {
     final p = _point;
     if (p == null) return;
@@ -142,8 +144,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // The point moved: never keep a stale region while the lookup runs.
     if (_lastGeocoded.isNotEmpty) setState(() => _region = null);
     _lastGeocoded = key;
-    final r = await reverseGeocodeRegion(p.lat, p.lng, context.locale.name);
-    if (mounted && r != null && key == _lastGeocoded) setState(() => _region = r);
+    try {
+      final near = nearestCity(await ref.read(citiesProvider.future), p.lat, p.lng);
+      if (mounted && near != null && key == _lastGeocoded) setState(() => _region = near.slug);
+    } catch (_) {
+      // Offline: the server finds the nearest place from the point.
+    }
   }
 
   bool _validateStep1() {
@@ -212,7 +218,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       case _Step.role:
         if (_role == null) return setState(() => _errors['role'] = t.kiss.rolePick);
         if (_owner && _drives == null) return setState(() => _errors['role'] = t.kiss.drivesQuestion);
-        ownerDrivesSelfHint = _owner ? _drives : null;
+        // A driver at sign-up fills the owner form (one tractor side) and drives.
+        ownerDrivesSelfHint = _owner ? _drives : (_operator ? true : null);
         setState(() => _errors.remove('role'));
         _setStep(_step + 1);
       case _Step.seller:
@@ -269,6 +276,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         'is_operator': _operator,
         if (_point != null) 'home_lat': _point!.lat,
         if (_point != null) 'home_lng': _point!.lng,
+        'region': ?_region,
         'accept_terms': true,
       });
     } on ApiError catch (e) {
@@ -695,7 +703,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               },
             ),
             if (_point != null) MutedText('${t.map.locationSelected}: ${_point!.lat.toStringAsFixed(4)}, ${_point!.lng.toStringAsFixed(4)}'),
-            if (_region != null) MutedText('${t.farms.region}: $_region'),
+            if (_region != null)
+              MutedText('${t.farms.region}: ${(ref.watch(citiesProvider).value ?? const <City>[]).where((c) => c.slug == _region).map((c) => cityName(c, context.locale)).firstOrNull ?? _region}'),
             if (_topError != null)
               Text(
                 _topError!,

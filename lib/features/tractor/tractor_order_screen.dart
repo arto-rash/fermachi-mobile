@@ -1,6 +1,7 @@
 // Fermer → "Traktor çağır" (FLOWS.md "Traktor işi"), on one screen: one work,
-// the farm (or a pin), the area and when. No price range: nearby owners send
-// offers and the farmer picks one on the job screen.
+// the farm (or a pin), the area and when. The price is the work's usual one,
+// shown on the send button: the first tractor owner to take the job works
+// for it (first come, first served).
 
 import 'dart:async';
 
@@ -88,11 +89,11 @@ class _OrderForm extends StatefulWidget {
   State<_OrderForm> createState() => _OrderFormState();
 }
 
-/// When: this week, next week, or picked dates.
-enum _When { thisWeek, nextWeek, pick }
+/// When: today (İndi), this week, next week, or picked dates.
+enum _When { now, thisWeek, nextWeek, pick }
 
-/// One screen (KISS): what, how much land, when, then send. The price is the
-/// owners' to offer: the farmer only sees the usual one.
+/// One screen (KISS): what, how much land, when, then send at the usual
+/// price, shown on the button.
 class _OrderFormState extends State<_OrderForm> {
   late TractorService? _work = widget.initialWork ?? _firstOf(widget.group) ?? widget.works.firstOrNull;
   late String? _group = _work?.parentSlug;
@@ -145,8 +146,10 @@ class _OrderFormState extends State<_OrderForm> {
     return DateTime(n.year, n.month, n.day);
   }
 
-  /// The window to send: today..+6, next Monday..Sunday, or the picked one.
+  /// The window to send: today only, today..+6, next Monday..Sunday, or the
+  /// picked one. A job for today may run on into the next days.
   DateTimeRange? get _window => switch (_when) {
+        _When.now => DateTimeRange(start: _today, end: _today),
         _When.thisWeek => DateTimeRange(start: _today, end: _today.add(const Duration(days: 6))),
         _When.nextWeek => () {
             final monday = _today.add(Duration(days: 8 - _today.weekday));
@@ -184,7 +187,7 @@ class _OrderFormState extends State<_OrderForm> {
             ListTile(
               leading: Icon(Ionicons.mapOutline, color: ctx.c.primary),
               title: Text(f.name),
-              subtitle: (f.region ?? '').isEmpty ? null : Text(f.region!),
+              subtitle: (f.regionLabel ?? '').isEmpty ? null : Text(f.regionLabel!),
               trailing: !_onMap && f.id == _farmId ? Icon(Ionicons.checkmarkCircle, color: ctx.c.primary) : null,
               onTap: () => Navigator.of(ctx).pop(f.id),
             ),
@@ -350,15 +353,16 @@ class _OrderFormState extends State<_OrderForm> {
             // When.
             _label(context, k.when),
             Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+              Pill(k.now, active: _when == _When.now, onPressed: () => setState(() => _when = _When.now)),
               Pill(k.thisWeek, active: _when == _When.thisWeek, onPressed: () => setState(() => _when = _When.thisWeek)),
               Pill(k.nextWeek, active: _when == _When.nextWeek, onPressed: () => setState(() => _when = _When.nextWeek)),
               Pill(_when == _When.pick && _picked != null ? dateRange(isoDate(_picked!.start), isoDate(_picked!.end)) : k.pickDates,
                   icon: Ionicons.calendarOutline, active: _when == _When.pick, onPressed: _pickWindow),
             ]),
-            if (w != null && _when != _When.pick)
+            if (w != null && _when != _When.pick && _when != _When.now)
               Padding(padding: const EdgeInsets.only(top: 6), child: MutedText(dateRange(isoDate(w.start), isoDate(w.end)))),
 
-            // The usual price, for information.
+            // The usual price: the one the job is sent at.
             if (ref != null) ...[
               const SizedBox(height: AppSpacing.lg),
               Container(
@@ -388,7 +392,9 @@ class _OrderFormState extends State<_OrderForm> {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 4, AppSpacing.sm, AppSpacing.lg + 4, AppSpacing.sm),
-          child: AppButton(k.send, icon: Ionicons.paperPlane, large: true, full: true, loading: _saving,
+          // The price inside the button: what the farmer agrees to by sending.
+          child: AppButton(ref != null && ha > 0 ? k.sendTotal(total: fmtMoney(ref * ha)) : k.send,
+              icon: Ionicons.paperPlane, large: true, full: true, loading: _saving,
               onPressed: _saving || _work == null ? null : _submit),
         ),
       ),

@@ -265,11 +265,12 @@ abstract final class TractorApi {
   // ---- Jobs and offers ----
 
   /// Post a tractor job (farmer). body: category_id, farm_id | location_lat/lng, hectares,
-  /// window_start, window_end, price_min_per_ha, price_max_per_ha, notes.
+  /// window_start, window_end, notes. The price is the work's typical one.
   static Future<Booking> createJob(Json body) =>
       call(() async => _data(await http.post<dynamic>('/tractor-jobs', data: body), Booking.fromJson));
 
-  /// Open jobs my tractors can do (owner), and the works they miss nearby.
+  /// Every open job for the tractor side, near or far: `can_take`, else
+  /// `cannot_take_reason`. And the works my tractors miss nearby.
   static Future<NearbyJobs> nearby({int? categoryId, String? month}) => call(() async {
         final j = _j(await http.get<dynamic>('/tractor-jobs/nearby', queryParameters: _q({'category_id': categoryId, 'month': month})));
         return NearbyJobs(
@@ -280,6 +281,14 @@ abstract final class TractorApi {
           }),
         );
       });
+
+  /// First come, first served: take the job at the farmer's price and drive
+  /// it. 409 when someone was quicker.
+  static Future<Booking> take(int jobId, {int? equipmentId}) => call(() async => _data(
+      await http.post<dynamic>('/tractor-jobs/$jobId/take', data: {'equipment_id': ?equipmentId}), Booking.fromJson));
+
+  // OFFERS (disabled) since 21 Oct 2026: offers, date proposals and driver
+  // invites below hit routes the server has switched off.
 
   static Future<List<JobOffer>> offers(int jobId) =>
       call(() async => _list(await http.get<dynamic>('/tractor-jobs/$jobId/offers'), JobOffer.fromJson));

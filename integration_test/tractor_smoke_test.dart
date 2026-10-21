@@ -2,9 +2,9 @@
 //   flutter test integration_test/tractor_smoke_test.dart -d <device> \
 //     --dart-define-from-file=env/local.json --dart-define=PHONE=501000002 --dart-define=JOB=<id>
 // PHONE 501000002 (farmer): Əsas → "Traktor çağır" → the one-screen order.
-// PHONE 501000003 (owner): Əsas → the jobs nearby → the prefilled offer.
-// PHONE 501000004 (driver): Əsas → the invites.
-// Then İşlərim, and the job JOB when given (with the driver picker for an owner).
+// PHONE 501000003 (owner): Əsas → every open job, "Qəbul et" or why not.
+// PHONE 501000004 (driver at sign-up): the same tractor-owner Əsas.
+// Then İşlərim, and the job JOB when given.
 // Prints "SHOT:<name>" and holds still so a watcher can take a screenshot.
 
 import 'dart:async';
@@ -115,28 +115,15 @@ void main() {
       await shot(tester, 'order');
       await tester.tap(find.text('Şumlama').first);
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(t.kiss.send), findsWidgets);
+      // The price sits in the send button.
+      expect(find.textContaining('${t.kiss.send} ·'), findsWidgets);
       container().read(routerProvider).pop();
       await pumpUntil(tester, find.byType(HomeScreen));
-    } else if (_phone == '501000004' || _phone == '501000001' && _flow == 'driver') {
-      // Driver: the invites on Əsas.
-      await pumpUntil(tester, find.text(t.kiss.invites));
-      await shot(tester, 'driver-home');
     } else {
-      // Owner: the jobs nearby, one tap from an offer.
+      // Tractor owner (a driver from sign-up too): every open job, "Qəbul et"
+      // on the ones in reach, the reason and WhatsApp on the rest.
       await pumpUntil(tester, find.text(t.tractorJob.nearbyTitle));
       await shot(tester, 'owner-home');
-      final offer = find.text(t.tractorJob.sendOffer);
-      if (offer.evaluate().isNotEmpty) {
-        await tester.ensureVisible(offer.first);
-        await tester.tap(offer.first);
-        await pumpUntil(tester, find.byType(BottomSheet));
-        // Prefilled: the days are there, not "pick the dates".
-        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(t.tractorJob.offerDates)), findsNothing);
-        await shot(tester, 'offer-sheet');
-        Navigator.of(tester.element(find.byType(BottomSheet))).pop();
-        await tester.pump(const Duration(milliseconds: 500));
-      }
     }
 
     // İşlərim: one list, my turn first.
@@ -152,13 +139,6 @@ void main() {
       unawaited(container().read(routerProvider).push('/booking/$_job'));
       await pumpUntil(tester, find.byType(TractorJobScreen));
       await shot(tester, 'job');
-      // An owner whose job needs an operator: the picker.
-      if (find.text(t.tractorJob.findOperator).evaluate().isNotEmpty) {
-        await tester.ensureVisible(find.text(t.tractorJob.findOperator));
-        await tester.tap(find.text(t.tractorJob.findOperator));
-        await pumpUntil(tester, find.text(t.tractorJob.inviteTitle));
-        await shot(tester, 'picker');
-      }
     }
   });
 }

@@ -54,11 +54,14 @@ void main() {
     AuthState signedUp(Map<String, Object?> extra) => AuthState(
         user: User.fromJson({'id': 2, 'name': 'Kamal', 'roles': ['member'], 'rating_avg': 0, 'created_at': '', ...extra}), token: 't');
     expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none'}), '/register'), '/tractor/owner');
-    expect(go(signedUp({'is_operator': true, 'operator_status': 'none'}), '/register'), '/tractor/operator');
+    // A driver at sign-up is on the same tractor side: the owner setup.
+    expect(go(signedUp({'is_operator': true, 'operator_status': 'none'}), '/register'), '/tractor/owner');
     // Owner first when they picked both.
     expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none', 'is_operator': true, 'operator_status': 'none'}), '/register'), '/tractor/owner');
     // A farmer goes home; signing in (not up) goes home too.
     expect(go(signedUp({'is_farmer': true}), '/register'), '/');
+    // OFFERS (disabled): old invite links land home.
+    expect(go(signedUp({'is_operator': true, 'operator_status': 'approved'}), '/tractor/invites'), '/');
     expect(go(signedUp({'is_tractor_owner': true, 'owner_status': 'none'}), '/login'), '/');
   });
 

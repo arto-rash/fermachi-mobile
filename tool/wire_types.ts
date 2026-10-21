@@ -55,7 +55,10 @@ export interface User {
   avatar_url: string | null;
   roles: Role[];
   country: string | null;
+  /** A config/cities.php slug (Azerbaijan's places). */
   region: string | null;
+  /** The region's name in the request language. */
+  region_label?: string | null;
   /** App language synced from the client; drives notification/push language. */
   locale: string | null;
   home_lat: string | number | null;
@@ -239,7 +242,10 @@ export interface Farm {
   id: number;
   name: string;
   address: string | null;
+  /** A config/cities.php slug (Azerbaijan's places). */
   region: string | null;
+  /** The region's name in the request language. */
+  region_label?: string | null;
   country: string | null;
   latitude: number;
   longitude: number;
@@ -585,6 +591,14 @@ export interface Booking {
   operator_pay?: number | null;
   offers_count?: number | null;
   reference_price_per_ha?: number | null;
+  /** First come, first served: the price the farmer ordered at, and its total. */
+  offered_price_per_ha?: number | null;
+  offered_total?: number | null;
+  /** Open-jobs feed: whether I can take it, else why (not_approved, no_tractor, too_far, work_not_done). */
+  can_take?: boolean | null;
+  cannot_take_reason?: string | null;
+  /** My widest tractor radius (open-jobs feed). */
+  reach_km?: number | null;
   my_role?: string | null;
   tractor?: JobTractor | null;
   operator?: User | null;
