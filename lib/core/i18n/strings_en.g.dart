@@ -2036,6 +2036,11 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get switchRoleTitle => 'Change role?';
 	@override String get switchRoleBody => 'Your home screen changes to the new role.';
 	@override String get myTractors => 'My tractors';
+	@override String missedWorks({required Object works}) => 'There’s ${works} work nearby, but your tractor doesn’t do it.';
+	@override String get addWork => 'Add it to your tractor';
+	@override String get notOwner => 'Your tractors don’t show on jobs';
+	@override String notOwnerSub({required Object role}) => 'Only tractor owners see jobs. Your role: ${role}.';
+	@override String get becomeOwner => 'Become a tractor owner';
 	@override String get news => 'News';
 	@override String get weather => 'Weather';
 	@override String get nextStep => 'Next step';
@@ -3791,6 +3796,11 @@ extension on TranslationsEn {
 			'kiss.switchRoleTitle' => 'Change role?',
 			'kiss.switchRoleBody' => 'Your home screen changes to the new role.',
 			'kiss.myTractors' => 'My tractors',
+			'kiss.missedWorks' => ({required Object works}) => 'There’s ${works} work nearby, but your tractor doesn’t do it.',
+			'kiss.addWork' => 'Add it to your tractor',
+			'kiss.notOwner' => 'Your tractors don’t show on jobs',
+			'kiss.notOwnerSub' => ({required Object role}) => 'Only tractor owners see jobs. Your role: ${role}.',
+			'kiss.becomeOwner' => 'Become a tractor owner',
 			'kiss.news' => 'News',
 			'kiss.weather' => 'Weather',
 			'kiss.nextStep' => 'Next step',

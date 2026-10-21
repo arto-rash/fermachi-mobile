@@ -181,3 +181,59 @@ class _StatusBadge extends StatelessWidget {
     };
   }
 }
+
+/// Tractors on an account whose role isn't owner never match a job (only
+/// owners see jobs). Says so on My tractors, with the switch one tap away;
+/// like the role picker, an owner with no documents yet opens that form.
+/// Nothing for an owner.
+class BecomeOwnerCard extends ConsumerStatefulWidget {
+  const BecomeOwnerCard({super.key});
+  @override
+  ConsumerState<BecomeOwnerCard> createState() => _BecomeOwnerCardState();
+}
+
+class _BecomeOwnerCardState extends ConsumerState<BecomeOwnerCard> {
+  bool _busy = false;
+
+  Future<void> _become() async {
+    final t = context.t;
+    setState(() => _busy = true);
+    try {
+      final after = await ref.read(authProvider.notifier).updateProfile(roleBody(AppRole.owner));
+      if (!mounted) return;
+      if ((after.ownerStatus ?? 'none') == 'none') unawaited(context.push(Routes.ownerSetup));
+    } catch (e) {
+      if (mounted) showToast(context, e is ApiError ? e.message : t.common.failed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final c = context.c;
+    final u = ref.watch(authProvider).user;
+    final role = roleOf(u);
+    if (u == null || role == AppRole.owner) return const SizedBox.shrink();
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(Ionicons.alertCircleOutline, color: c.amber, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t.kiss.notOwner, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: c.foreground)),
+              const SizedBox(height: 2),
+              Text(t.kiss.notOwnerSub(role: roleLook(t, role).$1), style: TextStyle(fontSize: 14, color: c.muted)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        AppButton(t.kiss.becomeOwner, small: true, loading: _busy, onPressed: _busy ? null : _become),
+      ]),
+    );
+  }
+}

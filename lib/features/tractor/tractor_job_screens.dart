@@ -729,12 +729,13 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
           : QueryBuilder<TractorCatalog>(
               queryKey: const ['tractor-catalog'],
               fetch: TractorApi.catalog,
-              builder: (context, cat) => QueryBuilder<List<Booking>>(
+              builder: (context, cat) => QueryBuilder<NearbyJobs>(
                 queryKey: ['tractor-nearby', _work],
                 fetch: () => TractorApi.nearby(categoryId: _work),
                 refetchInterval: const Duration(seconds: 60),
                 builder: (context, q) {
-                  final jobs = q.data ?? const <Booking>[];
+                  final jobs = q.data?.jobs ?? const <Booking>[];
+                  final missed = q.data?.missedWorks ?? const <MissedWork>[];
                   return RefreshIndicator(
                     onRefresh: q.refetch,
                     child: ListView(
@@ -776,6 +777,8 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
                               padding: const EdgeInsets.only(bottom: 12),
                               child: i == 0 ? _NearbyCard(job: job, catalog: cat.data) : NearbyJobRow(job: job, catalog: cat.data),
                             ),
+                        if (_work == null && missed.isNotEmpty)
+                          Padding(padding: const EdgeInsets.only(top: 4), child: MissedWorksCard(works: missed)),
                       ],
                     ),
                   );
@@ -916,6 +919,35 @@ class NearbyJobRow extends StatelessWidget {
               ),
           ]),
         ),
+      ]),
+    );
+  }
+}
+
+/// Jobs are in a tractor's reach, but no tractor of mine does their work:
+/// say which works, and open my tractors to add them.
+class MissedWorksCard extends StatelessWidget {
+  const MissedWorksCard({super.key, required this.works});
+  final List<MissedWork> works;
+  @override
+  Widget build(BuildContext context) {
+    final k = context.t.kiss;
+    final c = context.c;
+    return AppCard(
+      padding: const EdgeInsets.all(14),
+      onPressed: () => context.push(Routes.equipment),
+      child: Row(children: [
+        Icon(Icons.agriculture, color: c.primary, size: 26),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(k.missedWorks(works: works.map((w) => categoryName(w.name, w.slug)).join(', ')),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c.foreground)),
+            const SizedBox(height: 2),
+            Text(k.addWork, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: c.primary)),
+          ]),
+        ),
+        Icon(Ionicons.chevronForward, size: 18, color: c.muted),
       ]),
     );
   }

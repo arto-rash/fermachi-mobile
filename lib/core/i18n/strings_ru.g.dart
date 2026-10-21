@@ -2060,6 +2060,11 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get switchRoleTitle => 'Сменить роль?';
 	@override String get switchRoleBody => 'Главный экран изменится под новую роль.';
 	@override String get myTractors => 'Мои тракторы';
+	@override String missedWorks({required Object works}) => 'Рядом есть работа «${works}», но ваш трактор её не выполняет.';
+	@override String get addWork => 'Добавить трактору';
+	@override String get notOwner => 'Ваши тракторы не видны в работах';
+	@override String notOwnerSub({required Object role}) => 'Работы видят только владельцы тракторов. Ваша роль: ${role}.';
+	@override String get becomeOwner => 'Стать владельцем трактора';
 	@override String get news => 'Новости';
 	@override String get weather => 'Погода';
 	@override String get nextStep => 'Следующий шаг';
@@ -3817,6 +3822,11 @@ extension on TranslationsRu {
 			'kiss.switchRoleTitle' => 'Сменить роль?',
 			'kiss.switchRoleBody' => 'Главный экран изменится под новую роль.',
 			'kiss.myTractors' => 'Мои тракторы',
+			'kiss.missedWorks' => ({required Object works}) => 'Рядом есть работа «${works}», но ваш трактор её не выполняет.',
+			'kiss.addWork' => 'Добавить трактору',
+			'kiss.notOwner' => 'Ваши тракторы не видны в работах',
+			'kiss.notOwnerSub' => ({required Object role}) => 'Работы видят только владельцы тракторов. Ваша роль: ${role}.',
+			'kiss.becomeOwner' => 'Стать владельцем трактора',
 			'kiss.news' => 'Новости',
 			'kiss.weather' => 'Погода',
 			'kiss.nextStep' => 'Следующий шаг',

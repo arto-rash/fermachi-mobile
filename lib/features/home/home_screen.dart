@@ -20,7 +20,7 @@ import '../../widgets/photo_header.dart';
 import '../../widgets/ui.dart';
 import '../tractor/job_card.dart';
 import '../tractor/operator_hire.dart' show InviteCard;
-import '../tractor/tractor_job_screens.dart' show NearbyJobRow;
+import '../tractor/tractor_job_screens.dart' show MissedWorksCard, NearbyJobRow;
 import 'banners.dart' show BannerCarousel;
 import 'home_extras.dart';
 
@@ -149,13 +149,14 @@ class _OwnerHome extends StatelessWidget {
     return QueryBuilder<List<Equipment>>(
       queryKey: Qk.equipment,
       fetch: EquipmentApi.list,
-      builder: (context, eq) => QueryBuilder<List<Booking>>(
+      builder: (context, eq) => QueryBuilder<NearbyJobs>(
         queryKey: const ['tractor-nearby', null],
         fetch: () => TractorApi.nearby(),
         refetchInterval: const Duration(seconds: 60),
         builder: (context, q) {
           final hasTractor = (eq.data ?? const <Equipment>[]).any((e) => e.typeSlug == 'tractor');
-          final jobs = q.data ?? const <Booking>[];
+          final jobs = q.data?.jobs ?? const <Booking>[];
+          final missed = q.data?.missedWorks ?? const <MissedWork>[];
           final noTractor = eq.data != null && !hasTractor;
           return _Hero(
             asset: Photos.hero,
@@ -178,6 +179,11 @@ class _OwnerHome extends StatelessWidget {
                       child: NearbyJobRow(job: j, catalog: catalog, withOffer: true),
                     ),
                 const SizedBox(height: AppSpacing.md),
+              ],
+              // No job fits, but some in reach ask for a work my tractors don't do.
+              if (!noTractor && jobs.isEmpty && missed.isNotEmpty) ...[
+                MissedWorksCard(works: missed),
+                const SizedBox(height: AppSpacing.lg),
               ],
               _MyJobs(catalog: catalog),
               const SizedBox(height: AppSpacing.lg),

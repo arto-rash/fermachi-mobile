@@ -4844,6 +4844,21 @@ class Translations$kiss$az {
 	/// az: 'Traktorlarım'
 	String get myTractors => 'Traktorlarım';
 
+	/// az: 'Yaxında {works} işi var, amma traktorun bu işi görmür.'
+	String missedWorks({required Object works}) => 'Yaxında ${works} işi var, amma traktorun bu işi görmür.';
+
+	/// az: 'Traktoruna əlavə et'
+	String get addWork => 'Traktoruna əlavə et';
+
+	/// az: 'Traktorların işlərdə görünmür'
+	String get notOwner => 'Traktorların işlərdə görünmür';
+
+	/// az: 'İşləri yalnız traktor sahibləri görür. Sənin rolun: {role}.'
+	String notOwnerSub({required Object role}) => 'İşləri yalnız traktor sahibləri görür. Sənin rolun: ${role}.';
+
+	/// az: 'Traktor sahibi ol'
+	String get becomeOwner => 'Traktor sahibi ol';
+
 	/// az: 'Xəbərlər'
 	String get news => 'Xəbərlər';
 
@@ -6792,6 +6807,11 @@ extension on Translations {
 			'kiss.switchRoleTitle' => 'Rolu dəyiş?',
 			'kiss.switchRoleBody' => 'Əsas ekran yeni rola görə dəyişəcək.',
 			'kiss.myTractors' => 'Traktorlarım',
+			'kiss.missedWorks' => ({required Object works}) => 'Yaxında ${works} işi var, amma traktorun bu işi görmür.',
+			'kiss.addWork' => 'Traktoruna əlavə et',
+			'kiss.notOwner' => 'Traktorların işlərdə görünmür',
+			'kiss.notOwnerSub' => ({required Object role}) => 'İşləri yalnız traktor sahibləri görür. Sənin rolun: ${role}.',
+			'kiss.becomeOwner' => 'Traktor sahibi ol',
 			'kiss.news' => 'Xəbərlər',
 			'kiss.weather' => 'Hava',
 			'kiss.nextStep' => 'Növbəti addım',

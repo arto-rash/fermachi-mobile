@@ -196,6 +196,22 @@ class TractorCatalog {
   TractorService? bySlug(String? slug) => services.where((s) => s.slug == slug).firstOrNull;
 }
 
+/// The owner's nearby feed: open jobs their tractors can do, plus the works
+/// of other jobs in a tractor's reach that none of theirs does (to add).
+class NearbyJobs {
+  NearbyJobs(this.jobs, this.missedWorks);
+  final List<Booking> jobs;
+  final List<MissedWork> missedWorks;
+}
+
+class MissedWork {
+  MissedWork(this.id, this.name, this.slug, this.jobs);
+  final int id;
+  final String name;
+  final String slug;
+  final int jobs;
+}
+
 /// Who an owner can invite to drive a won job, the suggested pay and the
 /// invite already out (one at a time).
 class OperatorCandidates {
@@ -253,9 +269,17 @@ abstract final class TractorApi {
   static Future<Booking> createJob(Json body) =>
       call(() async => _data(await http.post<dynamic>('/tractor-jobs', data: body), Booking.fromJson));
 
-  /// Open jobs my tractors can do (owner).
-  static Future<List<Booking>> nearby({int? categoryId, String? month}) => call(() async =>
-      _list(await http.get<dynamic>('/tractor-jobs/nearby', queryParameters: _q({'category_id': categoryId, 'month': month})), Booking.fromJson));
+  /// Open jobs my tractors can do (owner), and the works they miss nearby.
+  static Future<NearbyJobs> nearby({int? categoryId, String? month}) => call(() async {
+        final j = _j(await http.get<dynamic>('/tractor-jobs/nearby', queryParameters: _q({'category_id': categoryId, 'month': month})));
+        return NearbyJobs(
+          J.list(j['data'], (x) => Booking.fromJson(J.map(x))),
+          J.list(J.map(j['meta'])['missed_works'], (x) {
+            final m = J.map(x);
+            return MissedWork(J.int_(m['id']), J.str(m['name']), J.str(m['slug']), J.int_(m['jobs']));
+          }),
+        );
+      });
 
   static Future<List<JobOffer>> offers(int jobId) =>
       call(() async => _list(await http.get<dynamic>('/tractor-jobs/$jobId/offers'), JobOffer.fromJson));

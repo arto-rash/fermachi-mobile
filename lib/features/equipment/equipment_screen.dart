@@ -10,6 +10,7 @@ import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/ui.dart';
 import '../../app/routes.dart';
+import '../tractor/account_types_card.dart' show BecomeOwnerCard;
 
 class EquipmentListScreen extends StatelessWidget {
   const EquipmentListScreen({super.key});
@@ -42,6 +43,8 @@ class EquipmentListScreen extends StatelessWidget {
                     itemBuilder: (context, i) {
                       if (i == 0) {
                         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                          // Only owners see jobs: a farmer's or driver's tractors match nothing.
+                          const BecomeOwnerCard(),
                           MutedText(t.equipment.subtitle),
                           const SizedBox(height: AppSpacing.md),
                           if (q.items.isEmpty)
