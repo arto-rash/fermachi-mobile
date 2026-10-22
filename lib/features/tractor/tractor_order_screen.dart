@@ -25,6 +25,7 @@ import '../../data/models.g.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/date_range_sheet.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/header_actions.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/photo_header.dart';
 import '../../widgets/ui.dart';
@@ -56,7 +57,7 @@ class TractorOrderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     return Scaffold(
-      appBar: AppBar(title: Text(t.kiss.orderCta)),
+      appBar: AppBar(title: Text(t.kiss.orderCta), actions: tabHeaderActions()),
       body: QueryBuilder<TractorCatalog>(
         queryKey: const ['tractor-catalog'],
         fetch: TractorApi.catalog,
@@ -254,12 +255,10 @@ class _OrderFormState extends State<_OrderForm> {
     }
   }
 
+  // Big display headings, as on the web.
   Widget _label(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
-    child: Text(
-      text,
-      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: context.c.foreground),
-    ),
+    padding: const EdgeInsets.only(top: AppSpacing.lg + 4, bottom: AppSpacing.md),
+    child: Text(text, style: displayStyle(size: 28, color: context.c.foreground)),
   );
 
   @override
@@ -305,23 +304,19 @@ class _OrderFormState extends State<_OrderForm> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                if (_work != null) _ChosenWork(work: _work!),
-                if (inGroup.length > 1) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: [
-                      for (final s in inGroup)
-                        Pill(
-                          categoryName(s.name, s.slug),
-                          small: true,
-                          active: s.id == _work?.id,
-                          onPressed: () => _pickWork(s),
-                        ),
-                    ],
-                  ),
-                ],
+                // The group's works as photo tiles, two a row (as on the web).
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  mainAxisSpacing: AppSpacing.sm,
+                  crossAxisSpacing: AppSpacing.sm,
+                  childAspectRatio: 1.45,
+                  children: [
+                    for (final s in inGroup) _WorkTile(work: s, selected: s.id == _work?.id, onPressed: () => _pickWork(s)),
+                  ],
+                ),
 
                 // Where and how much.
                 _label(context, k.where),
@@ -334,7 +329,12 @@ class _OrderFormState extends State<_OrderForm> {
                       for (final f in widget.farms)
                         Padding(
                           padding: const EdgeInsets.only(right: AppSpacing.sm),
-                          child: Pill(f.name, active: !_onMap && f.id == _farmId, onPressed: () => _pickFarm(f)),
+                          child: Pill(
+                            f.name,
+                            icon: !_onMap && f.id == _farmId ? Ionicons.checkmark : null,
+                            active: !_onMap && f.id == _farmId,
+                            onPressed: () => _pickFarm(f),
+                          ),
                         ),
                       Pill(k.newPlace, icon: Ionicons.add, active: _onMap, onPressed: _pickNewPlace),
                     ],
@@ -530,61 +530,59 @@ class _OrderFormState extends State<_OrderForm> {
   }
 }
 
-/// The chosen work as a big photo: its name and usual price, a wheat tick.
-class _ChosenWork extends StatelessWidget {
-  const _ChosenWork({required this.work});
+/// One work as a photo tile: its name, the usual price, a wheat tick when chosen.
+class _WorkTile extends StatelessWidget {
+  const _WorkTile({required this.work, required this.selected, required this.onPressed});
   final TractorService work;
+  final bool selected;
+  final VoidCallback onPressed;
   @override
   Widget build(BuildContext context) {
     final k = context.c;
-    return Container(
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(25),
-        border: Border.all(color: k.primary, width: 3),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: SizedBox(
-          height: 180,
+    return Pressable(
+      onPressed: onPressed,
+      semanticLabel: categoryName(work.name, work.slug),
+      child: Container(
+        padding: EdgeInsets.all(selected ? 2 : 0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: selected ? Border.all(color: k.primary, width: 3) : null,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(selected ? 15 : 18),
           child: Stack(
             fit: StackFit.expand,
             children: [
-              PhotoFill(url: work.imageUrl, asset: servicePhotoAsset(work.parentSlug), topFade: 0, bottomFade: 0.65),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle),
-                  child: Icon(Ionicons.checkmark, size: 18, color: k.onAccent),
+              PhotoFill(url: work.imageUrl, asset: servicePhotoAsset(work.parentSlug), topFade: 0, bottomFade: 0.7),
+              if (selected)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Container(
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(color: k.accent, shape: BoxShape.circle),
+                    child: Icon(Ionicons.checkmark, size: 15, color: k.onAccent),
+                  ),
                 ),
-              ),
               Positioned(
-                left: 16,
-                right: 16,
-                bottom: 14,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                left: 10,
+                right: 10,
+                bottom: 8,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(categoryName(work.name, work.slug), style: displayStyle(size: 26, color: k.onPhoto)),
+                    Text(
+                      categoryName(work.name, work.slug),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: displayStyle(size: 17, color: k.onPhoto),
                     ),
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${trimNum(work.referencePricePerHa)} ₼',
-                            style: displayStyle(size: 28, color: k.onPhoto),
-                          ),
-                          TextSpan(
-                            text: ' /${context.t.common.ha}',
-                            style: TextStyle(fontSize: 13, color: k.onPhoto.withValues(alpha: 0.9)),
-                          ),
-                        ],
+                    Text(
+                        context.t.home.avgPerHa(price: trimNum(work.referencePricePerHa)),
+                        style: TextStyle(fontSize: 12, color: k.onPhoto.withValues(alpha: 0.92)),
                       ),
-                    ),
                   ],
                 ),
               ),

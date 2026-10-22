@@ -6,23 +6,11 @@
 
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart';
-
 import 'format_tables.g.dart';
 import 'i18n/i18n_runtime.dart';
 
 abstract final class Fmt {
   static AppLocale locale = AppLocale.az;
-
-  static const _tags = {AppLocale.az: 'az', AppLocale.en: 'en_GB', AppLocale.ru: 'ru'};
-  static final Map<AppLocale, NumberFormat> _money = {};
-
-  static NumberFormat get money => _money.putIfAbsent(locale, () {
-        // Whole units unless there are cents: a tractor job is ha × ₼/ha, often 837.5 ₼.
-        final f = NumberFormat.decimalPattern(_tags[locale]);
-        f.maximumFractionDigits = 2;
-        return f;
-      });
 }
 
 const String kDefaultCurrency = 'AZN';
@@ -48,18 +36,29 @@ String sectorName(String? name, String? slug) {
   return kSectorNames[Fmt.locale]?[slug] ?? name;
 }
 
-/// "80 ₼". Unknown currencies put the ISO code first ("GBP 80").
+/// "80 ₼", "837,5 ₼", "1 200 ₼": the same in every locale and on the web
+/// (comma for cents, a space between thousands). Unknown currencies put the
+/// ISO code first ("GBP 80").
 String fmtMoney(num? amount, [String? currency = kDefaultCurrency]) {
   if (amount == null) return '–';
   final ccy = (currency == null || currency.isEmpty ? kDefaultCurrency : currency).toUpperCase();
-  String n;
-  try {
-    n = Fmt.money.format(amount);
-  } catch (_) {
-    n = amount.toStringAsFixed(0);
-  }
+  final n = fmtAmount(amount);
   final sym = _currencySymbols[ccy];
   return sym != null ? '$n $sym' : '$ccy $n';
+}
+
+/// 837.5 → "837,5", 1200 → "1 200", 12.345 → "12,35".
+String fmtAmount(num amount) {
+  final cents = (amount * 100).round();
+  final neg = cents < 0;
+  final whole = (cents.abs() ~/ 100).toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ' ');
+  var frac = (cents.abs() % 100).toString().padLeft(2, '0');
+  if (frac == '00') {
+    frac = '';
+  } else if (frac.endsWith('0')) {
+    frac = frac.substring(0, 1);
+  }
+  return '${neg ? '-' : ''}$whole${frac.isEmpty ? '' : ',$frac'}';
 }
 
 String fmtCompactMoney(num? amount, [String? currency = kDefaultCurrency]) {

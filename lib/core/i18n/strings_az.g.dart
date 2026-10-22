@@ -2029,11 +2029,11 @@ class Translations$booking$az {
 	/// az: 'Davam etmək üçün qiyməti razılaşdırın.'
 	String get nextAgreePrice => 'Davam etmək üçün qiyməti razılaşdırın.';
 
-	/// az: 'Sənin növbən: ödə. Pul iş bitənə qədər qorunur.'
-	String get nextFund => 'Sənin növbən: ödə. Pul iş bitənə qədər qorunur.';
+	/// az: 'Sənin növbən: ödə'
+	String get nextFund => 'Sənin növbən: ödə';
 
-	/// az: 'Sənin növbən: işi təsdiqlə.'
-	String get nextConfirm => 'Sənin növbən: işi təsdiqlə.';
+	/// az: 'Sənin növbən: işi təsdiqlə'
+	String get nextConfirm => 'Sənin növbən: işi təsdiqlə';
 
 	/// az: 'Pul qorunur. İş görülür.'
 	String get nextWaitingWork => 'Pul qorunur. İş görülür.';
@@ -2577,6 +2577,12 @@ class Translations$messages$az {
 
 	/// az: 'Sifarişə bax'
 	String get viewBooking => 'Sifarişə bax';
+
+	/// az: 'Sən: {text}'
+	String mine({required Object text}) => 'Sən: ${text}';
+
+	/// az: 'Şəkil'
+	String get photo => 'Şəkil';
 }
 
 // Path: profile
@@ -3081,6 +3087,9 @@ class Translations$equipment$az {
 
 	/// az: '{type} əlavə et'
 	String addToClaim({required Object type}) => '${type} əlavə et';
+
+	/// az: 'Redaktə et'
+	String get edit => 'Redaktə et';
 }
 
 // Path: weather
@@ -4067,7 +4076,7 @@ class Translations$tractorJob$az {
 	String get notOpen => 'Traktor sifarişi tezliklə açılacaq.';
 
 	Map<String, String> get stage => {
-		'open': 'Traktor sahibi gözlənilir',
+		'open': 'Traktor axtarılır',
 		'needs_operator': 'Sürücü seçilir',
 		'awaiting_funding': 'Ödəniş gözlənilir',
 		'ready': 'Hazırdır',
@@ -4451,10 +4460,10 @@ class Translations$tractorJob$az {
 	/// az: 'Traktor sahibi'
 	String get ownerEyebrow => 'Traktor sahibi';
 
-	/// az: '(one) {Traktorlarının radiusunda {n} iş} (other) {Traktorlarının radiusunda {n} iş}'
+	/// az: '(one) {{n} açıq iş} (other) {{n} açıq iş}'
 	String nearbySub({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n,
-		one: 'Traktorlarının radiusunda ${n} iş',
-		other: 'Traktorlarının radiusunda ${n} iş',
+		one: '${n} açıq iş',
+		other: '${n} açıq iş',
 	);
 
 	/// az: 'Yeni'
@@ -4486,6 +4495,12 @@ class Translations$tractorJob$az {
 
 	/// az: 'Nömrən fermerə ödənişdən sonra görünür.'
 	String get phonePrivate => 'Nömrən fermerə ödənişdən sonra görünür.';
+
+	/// az: 'İş'
+	String get workLabel => 'İş';
+
+	/// az: 'Nə vaxt'
+	String get whenLabel => 'Nə vaxt';
 }
 
 // Path: adminTractor
@@ -4736,8 +4751,8 @@ class Translations$kiss$az {
 	/// az: 'Nə lazımdır?'
 	String get whatNeeded => 'Nə lazımdır?';
 
-	/// az: 'Harada?'
-	String get where => 'Harada?';
+	/// az: 'Harada, neçə hektar?'
+	String get where => 'Harada, neçə hektar?';
 
 	/// az: 'Nə vaxt?'
 	String get when => 'Nə vaxt?';
@@ -5998,8 +6013,8 @@ extension on Translations {
 			'booking.awaitingCustomerConfirm' => 'Müştərinin təsdiqi gözlənilir. Təsdiqdən sonra ödəniş sizə köçürüləcək.',
 			'booking.nextWaitingAccept' => 'Satıcının sifarişi qəbul etməsini gözləyin.',
 			'booking.nextAgreePrice' => 'Davam etmək üçün qiyməti razılaşdırın.',
-			'booking.nextFund' => 'Sənin növbən: ödə. Pul iş bitənə qədər qorunur.',
-			'booking.nextConfirm' => 'Sənin növbən: işi təsdiqlə.',
+			'booking.nextFund' => 'Sənin növbən: ödə',
+			'booking.nextConfirm' => 'Sənin növbən: işi təsdiqlə',
 			'booking.nextWaitingWork' => 'Pul qorunur. İş görülür.',
 			'booking.nextReviewRequest' => 'Sifarişə baxın, sonra qəbul edin və ya qiymət təklif edin.',
 			'booking.nextWaitingPayment' => 'Fermerin ödənişi gözlənilir.',
@@ -6175,6 +6190,8 @@ extension on Translations {
 			'messages.today' => 'Bu gün',
 			'messages.yesterday' => 'Dünən',
 			'messages.viewBooking' => 'Sifarişə bax',
+			'messages.mine' => ({required Object text}) => 'Sən: ${text}',
+			'messages.photo' => 'Şəkil',
 			'profile.notifications' => 'Bildirişlər',
 			'profile.myListings' => 'Təkliflərim',
 			'profile.myFarms' => 'Təsərrüfatlarım',
@@ -6327,6 +6344,7 @@ extension on Translations {
 			'equipment.saveFailed' => 'Texnika saxlanılmadı',
 			'equipment.requiresType' => ({required Object type}) => 'Yalnız ${type} sahibləri bu işi qəbul edə bilər',
 			'equipment.addToClaim' => ({required Object type}) => '${type} əlavə et',
+			'equipment.edit' => 'Redaktə et',
 			'weather.title' => 'Hava',
 			'weather.forFarm' => ({required Object name}) => '${name} üçün',
 			'weather.nearYou' => 'Sizin ərazi',
@@ -6335,11 +6353,11 @@ extension on Translations {
 			'weather.humidity' => ({required Object pct}) => 'Rütubət ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Yağış ehtimalı ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Gecə ${t}°',
+			_ => null,
+		} ?? switch (path) {
 			'weather.outlook' => 'Növbəti günlər',
 			'weather.today' => 'Bu gün',
 			'weather.tomorrow' => 'Sabah',
-			_ => null,
-		} ?? switch (path) {
 			'weather.noLocation' => 'Təsərrüfat əlavə edin ki, hava proqnozunu göstərək.',
 			'weather.askTitle' => 'Hava proqnozu',
 			'weather.askBlurb' => 'Təsərrüfatınız yoxdur. Cihazın yerini istifadə edək?',
@@ -6622,7 +6640,7 @@ extension on Translations {
 			'tractorJob.needHectares' => 'Sahəni yazın.',
 			'tractorJob.needWindow' => 'Tarix aralığını seçin.',
 			'tractorJob.notOpen' => 'Traktor sifarişi tezliklə açılacaq.',
-			'tractorJob.stage.open' => 'Traktor sahibi gözlənilir',
+			'tractorJob.stage.open' => 'Traktor axtarılır',
 			'tractorJob.stage.needs_operator' => 'Sürücü seçilir',
 			'tractorJob.stage.awaiting_funding' => 'Ödəniş gözlənilir',
 			'tractorJob.stage.ready' => 'Hazırdır',
@@ -6754,7 +6772,7 @@ extension on Translations {
 			'tractorJob.tlConfirm' => 'Fermer təsdiqlədi',
 			'tractorJob.tlDone' => 'Bitdi',
 			'tractorJob.ownerEyebrow' => 'Traktor sahibi',
-			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: 'Traktorlarının radiusunda ${n} iş', other: 'Traktorlarının radiusunda ${n} iş', ), 
+			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} açıq iş', other: '${n} açıq iş', ), 
 			'tractorJob.newTag' => 'Yeni',
 			'tractorJob.inRange' => ({required Object price}) => 'Sənin ${price} ₼ aralıqda',
 			'tractorJob.overRange' => ({required Object price, required Object diff}) => 'Sənin ${price} ₼, ${diff} ₼ baha',
@@ -6764,6 +6782,8 @@ extension on Translations {
 			'tractorJob.earnings' => 'Qazancın',
 			'tractorJob.moneySafe' => 'Pul qorunur',
 			'tractorJob.phonePrivate' => 'Nömrən fermerə ödənişdən sonra görünür.',
+			'tractorJob.workLabel' => 'İş',
+			'tractorJob.whenLabel' => 'Nə vaxt',
 			'adminTractor.approvalsTitle' => 'Hesab təsdiqləri',
 			'adminTractor.approvalsEmpty' => 'Gözləyən müraciət yoxdur',
 			'adminTractor.owner' => 'Traktor sahibi',
@@ -6838,7 +6858,7 @@ extension on Translations {
 			'kiss.invites' => 'Dəvətlər',
 			'kiss.noInvites' => 'Hələ dəvət yoxdur',
 			'kiss.whatNeeded' => 'Nə lazımdır?',
-			'kiss.where' => 'Harada?',
+			'kiss.where' => 'Harada, neçə hektar?',
 			'kiss.when' => 'Nə vaxt?',
 			'kiss.thisWeek' => 'Bu həftə',
 			'kiss.nextWeek' => 'Gələn həftə',
@@ -6847,13 +6867,13 @@ extension on Translations {
 			'kiss.rangeEnd' => 'Son günü seç',
 			'kiss.rangeMax' => ({required Object n}) => 'Ən çox ${n} gün',
 			'kiss.choose' => 'Seç',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.prevMonth' => 'Əvvəlki ay',
 			'kiss.nextMonth' => 'Növbəti ay',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼',
 			'kiss.priceInfo' => 'İlk qəbul edən traktor sahibi bu qiymətə işləyir. Pul iş bitənə qədər qorunur.',
 			'kiss.send' => 'Göndər',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.change' => 'Dəyiş',
 			'kiss.onMap' => 'Xəritədə seç',
 			'kiss.newPlace' => 'Yeni yer',

@@ -4032,6 +4032,7 @@ class Conversation {
     this.unreadCount,
     this.participants,
     this.messages,
+    this.lastMessage,
   });
 
   final int id;
@@ -4042,6 +4043,8 @@ class Conversation {
   final int? unreadCount;
   final List<User>? participants;
   final List<Message>? messages;
+  /// The newest message, for the list's preview line (list endpoint only).
+  final ConversationLastMessage? lastMessage;
 
   factory Conversation.fromJson(Map<String, dynamic> j) => Conversation(
         id: J.int_(j['id']),
@@ -4051,6 +4054,7 @@ class Conversation {
         unreadCount: j['unread_count'] == null ? null : J.int_(j['unread_count']),
         participants: j['participants'] == null ? null : J.list(j['participants'], (x) => User.fromJson(J.map(x))),
         messages: j['messages'] == null ? null : J.list(j['messages'], (x) => Message.fromJson(J.map(x))),
+        lastMessage: j['last_message'] == null ? null : ConversationLastMessage.fromJson(J.map(j['last_message'])),
       );
 
   Map<String, dynamic> toJson() => {
@@ -4061,6 +4065,7 @@ class Conversation {
         'unread_count': unreadCount,
         'participants': participants?.map((e) => e.toJson()).toList(),
         'messages': messages?.map((e) => e.toJson()).toList(),
+        'last_message': lastMessage?.toJson(),
       };
 
   Conversation copyWith({
@@ -4071,6 +4076,7 @@ class Conversation {
     Object? unreadCount = _unset,
     Object? participants = _unset,
     Object? messages = _unset,
+    Object? lastMessage = _unset,
   }) =>
       Conversation(
         id: identical(id, _unset) ? this.id : id as int,
@@ -4080,6 +4086,7 @@ class Conversation {
         unreadCount: identical(unreadCount, _unset) ? this.unreadCount : unreadCount as int?,
         participants: identical(participants, _unset) ? this.participants : participants as List<User>?,
         messages: identical(messages, _unset) ? this.messages : messages as List<Message>?,
+        lastMessage: identical(lastMessage, _unset) ? this.lastMessage : lastMessage as ConversationLastMessage?,
       );
 
   @override
@@ -4092,7 +4099,8 @@ class Conversation {
           lastMessageAt == other.lastMessageAt &&
           unreadCount == other.unreadCount &&
           _deep.equals(participants, other.participants) &&
-          _deep.equals(messages, other.messages);
+          _deep.equals(messages, other.messages) &&
+          lastMessage == other.lastMessage;
 
   @override
   int get hashCode => Object.hashAll([
@@ -4103,6 +4111,66 @@ class Conversation {
         unreadCount,
         _deep.hash(participants),
         _deep.hash(messages),
+        lastMessage,
+      ]);
+}
+
+@immutable
+class ConversationLastMessage {
+  const ConversationLastMessage({
+    this.body,
+    required this.hasAttachment,
+    required this.senderId,
+    this.createdAt,
+  });
+
+  final String? body;
+  final bool hasAttachment;
+  final int senderId;
+  final String? createdAt;
+
+  factory ConversationLastMessage.fromJson(Map<String, dynamic> j) => ConversationLastMessage(
+        body: j['body'] == null ? null : J.str(j['body']),
+        hasAttachment: J.boolean(j['has_attachment']),
+        senderId: J.int_(j['sender_id']),
+        createdAt: j['created_at'] == null ? null : J.str(j['created_at']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'body': body,
+        'has_attachment': hasAttachment,
+        'sender_id': senderId,
+        'created_at': createdAt,
+      };
+
+  ConversationLastMessage copyWith({
+    Object? body = _unset,
+    Object? hasAttachment = _unset,
+    Object? senderId = _unset,
+    Object? createdAt = _unset,
+  }) =>
+      ConversationLastMessage(
+        body: identical(body, _unset) ? this.body : body as String?,
+        hasAttachment: identical(hasAttachment, _unset) ? this.hasAttachment : hasAttachment as bool,
+        senderId: identical(senderId, _unset) ? this.senderId : senderId as int,
+        createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ConversationLastMessage &&
+          body == other.body &&
+          hasAttachment == other.hasAttachment &&
+          senderId == other.senderId &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hashAll([
+        body,
+        hasAttachment,
+        senderId,
+        createdAt,
       ]);
 }
 

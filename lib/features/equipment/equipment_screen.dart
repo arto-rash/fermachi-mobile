@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ionicons/ionicons.dart';
 
+import '../../core/format.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
 import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
+import '../../widgets/header_actions.dart';
 import '../../widgets/ui.dart';
 import '../../app/routes.dart';
 import '../tractor/account_types_card.dart' show BecomeOwnerCard;
@@ -18,10 +20,8 @@ class EquipmentListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.t;
     return Scaffold(
-      appBar: AppBar(title: Text(t.equipment.navTitle)),
-      body: Stack(
-        children: [
-          InfiniteQueryBuilder<Equipment>(
+      appBar: AppBar(title: Text(t.kiss.myTractors), actions: tabHeaderActions()),
+      body: InfiniteQueryBuilder<Equipment>(
             queryKey: [...Qk.equipment, 'feed'],
             fetchPage: EquipmentApi.page,
             builder: (context, q) {
@@ -45,8 +45,14 @@ class EquipmentListScreen extends StatelessWidget {
                         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           // Only owners see jobs: a farmer's or driver's tractors match nothing.
                           const BecomeOwnerCard(),
-                          MutedText(t.equipment.subtitle),
-                          const SizedBox(height: AppSpacing.md),
+                          // A labelled add button, as on the web.
+                          if (q.items.isNotEmpty) ...[
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: AppButton(t.kiss.addTractor, icon: Ionicons.add, onPressed: () => context.push(Routes.newEquipment)),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                          ],
                           if (q.items.isEmpty)
                             SizedBox(
                               height: 420,
@@ -71,9 +77,6 @@ class EquipmentListScreen extends StatelessWidget {
               );
             },
           ),
-          Fab(onPressed: () => context.push(Routes.newEquipment), semanticLabel: t.equipment.addFirst),
-        ],
-      ),
     );
   }
 }
@@ -103,7 +106,7 @@ class _EquipmentCard extends StatelessWidget {
                     style: TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w700, color: context.c.foreground),
                   ),
                 ),
-                Icon(Ionicons.chevronForward, size: 18, color: context.c.mutedSoft),
+                AppButton(t.equipment.edit, small: true, variant: ButtonVariant.outline, onPressed: onPressed),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -113,18 +116,17 @@ class _EquipmentCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 AppBadge(item.typeName, tone: StatusTone.green),
-                if (item.functions.isNotEmpty) MutedText(t.equipment.functionsCount(count: item.functions.length)),
+                if (item.serialNumber != null) MutedText('#${item.serialNumber}'),
               ],
             ),
-            if (item.serialNumber != null) ...[const SizedBox(height: AppSpacing.sm), MutedText('#${item.serialNumber}')],
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Icon(Ionicons.navigateCircleOutline, size: 13, color: context.c.muted),
-                const SizedBox(width: 4),
-                Expanded(child: MutedText('${t.equipment.trackingLabel}: ${t.equipment.trackingComingSoon}')),
-              ],
-            ),
+            // The works it does, by name (what owners check at a glance).
+            if (item.functions.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                item.functions.map((f) => categoryName(f.name, f.slug)).join(', '),
+                style: TextStyle(fontSize: AppFont.sm, color: context.c.foreground),
+              ),
+            ],
           ],
         ),
       ),

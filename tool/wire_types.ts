@@ -740,6 +740,15 @@ export interface Conversation {
   unread_count?: number;
   participants?: User[];
   messages?: Message[];
+  /** The newest message, for the list's preview line (list endpoint only). */
+  last_message?: ConversationLastMessage | null;
+}
+
+export interface ConversationLastMessage {
+  body: string | null;
+  has_attachment: boolean;
+  sender_id: number;
+  created_at: string | null;
 }
 
 export interface SupportMessage {

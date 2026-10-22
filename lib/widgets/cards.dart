@@ -736,6 +736,15 @@ class ConversationRow extends StatelessWidget {
   final int? meId;
   final VoidCallback onPressed;
 
+  /// "Sən: Sabah gəlirəm", "📷 Şəkil", or nothing for an empty chat.
+  String _preview(Translations t, ConversationLastMessage? m) {
+    if (m == null) return '';
+    final body = (m.body ?? '').trim();
+    final text = body.isNotEmpty ? body : (m.hasAttachment ? '📷 ${t.messages.photo}' : '');
+    if (text.isEmpty) return '';
+    return m.senderId == meId ? t.messages.mine(text: text) : text;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -758,7 +767,8 @@ class ConversationRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: AppFont.base, fontWeight: unread > 0 ? FontWeight.w800 : FontWeight.w700, color: context.c.foreground)),
               const SizedBox(height: 2),
-              Text(names.isNotEmpty ? names : '–',
+              // The newest message, as any chat list shows it.
+              Text(_preview(t, conversation.lastMessage),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(

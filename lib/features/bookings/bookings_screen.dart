@@ -69,7 +69,14 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                   if (q.loading) return const LoadingView();
                   if (q.error != null) return ErrorView(message: q.errorMessage, onRetry: q.refetch);
                   final shown = [for (final b in q.items) if (_isPast(b) == (_show == _Show.past)) b];
-                  final mine = _show == _Show.active ? [for (final b in shown) if (isMyTurn(b, t)) b] : const <Booking>[];
+                  // Money first (pay, confirm), a review after, as on the web.
+                  bool review(Booking b) => b.stage == 'completed' && b.hasMyReview != true;
+                  final mine = _show == _Show.active
+                      ? [
+                          for (final b in shown) if (isMyTurn(b, t) && !review(b)) b,
+                          for (final b in shown) if (isMyTurn(b, t) && review(b)) b,
+                        ]
+                      : const <Booking>[];
                   final rest = [for (final b in shown) if (!mine.contains(b)) b];
                   if (q.hasMore && !q.loadingMore && shown.length < 8) {
                     WidgetsBinding.instance.addPostFrameCallback((_) => q.loadMore());
@@ -103,7 +110,7 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                               ),
                             ),
                           if (mine.isNotEmpty) ...[
-                            _Label(k.yourTurn, accent: true),
+                            _Label(k.yourTurn),
                             for (final b in mine) card(b),
                             if (rest.isNotEmpty) _Label(t.tabs.jobs),
                           ],
@@ -123,13 +130,13 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
   }
 }
 
+/// A big bold section heading, as on the web.
 class _Label extends StatelessWidget {
-  const _Label(this.text, {this.accent = false});
+  const _Label(this.text);
   final String text;
-  final bool accent;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm, top: AppSpacing.xs),
-        child: Text(text.toUpperCase(), style: eyebrowStyle(color: accent ? context.c.amber : context.c.muted)),
+        padding: const EdgeInsets.only(bottom: AppSpacing.md, top: AppSpacing.sm),
+        child: Text(text, style: displayStyle(size: 22, color: context.c.foreground)),
       );
 }

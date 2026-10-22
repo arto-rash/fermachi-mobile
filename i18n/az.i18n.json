@@ -765,8 +765,8 @@
     "awaitingCustomerConfirm": "Müştərinin təsdiqi gözlənilir. Təsdiqdən sonra ödəniş sizə köçürüləcək.",
     "nextWaitingAccept": "Satıcının sifarişi qəbul etməsini gözləyin.",
     "nextAgreePrice": "Davam etmək üçün qiyməti razılaşdırın.",
-    "nextFund": "Sənin növbən: ödə. Pul iş bitənə qədər qorunur.",
-    "nextConfirm": "Sənin növbən: işi təsdiqlə.",
+    "nextFund": "Sənin növbən: ödə",
+    "nextConfirm": "Sənin növbən: işi təsdiqlə",
     "nextWaitingWork": "Pul qorunur. İş görülür.",
     "nextReviewRequest": "Sifarişə baxın, sonra qəbul edin və ya qiymət təklif edin.",
     "nextWaitingPayment": "Fermerin ödənişi gözlənilir.",
@@ -945,7 +945,9 @@
     "messagePlaceholder": "Mesaj…",
     "today": "Bu gün",
     "yesterday": "Dünən",
-    "viewBooking": "Sifarişə bax"
+    "viewBooking": "Sifarişə bax",
+    "mine": "Sən: {text}",
+    "photo": "Şəkil"
   },
   "profile": {
     "notifications": "Bildirişlər",
@@ -1110,7 +1112,8 @@
     "deleteConfirm": "Bu texnika silinsin?",
     "saveFailed": "Texnika saxlanılmadı",
     "requiresType": "Yalnız {type} sahibləri bu işi qəbul edə bilər",
-    "addToClaim": "{type} əlavə et"
+    "addToClaim": "{type} əlavə et",
+    "edit": "Redaktə et"
   },
   "weather": {
     "title": "Hava",
@@ -1440,7 +1443,7 @@
     "needWindow": "Tarix aralığını seçin.",
     "notOpen": "Traktor sifarişi tezliklə açılacaq.",
     "stage(map)": {
-      "open": "Traktor sahibi gözlənilir",
+      "open": "Traktor axtarılır",
       "needs_operator": "Sürücü seçilir",
       "awaiting_funding": "Ödəniş gözlənilir",
       "ready": "Hazırdır",
@@ -1585,8 +1588,8 @@
     "tlDone": "Bitdi",
     "ownerEyebrow": "Traktor sahibi",
     "nearbySub(plural)": {
-      "one": "Traktorlarının radiusunda {n} iş",
-      "other": "Traktorlarının radiusunda {n} iş"
+      "one": "{n} açıq iş",
+      "other": "{n} açıq iş"
     },
     "newTag": "Yeni",
     "inRange": "Sənin {price} ₼ aralıqda",
@@ -1599,7 +1602,9 @@
     },
     "earnings": "Qazancın",
     "moneySafe": "Pul qorunur",
-    "phonePrivate": "Nömrən fermerə ödənişdən sonra görünür."
+    "phonePrivate": "Nömrən fermerə ödənişdən sonra görünür.",
+    "workLabel": "İş",
+    "whenLabel": "Nə vaxt"
   },
   "adminTractor": {
     "approvalsTitle": "Hesab təsdiqləri",
@@ -1680,7 +1685,7 @@
     "invites": "Dəvətlər",
     "noInvites": "Hələ dəvət yoxdur",
     "whatNeeded": "Nə lazımdır?",
-    "where": "Harada?",
+    "where": "Harada, neçə hektar?",
     "when": "Nə vaxt?",
     "thisWeek": "Bu həftə",
     "nextWeek": "Gələn həftə",

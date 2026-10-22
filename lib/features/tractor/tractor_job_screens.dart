@@ -22,8 +22,8 @@ import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
-import '../../widgets/chips.dart';
 import '../../widgets/dialogs.dart';
+import '../../widgets/header_actions.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/ui.dart';
 import '../../core/photos.dart';
@@ -163,19 +163,20 @@ class _JobScaffold extends StatelessWidget {
                     AppCard(
                       child: Column(
                         children: [
-                          InfoRow(icon: Ionicons.resize, label: j.area, value: ha),
-                          InfoRow(
-                            icon: Ionicons.calendarOutline,
-                            label: j.window,
-                            value: dateRange(b.windowStart, b.windowEnd),
-                          ),
+                          // The same rows as the web: work, place, when, price.
+                          InfoRow(icon: Ionicons.leafOutline, label: j.workLabel, value: '$work, $ha'),
                           if (b.farm != null)
                             InfoRow(
                               icon: Ionicons.mapOutline,
                               label: j.farm,
-                              value: [b.farm!.name, ?b.farm!.regionLabel].join(', '),
+                              value: [b.farm!.name, ?b.farm!.regionLabel].join(' · '),
                             ),
                           if (b.farm == null && b.location != null) _PlaceRow(job: b),
+                          InfoRow(
+                            icon: Ionicons.calendarOutline,
+                            label: j.whenLabel,
+                            value: dateRange(b.windowStart, b.windowEnd),
+                          ),
                           if (!isCustomer && b.customer != null)
                             InfoRow(icon: Ionicons.personOutline, label: t.kiss.farmer, value: b.customer!.name),
                           if (b.offeredTotal != null)
@@ -668,7 +669,7 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
     // Every open job, near or far, for the whole tractor side; each says
     // whether I can take it (an unapproved account sees why not).
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(title: Text(j.nearbyTitle), actions: tabHeaderActions()),
       body: QueryBuilder<TractorCatalog>(
         queryKey: const ['tractor-catalog'],
         fetch: TractorApi.catalog,
@@ -678,51 +679,31 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
           refetchInterval: const Duration(seconds: 60),
           builder: (context, q) {
             final jobs = q.data?.jobs ?? const <Booking>[];
-            final takeable = jobs.where(canTakeJob).length;
             final missed = q.data?.missedWorks ?? const <MissedWork>[];
             return RefreshIndicator(
               onRefresh: q.refetch,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(AppSpacing.lg + 2, 0, AppSpacing.lg + 2, AppSpacing.xl),
                 children: [
-                  Text(j.ownerEyebrow.toUpperCase(), style: eyebrowStyle(color: k.green)),
-                  const SizedBox(height: 2),
-                  Text(j.nearbyTitle, style: displayStyle(size: 32, color: k.foreground)),
-                  if (q.data != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        j.nearbySub(n: takeable),
-                        style: TextStyle(fontSize: 14, color: k.muted),
-                      ),
-                    ),
-                  const SizedBox(height: AppSpacing.md),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    clipBehavior: Clip.none,
+                  // One line: how many, and a work filter (a dropdown, not chips).
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.md),
                     child: Row(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.sm),
-                          child: Pill(
-                            j.allServices,
-                            active: _work == null,
-                            onPressed: () => setState(() => _work = null),
+                        Expanded(
+                          child: Text(
+                            q.data == null ? '' : j.nearbySub(n: jobs.length),
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: k.foreground),
                           ),
                         ),
-                        for (final s in cat.data?.services ?? const <TractorService>[])
-                          Padding(
-                            padding: const EdgeInsets.only(right: AppSpacing.sm),
-                            child: Pill(
-                              categoryName(s.name, s.slug),
-                              active: _work == s.categoryId,
-                              onPressed: () => setState(() => _work = s.categoryId),
-                            ),
-                          ),
+                        _WorkFilter(
+                          works: cat.data?.services ?? const <TractorService>[],
+                          value: _work,
+                          onChanged: (v) => setState(() => _work = v),
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
                   if (q.loading && q.data == null)
                     const SizedBox(height: 240, child: LoadingView())
                   else if (jobs.isEmpty)
@@ -731,12 +712,10 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
                       child: EmptyState(icon: Ionicons.leafOutline, title: j.nearbyEmpty),
                     )
                   else
-                    for (final (i, job) in jobs.indexed)
+                    for (final job in jobs)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: i == 0 && canTakeJob(job)
-                            ? _NearbyCard(job: job, catalog: cat.data)
-                            : NearbyJobRow(job: job, catalog: cat.data),
+                        child: _NearbyCard(job: job, catalog: cat.data),
                       ),
                   if (_work == null && missed.isNotEmpty)
                     Padding(
@@ -747,6 +726,77 @@ class _NearbyJobsScreenState extends ConsumerState<NearbyJobsScreen> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// The work filter on İşlər: a field-like button opening a sheet of works.
+class _WorkFilter extends StatelessWidget {
+  const _WorkFilter({required this.works, required this.value, required this.onChanged});
+  final List<TractorService> works;
+  final int? value;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final k = context.c;
+    final current = works.where((s) => s.categoryId == value).firstOrNull;
+    final label = current == null ? t.tractorJob.allServices : categoryName(current.name, current.slug);
+    return Pressable(
+      semanticLabel: label,
+      onPressed: () async {
+        final picked = await showModalBottomSheet<int>(
+          context: context,
+          isScrollControlled: true,
+          builder: (context) => SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final (id, name) in [
+                    (-1, t.tractorJob.allServices),
+                    for (final s in works) (s.categoryId, categoryName(s.name, s.slug)),
+                  ])
+                    ListTile(
+                      title: Text(name),
+                      trailing: (id == -1 ? value == null : id == value)
+                          ? Icon(Ionicons.checkmark, color: context.c.primary)
+                          : null,
+                      onTap: () => Navigator.pop(context, id),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+        if (picked != null) onChanged(picked == -1 ? null : picked);
+      },
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44, maxWidth: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: k.card,
+          border: Border.all(color: k.border),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: k.foreground),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Icon(Ionicons.chevronDown, size: 16, color: k.muted),
+          ],
         ),
       ),
     );
@@ -1000,12 +1050,27 @@ class _JobMap extends StatelessWidget {
             initialBoundary: field,
             height: 200,
           ),
+          // Left, with a pin, as on the web.
           Align(
-            alignment: Alignment.centerRight,
-            child: TextLink(
-              context.t.kiss.openInMaps,
+            alignment: Alignment.centerLeft,
+            child: Pressable(
+              pressedOpacity: 0.6,
               onPressed: () => unawaited(
                 launchUrl(Uri.parse('https://www.google.com/maps?q=$lat,$lng'), mode: LaunchMode.externalApplication),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Ionicons.locationOutline, size: 18, color: context.c.primary),
+                    const SizedBox(width: 6),
+                    Text(
+                      context.t.kiss.openInMaps,
+                      style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: context.c.primary),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

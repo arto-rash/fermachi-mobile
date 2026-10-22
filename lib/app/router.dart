@@ -183,6 +183,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (c, s) => const HomeScreen(),
                 routes: [
                   GoRoute(path: 'farms', builder: (c, s) => const FarmsScreen()),
+                  // Inside the tabs, so the bottom bar shows (as on the web).
+                  GoRoute(path: 'tractor/jobs', builder: (c, s) => const NearbyJobsScreen()),
                 ],
               ),
             ],
@@ -256,7 +258,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/tractor/owner', (s) => const OwnerSetupScreen()),
       _screen('/tractor/operator', (s) => const OperatorSetupScreen()),
       _screen('/tractor/new', (s) => TractorOrderScreen(work: int.tryParse(s.uri.queryParameters['work'] ?? ''))),
-      _screen('/tractor/jobs', (s) => const NearbyJobsScreen()),
       _screen('/tractor/invites', (s) => const InvitesScreen()),
       _screen('/tractor/planning', (s) => const PlanningScreen()),
       _screen('/support', (s) => const SupportScreen()),

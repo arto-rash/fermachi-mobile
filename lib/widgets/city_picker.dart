@@ -7,6 +7,7 @@ import '../core/geo.dart';
 import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
 import '../data/models.g.dart';
+import 'dialogs.dart';
 import 'ui.dart';
 
 class CityChoice {
@@ -22,7 +23,7 @@ class CityChoice {
 /// region): a field showing the chosen one that opens a searchable sheet;
 /// "use my location" picks the nearest and keeps the exact point.
 class CityPicker extends ConsumerWidget {
-  const CityPicker({super.key, this.label, this.hint, required this.value, this.exact = false, required this.onChange, this.error});
+  const CityPicker({super.key, this.label, this.hint, required this.value, this.exact = false, required this.onChange, this.error, this.locate = false});
   final String? label;
 
   /// Shown while nothing is chosen (default: "Şəhər seçin").
@@ -32,6 +33,9 @@ class CityPicker extends ConsumerWidget {
   final ValueChanged<CityChoice> onChange;
   final String? error;
 
+  /// A "find me" button beside the field (as on the web): the nearest place to the device.
+  final bool locate;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
@@ -39,7 +43,9 @@ class CityPicker extends ConsumerWidget {
     final current = list.where((c) => c.slug == value).firstOrNull;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (label != null) ...[FieldLabel(label!), const SizedBox(height: 6)],
-      Pressable(
+      Row(children: [
+      Expanded(
+      child: Pressable(
         onPressed: () async {
           final c = await showModalBottomSheet<CityChoice>(
             context: context,
@@ -79,12 +85,63 @@ class CityPicker extends ConsumerWidget {
           ]),
         ),
       ),
+      ),
+      if (locate) ...[const SizedBox(width: AppSpacing.sm), _LocateButton(list: list, onChange: onChange)],
+      ]),
       if (error != null) ...[
         const SizedBox(height: 6),
         Text(error!, style: TextStyle(fontSize: AppFont.xs, color: context.c.danger)),
       ],
     ]);
   }
+}
+
+/// The nearest place to the device, in one tap.
+class _LocateButton extends StatefulWidget {
+  const _LocateButton({required this.list, required this.onChange});
+  final List<City> list;
+  final ValueChanged<CityChoice> onChange;
+  @override
+  State<_LocateButton> createState() => _LocateButtonState();
+}
+
+class _LocateButtonState extends State<_LocateButton> {
+  bool _busy = false;
+
+  Future<void> _go() async {
+    setState(() => _busy = true);
+    try {
+      final here = await getCurrentLocation();
+      final near = here.fromDevice ? nearestCity(widget.list, here.lat, here.lng) : null;
+      if (!mounted) return;
+      if (near == null) {
+        showToast(context, context.t.newListing.cityNoFix);
+      } else {
+        widget.onChange(CityChoice(slug: near.slug, lat: here.lat, lng: here.lng, exact: true));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+        onPressed: _busy || widget.list.isEmpty ? null : _go,
+        semanticLabel: context.t.newListing.cityUseMine,
+        child: Container(
+          width: 52,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: context.c.card,
+            border: Border.all(color: context.c.border),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: _busy
+              ? const SizedBox(width: 18, height: 18, child: AppSpinner(strokeWidth: 2))
+              : Icon(Ionicons.navigate, size: 20, color: context.c.primary),
+        ),
+      );
 }
 
 class _CitySheet extends ConsumerStatefulWidget {

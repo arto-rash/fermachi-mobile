@@ -765,8 +765,8 @@
     "awaitingCustomerConfirm": "Waiting for the customer to confirm. The payment is released to you once they do.",
     "nextWaitingAccept": "Waiting for the seller to accept your order.",
     "nextAgreePrice": "Agree on the price to continue.",
-    "nextFund": "Your turn: pay. The money is held until the work is done.",
-    "nextConfirm": "Your turn: confirm the work.",
+    "nextFund": "Your turn: pay",
+    "nextConfirm": "Your turn: confirm the work",
     "nextWaitingWork": "The money is held. The work is being done.",
     "nextReviewRequest": "Review the order, then accept it or propose a price.",
     "nextWaitingPayment": "Waiting for the farmer to pay.",
@@ -945,7 +945,9 @@
     "messagePlaceholder": "Message…",
     "today": "Today",
     "yesterday": "Yesterday",
-    "viewBooking": "View order"
+    "viewBooking": "View order",
+    "mine": "You: {text}",
+    "photo": "Photo"
   },
   "profile": {
     "notifications": "Notifications",
@@ -1110,7 +1112,8 @@
     "deleteConfirm": "Delete this equipment?",
     "saveFailed": "Couldn't save equipment",
     "requiresType": "Only {type} owners can take this job",
-    "addToClaim": "Add {type}"
+    "addToClaim": "Add {type}",
+    "edit": "Edit"
   },
   "weather": {
     "title": "Weather",
@@ -1440,7 +1443,7 @@
     "needWindow": "Pick the date window.",
     "notOpen": "Tractor booking opens soon.",
     "stage(map)": {
-      "open": "Waiting for a tractor owner",
+      "open": "Finding a tractor",
       "needs_operator": "Picking a driver",
       "awaiting_funding": "Waiting for payment",
       "ready": "Ready",
@@ -1585,8 +1588,8 @@
     "tlDone": "Done",
     "ownerEyebrow": "Tractor owner",
     "nearbySub(plural)": {
-      "one": "{n} job within your tractors' reach",
-      "other": "{n} jobs within your tractors' reach"
+      "one": "{n} open job",
+      "other": "{n} open jobs"
     },
     "newTag": "New",
     "inRange": "Your {price} ₼ is in range",
@@ -1599,7 +1602,9 @@
     },
     "earnings": "Your earnings",
     "moneySafe": "Money protected",
-    "phonePrivate": "The farmer sees your number after payment."
+    "phonePrivate": "The farmer sees your number after payment.",
+    "workLabel": "Work",
+    "whenLabel": "When"
   },
   "adminTractor": {
     "approvalsTitle": "Account approvals",
@@ -1680,7 +1685,7 @@
     "invites": "Invites",
     "noInvites": "No invites yet",
     "whatNeeded": "What do you need?",
-    "where": "Where?",
+    "where": "Where, how many hectares?",
     "when": "When?",
     "thisWeek": "This week",
     "nextWeek": "Next week",

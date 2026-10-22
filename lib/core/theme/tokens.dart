@@ -426,7 +426,8 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: true,
+      // Titles sit left, with the back button, as on the web.
+      centerTitle: false,
       titleTextStyle: TextStyle(fontFamily: AppFonts.text, fontSize: 17, fontWeight: FontWeight.w700, color: k.foreground),
       // Status-bar icons that read on the app bar in either appearance.
       systemOverlayStyle: brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -541,9 +542,9 @@ ThemeData buildTheme([Brightness brightness = Brightness.light]) {
     ),
     dividerTheme: DividerThemeData(color: k.border, thickness: 1, space: 1),
     badgeTheme: BadgeThemeData(
-      // Count badges are wheat with ink text in both appearances.
-      backgroundColor: k.accent,
-      textColor: k.onAccent,
+      // Count badges are red with white text, as on the web.
+      backgroundColor: k.danger,
+      textColor: Colors.white,
       textStyle: text.labelSmall?.copyWith(fontSize: 10),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: k.primary),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ionicons/ionicons.dart';
 
 import '../../core/api/api_error.dart';
 import '../../core/auth.dart';
+import '../../core/i18n/i18n_runtime.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/theme/tokens.dart';
 import '../../widgets/phone_field.dart';
@@ -58,7 +60,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
         child: Column(children: [
-          AuthHero(subtitle: t.auth.intro),
+          // The language menu sits on the photo, top right (as on the web).
+          Stack(
+            children: [
+              AuthHero(subtitle: t.auth.intro),
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
+                right: AppSpacing.lg,
+                child: const _LanguageMenu(),
+              ),
+            ],
+          ),
           Transform.translate(
             offset: const Offset(0, -44),
             child: Padding(
@@ -107,8 +119,74 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
           ),
+          // The terms, small and quiet under the card.
+          Transform.translate(
+            offset: const Offset(0, -28),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl + AppSpacing.md),
+              child: const _TermsLine(),
+            ),
+          ),
         ]),
       ),
+    );
+  }
+}
+
+/// "AZ ▾": the app's language, before signing in.
+class _LanguageMenu extends ConsumerWidget {
+  const _LanguageMenu();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final locale = ref.watch(localeProvider);
+    return PopupMenuButton<AppLocale>(
+      tooltip: context.t.profile.language,
+      onSelected: ref.read(localeProvider.notifier).set,
+      itemBuilder: (_) => [
+        for (final l in AppLocale.values)
+          PopupMenuItem(
+            value: l,
+            child: Row(children: [
+              Expanded(child: Text(l.label)),
+              if (l == locale) Icon(Ionicons.checkmark, size: 16, color: context.c.primary),
+            ]),
+          ),
+      ],
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(color: context.c.card, borderRadius: BorderRadius.circular(AppRadius.pill)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(locale.label, style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w800, color: context.c.foreground)),
+          const SizedBox(width: 4),
+          Icon(Ionicons.chevronDown, size: 14, color: context.c.foreground),
+        ]),
+      ),
+    );
+  }
+}
+
+/// "Davam etməklə İstifadə şərtləri və Məxfilik siyasəti ilə razılaşırsınız."
+class _TermsLine extends StatelessWidget {
+  const _TermsLine();
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final base = TextStyle(fontSize: AppFont.xs, color: context.c.muted, height: 1.5);
+    final link = base.copyWith(decoration: TextDecoration.underline);
+    Widget linkTo(String text, String route) => Semantics(
+          link: true,
+          child: GestureDetector(onTap: () => context.push(route), child: Text(text, style: link)),
+        );
+    return Text.rich(
+      textAlign: TextAlign.center,
+      TextSpan(style: base, children: [
+        TextSpan(text: '${t.legal.agreePrefix} '),
+        WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: linkTo(t.legal.terms, Routes.legalTerms)),
+        TextSpan(text: ' ${t.legal.agreeAnd} '),
+        WidgetSpan(alignment: PlaceholderAlignment.baseline, baseline: TextBaseline.alphabetic, child: linkTo(t.legal.privacy, Routes.legalPrivacy)),
+        TextSpan(text: t.legal.agreeSuffix),
+      ]),
     );
   }
 }

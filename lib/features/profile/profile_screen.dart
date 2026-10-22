@@ -279,6 +279,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     CityPicker(
                       label: t.profile.region,
                       hint: t.kiss.regionPick,
+                      locate: true,
                       value: _region,
                       error: _regionError,
                       onChange: (c) => setState(() {

@@ -88,7 +88,10 @@ class _Hero extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (signedIn) ...const [WeatherChip(), SizedBox(width: 6), TourTarget(id: 'notifications', child: NotificationBell(glass: true))],
+          if (signedIn) ...const [WeatherChip(), SizedBox(width: 2)],
+          // WhatsApp sits on Əsas only (as on the web).
+          const TourTarget(id: 'whatsapp', child: WhatsAppHeaderButton()),
+          if (signedIn) const TourTarget(id: 'notifications', child: NotificationBell(glass: true)),
         ],
       ),
       title: title,

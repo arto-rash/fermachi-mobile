@@ -121,8 +121,11 @@ void main() {
       expect(fmtMoney(80, 'AZN'), contains('₼'));
       expect(fmtMoney(80, 'GBP'), startsWith('GBP '));
       // Cents survive (ha × ₼/ha), whole amounts stay whole.
-      expect(fmtMoney(837.5, 'AZN'), isNot(contains('838')));
-      expect(fmtMoney(800, 'AZN'), isNot(contains(',0')));
+      // The same as the web in every locale: comma cents, space thousands.
+      expect(fmtMoney(837.5, 'AZN'), '837,5 ₼');
+      expect(fmtMoney(1200, 'AZN'), '1 200 ₼');
+      expect(fmtMoney(1239.55, 'AZN'), '1 239,55 ₼');
+      expect(fmtMoney(800, 'AZN'), '800 ₼');
     });
     test('azUpper handles dotted and dotless i', () {
       expect(azUpper('istifadəçi'), 'İSTİFADƏÇİ');

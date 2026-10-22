@@ -945,8 +945,8 @@ class _Translations$booking$en extends Translations$booking$az {
 	@override String get awaitingCustomerConfirm => 'Waiting for the customer to confirm. The payment is released to you once they do.';
 	@override String get nextWaitingAccept => 'Waiting for the seller to accept your order.';
 	@override String get nextAgreePrice => 'Agree on the price to continue.';
-	@override String get nextFund => 'Your turn: pay. The money is held until the work is done.';
-	@override String get nextConfirm => 'Your turn: confirm the work.';
+	@override String get nextFund => 'Your turn: pay';
+	@override String get nextConfirm => 'Your turn: confirm the work';
 	@override String get nextWaitingWork => 'The money is held. The work is being done.';
 	@override String get nextReviewRequest => 'Review the order, then accept it or propose a price.';
 	@override String get nextWaitingPayment => 'Waiting for the farmer to pay.';
@@ -1140,6 +1140,8 @@ class _Translations$messages$en extends Translations$messages$az {
 	@override String get today => 'Today';
 	@override String get yesterday => 'Yesterday';
 	@override String get viewBooking => 'View order';
+	@override String mine({required Object text}) => 'You: ${text}';
+	@override String get photo => 'Photo';
 }
 
 // Path: profile
@@ -1340,6 +1342,7 @@ class _Translations$equipment$en extends Translations$equipment$az {
 	@override String get saveFailed => 'Couldn\'t save equipment';
 	@override String requiresType({required Object type}) => 'Only ${type} owners can take this job';
 	@override String addToClaim({required Object type}) => 'Add ${type}';
+	@override String get edit => 'Edit';
 }
 
 // Path: weather
@@ -1739,7 +1742,7 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get needWindow => 'Pick the date window.';
 	@override String get notOpen => 'Tractor booking opens soon.';
 	@override Map<String, String> get stage => {
-		'open': 'Waiting for a tractor owner',
+		'open': 'Finding a tractor',
 		'needs_operator': 'Picking a driver',
 		'awaiting_funding': 'Waiting for payment',
 		'ready': 'Ready',
@@ -1884,8 +1887,8 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get tlDone => 'Done';
 	@override String get ownerEyebrow => 'Tractor owner';
 	@override String nearbySub({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} job within your tractors\' reach',
-		other: '${n} jobs within your tractors\' reach',
+		one: '${n} open job',
+		other: '${n} open jobs',
 	);
 	@override String get newTag => 'New';
 	@override String inRange({required Object price}) => 'Your ${price} ₼ is in range';
@@ -1899,6 +1902,8 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 	@override String get earnings => 'Your earnings';
 	@override String get moneySafe => 'Money protected';
 	@override String get phonePrivate => 'The farmer sees your number after payment.';
+	@override String get workLabel => 'Work';
+	@override String get whenLabel => 'When';
 }
 
 // Path: adminTractor
@@ -2000,7 +2005,7 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get invites => 'Invites';
 	@override String get noInvites => 'No invites yet';
 	@override String get whatNeeded => 'What do you need?';
-	@override String get where => 'Where?';
+	@override String get where => 'Where, how many hectares?';
 	@override String get when => 'When?';
 	@override String get thisWeek => 'This week';
 	@override String get nextWeek => 'Next week';
@@ -2941,8 +2946,8 @@ extension on TranslationsEn {
 			'booking.awaitingCustomerConfirm' => 'Waiting for the customer to confirm. The payment is released to you once they do.',
 			'booking.nextWaitingAccept' => 'Waiting for the seller to accept your order.',
 			'booking.nextAgreePrice' => 'Agree on the price to continue.',
-			'booking.nextFund' => 'Your turn: pay. The money is held until the work is done.',
-			'booking.nextConfirm' => 'Your turn: confirm the work.',
+			'booking.nextFund' => 'Your turn: pay',
+			'booking.nextConfirm' => 'Your turn: confirm the work',
 			'booking.nextWaitingWork' => 'The money is held. The work is being done.',
 			'booking.nextReviewRequest' => 'Review the order, then accept it or propose a price.',
 			'booking.nextWaitingPayment' => 'Waiting for the farmer to pay.',
@@ -3118,6 +3123,8 @@ extension on TranslationsEn {
 			'messages.today' => 'Today',
 			'messages.yesterday' => 'Yesterday',
 			'messages.viewBooking' => 'View order',
+			'messages.mine' => ({required Object text}) => 'You: ${text}',
+			'messages.photo' => 'Photo',
 			'profile.notifications' => 'Notifications',
 			'profile.myListings' => 'My offers',
 			'profile.myFarms' => 'My farms',
@@ -3270,6 +3277,7 @@ extension on TranslationsEn {
 			'equipment.saveFailed' => 'Couldn\'t save equipment',
 			'equipment.requiresType' => ({required Object type}) => 'Only ${type} owners can take this job',
 			'equipment.addToClaim' => ({required Object type}) => 'Add ${type}',
+			'equipment.edit' => 'Edit',
 			'weather.title' => 'Weather',
 			'weather.forFarm' => ({required Object name}) => 'For ${name}',
 			'weather.nearYou' => 'Your area',
@@ -3278,11 +3286,11 @@ extension on TranslationsEn {
 			'weather.humidity' => ({required Object pct}) => 'Humidity ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => '${pct}% chance of rain',
 			'weather.nightLow' => ({required Object t}) => '${t}° tonight',
+			_ => null,
+		} ?? switch (path) {
 			'weather.outlook' => 'The days ahead',
 			'weather.today' => 'Today',
 			'weather.tomorrow' => 'Tomorrow',
-			_ => null,
-		} ?? switch (path) {
 			'weather.noLocation' => 'Add a farm and we will show its forecast.',
 			'weather.askTitle' => 'Weather',
 			'weather.askBlurb' => 'You have no farm yet. Use this device\'s location?',
@@ -3565,7 +3573,7 @@ extension on TranslationsEn {
 			'tractorJob.needHectares' => 'Enter the area.',
 			'tractorJob.needWindow' => 'Pick the date window.',
 			'tractorJob.notOpen' => 'Tractor booking opens soon.',
-			'tractorJob.stage.open' => 'Waiting for a tractor owner',
+			'tractorJob.stage.open' => 'Finding a tractor',
 			'tractorJob.stage.needs_operator' => 'Picking a driver',
 			'tractorJob.stage.awaiting_funding' => 'Waiting for payment',
 			'tractorJob.stage.ready' => 'Ready',
@@ -3697,7 +3705,7 @@ extension on TranslationsEn {
 			'tractorJob.tlConfirm' => 'Farmer confirmed',
 			'tractorJob.tlDone' => 'Done',
 			'tractorJob.ownerEyebrow' => 'Tractor owner',
-			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} job within your tractors\' reach', other: '${n} jobs within your tractors\' reach', ), 
+			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} open job', other: '${n} open jobs', ), 
 			'tractorJob.newTag' => 'New',
 			'tractorJob.inRange' => ({required Object price}) => 'Your ${price} ₼ is in range',
 			'tractorJob.overRange' => ({required Object price, required Object diff}) => 'Your ${price} ₼ is ${diff} ₼ over',
@@ -3707,6 +3715,8 @@ extension on TranslationsEn {
 			'tractorJob.earnings' => 'Your earnings',
 			'tractorJob.moneySafe' => 'Money protected',
 			'tractorJob.phonePrivate' => 'The farmer sees your number after payment.',
+			'tractorJob.workLabel' => 'Work',
+			'tractorJob.whenLabel' => 'When',
 			'adminTractor.approvalsTitle' => 'Account approvals',
 			'adminTractor.approvalsEmpty' => 'No applications waiting',
 			'adminTractor.owner' => 'Tractor owner',
@@ -3781,7 +3791,7 @@ extension on TranslationsEn {
 			'kiss.invites' => 'Invites',
 			'kiss.noInvites' => 'No invites yet',
 			'kiss.whatNeeded' => 'What do you need?',
-			'kiss.where' => 'Where?',
+			'kiss.where' => 'Where, how many hectares?',
 			'kiss.when' => 'When?',
 			'kiss.thisWeek' => 'This week',
 			'kiss.nextWeek' => 'Next week',
@@ -3790,13 +3800,13 @@ extension on TranslationsEn {
 			'kiss.rangeEnd' => 'Pick the last day',
 			'kiss.rangeMax' => ({required Object n}) => 'Up to ${n} days',
 			'kiss.choose' => 'Choose',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.prevMonth' => 'Previous month',
 			'kiss.nextMonth' => 'Next month',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼',
 			'kiss.priceInfo' => 'The first tractor owner to take it works for this price. Your money is held until the work is done.',
 			'kiss.send' => 'Send',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.change' => 'Change',
 			'kiss.onMap' => 'Pick on the map',
 			'kiss.newPlace' => 'New place',

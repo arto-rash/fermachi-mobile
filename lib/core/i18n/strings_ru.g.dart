@@ -947,8 +947,8 @@ class _Translations$booking$ru extends Translations$booking$az {
 	@override String get awaitingCustomerConfirm => 'Ожидается подтверждение клиента. После него оплата поступит вам.';
 	@override String get nextWaitingAccept => 'Ждём, пока продавец примет заказ.';
 	@override String get nextAgreePrice => 'Согласуйте цену, чтобы продолжить.';
-	@override String get nextFund => 'Твой ход: оплати. Деньги хранятся до конца работы.';
-	@override String get nextConfirm => 'Твой ход: подтверди работу.';
+	@override String get nextFund => 'Ваш ход: оплатите';
+	@override String get nextConfirm => 'Ваш ход: подтвердите работу';
 	@override String get nextWaitingWork => 'Деньги в сохранности. Работа выполняется.';
 	@override String get nextReviewRequest => 'Просмотрите заказ, затем примите его или предложите цену.';
 	@override String get nextWaitingPayment => 'Ждём оплату фермера.';
@@ -1142,6 +1142,8 @@ class _Translations$messages$ru extends Translations$messages$az {
 	@override String get today => 'Сегодня';
 	@override String get yesterday => 'Вчера';
 	@override String get viewBooking => 'Открыть заказ';
+	@override String mine({required Object text}) => 'Вы: ${text}';
+	@override String get photo => 'Фото';
 }
 
 // Path: profile
@@ -1344,6 +1346,7 @@ class _Translations$equipment$ru extends Translations$equipment$az {
 	@override String get saveFailed => 'Не удалось сохранить технику';
 	@override String requiresType({required Object type}) => 'Только владельцы «${type}» могут взять этот заказ';
 	@override String addToClaim({required Object type}) => 'Добавить «${type}»';
+	@override String get edit => 'Редактировать';
 }
 
 // Path: weather
@@ -1753,7 +1756,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get needWindow => 'Выберите период.';
 	@override String get notOpen => 'Заказ трактора скоро откроется.';
 	@override Map<String, String> get stage => {
-		'open': 'Ждём владельца трактора',
+		'open': 'Ищем трактор',
 		'needs_operator': 'Выбор тракториста',
 		'awaiting_funding': 'Ожидает оплаты',
 		'ready': 'Готово',
@@ -1904,10 +1907,10 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get tlDone => 'Готово';
 	@override String get ownerEyebrow => 'Владелец техники';
 	@override String nearbySub({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
-		one: '${n} работа в радиусе ваших тракторов',
-		few: '${n} работы в радиусе ваших тракторов',
-		many: '${n} работ в радиусе ваших тракторов',
-		other: '${n} работы в радиусе ваших тракторов',
+		one: '${n} открытая работа',
+		few: '${n} открытые работы',
+		many: '${n} открытых работ',
+		other: '${n} открытой работы',
 	);
 	@override String get newTag => 'Новое';
 	@override String inRange({required Object price}) => 'Ваши ${price} ₼ в диапазоне';
@@ -1923,6 +1926,8 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 	@override String get earnings => 'Ваш заработок';
 	@override String get moneySafe => 'Деньги защищены';
 	@override String get phonePrivate => 'Фермер увидит ваш номер после оплаты.';
+	@override String get workLabel => 'Работа';
+	@override String get whenLabel => 'Когда';
 }
 
 // Path: adminTractor
@@ -2024,7 +2029,7 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get invites => 'Приглашения';
 	@override String get noInvites => 'Пока нет приглашений';
 	@override String get whatNeeded => 'Что нужно?';
-	@override String get where => 'Где?';
+	@override String get where => 'Где и сколько гектаров?';
 	@override String get when => 'Когда?';
 	@override String get thisWeek => 'На этой неделе';
 	@override String get nextWeek => 'На следующей неделе';
@@ -2967,8 +2972,8 @@ extension on TranslationsRu {
 			'booking.awaitingCustomerConfirm' => 'Ожидается подтверждение клиента. После него оплата поступит вам.',
 			'booking.nextWaitingAccept' => 'Ждём, пока продавец примет заказ.',
 			'booking.nextAgreePrice' => 'Согласуйте цену, чтобы продолжить.',
-			'booking.nextFund' => 'Твой ход: оплати. Деньги хранятся до конца работы.',
-			'booking.nextConfirm' => 'Твой ход: подтверди работу.',
+			'booking.nextFund' => 'Ваш ход: оплатите',
+			'booking.nextConfirm' => 'Ваш ход: подтвердите работу',
 			'booking.nextWaitingWork' => 'Деньги в сохранности. Работа выполняется.',
 			'booking.nextReviewRequest' => 'Просмотрите заказ, затем примите его или предложите цену.',
 			'booking.nextWaitingPayment' => 'Ждём оплату фермера.',
@@ -3144,6 +3149,8 @@ extension on TranslationsRu {
 			'messages.today' => 'Сегодня',
 			'messages.yesterday' => 'Вчера',
 			'messages.viewBooking' => 'Открыть заказ',
+			'messages.mine' => ({required Object text}) => 'Вы: ${text}',
+			'messages.photo' => 'Фото',
 			'profile.notifications' => 'Уведомления',
 			'profile.myListings' => 'Мои предложения',
 			'profile.myFarms' => 'Мои хозяйства',
@@ -3296,6 +3303,7 @@ extension on TranslationsRu {
 			'equipment.saveFailed' => 'Не удалось сохранить технику',
 			'equipment.requiresType' => ({required Object type}) => 'Только владельцы «${type}» могут взять этот заказ',
 			'equipment.addToClaim' => ({required Object type}) => 'Добавить «${type}»',
+			'equipment.edit' => 'Редактировать',
 			'weather.title' => 'Погода',
 			'weather.forFarm' => ({required Object name}) => 'Для «${name}»',
 			'weather.nearYou' => 'Ваш район',
@@ -3304,11 +3312,11 @@ extension on TranslationsRu {
 			'weather.humidity' => ({required Object pct}) => 'Влажность ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Вероятность дождя ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Ночью ${t}°',
+			_ => null,
+		} ?? switch (path) {
 			'weather.outlook' => 'Ближайшие дни',
 			'weather.today' => 'Сегодня',
 			'weather.tomorrow' => 'Завтра',
-			_ => null,
-		} ?? switch (path) {
 			'weather.noLocation' => 'Добавьте хозяйство, и мы покажем прогноз.',
 			'weather.askTitle' => 'Погода',
 			'weather.askBlurb' => 'Хозяйства пока нет. Использовать местоположение устройства?',
@@ -3591,7 +3599,7 @@ extension on TranslationsRu {
 			'tractorJob.needHectares' => 'Укажите площадь.',
 			'tractorJob.needWindow' => 'Выберите период.',
 			'tractorJob.notOpen' => 'Заказ трактора скоро откроется.',
-			'tractorJob.stage.open' => 'Ждём владельца трактора',
+			'tractorJob.stage.open' => 'Ищем трактор',
 			'tractorJob.stage.needs_operator' => 'Выбор тракториста',
 			'tractorJob.stage.awaiting_funding' => 'Ожидает оплаты',
 			'tractorJob.stage.ready' => 'Готово',
@@ -3723,7 +3731,7 @@ extension on TranslationsRu {
 			'tractorJob.tlConfirm' => 'Фермер подтвердил',
 			'tractorJob.tlDone' => 'Готово',
 			'tractorJob.ownerEyebrow' => 'Владелец техники',
-			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} работа в радиусе ваших тракторов', few: '${n} работы в радиусе ваших тракторов', many: '${n} работ в радиусе ваших тракторов', other: '${n} работы в радиусе ваших тракторов', ), 
+			'tractorJob.nearbySub' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} открытая работа', few: '${n} открытые работы', many: '${n} открытых работ', other: '${n} открытой работы', ), 
 			'tractorJob.newTag' => 'Новое',
 			'tractorJob.inRange' => ({required Object price}) => 'Ваши ${price} ₼ в диапазоне',
 			'tractorJob.overRange' => ({required Object price, required Object diff}) => 'Ваши ${price} ₼, на ${diff} ₼ дороже',
@@ -3733,6 +3741,8 @@ extension on TranslationsRu {
 			'tractorJob.earnings' => 'Ваш заработок',
 			'tractorJob.moneySafe' => 'Деньги защищены',
 			'tractorJob.phonePrivate' => 'Фермер увидит ваш номер после оплаты.',
+			'tractorJob.workLabel' => 'Работа',
+			'tractorJob.whenLabel' => 'Когда',
 			'adminTractor.approvalsTitle' => 'Проверка аккаунтов',
 			'adminTractor.approvalsEmpty' => 'Заявок нет',
 			'adminTractor.owner' => 'Владелец трактора',
@@ -3807,7 +3817,7 @@ extension on TranslationsRu {
 			'kiss.invites' => 'Приглашения',
 			'kiss.noInvites' => 'Пока нет приглашений',
 			'kiss.whatNeeded' => 'Что нужно?',
-			'kiss.where' => 'Где?',
+			'kiss.where' => 'Где и сколько гектаров?',
 			'kiss.when' => 'Когда?',
 			'kiss.thisWeek' => 'На этой неделе',
 			'kiss.nextWeek' => 'На следующей неделе',
@@ -3816,13 +3826,13 @@ extension on TranslationsRu {
 			'kiss.rangeEnd' => 'Выберите последний день',
 			'kiss.rangeMax' => ({required Object n}) => 'Не больше ${n} дней',
 			'kiss.choose' => 'Выбрать',
+			_ => null,
+		} ?? switch (path) {
 			'kiss.prevMonth' => 'Предыдущий месяц',
 			'kiss.nextMonth' => 'Следующий месяц',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼',
 			'kiss.priceInfo' => 'Первый принявший владелец трактора работает по этой цене. Деньги хранятся, пока работа не закончена.',
 			'kiss.send' => 'Отправить',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.change' => 'Изменить',
 			'kiss.onMap' => 'Выбрать на карте',
 			'kiss.newPlace' => 'Новое место',
