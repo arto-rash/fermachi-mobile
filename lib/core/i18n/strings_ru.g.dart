@@ -2110,6 +2110,7 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get reasonNoTractor => 'Сначала добавьте трактор.';
 	@override String get reasonNotApproved => 'Ваш аккаунт ждёт подтверждения.';
 	@override String get whatsappAsk => 'Хотите взять эту работу? Напишите нам в WhatsApp';
+	@override String get whatsappShort => 'Написать в WhatsApp';
 	@override String get waitingOwner => 'Ждём владельца трактора';
 	@override String get waitingOwnerBody => 'Приедет первый принявший заказ владелец. Мы сообщим.';
 	@override String get price => 'Цена';
@@ -3895,6 +3896,7 @@ extension on TranslationsRu {
 			'kiss.reasonNoTractor' => 'Сначала добавьте трактор.',
 			'kiss.reasonNotApproved' => 'Ваш аккаунт ждёт подтверждения.',
 			'kiss.whatsappAsk' => 'Хотите взять эту работу? Напишите нам в WhatsApp',
+			'kiss.whatsappShort' => 'Написать в WhatsApp',
 			'kiss.waitingOwner' => 'Ждём владельца трактора',
 			'kiss.waitingOwnerBody' => 'Приедет первый принявший заказ владелец. Мы сообщим.',
 			'kiss.price' => 'Цена',

@@ -4982,6 +4982,9 @@ class Translations$kiss$az {
 	/// az: 'Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz'
 	String get whatsappAsk => 'Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz';
 
+	/// az: 'WhatsApp-da yaz'
+	String get whatsappShort => 'WhatsApp-da yaz';
+
 	/// az: 'Traktor sahibi gözlənilir'
 	String get waitingOwner => 'Traktor sahibi gözlənilir';
 
@@ -6936,6 +6939,7 @@ extension on Translations {
 			'kiss.reasonNoTractor' => 'Əvvəlcə traktor əlavə et.',
 			'kiss.reasonNotApproved' => 'Hesabın təsdiq gözləyir.',
 			'kiss.whatsappAsk' => 'Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz',
+			'kiss.whatsappShort' => 'WhatsApp-da yaz',
 			'kiss.waitingOwner' => 'Traktor sahibi gözlənilir',
 			'kiss.waitingOwnerBody' => 'İlk qəbul edən traktor sahibi gələcək, sənə bildiriş gələcək.',
 			'kiss.price' => 'Qiymət',

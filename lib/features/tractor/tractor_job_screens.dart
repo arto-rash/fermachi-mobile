@@ -521,8 +521,17 @@ bool canTakeJob(Booking b) => b.canTake ?? (b.matchingEquipment ?? const <Matchi
 /// of mine fits (first come, first served), else why not, and for a job I
 /// could do with help, WhatsApp to the team.
 class JobTakeBlock extends StatefulWidget {
-  const JobTakeBlock({super.key, required this.job, this.openAfter = false, this.small = false});
+  const JobTakeBlock({
+    super.key,
+    required this.job,
+    this.openAfter = false,
+    this.small = false,
+    this.compact = false,
+  });
   final Booking job;
+
+  /// In a list: the WhatsApp ask as one small muted link, no number.
+  final bool compact;
 
   /// Open the job once taken (from a list); on the job itself it refreshes.
   final bool openAfter;
@@ -595,7 +604,7 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.subtle),
                 ),
         // Waiting for approval is not something the team can speed up per job.
-        if (reason != 'not_approved') ...[if (text != null) const SizedBox(height: 6), const _WhatsAppAsk()],
+        if (reason != 'not_approved') ...[if (text != null) const SizedBox(height: 6), _WhatsAppAsk(compact: widget.compact)],
       ],
     );
   }
@@ -604,7 +613,8 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
 /// "Bu işi götürmək istəyirsənsə, bizə WhatsApp-da yaz" and the number; hidden
 /// when no number is configured.
 class _WhatsAppAsk extends StatelessWidget {
-  const _WhatsAppAsk();
+  const _WhatsAppAsk({this.compact = false});
+  final bool compact;
   @override
   Widget build(BuildContext context) => QueryBuilder<ContactSettings>(
     queryKey: Qk.contact,
@@ -615,10 +625,32 @@ class _WhatsAppAsk extends StatelessWidget {
       final digits = n.replaceAll(RegExp(r'[^\d]'), '');
       if (digits.isEmpty) return const SizedBox.shrink();
       final c = context.c;
+      Future<bool> open() => launchUrl(Uri.parse('https://wa.me/$digits'), mode: LaunchMode.externalApplication);
+      if (compact) {
+        return Pressable(
+          pressedOpacity: 0.6,
+          semanticLabel: 'WhatsApp $n',
+          onPressed: open,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Ionicons.logoWhatsapp, size: 14, color: c.muted),
+                const SizedBox(width: 4),
+                Text(
+                  context.t.kiss.whatsappShort,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.muted),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
       return Pressable(
         pressedOpacity: 0.6,
         semanticLabel: 'WhatsApp $n',
-        onPressed: () => launchUrl(Uri.parse('https://wa.me/$digits'), mode: LaunchMode.externalApplication),
+        onPressed: open,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
@@ -881,7 +913,7 @@ class _NearbyCard extends StatelessWidget {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Expanded(child: JobTakeBlock(job: b, openAfter: true)),
+                    Expanded(child: JobTakeBlock(job: b, openAfter: true, compact: true)),
                     const SizedBox(width: 10),
                     AppButton(
                       j.details,
@@ -912,7 +944,8 @@ class NearbyJobRow extends StatelessWidget {
     final k = context.c;
     final b = job;
     final photo = workPhoto(catalog, b.category?.id);
-    final total = b.offeredTotal;
+    final ha = b.estimatedHectares ?? 0;
+    final total = b.offeredTotal ?? (b.referencePricePerHa == null ? null : b.referencePricePerHa! * ha);
     return AppCard(
       padding: const EdgeInsets.all(12),
       onPressed: () => context.push(Routes.booking(b.id)),
@@ -935,11 +968,10 @@ class NearbyJobRow extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: k.foreground),
                       ),
                     ),
-                    if (b.distanceKm != null)
-                      Text(
-                        j.distance(km: trimNum(b.distanceKm!)),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: k.muted),
-                      ),
+                    if (total != null) ...[
+                      const SizedBox(width: 8),
+                      Text(fmtMoney(total), style: displayStyle(size: 20, color: k.foreground)),
+                    ],
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -947,7 +979,7 @@ class NearbyJobRow extends StatelessWidget {
                   [
                     ?(b.farm?.regionLabel ?? b.location?.regionLabel),
                     fmtShortRange(b.windowStart, b.windowEnd),
-                    if (total != null) fmtMoney(total),
+                    if (b.distanceKm != null) j.distance(km: trimNum(b.distanceKm!)),
                   ].join(' · '),
                   style: TextStyle(fontSize: 12, color: k.muted),
                 ),
@@ -955,7 +987,7 @@ class NearbyJobRow extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 10),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: JobTakeBlock(job: b, openAfter: true, small: true),
+                    child: JobTakeBlock(job: b, openAfter: true, small: true, compact: true),
                   ),
                 ),
               ],

@@ -2084,6 +2084,7 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get reasonNoTractor => 'Add your tractor first.';
 	@override String get reasonNotApproved => 'Your account is waiting for approval.';
 	@override String get whatsappAsk => 'Want this job anyway? Write to us on WhatsApp';
+	@override String get whatsappShort => 'Message us on WhatsApp';
 	@override String get waitingOwner => 'Waiting for a tractor owner';
 	@override String get waitingOwnerBody => 'The first tractor owner to take it will come. We will notify you.';
 	@override String get price => 'Price';
@@ -3869,6 +3870,7 @@ extension on TranslationsEn {
 			'kiss.reasonNoTractor' => 'Add your tractor first.',
 			'kiss.reasonNotApproved' => 'Your account is waiting for approval.',
 			'kiss.whatsappAsk' => 'Want this job anyway? Write to us on WhatsApp',
+			'kiss.whatsappShort' => 'Message us on WhatsApp',
 			'kiss.waitingOwner' => 'Waiting for a tractor owner',
 			'kiss.waitingOwnerBody' => 'The first tractor owner to take it will come. We will notify you.',
 			'kiss.price' => 'Price',
