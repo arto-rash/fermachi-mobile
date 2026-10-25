@@ -105,6 +105,7 @@ class TractorAccountCard extends StatelessWidget {
             ],
             // Sent together with the operator side: one click decides both.
             both: o.drivesSelf && acc.operator?.status == 'pending',
+            extra: _TractorList(tractors: o.tractorList ?? const []),
           ),
         ],
         if (acc.operator case final op?) ...[
@@ -151,6 +152,7 @@ class _Side extends StatefulWidget {
     this.docs = const [],
     this.both = false,
     this.decidable = true,
+    this.extra,
   });
   final int userId;
   final String side, title, status;
@@ -160,6 +162,9 @@ class _Side extends StatefulWidget {
   /// Private documents (kind, label), opened through a short-lived link.
   final List<(String, String)> docs;
   final bool both, decidable;
+
+  /// Shown under the rows (the owner's tractors).
+  final Widget? extra;
   @override
   State<_Side> createState() => _SideState();
 }
@@ -239,6 +244,7 @@ class _SideState extends State<_Side> {
         if (w.status == 'pending' && w.submittedAt != null) MutedText(t.admin.submitted(ago: relative(w.submittedAt))),
         const SizedBox(height: AppSpacing.xs),
         for (final (i, k, v) in w.rows) InfoRow(icon: i, label: k, value: v),
+        ?w.extra,
         if (w.photo != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Pressable(
@@ -277,5 +283,57 @@ class _SideState extends State<_Side> {
         ],
       ]),
     );
+  }
+}
+
+/// The owner's tractors as entered: photo, make and model, year, plate.
+class _TractorList extends StatelessWidget {
+  const _TractorList({required this.tractors});
+  final List<TractorAccountTractor> tractors;
+  @override
+  Widget build(BuildContext context) {
+    if (tractors.isEmpty) return const SizedBox.shrink();
+    final c = context.c;
+    final t = context.t;
+    final muted = TextStyle(fontSize: AppFont.sm, color: c.muted);
+    return Column(children: [
+      for (final e in tractors)
+        Container(
+          margin: const EdgeInsets.only(top: AppSpacing.sm),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(AppRadius.sm)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Pressable(
+              onPressed: e.photoUrl == null ? null : () => unawaited(launchUrl(Uri.parse(e.photoUrl!), mode: LaunchMode.externalApplication)),
+              semanticLabel: e.name,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: e.photoUrl == null
+                      ? ColoredBox(color: c.card, child: Icon(Icons.agriculture, color: c.muted))
+                      : Image.network(e.photoUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.agriculture, color: c.muted)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  tractorLabel(e.name, e.make, e.model, e.horsepower),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: c.foreground),
+                ),
+                if (tractorLabel(e.name, e.make, e.model, e.horsepower) != e.name) Text(e.name, style: muted),
+                if (e.year != null) Text('${e.year}', style: muted),
+                if (e.plateNumber case final plate?) Text('${t.tractorForm.plate}: $plate', style: TextStyle(fontSize: AppFont.sm, color: c.foreground)),
+                if (e.serialNumber case final sn? when sn != e.plateNumber)
+                  Text('${t.auction.serialNumber}: $sn', style: TextStyle(fontSize: AppFont.sm, color: c.foreground)),
+                if ((e.notes ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(e.notes!, style: muted)),
+              ]),
+            ),
+          ]),
+        ),
+    ]);
   }
 }

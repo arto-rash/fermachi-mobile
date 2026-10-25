@@ -6198,6 +6198,113 @@ class ReviewTarget {
 }
 
 @immutable
+class TractorAccountTractor {
+  const TractorAccountTractor({
+    required this.id,
+    required this.name,
+    this.make,
+    this.model,
+    this.year,
+    this.horsepower,
+    this.plateNumber,
+    this.serialNumber,
+    this.photoUrl,
+    this.notes,
+  });
+
+  final int id;
+  final String name;
+  final String? make;
+  final String? model;
+  final int? year;
+  final int? horsepower;
+  final String? plateNumber;
+  final String? serialNumber;
+  final String? photoUrl;
+  final String? notes;
+
+  factory TractorAccountTractor.fromJson(Map<String, dynamic> j) => TractorAccountTractor(
+        id: J.int_(j['id']),
+        name: J.str(j['name']),
+        make: j['make'] == null ? null : J.str(j['make']),
+        model: j['model'] == null ? null : J.str(j['model']),
+        year: j['year'] == null ? null : J.int_(j['year']),
+        horsepower: j['horsepower'] == null ? null : J.int_(j['horsepower']),
+        plateNumber: j['plate_number'] == null ? null : J.str(j['plate_number']),
+        serialNumber: j['serial_number'] == null ? null : J.str(j['serial_number']),
+        photoUrl: j['photo_url'] == null ? null : J.str(j['photo_url']),
+        notes: j['notes'] == null ? null : J.str(j['notes']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'make': make,
+        'model': model,
+        'year': year,
+        'horsepower': horsepower,
+        'plate_number': plateNumber,
+        'serial_number': serialNumber,
+        'photo_url': photoUrl,
+        'notes': notes,
+      };
+
+  TractorAccountTractor copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? make = _unset,
+    Object? model = _unset,
+    Object? year = _unset,
+    Object? horsepower = _unset,
+    Object? plateNumber = _unset,
+    Object? serialNumber = _unset,
+    Object? photoUrl = _unset,
+    Object? notes = _unset,
+  }) =>
+      TractorAccountTractor(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        make: identical(make, _unset) ? this.make : make as String?,
+        model: identical(model, _unset) ? this.model : model as String?,
+        year: identical(year, _unset) ? this.year : year as int?,
+        horsepower: identical(horsepower, _unset) ? this.horsepower : horsepower as int?,
+        plateNumber: identical(plateNumber, _unset) ? this.plateNumber : plateNumber as String?,
+        serialNumber: identical(serialNumber, _unset) ? this.serialNumber : serialNumber as String?,
+        photoUrl: identical(photoUrl, _unset) ? this.photoUrl : photoUrl as String?,
+        notes: identical(notes, _unset) ? this.notes : notes as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TractorAccountTractor &&
+          id == other.id &&
+          name == other.name &&
+          make == other.make &&
+          model == other.model &&
+          year == other.year &&
+          horsepower == other.horsepower &&
+          plateNumber == other.plateNumber &&
+          serialNumber == other.serialNumber &&
+          photoUrl == other.photoUrl &&
+          notes == other.notes;
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        make,
+        model,
+        year,
+        horsepower,
+        plateNumber,
+        serialNumber,
+        photoUrl,
+        notes,
+      ]);
+}
+
+@immutable
 class TractorAccountOwner {
   const TractorAccountOwner({
     required this.status,
@@ -6208,6 +6315,7 @@ class TractorAccountOwner {
     required this.hasIdDocument,
     required this.drivesSelf,
     required this.tractors,
+    this.tractorList,
     this.reviewedAt,
     this.rejectionReason,
     this.submittedAt,
@@ -6222,6 +6330,8 @@ class TractorAccountOwner {
   final bool hasIdDocument;
   final bool drivesSelf;
   final int tractors;
+  /// Each tractor as the owner entered it, to check before approving.
+  final List<TractorAccountTractor>? tractorList;
   final String? reviewedAt;
   final String? rejectionReason;
   final String? submittedAt;
@@ -6235,6 +6345,7 @@ class TractorAccountOwner {
         hasIdDocument: J.boolean(j['has_id_document']),
         drivesSelf: J.boolean(j['drives_self']),
         tractors: J.int_(j['tractors']),
+        tractorList: j['tractor_list'] == null ? null : J.list(j['tractor_list'], (x) => TractorAccountTractor.fromJson(J.map(x))),
         reviewedAt: j['reviewed_at'] == null ? null : J.str(j['reviewed_at']),
         rejectionReason: j['rejection_reason'] == null ? null : J.str(j['rejection_reason']),
         submittedAt: j['submitted_at'] == null ? null : J.str(j['submitted_at']),
@@ -6249,6 +6360,7 @@ class TractorAccountOwner {
         'has_id_document': hasIdDocument,
         'drives_self': drivesSelf,
         'tractors': tractors,
+        'tractor_list': tractorList?.map((e) => e.toJson()).toList(),
         'reviewed_at': reviewedAt,
         'rejection_reason': rejectionReason,
         'submitted_at': submittedAt,
@@ -6263,6 +6375,7 @@ class TractorAccountOwner {
     Object? hasIdDocument = _unset,
     Object? drivesSelf = _unset,
     Object? tractors = _unset,
+    Object? tractorList = _unset,
     Object? reviewedAt = _unset,
     Object? rejectionReason = _unset,
     Object? submittedAt = _unset,
@@ -6276,6 +6389,7 @@ class TractorAccountOwner {
         hasIdDocument: identical(hasIdDocument, _unset) ? this.hasIdDocument : hasIdDocument as bool,
         drivesSelf: identical(drivesSelf, _unset) ? this.drivesSelf : drivesSelf as bool,
         tractors: identical(tractors, _unset) ? this.tractors : tractors as int,
+        tractorList: identical(tractorList, _unset) ? this.tractorList : tractorList as List<TractorAccountTractor>?,
         reviewedAt: identical(reviewedAt, _unset) ? this.reviewedAt : reviewedAt as String?,
         rejectionReason: identical(rejectionReason, _unset) ? this.rejectionReason : rejectionReason as String?,
         submittedAt: identical(submittedAt, _unset) ? this.submittedAt : submittedAt as String?,
@@ -6293,6 +6407,7 @@ class TractorAccountOwner {
           hasIdDocument == other.hasIdDocument &&
           drivesSelf == other.drivesSelf &&
           tractors == other.tractors &&
+          _deep.equals(tractorList, other.tractorList) &&
           reviewedAt == other.reviewedAt &&
           rejectionReason == other.rejectionReason &&
           submittedAt == other.submittedAt;
@@ -6307,6 +6422,7 @@ class TractorAccountOwner {
         hasIdDocument,
         drivesSelf,
         tractors,
+        _deep.hash(tractorList),
         reviewedAt,
         rejectionReason,
         submittedAt,
