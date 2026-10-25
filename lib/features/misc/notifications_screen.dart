@@ -74,7 +74,9 @@ const _auctionIcons = {
   final lt = n.type.toLowerCase();
   final icon = lt.contains('support')
       ? Ionicons.chatbubblesOutline
-      : lt.contains('listing') || lt.contains('photo')
+      : lt.contains('tractor')
+          ? Icons.agriculture
+          : lt.contains('listing') || lt.contains('photo')
           ? Ionicons.imagesOutline
           : lt.contains('booking')
               ? Ionicons.receiptOutline
@@ -101,6 +103,10 @@ String? _destination(AppNotification n) {
   if (type == 'support_message') return d['support_thread_id'] != null ? '/admin/support/${d['support_thread_id']}' : '/admin/support';
   if (type == 'listing_submitted') return '/admin';
   if (type == 'listing_approved' || type == 'listing_rejected' || type == 'listing_photos_removed') return '/bookings';
+  // The admin's check of one tractor: open it (to fix and resend).
+  if (type == 'tractor_equipment_approved' || type == 'tractor_equipment_rejected') {
+    return d['equipment_id'] != null ? '/equipment/${d['equipment_id']}' : '/equipment';
+  }
   // A won or unpaid lot is really about the order.
   if (d['booking_id'] != null) return '/booking/${d['booking_id']}';
   // HƏRRAC (disabled): if (d['auction_id'] != null) return '/auction/${d['auction_id']}';

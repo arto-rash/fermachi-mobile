@@ -536,11 +536,18 @@ BookingHint? _tractorHint(Booking b, Translations t) {
       return role == 'customer'
           ? BookingHint(t.booking.nextFund, Ionicons.cardOutline, act: true)
           : BookingHint(t.booking.nextWaitingPayment, Ionicons.hourglassOutline, act: false);
+    case 'awaiting_bank':
+      return role == 'customer'
+          ? BookingHint(t.payMethod.awaitingBank, Ionicons.hourglassOutline, act: false)
+          : BookingHint(t.payMethod.awaitingBankOther, Ionicons.hourglassOutline, act: false);
     case 'ready':
+      // Cash is paid after the work: nothing is held.
+      if (role == 'customer' && b.paymentMethod == 'cash') return BookingHint(j.stage['ready'] ?? '', Ionicons.calendarOutline, act: false);
       return role == 'customer'
           ? BookingHint(t.booking.nextWaitingWork, Ionicons.syncOutline, act: false)
           : BookingHint(t.booking.nextDoWork, Ionicons.constructOutline, act: true);
     case 'in_progress':
+      if (role == 'customer' && b.paymentMethod == 'cash') return BookingHint(t.kiss.workGoing, Ionicons.syncOutline, act: false);
       return role == 'customer'
           ? BookingHint(t.booking.nextWaitingWork, Ionicons.syncOutline, act: false)
           : BookingHint(t.booking.nextDoWork, Ionicons.constructOutline, act: true);

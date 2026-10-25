@@ -8,13 +8,16 @@ import 'package:ionicons/ionicons.dart';
 
 import '../../app/routes.dart';
 import '../../app/shell.dart';
+import '../../core/api/api_error.dart';
 import '../../core/format.dart';
 import '../../core/i18n/locale.dart';
 import '../../core/query.dart';
+import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
 import '../../widgets/chips.dart';
+import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import 'admin_common.dart';
 
@@ -42,6 +45,7 @@ class AdminMoreScreen extends StatelessWidget {
       body: ListView(padding: const EdgeInsets.all(AppSpacing.lg), children: [
         link(Ionicons.timeOutline, t.admin.activity.title, () => context.push(Routes.adminActivity)),
         link(Ionicons.eyeOutline, t.admin.conversations, () => context.push(Routes.adminConversations)),
+        link(Ionicons.businessOutline, t.admin.more.contact, () => context.push(Routes.adminContact)),
         const SizedBox(height: AppSpacing.md),
         // MARKET (disabled): link(Ionicons.storefrontOutline, t.admin.more.goMarket, () => context.go(Routes.bazar)),
         link(Ionicons.personCircleOutline, t.admin.more.profile, () => context.go(Routes.profile)),
@@ -66,7 +70,8 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
     final groups = <(String?, String)>[
       (null, a.groupAll),
       ('listing.', a.groupListings),
-      ('user.', a.groupUsers),
+      ('user.,equipment.', a.groupUsers),
+      ('booking.,payment.', a.groupBookings),
       ('support.,conversation.', a.groupSupport),
       ('auction.,auction_event.', a.groupAuctions),
       ('banner.,legal.,settings.', a.groupContent),
@@ -115,11 +120,131 @@ class _AdminActivityScreenState extends State<AdminActivityScreen> {
     return switch (a.subject.type) {
       'listing' => Routes.adminListing(id),
       'user' => Routes.adminUser(id),
+      'booking' => Routes.adminBooking(id),
       'support_thread' => Routes.adminSupportThread(id),
       'conversation' => Routes.adminConversation(id),
       // HƏRRAC (disabled): 'auction' => Routes.auction(id),
       _ => null,
     };
+  }
+}
+
+// ---------------------------------------------------------------- Contact and bank
+
+/// The site contact block and our bank account for tractor-job transfers.
+/// The whole block is saved at once, so the socials go back as they came.
+class AdminContactScreen extends StatelessWidget {
+  const AdminContactScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(context.t.admin.contact.title)),
+        body: QueryBuilder<ContactSettings>(
+          queryKey: const ['admin', 'settings', 'contact'],
+          fetch: SettingsApi.adminContact,
+          builder: (context, q) {
+            if (q.data == null) return q.loading ? const LoadingView() : ErrorView(message: q.errorMessage, onRetry: q.refetch);
+            return _ContactForm(s: q.data!);
+          },
+        ),
+      );
+}
+
+class _ContactForm extends StatefulWidget {
+  const _ContactForm({required this.s});
+  final ContactSettings s;
+  @override
+  State<_ContactForm> createState() => _ContactFormState();
+}
+
+class _ContactFormState extends State<_ContactForm> {
+  late final _phone = TextEditingController(text: widget.s.phone ?? '');
+  late final _email = TextEditingController(text: widget.s.email ?? '');
+  late final _whatsapp = TextEditingController(text: widget.s.whatsapp ?? '');
+  late final _address = TextEditingController(text: widget.s.address ?? '');
+  late final _bankName = TextEditingController(text: widget.s.bankName ?? '');
+  late final _iban = TextEditingController(text: widget.s.bankIban ?? '');
+  late final _recipient = TextEditingController(text: widget.s.bankRecipient ?? '');
+  late final _voen = TextEditingController(text: widget.s.bankVoen ?? '');
+  Map<String, String> _errors = {};
+  bool _saving = false;
+
+  List<TextEditingController> get _all => [_phone, _email, _whatsapp, _address, _bankName, _iban, _recipient, _voen];
+
+  @override
+  void dispose() {
+    for (final c in _all) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final c = context.t.admin.contact;
+    String v(TextEditingController x) => x.text.trim();
+    setState(() {
+      _saving = true;
+      _errors = {};
+    });
+    try {
+      await SettingsApi.updateContact({
+        'phone': v(_phone),
+        'email': v(_email),
+        'whatsapp': v(_whatsapp),
+        'address': v(_address),
+        'socials': [for (final s in widget.s.socials) {'platform': s.platform, 'url': s.url}],
+        'bank_name': v(_bankName),
+        'bank_iban': v(_iban),
+        'bank_recipient': v(_recipient),
+        'bank_voen': v(_voen),
+      });
+      queryClient.invalidate(const ['admin', 'settings', 'contact']);
+      queryClient.invalidate(Qk.contact);
+      if (mounted) showToast(context, c.saved);
+    } on ApiError catch (e) {
+      setState(() => _errors = {for (final en in (e.errors ?? const <String, List<String>>{}).entries) en.key: en.value.first, if (e.errors == null) 'phone': e.message});
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.t.admin.contact;
+    Widget gap() => const SizedBox(height: AppSpacing.md);
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.xxl),
+      children: [
+        AppCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            AppField(label: c.phone, controller: _phone, error: _errors['phone'], keyboardType: TextInputType.phone),
+            gap(),
+            AppField(label: c.email, controller: _email, error: _errors['email'], keyboardType: TextInputType.emailAddress),
+            gap(),
+            AppField(label: c.whatsapp, controller: _whatsapp, error: _errors['whatsapp'], keyboardType: TextInputType.phone),
+            gap(),
+            AppField(label: c.address, controller: _address, error: _errors['address']),
+          ]),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        SectionHeader(c.bank),
+        MutedText(c.bankHint),
+        const SizedBox(height: AppSpacing.sm),
+        AppCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            AppField(label: c.bankName, controller: _bankName, error: _errors['bank_name']),
+            gap(),
+            AppField(label: c.iban, placeholder: 'AZ00 XXXX 0000 0000 0000 0000 0000', controller: _iban, error: _errors['bank_iban'], textCapitalization: TextCapitalization.characters),
+            gap(),
+            AppField(label: c.recipient, controller: _recipient, error: _errors['bank_recipient']),
+            gap(),
+            AppField(label: c.voen, controller: _voen, error: _errors['bank_voen'], keyboardType: TextInputType.number, maxLength: 10),
+          ]),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        AppButton(context.t.common.save, icon: Ionicons.checkmark, full: true, large: true, loading: _saving, onPressed: _saving ? null : _save),
+      ],
+    );
   }
 }
 

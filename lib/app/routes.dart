@@ -89,6 +89,7 @@ abstract final class Routes {
   static String adminLookup({String? tab, bool attention = false}) => _q('/admin/lookup', {'tab': tab, 'attention': attention ? '1' : null});
   static const adminMore = '/admin/more';
   static const adminActivity = '/admin/activity';
+  static const adminContact = '/admin/settings/contact';
   static String adminUser(int id) => '/admin/users/$id';
   static const adminApprovals = '/admin/approvals';
   static String adminBooking(int id) => '/admin/bookings/$id';

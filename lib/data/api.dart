@@ -549,10 +549,13 @@ class AdminInbox {
 
 /// One member for the admin: profile, activity totals, recent bookings.
 class AdminUserDetail {
-  AdminUserDetail(this.user, this.stats, this.recentBookings);
+  AdminUserDetail(this.user, this.stats, this.recentBookings, [this.equipment = const []]);
   final User user;
   final Json stats;
   final List<Booking> recentBookings;
+
+  /// Their machines, for the admin to check or correct.
+  final List<Equipment> equipment;
 }
 
 abstract final class AdminApi {
@@ -562,8 +565,24 @@ abstract final class AdminApi {
 
   // ---- Tractor side: owner/operator approvals ----
 
-  static Future<List<TractorAccount>> tractorApprovals() =>
-      call(() async => _list(await http.get<dynamic>('/admin/tractor/approvals', queryParameters: {'per_page': 50}), TractorAccount.fromJson));
+  /// [type]: owner | operator | tractor, or all when null.
+  static Future<List<TractorAccount>> tractorApprovals([String? type]) => call(() async =>
+      _list(await http.get<dynamic>('/admin/tractor/approvals', queryParameters: _q({'per_page': 50, 'type': type})), TractorAccount.fromJson));
+
+  // ---- One tractor: texpasport, approval, correction ----
+
+  /// A short-lived link to a tractor's texpasport.
+  static Future<String> texpasportUrl(int equipmentId) =>
+      call(() async => J.str(_j(await http.get<dynamic>('/admin/equipment/$equipmentId/texpasport'))['url']));
+
+  /// [approve] false needs a [reason] the owner sees.
+  static Future<Equipment> decideEquipment(int equipmentId, {required bool approve, String? reason}) => call(() async => _data(
+      await http.patch<dynamic>('/admin/equipment/$equipmentId/${approve ? 'approve' : 'reject'}', data: {'reason': ?reason}),
+      Equipment.fromJson));
+
+  /// The same fields as the owner's form (the texpasport is ignored).
+  static Future<Equipment> updateEquipment(int equipmentId, Json body) =>
+      call(() async => _data(await http.put<dynamic>('/admin/equipment/$equipmentId', data: body), Equipment.fromJson));
 
   static Future<TractorAccount> tractorAccount(int userId) =>
       call(() async => _data(await http.get<dynamic>('/admin/users/$userId/tractor'), TractorAccount.fromJson));
@@ -601,8 +620,14 @@ abstract final class AdminApi {
           User.fromJson(J.map(j['data'])),
           J.map(j['stats']),
           J.list(j['recent_bookings'], (x) => Booking.fromJson(J.map(x))),
+          J.list(j['equipment'], (x) => Equipment.fromJson(J.map(x))),
         );
       });
+
+  /// body: name, phone, email, region, is_farmer, is_tractor_owner,
+  /// is_operator, owner {kind, business_name, voen, fin, drives_self},
+  /// operator {licence_number, experience_years, radius_km, min_rate_per_ha, machine_type_ids}.
+  static Future<void> updateUser(int id, Json body) => call(() async => http.patch<dynamic>('/admin/users/$id', data: body));
 
   static Future<void> suspendUser(int id) => call(() async => http.patch<dynamic>('/admin/users/$id/suspend', data: {}));
 
@@ -618,8 +643,17 @@ abstract final class AdminApi {
         return (Booking.fromJson(J.map(j['data'])), J.list(j['payments'], (x) => Payment.fromJson(J.map(x))));
       });
 
-  static Future<ApiPage<Payment>> paymentsPage(int page, {String? q}) => call(() async =>
-      ApiPage.parse((await http.get<dynamic>('/admin/payments', queryParameters: _q({'page': page, 'q': q}))).data, Payment.fromJson));
+  /// Move a tractor job to [status] (open | ready | in_progress | completed | cancelled) with a [note].
+  static Future<void> setBookingStatus(int id, String status, String note) =>
+      call(() async => http.patch<dynamic>('/admin/bookings/$id/status', data: {'status': status, 'note': note}));
+
+  /// A bank transfer reached our account: the job is funded.
+  static Future<Payment> paymentReceived(int paymentId) =>
+      call(() async => _data(await http.patch<dynamic>('/admin/payments/$paymentId/received', data: {}), Payment.fromJson));
+
+  static Future<ApiPage<Payment>> paymentsPage(int page, {String? q, String? method, String? status}) => call(() async => ApiPage.parse(
+      (await http.get<dynamic>('/admin/payments', queryParameters: _q({'page': page, 'q': q, 'method': method, 'status': status}))).data,
+      Payment.fromJson));
 
   static Future<ApiPage<Listing>> listingsPage([String status = 'pending', int page = 1, String? q]) => call(() async => ApiPage.parse(
       (await http.get<dynamic>('/admin/listings', queryParameters: _q({'status': status == 'pending' ? null : status, 'page': page, 'q': q})))
@@ -801,17 +835,32 @@ class ContactSettings {
         email = j['email']?.toString(),
         whatsapp = j['whatsapp']?.toString(),
         address = j['address']?.toString(),
+        bankName = j['bank_name']?.toString(),
+        bankIban = j['bank_iban']?.toString(),
+        bankRecipient = j['bank_recipient']?.toString(),
+        bankVoen = j['bank_voen']?.toString(),
         socials = J.list(j['socials'], (x) {
           final m = J.map(x);
           return (platform: J.str(m['platform']), url: J.str(m['url']));
         });
   final String? phone, email, whatsapp, address;
+
+  /// Our account for tractor-job bank transfers.
+  final String? bankName, bankIban, bankRecipient, bankVoen;
   final List<({String platform, String url})> socials;
 }
 
 abstract final class SettingsApi {
   static Future<ContactSettings> contact() =>
       call(() async => _data(await http.get<dynamic>('/settings/contact'), ContactSettings.fromJson));
+
+  /// Admin: the contact block for the editor.
+  static Future<ContactSettings> adminContact() =>
+      call(() async => _data(await http.get<dynamic>('/admin/settings/contact'), ContactSettings.fromJson));
+
+  /// Admin: save the whole block (phone, email, whatsapp, address, socials, bank_*).
+  static Future<ContactSettings> updateContact(Json body) =>
+      call(() async => _data(await http.put<dynamic>('/admin/settings/contact', data: body), ContactSettings.fromJson));
 }
 
 abstract final class MetricsApi {

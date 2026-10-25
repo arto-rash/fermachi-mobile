@@ -163,7 +163,13 @@ String? activityDetail(BuildContext context, AdminActivity a) {
     String show(Object? v) => v == null ? h.houseLimit : '$v';
     parts.add('${show(m['from'])} → ${show(m['to'])}');
   }
-  final fields = m['fields'];
+  // A tractor job moved by hand: from one stage to another.
+  if (a.action == 'booking.status_changed') {
+    final stage = context.t.tractorJob.stage;
+    parts.add('${stage['${m['from']}'] ?? m['from'] ?? '–'} → ${context.t.admin.booking.target['${m['to']}'] ?? m['to'] ?? '–'}');
+  }
+  // An account or tractor corrected: which fields (from → to is in the meta).
+  final fields = m['fields'] ?? (m['changes'] is Map ? (m['changes'] as Map).keys.map((k) => '$k'.split('.').last).toList() : null);
   if (fields is List && fields.isNotEmpty) {
     final names = {
       for (final f in fields)

@@ -39,6 +39,8 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
       final path = switch (data) {
         {'type': 'open_request'} => Routes.bookings, // MARKET (disabled): was Routes.requests
         {'booking_id': final id?} when int.tryParse('$id') != null => Routes.booking(int.parse('$id')),
+        // A tractor approved or rejected by the admin.
+        {'equipment_id': final id?} when int.tryParse('$id') != null => Routes.equipmentItem(int.parse('$id')),
         // HƏRRAC (disabled): {'auction_id': final id?} when int.tryParse('$id') != null => Routes.auction(int.parse('$id')),
         _ => null,
       };

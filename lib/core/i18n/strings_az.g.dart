@@ -87,6 +87,7 @@ class Translations with BaseTranslations<SlangLocale, Translations> {
 	late final Translations$adminTractor$az adminTractor = Translations$adminTractor$az.internal(_root);
 	late final Translations$planning$az planning = Translations$planning$az.internal(_root);
 	late final Translations$kiss$az kiss = Translations$kiss$az.internal(_root);
+	late final Translations$payMethod$az payMethod = Translations$payMethod$az.internal(_root);
 }
 
 // Path: onboarding
@@ -480,6 +481,7 @@ class Translations$admin$az {
 		'tractor_no_operator': 'Operator yoxdur',
 		'tractor_unfunded': 'Ödənilməyib',
 		'tractor_no_offers': 'Təklif yoxdur',
+		'bank_transfer_pending': 'Köçürmə yoxlanılmalıdır',
 	};
 	Map<String, String> get attentionAuction => {
 		'payment_overdue_soon': 'Ödəniş vaxtı bitir',
@@ -515,6 +517,12 @@ class Translations$admin$az {
 		'tractor_service_updated': 'Traktor qiyməti dəyişdi',
 		'settings_tractor_updated': 'Yanacaq qiyməti dəyişdi',
 		'user_document_viewed': 'Sənədə baxıldı',
+		'user_updated': 'İstifadəçi düzəldildi',
+		'equipment_approved': 'Traktor təsdiqləndi',
+		'equipment_rejected': 'Traktor rədd edildi',
+		'equipment_updated': 'Traktor düzəldildi',
+		'booking_status_changed': 'Sifarişin statusu dəyişdi',
+		'payment_received': 'Ödəniş alındı',
 	};
 	Map<String, String> get field => {
 		'title': 'ad',
@@ -538,6 +546,10 @@ class Translations$admin$az {
 		'whatsapp': 'WhatsApp',
 		'address': 'ünvan',
 		'socials': 'sosial şəbəkələr',
+		'bank_name': 'bank',
+		'bank_iban': 'IBAN',
+		'bank_recipient': 'alıcı',
+		'bank_voen': 'VÖEN',
 	};
 	late final Translations$admin$history$az history = Translations$admin$history$az.internal(_root);
 	late final Translations$admin$activity$az activity = Translations$admin$activity$az.internal(_root);
@@ -573,6 +585,7 @@ class Translations$admin$az {
 		'Məsələ həll olundu. Başqa sualınız var?',
 	];
 	late final Translations$admin$more$az more = Translations$admin$more$az.internal(_root);
+	late final Translations$admin$contact$az contact = Translations$admin$contact$az.internal(_root);
 }
 
 // Path: support
@@ -3090,6 +3103,27 @@ class Translations$equipment$az {
 
 	/// az: 'Redaktə et'
 	String get edit => 'Redaktə et';
+
+	/// az: 'Texpasport'
+	String get texpasport => 'Texpasport';
+
+	/// az: 'Traktorun texpasportunu əlavə et.'
+	String get texpasportRequired => 'Traktorun texpasportunu əlavə et.';
+
+	/// az: 'Texpasport əlavə et'
+	String get addTexpasport => 'Texpasport əlavə et';
+
+	/// az: 'Yoxlanılır'
+	String get statusPending => 'Yoxlanılır';
+
+	/// az: 'Rədd edildi'
+	String get statusRejected => 'Rədd edildi';
+
+	/// az: 'Təsdiqləndi'
+	String get statusApproved => 'Təsdiqləndi';
+
+	/// az: 'Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.'
+	String get checking => 'Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.';
 }
 
 // Path: weather
@@ -4084,6 +4118,7 @@ class Translations$tractorJob$az {
 		'awaiting_confirmation': 'Təsdiq gözlənilir',
 		'completed': 'Tamamlandı',
 		'cancelled': 'Ləğv edildi',
+		'awaiting_bank': 'Köçürmə yoxlanılır',
 	};
 
 	/// az: 'Təkliflər'
@@ -4597,6 +4632,30 @@ class Translations$adminTractor$az {
 
 	/// az: 'Hər ikisini təsdiqlə'
 	String get approveBoth => 'Hər ikisini təsdiqlə';
+
+	/// az: 'Texpasport'
+	String get texpasport => 'Texpasport';
+
+	/// az: 'Texpasport yoxdur'
+	String get noTexpasport => 'Texpasport yoxdur';
+
+	/// az: 'Aktiv deyil'
+	String get inactive => 'Aktiv deyil';
+
+	/// az: 'Traktor'
+	String get filterTractor => 'Traktor';
+
+	/// az: 'Traktoru düzəlt'
+	String get editTractor => 'Traktoru düzəlt';
+
+	/// az: 'Aktiv'
+	String get active => 'Aktiv';
+
+	/// az: 'Yadda saxlandı'
+	String get saved => 'Yadda saxlandı';
+
+	/// az: 'Traktor yoxdur'
+	String get noTractors => 'Traktor yoxdur';
 }
 
 // Path: planning
@@ -4823,8 +4882,8 @@ class Translations$kiss$az {
 	/// az: 'Keçmiş'
 	String get past => 'Keçmiş';
 
-	/// az: 'Kartla ödə {amount}'
-	String payCard({required Object amount}) => 'Kartla ödə ${amount}';
+	/// az: 'Ödə {amount}'
+	String payCard({required Object amount}) => 'Ödə ${amount}';
 
 	/// az: 'Pul iş bitənə qədər qorunur.'
 	String get payCardNote => 'Pul iş bitənə qədər qorunur.';
@@ -4999,6 +5058,94 @@ class Translations$kiss$az {
 
 	/// az: 'Rayonu seç'
 	String get regionPick => 'Rayonu seç';
+
+	/// az: 'Traktorun yoxlanılır.'
+	String get reasonTractorPending => 'Traktorun yoxlanılır.';
+}
+
+// Path: payMethod
+class Translations$payMethod$az {
+	Translations$payMethod$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Necə ödəyəcəksən?'
+	String get title => 'Necə ödəyəcəksən?';
+
+	/// az: 'Ödəniş üsulu'
+	String get method => 'Ödəniş üsulu';
+
+	Map<String, String> get name => {
+		'cash': 'Nağd',
+		'bank_transfer': 'Bank köçürməsi',
+		'card': 'Kartla',
+		'farm_card': 'Ferma kartı ilə',
+	};
+
+	/// az: 'İşdən sonra sahibə'
+	String get cashSub => 'İşdən sonra sahibə';
+
+	/// az: 'Fermachi hesabına'
+	String get bankSub => 'Fermachi hesabına';
+
+	/// az: 'Tezliklə'
+	String get soon => 'Tezliklə';
+
+	/// az: 'İş bitəndən sonra traktor sahibinə nağd verirsən.'
+	String get cashNote => 'İş bitəndən sonra traktor sahibinə nağd verirsən.';
+
+	/// az: 'Nağd ödəyəcəm'
+	String get cashCta => 'Nağd ödəyəcəm';
+
+	/// az: 'Nağd seçildi. İş hazırdır.'
+	String get cashDone => 'Nağd seçildi. İş hazırdır.';
+
+	/// az: 'Bu hesaba köçür, sonra Köçürdüm düyməsini bas.'
+	String get bankNote => 'Bu hesaba köçür, sonra Köçürdüm düyməsini bas.';
+
+	/// az: 'Köçürdüm'
+	String get bankCta => 'Köçürdüm';
+
+	/// az: 'Köçürmən yoxlanılır. Təsdiqlənəndə xəbər verəcəyik.'
+	String get bankDone => 'Köçürmən yoxlanılır. Təsdiqlənəndə xəbər verəcəyik.';
+
+	/// az: 'Bank məlumatı hələ əlavə edilməyib. Bizə yaz.'
+	String get bankMissing => 'Bank məlumatı hələ əlavə edilməyib. Bizə yaz.';
+
+	/// az: 'Bank'
+	String get bankName => 'Bank';
+
+	/// az: 'IBAN'
+	String get iban => 'IBAN';
+
+	/// az: 'Alıcı'
+	String get recipient => 'Alıcı';
+
+	/// az: 'VÖEN'
+	String get voen => 'VÖEN';
+
+	/// az: 'Məbləğ'
+	String get amount => 'Məbləğ';
+
+	/// az: 'Kopyala'
+	String get copy => 'Kopyala';
+
+	/// az: 'Kopyalandı'
+	String get copied => 'Kopyalandı';
+
+	/// az: 'Köçürmən yoxlanılır. Təsdiqlənəndə iş hazır olacaq.'
+	String get awaitingBank => 'Köçürmən yoxlanılır. Təsdiqlənəndə iş hazır olacaq.';
+
+	/// az: 'Fermerin köçürməsi yoxlanılır.'
+	String get awaitingBankOther => 'Fermerin köçürməsi yoxlanılır.';
+
+	/// az: 'İş bitəndən sonra traktor sahibinə nağd ödə.'
+	String get farmerCash => 'İş bitəndən sonra traktor sahibinə nağd ödə.';
+
+	/// az: 'Fermer işdən sonra sənə nağd ödəyir. {rate}% komissiyanı Fermachi-yə ödəyirsən.'
+	String ownerCash({required Object rate}) => 'Fermer işdən sonra sənə nağd ödəyir. ${rate}% komissiyanı Fermachi-yə ödəyirsən.';
 }
 
 // Path: admin.tabs
@@ -5128,6 +5275,9 @@ class Translations$admin$activity$az {
 
 	/// az: 'Məzmun'
 	String get groupContent => 'Məzmun';
+
+	/// az: 'Sifarişlər'
+	String get groupBookings => 'Sifarişlər';
 }
 
 // Path: admin.lookup
@@ -5161,6 +5311,9 @@ class Translations$admin$lookup$az {
 
 	/// az: 'Heç nə tapılmadı'
 	String get noResults => 'Heç nə tapılmadı';
+
+	/// az: 'Gözləyən köçürmələr'
+	String get pendingTransfers => 'Gözləyən köçürmələr';
 }
 
 // Path: admin.user
@@ -5227,6 +5380,33 @@ class Translations$admin$user$az {
 
 	/// az: 'Sifariş yoxdur'
 	String get noBookings => 'Sifariş yoxdur';
+
+	/// az: 'Redaktə et'
+	String get edit => 'Redaktə et';
+
+	/// az: 'İstifadəçini düzəlt'
+	String get editTitle => 'İstifadəçini düzəlt';
+
+	/// az: 'Ad'
+	String get name => 'Ad';
+
+	/// az: 'Hesab növləri'
+	String get types => 'Hesab növləri';
+
+	/// az: 'Fermer'
+	String get farmer => 'Fermer';
+
+	/// az: 'Təcrübə (il)'
+	String get experienceYears => 'Təcrübə (il)';
+
+	/// az: 'Radius (km)'
+	String get radiusKm => 'Radius (km)';
+
+	/// az: 'Ən az haqq (₼/ha)'
+	String get minRate => 'Ən az haqq (₼/ha)';
+
+	/// az: 'Yadda saxlandı'
+	String get saved => 'Yadda saxlandı';
 }
 
 // Path: admin.booking
@@ -5281,6 +5461,47 @@ class Translations$admin$booking$az {
 
 	/// az: 'Yazışmaya bax'
 	String get openChat => 'Yazışmaya bax';
+
+	/// az: 'Statusu dəyiş'
+	String get changeStatus => 'Statusu dəyiş';
+
+	/// az: 'Mərhələ'
+	String get stage => 'Mərhələ';
+
+	/// az: 'Qeyd'
+	String get note => 'Qeyd';
+
+	/// az: 'Səbəbi yaz. Hər iki tərəf görəcək.'
+	String get notePlaceholder => 'Səbəbi yaz. Hər iki tərəf görəcək.';
+
+	/// az: 'Qeyd yaz.'
+	String get noteRequired => 'Qeyd yaz.';
+
+	/// az: 'Status dəyişdi'
+	String get statusChanged => 'Status dəyişdi';
+
+	Map<String, String> get target => {
+		'open': 'Açıq',
+		'ready': 'Hazır',
+		'in_progress': 'İcrada',
+		'completed': 'Tamamlandı',
+		'cancelled': 'Ləğv edildi',
+	};
+
+	/// az: 'Ödəniş alındı'
+	String get received => 'Ödəniş alındı';
+
+	/// az: 'Köçürmə hesaba gəlib?'
+	String get receivedTitle => 'Köçürmə hesaba gəlib?';
+
+	/// az: 'İş hazır olacaq.'
+	String get receivedBody => 'İş hazır olacaq.';
+
+	/// az: 'Köçürmə gözləyir'
+	String get bankPending => 'Köçürmə gözləyir';
+
+	/// az: 'Komissiya borcu'
+	String get commissionOwed => 'Komissiya borcu';
 }
 
 // Path: admin.supportFilter
@@ -5320,6 +5541,54 @@ class Translations$admin$more$az {
 
 	/// az: 'Profil'
 	String get profile => 'Profil';
+
+	/// az: 'Əlaqə və bank'
+	String get contact => 'Əlaqə və bank';
+}
+
+// Path: admin.contact
+class Translations$admin$contact$az {
+	Translations$admin$contact$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Əlaqə və bank'
+	String get title => 'Əlaqə və bank';
+
+	/// az: 'Telefon'
+	String get phone => 'Telefon';
+
+	/// az: 'E-poçt'
+	String get email => 'E-poçt';
+
+	/// az: 'WhatsApp'
+	String get whatsapp => 'WhatsApp';
+
+	/// az: 'Ünvan'
+	String get address => 'Ünvan';
+
+	/// az: 'Bank hesabı'
+	String get bank => 'Bank hesabı';
+
+	/// az: 'Fermerlər bank köçürməsi üçün bu hesabı görür.'
+	String get bankHint => 'Fermerlər bank köçürməsi üçün bu hesabı görür.';
+
+	/// az: 'Bank adı'
+	String get bankName => 'Bank adı';
+
+	/// az: 'IBAN'
+	String get iban => 'IBAN';
+
+	/// az: 'Alıcı'
+	String get recipient => 'Alıcı';
+
+	/// az: 'VÖEN'
+	String get voen => 'VÖEN';
+
+	/// az: 'Yadda saxlandı'
+	String get saved => 'Yadda saxlandı';
 }
 
 /// The flat map containing all translations for locale <az>.
@@ -5470,6 +5739,7 @@ extension on Translations {
 			'admin.attentionBooking.tractor_no_operator' => 'Operator yoxdur',
 			'admin.attentionBooking.tractor_unfunded' => 'Ödənilməyib',
 			'admin.attentionBooking.tractor_no_offers' => 'Təklif yoxdur',
+			'admin.attentionBooking.bank_transfer_pending' => 'Köçürmə yoxlanılmalıdır',
 			'admin.attentionAuction.payment_overdue_soon' => 'Ödəniş vaxtı bitir',
 			'admin.attentionAuction.stuck_draft' => 'Başlamayıb',
 			'admin.attentionAuction.relist_candidate' => 'Yenidən çıxarıla bilər',
@@ -5501,6 +5771,12 @@ extension on Translations {
 			'admin.action.tractor_service_updated' => 'Traktor qiyməti dəyişdi',
 			'admin.action.settings_tractor_updated' => 'Yanacaq qiyməti dəyişdi',
 			'admin.action.user_document_viewed' => 'Sənədə baxıldı',
+			'admin.action.user_updated' => 'İstifadəçi düzəldildi',
+			'admin.action.equipment_approved' => 'Traktor təsdiqləndi',
+			'admin.action.equipment_rejected' => 'Traktor rədd edildi',
+			'admin.action.equipment_updated' => 'Traktor düzəldildi',
+			'admin.action.booking_status_changed' => 'Sifarişin statusu dəyişdi',
+			'admin.action.payment_received' => 'Ödəniş alındı',
 			'admin.field.title' => 'ad',
 			'admin.field.description' => 'təsvir',
 			'admin.field.location' => 'yer',
@@ -5522,6 +5798,10 @@ extension on Translations {
 			'admin.field.whatsapp' => 'WhatsApp',
 			'admin.field.address' => 'ünvan',
 			'admin.field.socials' => 'sosial şəbəkələr',
+			'admin.field.bank_name' => 'bank',
+			'admin.field.bank_iban' => 'IBAN',
+			'admin.field.bank_recipient' => 'alıcı',
+			'admin.field.bank_voen' => 'VÖEN',
 			'admin.history.title' => 'Tarixçə',
 			'admin.history.empty' => 'Hələ qeyd yoxdur',
 			'admin.history.reason' => 'Səbəb',
@@ -5536,6 +5816,7 @@ extension on Translations {
 			'admin.activity.groupSupport' => 'Dəstək',
 			'admin.activity.groupAuctions' => 'Hərraclar',
 			'admin.activity.groupContent' => 'Məzmun',
+			'admin.activity.groupBookings' => 'Sifarişlər',
 			'admin.lookup.title' => 'Axtar',
 			'admin.lookup.users' => 'İstifadəçilər',
 			'admin.lookup.bookings' => 'Sifarişlər',
@@ -5544,6 +5825,7 @@ extension on Translations {
 			'admin.lookup.searchBookings' => 'Kod, ad və ya elan',
 			'admin.lookup.searchPayments' => 'Kod, sifariş və ya ad',
 			'admin.lookup.noResults' => 'Heç nə tapılmadı',
+			'admin.lookup.pendingTransfers' => 'Gözləyən köçürmələr',
 			'admin.user.phone' => 'Telefon',
 			'admin.user.email' => 'E-poçt',
 			'admin.user.region' => 'Region',
@@ -5563,6 +5845,15 @@ extension on Translations {
 			'admin.user.earned' => 'Qazandı',
 			'admin.user.recentBookings' => 'Son sifarişlər',
 			'admin.user.noBookings' => 'Sifariş yoxdur',
+			'admin.user.edit' => 'Redaktə et',
+			'admin.user.editTitle' => 'İstifadəçini düzəlt',
+			'admin.user.name' => 'Ad',
+			'admin.user.types' => 'Hesab növləri',
+			'admin.user.farmer' => 'Fermer',
+			'admin.user.experienceYears' => 'Təcrübə (il)',
+			'admin.user.radiusKm' => 'Radius (km)',
+			'admin.user.minRate' => 'Ən az haqq (₼/ha)',
+			'admin.user.saved' => 'Yadda saxlandı',
 			'admin.booking.title' => 'Sifariş',
 			'admin.booking.parties' => 'Tərəflər',
 			'admin.booking.customer' => 'Alıcı',
@@ -5578,6 +5869,22 @@ extension on Translations {
 			'admin.booking.payments' => 'Ödənişlər',
 			'admin.booking.noPayments' => 'Ödəniş yoxdur',
 			'admin.booking.openChat' => 'Yazışmaya bax',
+			'admin.booking.changeStatus' => 'Statusu dəyiş',
+			'admin.booking.stage' => 'Mərhələ',
+			'admin.booking.note' => 'Qeyd',
+			'admin.booking.notePlaceholder' => 'Səbəbi yaz. Hər iki tərəf görəcək.',
+			'admin.booking.noteRequired' => 'Qeyd yaz.',
+			'admin.booking.statusChanged' => 'Status dəyişdi',
+			'admin.booking.target.open' => 'Açıq',
+			'admin.booking.target.ready' => 'Hazır',
+			'admin.booking.target.in_progress' => 'İcrada',
+			'admin.booking.target.completed' => 'Tamamlandı',
+			'admin.booking.target.cancelled' => 'Ləğv edildi',
+			'admin.booking.received' => 'Ödəniş alındı',
+			'admin.booking.receivedTitle' => 'Köçürmə hesaba gəlib?',
+			'admin.booking.receivedBody' => 'İş hazır olacaq.',
+			'admin.booking.bankPending' => 'Köçürmə gözləyir',
+			'admin.booking.commissionOwed' => 'Komissiya borcu',
 			'admin.approveNext' => 'Təsdiqlə və növbəti',
 			'admin.rejectNext' => 'Rədd et və növbəti',
 			'admin.position' => ({required Object n, required Object total}) => '${n} / ${total}',
@@ -5596,6 +5903,19 @@ extension on Translations {
 			'admin.more.title' => 'Daha çox',
 			'admin.more.goMarket' => 'Bazara keç',
 			'admin.more.profile' => 'Profil',
+			'admin.more.contact' => 'Əlaqə və bank',
+			'admin.contact.title' => 'Əlaqə və bank',
+			'admin.contact.phone' => 'Telefon',
+			'admin.contact.email' => 'E-poçt',
+			'admin.contact.whatsapp' => 'WhatsApp',
+			'admin.contact.address' => 'Ünvan',
+			'admin.contact.bank' => 'Bank hesabı',
+			'admin.contact.bankHint' => 'Fermerlər bank köçürməsi üçün bu hesabı görür.',
+			'admin.contact.bankName' => 'Bank adı',
+			'admin.contact.iban' => 'IBAN',
+			'admin.contact.recipient' => 'Alıcı',
+			'admin.contact.voen' => 'VÖEN',
+			'admin.contact.saved' => 'Yadda saxlandı',
 			'support.title' => 'Dəstək',
 			'support.inputPlaceholder' => 'Mesaj yazın…',
 			'support.emptyHint' => 'Sualınızı yazın, komandamız cavab verəcək.',
@@ -5791,6 +6111,8 @@ extension on Translations {
 			'bookings.completed' => 'Tamamlanıb',
 			'bookings.cancelled' => 'Ləğv edilib',
 			'bookings.buying' => 'Alıram',
+			_ => null,
+		} ?? switch (path) {
 			'bookings.selling' => 'Satıram',
 			'bookings.nothingHereYet' => 'Hələ heç nə yoxdur',
 			'bookings.ordersWillAppear' => 'Sifariş və bron­larınız burada görünəcək.',
@@ -5842,8 +6164,6 @@ extension on Translations {
 			'attribute.production_country' => 'İstehsalçı ölkə',
 			'attribute.production_year' => 'İstehsal ili',
 			'attribute.horsepower' => 'At gücü',
-			_ => null,
-		} ?? switch (path) {
 			'attribute.make' => 'Marka',
 			'attribute.model' => 'Model',
 			'attribute.year' => 'İl',
@@ -6305,6 +6625,8 @@ extension on Translations {
 			'ai.exampleFertilizer' => 'Buğda üçün gübrələmə məsləhəti',
 			'ai.exampleDisease' => 'Pomidorda yarpaq xəstəliklərini necə müəyyən edim?',
 			'ai.exampleIrrigation' => 'Təsərrüfatım üçün suvarma cədvəli hazırla',
+			_ => null,
+		} ?? switch (path) {
 			'ai.examplePlanting' => 'İndiki mövsümdə nə əkmək sərfəlidir?',
 			'ai.weatherPrompt' => ({required Object advice}) => 'Hava proqnozu: "${advice}" Bu hava ilə təsərrüfatımda nə etməliyəm?',
 			'ai.historyToday' => 'Bu gün',
@@ -6348,6 +6670,13 @@ extension on Translations {
 			'equipment.requiresType' => ({required Object type}) => 'Yalnız ${type} sahibləri bu işi qəbul edə bilər',
 			'equipment.addToClaim' => ({required Object type}) => '${type} əlavə et',
 			'equipment.edit' => 'Redaktə et',
+			'equipment.texpasport' => 'Texpasport',
+			'equipment.texpasportRequired' => 'Traktorun texpasportunu əlavə et.',
+			'equipment.addTexpasport' => 'Texpasport əlavə et',
+			'equipment.statusPending' => 'Yoxlanılır',
+			'equipment.statusRejected' => 'Rədd edildi',
+			'equipment.statusApproved' => 'Təsdiqləndi',
+			'equipment.checking' => 'Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.',
 			'weather.title' => 'Hava',
 			'weather.forFarm' => ({required Object name}) => '${name} üçün',
 			'weather.nearYou' => 'Sizin ərazi',
@@ -6356,8 +6685,6 @@ extension on Translations {
 			'weather.humidity' => ({required Object pct}) => 'Rütubət ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Yağış ehtimalı ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Gecə ${t}°',
-			_ => null,
-		} ?? switch (path) {
 			'weather.outlook' => 'Növbəti günlər',
 			'weather.today' => 'Bu gün',
 			'weather.tomorrow' => 'Sabah',
@@ -6651,6 +6978,7 @@ extension on Translations {
 			'tractorJob.stage.awaiting_confirmation' => 'Təsdiq gözlənilir',
 			'tractorJob.stage.completed' => 'Tamamlandı',
 			'tractorJob.stage.cancelled' => 'Ləğv edildi',
+			'tractorJob.stage.awaiting_bank' => 'Köçürmə yoxlanılır',
 			'tractorJob.offers' => 'Təkliflər',
 			'tractorJob.noOffers' => 'Hələ təklif yoxdur. Yaxınlıqdakı traktor sahiblərinə xəbər verdik.',
 			'tractorJob.sortPrice' => 'Qiymət',
@@ -6811,11 +7139,21 @@ extension on Translations {
 			'adminTractor.kind' => 'Növ',
 			'adminTractor.fin' => 'FİN',
 			'adminTractor.drivesSelf' => 'Özü sürür',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.yes' => 'Bəli',
 			'adminTractor.no' => 'Xeyr',
 			'adminTractor.idDocument' => 'Şəxsiyyət vəsiqəsi',
 			'adminTractor.licenceDocument' => 'Sürücülük vəsiqəsi',
 			'adminTractor.approveBoth' => 'Hər ikisini təsdiqlə',
+			'adminTractor.texpasport' => 'Texpasport',
+			'adminTractor.noTexpasport' => 'Texpasport yoxdur',
+			'adminTractor.inactive' => 'Aktiv deyil',
+			'adminTractor.filterTractor' => 'Traktor',
+			'adminTractor.editTractor' => 'Traktoru düzəlt',
+			'adminTractor.active' => 'Aktiv',
+			'adminTractor.saved' => 'Yadda saxlandı',
+			'adminTractor.noTractors' => 'Traktor yoxdur',
 			'planning.title' => 'Planlama',
 			'planning.perHa' => 'Hektar başına',
 			'planning.price' => 'Qiymət',
@@ -6870,8 +7208,6 @@ extension on Translations {
 			'kiss.rangeEnd' => 'Son günü seç',
 			'kiss.rangeMax' => ({required Object n}) => 'Ən çox ${n} gün',
 			'kiss.choose' => 'Seç',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.prevMonth' => 'Əvvəlki ay',
 			'kiss.nextMonth' => 'Növbəti ay',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Adi qiymət: ${p} ₼/ha · təxminən ${total} ₼',
@@ -6887,7 +7223,7 @@ extension on Translations {
 			'kiss.yourTurn' => 'Sənin növbən',
 			'kiss.active' => 'Aktiv',
 			'kiss.past' => 'Keçmiş',
-			'kiss.payCard' => ({required Object amount}) => 'Kartla ödə ${amount}',
+			'kiss.payCard' => ({required Object amount}) => 'Ödə ${amount}',
 			'kiss.payCardNote' => 'Pul iş bitənə qədər qorunur.',
 			'kiss.reviewTitle' => 'Necə keçdi?',
 			'kiss.reviewSent' => 'Rəyin göndərildi',
@@ -6945,6 +7281,34 @@ extension on Translations {
 			'kiss.price' => 'Qiymət',
 			'kiss.region' => 'Rayon',
 			'kiss.regionPick' => 'Rayonu seç',
+			'kiss.reasonTractorPending' => 'Traktorun yoxlanılır.',
+			'payMethod.title' => 'Necə ödəyəcəksən?',
+			'payMethod.method' => 'Ödəniş üsulu',
+			'payMethod.name.cash' => 'Nağd',
+			'payMethod.name.bank_transfer' => 'Bank köçürməsi',
+			'payMethod.name.card' => 'Kartla',
+			'payMethod.name.farm_card' => 'Ferma kartı ilə',
+			'payMethod.cashSub' => 'İşdən sonra sahibə',
+			'payMethod.bankSub' => 'Fermachi hesabına',
+			'payMethod.soon' => 'Tezliklə',
+			'payMethod.cashNote' => 'İş bitəndən sonra traktor sahibinə nağd verirsən.',
+			'payMethod.cashCta' => 'Nağd ödəyəcəm',
+			'payMethod.cashDone' => 'Nağd seçildi. İş hazırdır.',
+			'payMethod.bankNote' => 'Bu hesaba köçür, sonra Köçürdüm düyməsini bas.',
+			'payMethod.bankCta' => 'Köçürdüm',
+			'payMethod.bankDone' => 'Köçürmən yoxlanılır. Təsdiqlənəndə xəbər verəcəyik.',
+			'payMethod.bankMissing' => 'Bank məlumatı hələ əlavə edilməyib. Bizə yaz.',
+			'payMethod.bankName' => 'Bank',
+			'payMethod.iban' => 'IBAN',
+			'payMethod.recipient' => 'Alıcı',
+			'payMethod.voen' => 'VÖEN',
+			'payMethod.amount' => 'Məbləğ',
+			'payMethod.copy' => 'Kopyala',
+			'payMethod.copied' => 'Kopyalandı',
+			'payMethod.awaitingBank' => 'Köçürmən yoxlanılır. Təsdiqlənəndə iş hazır olacaq.',
+			'payMethod.awaitingBankOther' => 'Fermerin köçürməsi yoxlanılır.',
+			'payMethod.farmerCash' => 'İş bitəndən sonra traktor sahibinə nağd ödə.',
+			'payMethod.ownerCash' => ({required Object rate}) => 'Fermer işdən sonra sənə nağd ödəyir. ${rate}% komissiyanı Fermachi-yə ödəyirsən.',
 			_ => null,
 		};
 	}

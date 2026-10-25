@@ -203,6 +203,11 @@ export interface Equipment {
   last_lng: number | null;
   last_location_at: string | null;
   is_active: boolean;
+  /** The admin's check (tractors; other types come approved). */
+  has_texpasport?: boolean;
+  approval_status?: ApprovalStatus | null;
+  approval_reason?: string | null;
+  reviewed_at?: string | null;
   notes: string | null;
   created_at: string;
   /** Tractor details and per-work rates. */
@@ -572,6 +577,8 @@ export interface Booking {
   attention_reason?: string | null;
   // ---- Tractor jobs (kind "tractor_job"; FLOWS.md "Traktor işi") ----
   stage?: string | null;
+  /** How the farmer pays: cash | bank_transfer | card, null before paying. */
+  payment_method?: string | null;
   window_start?: string | null;
   window_end?: string | null;
   price_min_per_ha?: number | null;
@@ -695,6 +702,11 @@ export interface Payment {
   payee?: PersonRef | null;
   amount: number;
   currency: string;
+  /** Cash tractor jobs: the owner owes us commission_amount. */
+  commission_amount?: number | null;
+  commission_owed?: boolean;
+  /** A bank transfer: our account to send it to. */
+  bank_details?: BankDetails | null;
   method: PaymentMethod;
   provider: string | null;
   /** Redirect providers (United Payment): the hosted page to send the buyer to. */
@@ -707,6 +719,14 @@ export interface Payment {
   created_at?: string | null;
   refunded_at: string | null;
   refunded_amount: number | null;
+}
+
+/** Our account for tractor-job bank transfers (admin contact settings). */
+export interface BankDetails {
+  bank_name: string | null;
+  bank_iban: string | null;
+  bank_recipient: string | null;
+  bank_voen: string | null;
 }
 
 export interface Review {
@@ -1056,6 +1076,11 @@ export interface TractorAccountTractor {
   serial_number: string | null;
   photo_url: string | null;
   notes: string | null;
+  is_active?: boolean;
+  /** The admin's check of this tractor. */
+  approval_status?: ApprovalStatus | null;
+  approval_reason?: string | null;
+  has_texpasport?: boolean;
 }
 
 /** An owner's company as admins review it. */
@@ -1069,6 +1094,7 @@ export interface TractorAccountOwner {
   has_id_document: boolean;
   drives_self: boolean;
   tractors: number;
+  tractors_pending?: number;
   /** Each tractor as the owner entered it, to check before approving. */
   tractor_list?: TractorAccountTractor[];
   reviewed_at: string | null;
@@ -1089,6 +1115,8 @@ export interface TractorAccountOperator {
 /** One account's tractor side (admin approvals). */
 export interface TractorAccount {
   user: User;
+  /** Every tractor of the account (also for an operator-only account). */
+  tractor_list?: TractorAccountTractor[];
   tractor_strikes: number;
   owner: TractorAccountOwner | null;
   operator: TractorAccountOperator | null;

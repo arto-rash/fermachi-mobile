@@ -85,6 +85,7 @@ class TranslationsRu extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$adminTractor$ru adminTractor = _Translations$adminTractor$ru._(_root);
 	@override late final _Translations$planning$ru planning = _Translations$planning$ru._(_root);
 	@override late final _Translations$kiss$ru kiss = _Translations$kiss$ru._(_root);
+	@override late final _Translations$payMethod$ru payMethod = _Translations$payMethod$ru._(_root);
 }
 
 // Path: onboarding
@@ -247,6 +248,7 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'tractor_no_operator': 'Нет оператора',
 		'tractor_unfunded': 'Не оплачено',
 		'tractor_no_offers': 'Нет предложений',
+		'bank_transfer_pending': 'Проверить перевод',
 	};
 	@override Map<String, String> get attentionAuction => {
 		'payment_overdue_soon': 'Срок оплаты истекает',
@@ -282,6 +284,12 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'tractor_service_updated': 'Изменена цена работы',
 		'settings_tractor_updated': 'Изменена цена топлива',
 		'user_document_viewed': 'Просмотрен документ',
+		'user_updated': 'Пользователь изменён',
+		'equipment_approved': 'Трактор одобрен',
+		'equipment_rejected': 'Трактор отклонён',
+		'equipment_updated': 'Трактор изменён',
+		'booking_status_changed': 'Статус заказа изменён',
+		'payment_received': 'Оплата получена',
 	};
 	@override Map<String, String> get field => {
 		'title': 'название',
@@ -305,6 +313,10 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'whatsapp': 'WhatsApp',
 		'address': 'адрес',
 		'socials': 'соцсети',
+		'bank_name': 'банк',
+		'bank_iban': 'IBAN',
+		'bank_recipient': 'получатель',
+		'bank_voen': 'VÖEN',
 	};
 	@override late final _Translations$admin$history$ru history = _Translations$admin$history$ru._(_root);
 	@override late final _Translations$admin$activity$ru activity = _Translations$admin$activity$ru._(_root);
@@ -326,6 +338,7 @@ class _Translations$admin$ru extends Translations$admin$az {
 		'Вопрос решён. Есть ещё вопросы?',
 	];
 	@override late final _Translations$admin$more$ru more = _Translations$admin$more$ru._(_root);
+	@override late final _Translations$admin$contact$ru contact = _Translations$admin$contact$ru._(_root);
 }
 
 // Path: support
@@ -1347,6 +1360,13 @@ class _Translations$equipment$ru extends Translations$equipment$az {
 	@override String requiresType({required Object type}) => 'Только владельцы «${type}» могут взять этот заказ';
 	@override String addToClaim({required Object type}) => 'Добавить «${type}»';
 	@override String get edit => 'Редактировать';
+	@override String get texpasport => 'Техпаспорт';
+	@override String get texpasportRequired => 'Добавьте техпаспорт трактора.';
+	@override String get addTexpasport => 'Добавить техпаспорт';
+	@override String get statusPending => 'Проверяется';
+	@override String get statusRejected => 'Отклонён';
+	@override String get statusApproved => 'Одобрен';
+	@override String get checking => 'Проверяем трактор. Сообщим, когда одобрим.';
 }
 
 // Path: weather
@@ -1764,6 +1784,7 @@ class _Translations$tractorJob$ru extends Translations$tractorJob$az {
 		'awaiting_confirmation': 'Ожидает подтверждения',
 		'completed': 'Завершено',
 		'cancelled': 'Отменено',
+		'awaiting_bank': 'Перевод проверяется',
 	};
 	@override String get offers => 'Предложения';
 	@override String get noOffers => 'Предложений пока нет. Мы сообщили владельцам рядом.';
@@ -1966,6 +1987,14 @@ class _Translations$adminTractor$ru extends Translations$adminTractor$az {
 	@override String get idDocument => 'Удостоверение личности';
 	@override String get licenceDocument => 'Водительское удостоверение';
 	@override String get approveBoth => 'Подтвердить оба';
+	@override String get texpasport => 'Техпаспорт';
+	@override String get noTexpasport => 'Нет техпаспорта';
+	@override String get inactive => 'Неактивен';
+	@override String get filterTractor => 'Трактор';
+	@override String get editTractor => 'Изменить трактор';
+	@override String get active => 'Активен';
+	@override String get saved => 'Сохранено';
+	@override String get noTractors => 'Нет тракторов';
 }
 
 // Path: planning
@@ -2053,7 +2082,7 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get yourTurn => 'Твой ход';
 	@override String get active => 'Активные';
 	@override String get past => 'Прошлые';
-	@override String payCard({required Object amount}) => 'Оплатить картой ${amount}';
+	@override String payCard({required Object amount}) => 'Оплатить ${amount}';
 	@override String get payCardNote => 'Деньги хранятся, пока работа не завершена.';
 	@override String get reviewTitle => 'Как всё прошло?';
 	@override String get reviewSent => 'Спасибо за отзыв';
@@ -2116,6 +2145,45 @@ class _Translations$kiss$ru extends Translations$kiss$az {
 	@override String get price => 'Цена';
 	@override String get region => 'Район';
 	@override String get regionPick => 'Выберите район';
+	@override String get reasonTractorPending => 'Ваш трактор проверяется.';
+}
+
+// Path: payMethod
+class _Translations$payMethod$ru extends Translations$payMethod$az {
+	_Translations$payMethod$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Как будете платить?';
+	@override String get method => 'Способ оплаты';
+	@override Map<String, String> get name => {
+		'cash': 'Наличные',
+		'bank_transfer': 'Банковский перевод',
+		'card': 'Картой',
+		'farm_card': 'Фермерской картой',
+	};
+	@override String get cashSub => 'Владельцу после работы';
+	@override String get bankSub => 'На счёт Fermachi';
+	@override String get soon => 'Скоро';
+	@override String get cashNote => 'Вы платите владельцу трактора наличными после работы.';
+	@override String get cashCta => 'Оплачу наличными';
+	@override String get cashDone => 'Выбраны наличные. Работа готова.';
+	@override String get bankNote => 'Переведите на этот счёт и нажмите «Я перевёл».';
+	@override String get bankCta => 'Я перевёл';
+	@override String get bankDone => 'Проверяем перевод. Сообщим, когда подтвердим.';
+	@override String get bankMissing => 'Реквизиты ещё не добавлены. Напишите нам.';
+	@override String get bankName => 'Банк';
+	@override String get iban => 'IBAN';
+	@override String get recipient => 'Получатель';
+	@override String get voen => 'ИНН (VÖEN)';
+	@override String get amount => 'Сумма';
+	@override String get copy => 'Копировать';
+	@override String get copied => 'Скопировано';
+	@override String get awaitingBank => 'Перевод проверяется. После подтверждения работа будет готова.';
+	@override String get awaitingBankOther => 'Перевод фермера проверяется.';
+	@override String get farmerCash => 'Оплатите владельцу наличными после работы.';
+	@override String ownerCash({required Object rate}) => 'Фермер платит вам наличными после работы. Комиссию ${rate}% вы платите Fermachi.';
 }
 
 // Path: admin.tabs
@@ -2183,6 +2251,7 @@ class _Translations$admin$activity$ru extends Translations$admin$activity$az {
 	@override String get groupSupport => 'Поддержка';
 	@override String get groupAuctions => 'Аукционы';
 	@override String get groupContent => 'Контент';
+	@override String get groupBookings => 'Заказы';
 }
 
 // Path: admin.lookup
@@ -2200,6 +2269,7 @@ class _Translations$admin$lookup$ru extends Translations$admin$lookup$az {
 	@override String get searchBookings => 'Код, имя или объявление';
 	@override String get searchPayments => 'Код, заказ или имя';
 	@override String get noResults => 'Ничего не найдено';
+	@override String get pendingTransfers => 'Ожидающие переводы';
 }
 
 // Path: admin.user
@@ -2228,6 +2298,15 @@ class _Translations$admin$user$ru extends Translations$admin$user$az {
 	@override String get earned => 'Заработал';
 	@override String get recentBookings => 'Последние заказы';
 	@override String get noBookings => 'Заказов нет';
+	@override String get edit => 'Изменить';
+	@override String get editTitle => 'Изменить пользователя';
+	@override String get name => 'Имя';
+	@override String get types => 'Типы аккаунта';
+	@override String get farmer => 'Фермер';
+	@override String get experienceYears => 'Опыт (лет)';
+	@override String get radiusKm => 'Радиус (км)';
+	@override String get minRate => 'Минимальная ставка (₼/га)';
+	@override String get saved => 'Сохранено';
 }
 
 // Path: admin.booking
@@ -2252,6 +2331,24 @@ class _Translations$admin$booking$ru extends Translations$admin$booking$az {
 	@override String get payments => 'Платежи';
 	@override String get noPayments => 'Платежей нет';
 	@override String get openChat => 'Открыть переписку';
+	@override String get changeStatus => 'Сменить статус';
+	@override String get stage => 'Этап';
+	@override String get note => 'Заметка';
+	@override String get notePlaceholder => 'Укажите причину. Увидят обе стороны.';
+	@override String get noteRequired => 'Напишите заметку.';
+	@override String get statusChanged => 'Статус изменён';
+	@override Map<String, String> get target => {
+		'open': 'Открыт',
+		'ready': 'Готов',
+		'in_progress': 'В работе',
+		'completed': 'Завершён',
+		'cancelled': 'Отменён',
+	};
+	@override String get received => 'Оплата получена';
+	@override String get receivedTitle => 'Перевод поступил?';
+	@override String get receivedBody => 'Работа станет готовой.';
+	@override String get bankPending => 'Перевод ожидается';
+	@override String get commissionOwed => 'Долг по комиссии';
 }
 
 // Path: admin.supportFilter
@@ -2277,6 +2374,28 @@ class _Translations$admin$more$ru extends Translations$admin$more$az {
 	@override String get title => 'Ещё';
 	@override String get goMarket => 'Перейти в маркет';
 	@override String get profile => 'Профиль';
+	@override String get contact => 'Контакты и банк';
+}
+
+// Path: admin.contact
+class _Translations$admin$contact$ru extends Translations$admin$contact$az {
+	_Translations$admin$contact$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Контакты и банк';
+	@override String get phone => 'Телефон';
+	@override String get email => 'Эл. почта';
+	@override String get whatsapp => 'WhatsApp';
+	@override String get address => 'Адрес';
+	@override String get bank => 'Банковский счёт';
+	@override String get bankHint => 'Фермеры видят этот счёт для переводов.';
+	@override String get bankName => 'Название банка';
+	@override String get iban => 'IBAN';
+	@override String get recipient => 'Получатель';
+	@override String get voen => 'ИНН (VÖEN)';
+	@override String get saved => 'Сохранено';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -2427,6 +2546,7 @@ extension on TranslationsRu {
 			'admin.attentionBooking.tractor_no_operator' => 'Нет оператора',
 			'admin.attentionBooking.tractor_unfunded' => 'Не оплачено',
 			'admin.attentionBooking.tractor_no_offers' => 'Нет предложений',
+			'admin.attentionBooking.bank_transfer_pending' => 'Проверить перевод',
 			'admin.attentionAuction.payment_overdue_soon' => 'Срок оплаты истекает',
 			'admin.attentionAuction.stuck_draft' => 'Не запустился',
 			'admin.attentionAuction.relist_candidate' => 'Можно перевыставить',
@@ -2458,6 +2578,12 @@ extension on TranslationsRu {
 			'admin.action.tractor_service_updated' => 'Изменена цена работы',
 			'admin.action.settings_tractor_updated' => 'Изменена цена топлива',
 			'admin.action.user_document_viewed' => 'Просмотрен документ',
+			'admin.action.user_updated' => 'Пользователь изменён',
+			'admin.action.equipment_approved' => 'Трактор одобрен',
+			'admin.action.equipment_rejected' => 'Трактор отклонён',
+			'admin.action.equipment_updated' => 'Трактор изменён',
+			'admin.action.booking_status_changed' => 'Статус заказа изменён',
+			'admin.action.payment_received' => 'Оплата получена',
 			'admin.field.title' => 'название',
 			'admin.field.description' => 'описание',
 			'admin.field.location' => 'место',
@@ -2479,6 +2605,10 @@ extension on TranslationsRu {
 			'admin.field.whatsapp' => 'WhatsApp',
 			'admin.field.address' => 'адрес',
 			'admin.field.socials' => 'соцсети',
+			'admin.field.bank_name' => 'банк',
+			'admin.field.bank_iban' => 'IBAN',
+			'admin.field.bank_recipient' => 'получатель',
+			'admin.field.bank_voen' => 'VÖEN',
 			'admin.history.title' => 'История',
 			'admin.history.empty' => 'Записей пока нет',
 			'admin.history.reason' => 'Причина',
@@ -2493,6 +2623,7 @@ extension on TranslationsRu {
 			'admin.activity.groupSupport' => 'Поддержка',
 			'admin.activity.groupAuctions' => 'Аукционы',
 			'admin.activity.groupContent' => 'Контент',
+			'admin.activity.groupBookings' => 'Заказы',
 			'admin.lookup.title' => 'Поиск',
 			'admin.lookup.users' => 'Пользователи',
 			'admin.lookup.bookings' => 'Заказы',
@@ -2501,6 +2632,7 @@ extension on TranslationsRu {
 			'admin.lookup.searchBookings' => 'Код, имя или объявление',
 			'admin.lookup.searchPayments' => 'Код, заказ или имя',
 			'admin.lookup.noResults' => 'Ничего не найдено',
+			'admin.lookup.pendingTransfers' => 'Ожидающие переводы',
 			'admin.user.phone' => 'Телефон',
 			'admin.user.email' => 'Почта',
 			'admin.user.region' => 'Регион',
@@ -2520,6 +2652,15 @@ extension on TranslationsRu {
 			'admin.user.earned' => 'Заработал',
 			'admin.user.recentBookings' => 'Последние заказы',
 			'admin.user.noBookings' => 'Заказов нет',
+			'admin.user.edit' => 'Изменить',
+			'admin.user.editTitle' => 'Изменить пользователя',
+			'admin.user.name' => 'Имя',
+			'admin.user.types' => 'Типы аккаунта',
+			'admin.user.farmer' => 'Фермер',
+			'admin.user.experienceYears' => 'Опыт (лет)',
+			'admin.user.radiusKm' => 'Радиус (км)',
+			'admin.user.minRate' => 'Минимальная ставка (₼/га)',
+			'admin.user.saved' => 'Сохранено',
 			'admin.booking.title' => 'Заказ',
 			'admin.booking.parties' => 'Стороны',
 			'admin.booking.customer' => 'Покупатель',
@@ -2535,6 +2676,22 @@ extension on TranslationsRu {
 			'admin.booking.payments' => 'Платежи',
 			'admin.booking.noPayments' => 'Платежей нет',
 			'admin.booking.openChat' => 'Открыть переписку',
+			'admin.booking.changeStatus' => 'Сменить статус',
+			'admin.booking.stage' => 'Этап',
+			'admin.booking.note' => 'Заметка',
+			'admin.booking.notePlaceholder' => 'Укажите причину. Увидят обе стороны.',
+			'admin.booking.noteRequired' => 'Напишите заметку.',
+			'admin.booking.statusChanged' => 'Статус изменён',
+			'admin.booking.target.open' => 'Открыт',
+			'admin.booking.target.ready' => 'Готов',
+			'admin.booking.target.in_progress' => 'В работе',
+			'admin.booking.target.completed' => 'Завершён',
+			'admin.booking.target.cancelled' => 'Отменён',
+			'admin.booking.received' => 'Оплата получена',
+			'admin.booking.receivedTitle' => 'Перевод поступил?',
+			'admin.booking.receivedBody' => 'Работа станет готовой.',
+			'admin.booking.bankPending' => 'Перевод ожидается',
+			'admin.booking.commissionOwed' => 'Долг по комиссии',
 			'admin.approveNext' => 'Одобрить и далее',
 			'admin.rejectNext' => 'Отклонить и далее',
 			'admin.position' => ({required Object n, required Object total}) => '${n} / ${total}',
@@ -2553,6 +2710,19 @@ extension on TranslationsRu {
 			'admin.more.title' => 'Ещё',
 			'admin.more.goMarket' => 'Перейти в маркет',
 			'admin.more.profile' => 'Профиль',
+			'admin.more.contact' => 'Контакты и банк',
+			'admin.contact.title' => 'Контакты и банк',
+			'admin.contact.phone' => 'Телефон',
+			'admin.contact.email' => 'Эл. почта',
+			'admin.contact.whatsapp' => 'WhatsApp',
+			'admin.contact.address' => 'Адрес',
+			'admin.contact.bank' => 'Банковский счёт',
+			'admin.contact.bankHint' => 'Фермеры видят этот счёт для переводов.',
+			'admin.contact.bankName' => 'Название банка',
+			'admin.contact.iban' => 'IBAN',
+			'admin.contact.recipient' => 'Получатель',
+			'admin.contact.voen' => 'ИНН (VÖEN)',
+			'admin.contact.saved' => 'Сохранено',
 			'support.title' => 'Поддержка',
 			'support.inputPlaceholder' => 'Напишите сообщение…',
 			'support.emptyHint' => 'Задайте вопрос, и наша команда ответит.',
@@ -2748,6 +2918,8 @@ extension on TranslationsRu {
 			'bookings.completed' => 'Завершённые',
 			'bookings.cancelled' => 'Отменённые',
 			'bookings.buying' => 'Покупаю',
+			_ => null,
+		} ?? switch (path) {
 			'bookings.selling' => 'Продаю',
 			'bookings.nothingHereYet' => 'Пока ничего нет',
 			'bookings.ordersWillAppear' => 'Ваши заказы и бронирования появятся здесь.',
@@ -2799,8 +2971,6 @@ extension on TranslationsRu {
 			'attribute.production_country' => 'Страна происхождения',
 			'attribute.production_year' => 'Год выпуска',
 			'attribute.horsepower' => 'Мощность',
-			_ => null,
-		} ?? switch (path) {
 			'attribute.make' => 'Марка',
 			'attribute.model' => 'Модель',
 			'attribute.year' => 'Год',
@@ -3262,6 +3432,8 @@ extension on TranslationsRu {
 			'ai.exampleFertilizer' => 'Совет по удобрению пшеницы',
 			'ai.exampleDisease' => 'Как распознать болезни листьев у томатов?',
 			'ai.exampleIrrigation' => 'Составь график полива для моего хозяйства',
+			_ => null,
+		} ?? switch (path) {
 			'ai.examplePlanting' => 'Что выгодно сажать в этом сезоне?',
 			'ai.weatherPrompt' => ({required Object advice}) => 'Прогноз погоды: «${advice}» Что мне делать в хозяйстве при такой погоде?',
 			'ai.historyToday' => 'Сегодня',
@@ -3305,6 +3477,13 @@ extension on TranslationsRu {
 			'equipment.requiresType' => ({required Object type}) => 'Только владельцы «${type}» могут взять этот заказ',
 			'equipment.addToClaim' => ({required Object type}) => 'Добавить «${type}»',
 			'equipment.edit' => 'Редактировать',
+			'equipment.texpasport' => 'Техпаспорт',
+			'equipment.texpasportRequired' => 'Добавьте техпаспорт трактора.',
+			'equipment.addTexpasport' => 'Добавить техпаспорт',
+			'equipment.statusPending' => 'Проверяется',
+			'equipment.statusRejected' => 'Отклонён',
+			'equipment.statusApproved' => 'Одобрен',
+			'equipment.checking' => 'Проверяем трактор. Сообщим, когда одобрим.',
 			'weather.title' => 'Погода',
 			'weather.forFarm' => ({required Object name}) => 'Для «${name}»',
 			'weather.nearYou' => 'Ваш район',
@@ -3313,8 +3492,6 @@ extension on TranslationsRu {
 			'weather.humidity' => ({required Object pct}) => 'Влажность ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => 'Вероятность дождя ${pct}%',
 			'weather.nightLow' => ({required Object t}) => 'Ночью ${t}°',
-			_ => null,
-		} ?? switch (path) {
 			'weather.outlook' => 'Ближайшие дни',
 			'weather.today' => 'Сегодня',
 			'weather.tomorrow' => 'Завтра',
@@ -3608,6 +3785,7 @@ extension on TranslationsRu {
 			'tractorJob.stage.awaiting_confirmation' => 'Ожидает подтверждения',
 			'tractorJob.stage.completed' => 'Завершено',
 			'tractorJob.stage.cancelled' => 'Отменено',
+			'tractorJob.stage.awaiting_bank' => 'Перевод проверяется',
 			'tractorJob.offers' => 'Предложения',
 			'tractorJob.noOffers' => 'Предложений пока нет. Мы сообщили владельцам рядом.',
 			'tractorJob.sortPrice' => 'Цена',
@@ -3768,11 +3946,21 @@ extension on TranslationsRu {
 			'adminTractor.kind' => 'Тип',
 			'adminTractor.fin' => 'ФИН',
 			'adminTractor.drivesSelf' => 'Водит сам',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.yes' => 'Да',
 			'adminTractor.no' => 'Нет',
 			'adminTractor.idDocument' => 'Удостоверение личности',
 			'adminTractor.licenceDocument' => 'Водительское удостоверение',
 			'adminTractor.approveBoth' => 'Подтвердить оба',
+			'adminTractor.texpasport' => 'Техпаспорт',
+			'adminTractor.noTexpasport' => 'Нет техпаспорта',
+			'adminTractor.inactive' => 'Неактивен',
+			'adminTractor.filterTractor' => 'Трактор',
+			'adminTractor.editTractor' => 'Изменить трактор',
+			'adminTractor.active' => 'Активен',
+			'adminTractor.saved' => 'Сохранено',
+			'adminTractor.noTractors' => 'Нет тракторов',
 			'planning.title' => 'Планирование',
 			'planning.perHa' => 'На гектар',
 			'planning.price' => 'Цена',
@@ -3827,8 +4015,6 @@ extension on TranslationsRu {
 			'kiss.rangeEnd' => 'Выберите последний день',
 			'kiss.rangeMax' => ({required Object n}) => 'Не больше ${n} дней',
 			'kiss.choose' => 'Выбрать',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.prevMonth' => 'Предыдущий месяц',
 			'kiss.nextMonth' => 'Следующий месяц',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Обычная цена: ${p} ₼/га · около ${total} ₼',
@@ -3844,7 +4030,7 @@ extension on TranslationsRu {
 			'kiss.yourTurn' => 'Твой ход',
 			'kiss.active' => 'Активные',
 			'kiss.past' => 'Прошлые',
-			'kiss.payCard' => ({required Object amount}) => 'Оплатить картой ${amount}',
+			'kiss.payCard' => ({required Object amount}) => 'Оплатить ${amount}',
 			'kiss.payCardNote' => 'Деньги хранятся, пока работа не завершена.',
 			'kiss.reviewTitle' => 'Как всё прошло?',
 			'kiss.reviewSent' => 'Спасибо за отзыв',
@@ -3902,6 +4088,34 @@ extension on TranslationsRu {
 			'kiss.price' => 'Цена',
 			'kiss.region' => 'Район',
 			'kiss.regionPick' => 'Выберите район',
+			'kiss.reasonTractorPending' => 'Ваш трактор проверяется.',
+			'payMethod.title' => 'Как будете платить?',
+			'payMethod.method' => 'Способ оплаты',
+			'payMethod.name.cash' => 'Наличные',
+			'payMethod.name.bank_transfer' => 'Банковский перевод',
+			'payMethod.name.card' => 'Картой',
+			'payMethod.name.farm_card' => 'Фермерской картой',
+			'payMethod.cashSub' => 'Владельцу после работы',
+			'payMethod.bankSub' => 'На счёт Fermachi',
+			'payMethod.soon' => 'Скоро',
+			'payMethod.cashNote' => 'Вы платите владельцу трактора наличными после работы.',
+			'payMethod.cashCta' => 'Оплачу наличными',
+			'payMethod.cashDone' => 'Выбраны наличные. Работа готова.',
+			'payMethod.bankNote' => 'Переведите на этот счёт и нажмите «Я перевёл».',
+			'payMethod.bankCta' => 'Я перевёл',
+			'payMethod.bankDone' => 'Проверяем перевод. Сообщим, когда подтвердим.',
+			'payMethod.bankMissing' => 'Реквизиты ещё не добавлены. Напишите нам.',
+			'payMethod.bankName' => 'Банк',
+			'payMethod.iban' => 'IBAN',
+			'payMethod.recipient' => 'Получатель',
+			'payMethod.voen' => 'ИНН (VÖEN)',
+			'payMethod.amount' => 'Сумма',
+			'payMethod.copy' => 'Копировать',
+			'payMethod.copied' => 'Скопировано',
+			'payMethod.awaitingBank' => 'Перевод проверяется. После подтверждения работа будет готова.',
+			'payMethod.awaitingBankOther' => 'Перевод фермера проверяется.',
+			'payMethod.farmerCash' => 'Оплатите владельцу наличными после работы.',
+			'payMethod.ownerCash' => ({required Object rate}) => 'Фермер платит вам наличными после работы. Комиссию ${rate}% вы платите Fermachi.',
 			_ => null,
 		};
 	}

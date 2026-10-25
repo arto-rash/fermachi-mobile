@@ -1,5 +1,5 @@
 // Admin lookup: find a user, a booking or a payment, then read it. Users can
-// be suspended or reactivated here; bookings are read-only.
+// be edited, suspended or reactivated here; a tractor job's status moved.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -18,7 +18,9 @@ import '../../widgets/cards.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
+import '../tractor/tractor_order_screen.dart' show tractorLabel;
 import 'admin_common.dart';
+import 'admin_edit_sheets.dart';
 import 'approvals_screen.dart';
 
 class AdminLookupScreen extends StatefulWidget {
@@ -76,13 +78,14 @@ class _AdminLookupScreenState extends State<AdminLookupScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
             AdminSearchField(key: ValueKey(_tab), hint: hint, onChanged: (v) => setState(() => _q = v)),
-            if (_tab == 'bookings')
+            // Bookings: the flagged ones; payments: bank transfers to confirm.
+            if (_tab == 'bookings' || _tab == 'payments')
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: Row(children: [
                   Pill(t.common.all, active: !_attention, onPressed: () => setState(() => _attention = false)),
                   const SizedBox(width: AppSpacing.sm),
-                  Pill(t.admin.inbox.bookings, active: _attention, onPressed: () => setState(() => _attention = true)),
+                  Pill(_tab == 'payments' ? l.pendingTransfers : t.admin.inbox.bookings, active: _attention, onPressed: () => setState(() => _attention = true)),
                 ]),
               ),
           ]),
@@ -90,7 +93,7 @@ class _AdminLookupScreenState extends State<AdminLookupScreen> {
         Expanded(
           child: switch (_tab) {
             'bookings' => _BookingsList(q: _q, attention: _attention),
-            'payments' => _PaymentsList(q: _q),
+            'payments' => _PaymentsList(q: _q, pendingBank: _attention),
             _ => _UsersList(q: _q),
           },
         ),
@@ -174,12 +177,16 @@ class _BookingsList extends StatelessWidget {
 }
 
 class _PaymentsList extends StatelessWidget {
-  const _PaymentsList({required this.q});
+  const _PaymentsList({required this.q, this.pendingBank = false});
   final String q;
+
+  /// Only bank transfers waiting for "Ödəniş alındı".
+  final bool pendingBank;
   @override
   Widget build(BuildContext context) => InfiniteQueryBuilder<Payment>(
-        queryKey: ['admin', 'payments', q],
-        fetchPage: (page) => AdminApi.paymentsPage(page, q: q.isEmpty ? null : q),
+        queryKey: ['admin', 'payments', q, pendingBank],
+        fetchPage: (page) => AdminApi.paymentsPage(page,
+            q: q.isEmpty ? null : q, method: pendingBank ? 'bank_transfer' : null, status: pendingBank ? 'pending' : null),
         builder: (context, s) {
           if (s.loading && s.items.isEmpty) return const LoadingView();
           if (s.error != null && s.items.isEmpty) return ErrorView(message: s.errorMessage, onRetry: s.refetch);
@@ -193,7 +200,17 @@ class _PaymentsList extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(p.reference, style: TextStyle(fontWeight: FontWeight.w700, color: context.c.foreground, fontFamily: 'monospace')),
                     MutedText([p.payer?.name, p.payee?.name].whereType<String>().join(' → '), maxLines: 1),
-                    MutedText([p.booking?.reference, fmtDateTime(p.createdAt)].whereType<String>().join(' · '), maxLines: 1),
+                    MutedText([p.booking?.reference, context.t.payMethod.name[p.method] ?? p.method, fmtDateTime(p.createdAt)].whereType<String>().join(' · '), maxLines: 1),
+                    // Cash tractor jobs: what the owner owes us.
+                    if (p.commissionOwed == true && p.commissionAmount != null)
+                      Text('${context.t.admin.booking.commissionOwed}: ${fmtMoney(p.commissionAmount, p.currency)}',
+                          style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.amber)),
+                    if (isPendingBankTransfer(p))
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: AppButton(context.t.admin.booking.received,
+                            icon: Ionicons.checkmarkDoneOutline, small: true, onPressed: () => confirmPaymentReceived(context, p)),
+                      ),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -243,6 +260,16 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
     }
   }
 
+  Future<void> _edit(User u) async {
+    TractorAccount? acc;
+    try {
+      acc = await AdminApi.tractorAccount(u.id);
+    } catch (_) {
+      acc = null;
+    }
+    if (mounted) await showAdminUserEdit(context, u, acc);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -285,6 +312,8 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
                   InfoRow(icon: Ionicons.mailOutline, label: ut.email, value: u.email ?? '–'),
                   InfoRow(icon: Ionicons.locationOutline, label: ut.region, value: u.regionLabel ?? u.region ?? '–'),
                   InfoRow(icon: Ionicons.calendarOutline, label: ut.joined, value: fmtDate(u.createdAt)),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(ut.edit, icon: Ionicons.createOutline, variant: ButtonVariant.outline, full: true, onPressed: () => _edit(u)),
                 ]),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -316,11 +345,37 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
                     padding: const EdgeInsets.only(top: AppSpacing.lg),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       SectionHeader(context.t.adminTractor.tractorSide),
-                      TractorAccountCard(account: acc, linkUser: false),
+                      TractorAccountCard(account: acc, linkUser: false, showTractors: false),
                     ]),
                   );
                 },
               ),
+              // Their machines: the check, the texpasport, a correction.
+              if (d.equipment.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                SectionHeader(t.adminTractor.tractors),
+                for (final e in d.equipment)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: AppCard(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text(tractorLabel(e.name, e.make, e.model, e.horsepower), style: TextStyle(fontWeight: FontWeight.w700, color: context.c.foreground)),
+                        MutedText([e.typeName, if (e.year != null) '${e.year}', ?e.plateNumber].join(' · ')),
+                        if (e.typeSlug == 'tractor')
+                          TractorReview(
+                            equipmentId: e.id,
+                            status: e.approvalStatus,
+                            reason: e.approvalReason,
+                            hasTexpasport: e.hasTexpasport ?? false,
+                            isActive: e.isActive,
+                            trailing: AppButton(t.equipment.edit,
+                                icon: Ionicons.createOutline, variant: ButtonVariant.outline, small: true, onPressed: () => showAdminTractorEdit(context, e)),
+                          ),
+                      ]),
+                    ),
+                  ),
+              ],
               const SizedBox(height: AppSpacing.lg),
               SectionHeader(ut.recentBookings),
               if (d.recentBookings.isEmpty)
@@ -350,8 +405,8 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
 
 // ---------------------------------------------------------------- One booking
 
-/// Read-only. An admin may perform every booking action server-side; this
-/// screen deliberately offers none of them.
+/// Mostly read-only. A tractor job's status can be moved by hand (with a
+/// note), and a declared bank transfer marked received.
 class AdminBookingScreen extends StatelessWidget {
   const AdminBookingScreen({super.key, required this.id});
   final int id;
@@ -394,8 +449,20 @@ class AdminBookingScreen extends StatelessWidget {
             children: [
               Wrap(spacing: 6, runSpacing: 6, children: [
                 StatusBadge(status: b.status),
+                if (b.stage != null) AppBadge(t.tractorJob.stage[b.stage!] ?? b.stage!, tone: StatusTone.blue),
+                if (b.paymentMethod != null) AppBadge(t.payMethod.name[b.paymentMethod!] ?? b.paymentMethod!),
                 if (b.attentionReason != null) ReasonChip(t.admin.attentionBooking[b.attentionReason!] ?? b.attentionReason!),
               ]),
+              // A tractor job: move it by hand, with a note both sides see.
+              if (b.kind == 'tractor_job') ...[
+                const SizedBox(height: AppSpacing.md),
+                AppButton(bt.changeStatus, icon: Ionicons.swapHorizontal, variant: ButtonVariant.outline, full: true, onPressed: () => showAdminStatusSheet(context, b)),
+              ],
+              for (final p in payments.where(isPendingBankTransfer)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                AppButton('${bt.received} · ${fmtMoney(p.amount, p.currency)}',
+                    icon: Ionicons.checkmarkDoneOutline, full: true, onPressed: () => confirmPaymentReceived(context, p)),
+              ],
               const SizedBox(height: AppSpacing.lg),
               SectionHeader(bt.parties),
               party(bt.customer, b.customer),
@@ -455,7 +522,10 @@ class AdminBookingScreen extends StatelessWidget {
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(p.reference, style: TextStyle(fontWeight: FontWeight.w700, color: context.c.foreground, fontFamily: 'monospace')),
-                            MutedText(fmtDateTime(p.createdAt)),
+                            MutedText([t.payMethod.name[p.method] ?? p.method, fmtDateTime(p.createdAt)].join(' · ')),
+                            if (p.commissionOwed == true && p.commissionAmount != null)
+                              Text('${bt.commissionOwed}: ${fmtMoney(p.commissionAmount, p.currency)}',
+                                  style: TextStyle(fontSize: AppFont.sm, fontWeight: FontWeight.w600, color: context.c.amber)),
                           ]),
                         ),
                         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

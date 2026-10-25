@@ -85,6 +85,7 @@ class TranslationsEn extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$adminTractor$en adminTractor = _Translations$adminTractor$en._(_root);
 	@override late final _Translations$planning$en planning = _Translations$planning$en._(_root);
 	@override late final _Translations$kiss$en kiss = _Translations$kiss$en._(_root);
+	@override late final _Translations$payMethod$en payMethod = _Translations$payMethod$en._(_root);
 }
 
 // Path: onboarding
@@ -247,6 +248,7 @@ class _Translations$admin$en extends Translations$admin$az {
 		'tractor_no_operator': 'No operator',
 		'tractor_unfunded': 'Not paid',
 		'tractor_no_offers': 'No offers',
+		'bank_transfer_pending': 'Transfer to check',
 	};
 	@override Map<String, String> get attentionAuction => {
 		'payment_overdue_soon': 'Payment due soon',
@@ -282,6 +284,12 @@ class _Translations$admin$en extends Translations$admin$az {
 		'tractor_service_updated': 'Tractor price changed',
 		'settings_tractor_updated': 'Fuel price changed',
 		'user_document_viewed': 'Document viewed',
+		'user_updated': 'User edited',
+		'equipment_approved': 'Tractor approved',
+		'equipment_rejected': 'Tractor rejected',
+		'equipment_updated': 'Tractor edited',
+		'booking_status_changed': 'Order status changed',
+		'payment_received': 'Payment received',
 	};
 	@override Map<String, String> get field => {
 		'title': 'title',
@@ -305,6 +313,10 @@ class _Translations$admin$en extends Translations$admin$az {
 		'whatsapp': 'WhatsApp',
 		'address': 'address',
 		'socials': 'social links',
+		'bank_name': 'bank',
+		'bank_iban': 'IBAN',
+		'bank_recipient': 'recipient',
+		'bank_voen': 'VÖEN',
 	};
 	@override late final _Translations$admin$history$en history = _Translations$admin$history$en._(_root);
 	@override late final _Translations$admin$activity$en activity = _Translations$admin$activity$en._(_root);
@@ -326,6 +338,7 @@ class _Translations$admin$en extends Translations$admin$az {
 		'This is sorted. Anything else?',
 	];
 	@override late final _Translations$admin$more$en more = _Translations$admin$more$en._(_root);
+	@override late final _Translations$admin$contact$en contact = _Translations$admin$contact$en._(_root);
 }
 
 // Path: support
@@ -1343,6 +1356,13 @@ class _Translations$equipment$en extends Translations$equipment$az {
 	@override String requiresType({required Object type}) => 'Only ${type} owners can take this job';
 	@override String addToClaim({required Object type}) => 'Add ${type}';
 	@override String get edit => 'Edit';
+	@override String get texpasport => 'Registration certificate';
+	@override String get texpasportRequired => 'Add the tractor\'s registration certificate.';
+	@override String get addTexpasport => 'Add registration';
+	@override String get statusPending => 'Being checked';
+	@override String get statusRejected => 'Rejected';
+	@override String get statusApproved => 'Approved';
+	@override String get checking => 'We\'re checking your tractor and will let you know.';
 }
 
 // Path: weather
@@ -1750,6 +1770,7 @@ class _Translations$tractorJob$en extends Translations$tractorJob$az {
 		'awaiting_confirmation': 'Waiting for confirmation',
 		'completed': 'Completed',
 		'cancelled': 'Cancelled',
+		'awaiting_bank': 'Transfer being checked',
 	};
 	@override String get offers => 'Offers';
 	@override String get noOffers => 'No offers yet. We\'ve told the owners nearby.';
@@ -1942,6 +1963,14 @@ class _Translations$adminTractor$en extends Translations$adminTractor$az {
 	@override String get idDocument => 'ID card';
 	@override String get licenceDocument => 'Driving licence';
 	@override String get approveBoth => 'Approve both';
+	@override String get texpasport => 'Registration';
+	@override String get noTexpasport => 'No registration';
+	@override String get inactive => 'Inactive';
+	@override String get filterTractor => 'Tractor';
+	@override String get editTractor => 'Edit tractor';
+	@override String get active => 'Active';
+	@override String get saved => 'Saved';
+	@override String get noTractors => 'No tractors';
 }
 
 // Path: planning
@@ -2029,7 +2058,7 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get yourTurn => 'Your turn';
 	@override String get active => 'Active';
 	@override String get past => 'Past';
-	@override String payCard({required Object amount}) => 'Pay ${amount} by card';
+	@override String payCard({required Object amount}) => 'Pay ${amount}';
 	@override String get payCardNote => 'The money is held until the work is done.';
 	@override String get reviewTitle => 'How did it go?';
 	@override String get reviewSent => 'Thanks for your review';
@@ -2090,6 +2119,45 @@ class _Translations$kiss$en extends Translations$kiss$az {
 	@override String get price => 'Price';
 	@override String get region => 'Region';
 	@override String get regionPick => 'Choose a region';
+	@override String get reasonTractorPending => 'Your tractor is being checked.';
+}
+
+// Path: payMethod
+class _Translations$payMethod$en extends Translations$payMethod$az {
+	_Translations$payMethod$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'How will you pay?';
+	@override String get method => 'Payment method';
+	@override Map<String, String> get name => {
+		'cash': 'Cash',
+		'bank_transfer': 'Bank transfer',
+		'card': 'By card',
+		'farm_card': 'Farm card',
+	};
+	@override String get cashSub => 'To the owner after the work';
+	@override String get bankSub => 'To the Fermachi account';
+	@override String get soon => 'Soon';
+	@override String get cashNote => 'You pay the tractor owner in cash after the work.';
+	@override String get cashCta => 'I\'ll pay cash';
+	@override String get cashDone => 'Cash chosen. The job is ready.';
+	@override String get bankNote => 'Send it to this account, then tap I sent it.';
+	@override String get bankCta => 'I sent it';
+	@override String get bankDone => 'We\'re checking your transfer and will let you know.';
+	@override String get bankMissing => 'Bank details are not set yet. Message us.';
+	@override String get bankName => 'Bank';
+	@override String get iban => 'IBAN';
+	@override String get recipient => 'Recipient';
+	@override String get voen => 'Tax ID (VÖEN)';
+	@override String get amount => 'Amount';
+	@override String get copy => 'Copy';
+	@override String get copied => 'Copied';
+	@override String get awaitingBank => 'Your transfer is being checked. The job is ready once it\'s confirmed.';
+	@override String get awaitingBankOther => 'The farmer\'s transfer is being checked.';
+	@override String get farmerCash => 'Pay the tractor owner in cash after the work.';
+	@override String ownerCash({required Object rate}) => 'The farmer pays you cash after the work. You owe Fermachi the ${rate}% commission.';
 }
 
 // Path: admin.tabs
@@ -2157,6 +2225,7 @@ class _Translations$admin$activity$en extends Translations$admin$activity$az {
 	@override String get groupSupport => 'Support';
 	@override String get groupAuctions => 'Auctions';
 	@override String get groupContent => 'Content';
+	@override String get groupBookings => 'Orders';
 }
 
 // Path: admin.lookup
@@ -2174,6 +2243,7 @@ class _Translations$admin$lookup$en extends Translations$admin$lookup$az {
 	@override String get searchBookings => 'Code, name or listing';
 	@override String get searchPayments => 'Code, booking or name';
 	@override String get noResults => 'Nothing found';
+	@override String get pendingTransfers => 'Pending transfers';
 }
 
 // Path: admin.user
@@ -2202,6 +2272,15 @@ class _Translations$admin$user$en extends Translations$admin$user$az {
 	@override String get earned => 'Earned';
 	@override String get recentBookings => 'Recent bookings';
 	@override String get noBookings => 'No bookings';
+	@override String get edit => 'Edit';
+	@override String get editTitle => 'Edit user';
+	@override String get name => 'Name';
+	@override String get types => 'Account types';
+	@override String get farmer => 'Farmer';
+	@override String get experienceYears => 'Experience (years)';
+	@override String get radiusKm => 'Radius (km)';
+	@override String get minRate => 'Minimum rate (₼/ha)';
+	@override String get saved => 'Saved';
 }
 
 // Path: admin.booking
@@ -2226,6 +2305,24 @@ class _Translations$admin$booking$en extends Translations$admin$booking$az {
 	@override String get payments => 'Payments';
 	@override String get noPayments => 'No payments';
 	@override String get openChat => 'Open conversation';
+	@override String get changeStatus => 'Change status';
+	@override String get stage => 'Stage';
+	@override String get note => 'Note';
+	@override String get notePlaceholder => 'Write why. Both sides will see it.';
+	@override String get noteRequired => 'Write a note.';
+	@override String get statusChanged => 'Status changed';
+	@override Map<String, String> get target => {
+		'open': 'Open',
+		'ready': 'Ready',
+		'in_progress': 'In progress',
+		'completed': 'Completed',
+		'cancelled': 'Cancelled',
+	};
+	@override String get received => 'Payment received';
+	@override String get receivedTitle => 'Did the transfer arrive?';
+	@override String get receivedBody => 'The job becomes ready.';
+	@override String get bankPending => 'Transfer pending';
+	@override String get commissionOwed => 'Commission owed';
 }
 
 // Path: admin.supportFilter
@@ -2251,6 +2348,28 @@ class _Translations$admin$more$en extends Translations$admin$more$az {
 	@override String get title => 'More';
 	@override String get goMarket => 'Go to marketplace';
 	@override String get profile => 'Profile';
+	@override String get contact => 'Contact and bank';
+}
+
+// Path: admin.contact
+class _Translations$admin$contact$en extends Translations$admin$contact$az {
+	_Translations$admin$contact$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Contact and bank';
+	@override String get phone => 'Phone';
+	@override String get email => 'Email';
+	@override String get whatsapp => 'WhatsApp';
+	@override String get address => 'Address';
+	@override String get bank => 'Bank account';
+	@override String get bankHint => 'Farmers see this account for bank transfers.';
+	@override String get bankName => 'Bank name';
+	@override String get iban => 'IBAN';
+	@override String get recipient => 'Recipient';
+	@override String get voen => 'Tax ID (VÖEN)';
+	@override String get saved => 'Saved';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -2401,6 +2520,7 @@ extension on TranslationsEn {
 			'admin.attentionBooking.tractor_no_operator' => 'No operator',
 			'admin.attentionBooking.tractor_unfunded' => 'Not paid',
 			'admin.attentionBooking.tractor_no_offers' => 'No offers',
+			'admin.attentionBooking.bank_transfer_pending' => 'Transfer to check',
 			'admin.attentionAuction.payment_overdue_soon' => 'Payment due soon',
 			'admin.attentionAuction.stuck_draft' => 'Didn\'t start',
 			'admin.attentionAuction.relist_candidate' => 'Can be relisted',
@@ -2432,6 +2552,12 @@ extension on TranslationsEn {
 			'admin.action.tractor_service_updated' => 'Tractor price changed',
 			'admin.action.settings_tractor_updated' => 'Fuel price changed',
 			'admin.action.user_document_viewed' => 'Document viewed',
+			'admin.action.user_updated' => 'User edited',
+			'admin.action.equipment_approved' => 'Tractor approved',
+			'admin.action.equipment_rejected' => 'Tractor rejected',
+			'admin.action.equipment_updated' => 'Tractor edited',
+			'admin.action.booking_status_changed' => 'Order status changed',
+			'admin.action.payment_received' => 'Payment received',
 			'admin.field.title' => 'title',
 			'admin.field.description' => 'description',
 			'admin.field.location' => 'location',
@@ -2453,6 +2579,10 @@ extension on TranslationsEn {
 			'admin.field.whatsapp' => 'WhatsApp',
 			'admin.field.address' => 'address',
 			'admin.field.socials' => 'social links',
+			'admin.field.bank_name' => 'bank',
+			'admin.field.bank_iban' => 'IBAN',
+			'admin.field.bank_recipient' => 'recipient',
+			'admin.field.bank_voen' => 'VÖEN',
 			'admin.history.title' => 'History',
 			'admin.history.empty' => 'Nothing recorded yet',
 			'admin.history.reason' => 'Reason',
@@ -2467,6 +2597,7 @@ extension on TranslationsEn {
 			'admin.activity.groupSupport' => 'Support',
 			'admin.activity.groupAuctions' => 'Auctions',
 			'admin.activity.groupContent' => 'Content',
+			'admin.activity.groupBookings' => 'Orders',
 			'admin.lookup.title' => 'Search',
 			'admin.lookup.users' => 'Users',
 			'admin.lookup.bookings' => 'Bookings',
@@ -2475,6 +2606,7 @@ extension on TranslationsEn {
 			'admin.lookup.searchBookings' => 'Code, name or listing',
 			'admin.lookup.searchPayments' => 'Code, booking or name',
 			'admin.lookup.noResults' => 'Nothing found',
+			'admin.lookup.pendingTransfers' => 'Pending transfers',
 			'admin.user.phone' => 'Phone',
 			'admin.user.email' => 'Email',
 			'admin.user.region' => 'Region',
@@ -2494,6 +2626,15 @@ extension on TranslationsEn {
 			'admin.user.earned' => 'Earned',
 			'admin.user.recentBookings' => 'Recent bookings',
 			'admin.user.noBookings' => 'No bookings',
+			'admin.user.edit' => 'Edit',
+			'admin.user.editTitle' => 'Edit user',
+			'admin.user.name' => 'Name',
+			'admin.user.types' => 'Account types',
+			'admin.user.farmer' => 'Farmer',
+			'admin.user.experienceYears' => 'Experience (years)',
+			'admin.user.radiusKm' => 'Radius (km)',
+			'admin.user.minRate' => 'Minimum rate (₼/ha)',
+			'admin.user.saved' => 'Saved',
 			'admin.booking.title' => 'Booking',
 			'admin.booking.parties' => 'Parties',
 			'admin.booking.customer' => 'Buyer',
@@ -2509,6 +2650,22 @@ extension on TranslationsEn {
 			'admin.booking.payments' => 'Payments',
 			'admin.booking.noPayments' => 'No payments',
 			'admin.booking.openChat' => 'Open conversation',
+			'admin.booking.changeStatus' => 'Change status',
+			'admin.booking.stage' => 'Stage',
+			'admin.booking.note' => 'Note',
+			'admin.booking.notePlaceholder' => 'Write why. Both sides will see it.',
+			'admin.booking.noteRequired' => 'Write a note.',
+			'admin.booking.statusChanged' => 'Status changed',
+			'admin.booking.target.open' => 'Open',
+			'admin.booking.target.ready' => 'Ready',
+			'admin.booking.target.in_progress' => 'In progress',
+			'admin.booking.target.completed' => 'Completed',
+			'admin.booking.target.cancelled' => 'Cancelled',
+			'admin.booking.received' => 'Payment received',
+			'admin.booking.receivedTitle' => 'Did the transfer arrive?',
+			'admin.booking.receivedBody' => 'The job becomes ready.',
+			'admin.booking.bankPending' => 'Transfer pending',
+			'admin.booking.commissionOwed' => 'Commission owed',
 			'admin.approveNext' => 'Approve & next',
 			'admin.rejectNext' => 'Reject & next',
 			'admin.position' => ({required Object n, required Object total}) => '${n} / ${total}',
@@ -2527,6 +2684,19 @@ extension on TranslationsEn {
 			'admin.more.title' => 'More',
 			'admin.more.goMarket' => 'Go to marketplace',
 			'admin.more.profile' => 'Profile',
+			'admin.more.contact' => 'Contact and bank',
+			'admin.contact.title' => 'Contact and bank',
+			'admin.contact.phone' => 'Phone',
+			'admin.contact.email' => 'Email',
+			'admin.contact.whatsapp' => 'WhatsApp',
+			'admin.contact.address' => 'Address',
+			'admin.contact.bank' => 'Bank account',
+			'admin.contact.bankHint' => 'Farmers see this account for bank transfers.',
+			'admin.contact.bankName' => 'Bank name',
+			'admin.contact.iban' => 'IBAN',
+			'admin.contact.recipient' => 'Recipient',
+			'admin.contact.voen' => 'Tax ID (VÖEN)',
+			'admin.contact.saved' => 'Saved',
 			'support.title' => 'Support',
 			'support.inputPlaceholder' => 'Write a message…',
 			'support.emptyHint' => 'Ask your question and our team will reply.',
@@ -2722,6 +2892,8 @@ extension on TranslationsEn {
 			'bookings.completed' => 'Completed',
 			'bookings.cancelled' => 'Cancelled',
 			'bookings.buying' => 'Buying',
+			_ => null,
+		} ?? switch (path) {
 			'bookings.selling' => 'Selling',
 			'bookings.nothingHereYet' => 'Nothing here yet',
 			'bookings.ordersWillAppear' => 'Your orders and bookings will appear here.',
@@ -2773,8 +2945,6 @@ extension on TranslationsEn {
 			'attribute.production_country' => 'Country of origin',
 			'attribute.production_year' => 'Year made',
 			'attribute.horsepower' => 'Horsepower',
-			_ => null,
-		} ?? switch (path) {
 			'attribute.make' => 'Make',
 			'attribute.model' => 'Model',
 			'attribute.year' => 'Year',
@@ -3236,6 +3406,8 @@ extension on TranslationsEn {
 			'ai.exampleFertilizer' => 'Fertiliser advice for wheat',
 			'ai.exampleDisease' => 'How do I identify leaf diseases on tomatoes?',
 			'ai.exampleIrrigation' => 'Make an irrigation schedule for my farm',
+			_ => null,
+		} ?? switch (path) {
 			'ai.examplePlanting' => 'What is worth planting this season?',
 			'ai.weatherPrompt' => ({required Object advice}) => 'Weather forecast: "${advice}" What should I do on my farm in this weather?',
 			'ai.historyToday' => 'Today',
@@ -3279,6 +3451,13 @@ extension on TranslationsEn {
 			'equipment.requiresType' => ({required Object type}) => 'Only ${type} owners can take this job',
 			'equipment.addToClaim' => ({required Object type}) => 'Add ${type}',
 			'equipment.edit' => 'Edit',
+			'equipment.texpasport' => 'Registration certificate',
+			'equipment.texpasportRequired' => 'Add the tractor\'s registration certificate.',
+			'equipment.addTexpasport' => 'Add registration',
+			'equipment.statusPending' => 'Being checked',
+			'equipment.statusRejected' => 'Rejected',
+			'equipment.statusApproved' => 'Approved',
+			'equipment.checking' => 'We\'re checking your tractor and will let you know.',
 			'weather.title' => 'Weather',
 			'weather.forFarm' => ({required Object name}) => 'For ${name}',
 			'weather.nearYou' => 'Your area',
@@ -3287,8 +3466,6 @@ extension on TranslationsEn {
 			'weather.humidity' => ({required Object pct}) => 'Humidity ${pct}%',
 			'weather.rainChance' => ({required Object pct}) => '${pct}% chance of rain',
 			'weather.nightLow' => ({required Object t}) => '${t}° tonight',
-			_ => null,
-		} ?? switch (path) {
 			'weather.outlook' => 'The days ahead',
 			'weather.today' => 'Today',
 			'weather.tomorrow' => 'Tomorrow',
@@ -3582,6 +3759,7 @@ extension on TranslationsEn {
 			'tractorJob.stage.awaiting_confirmation' => 'Waiting for confirmation',
 			'tractorJob.stage.completed' => 'Completed',
 			'tractorJob.stage.cancelled' => 'Cancelled',
+			'tractorJob.stage.awaiting_bank' => 'Transfer being checked',
 			'tractorJob.offers' => 'Offers',
 			'tractorJob.noOffers' => 'No offers yet. We\'ve told the owners nearby.',
 			'tractorJob.sortPrice' => 'Price',
@@ -3742,11 +3920,21 @@ extension on TranslationsEn {
 			'adminTractor.kind' => 'Type',
 			'adminTractor.fin' => 'FIN',
 			'adminTractor.drivesSelf' => 'Drives it',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.yes' => 'Yes',
 			'adminTractor.no' => 'No',
 			'adminTractor.idDocument' => 'ID card',
 			'adminTractor.licenceDocument' => 'Driving licence',
 			'adminTractor.approveBoth' => 'Approve both',
+			'adminTractor.texpasport' => 'Registration',
+			'adminTractor.noTexpasport' => 'No registration',
+			'adminTractor.inactive' => 'Inactive',
+			'adminTractor.filterTractor' => 'Tractor',
+			'adminTractor.editTractor' => 'Edit tractor',
+			'adminTractor.active' => 'Active',
+			'adminTractor.saved' => 'Saved',
+			'adminTractor.noTractors' => 'No tractors',
 			'planning.title' => 'Planning',
 			'planning.perHa' => 'Per hectare',
 			'planning.price' => 'Price',
@@ -3801,8 +3989,6 @@ extension on TranslationsEn {
 			'kiss.rangeEnd' => 'Pick the last day',
 			'kiss.rangeMax' => ({required Object n}) => 'Up to ${n} days',
 			'kiss.choose' => 'Choose',
-			_ => null,
-		} ?? switch (path) {
 			'kiss.prevMonth' => 'Previous month',
 			'kiss.nextMonth' => 'Next month',
 			'kiss.usualPrice' => ({required Object p, required Object total}) => 'Usual price: ${p} ₼/ha · about ${total} ₼',
@@ -3818,7 +4004,7 @@ extension on TranslationsEn {
 			'kiss.yourTurn' => 'Your turn',
 			'kiss.active' => 'Active',
 			'kiss.past' => 'Past',
-			'kiss.payCard' => ({required Object amount}) => 'Pay ${amount} by card',
+			'kiss.payCard' => ({required Object amount}) => 'Pay ${amount}',
 			'kiss.payCardNote' => 'The money is held until the work is done.',
 			'kiss.reviewTitle' => 'How did it go?',
 			'kiss.reviewSent' => 'Thanks for your review',
@@ -3876,6 +4062,34 @@ extension on TranslationsEn {
 			'kiss.price' => 'Price',
 			'kiss.region' => 'Region',
 			'kiss.regionPick' => 'Choose a region',
+			'kiss.reasonTractorPending' => 'Your tractor is being checked.',
+			'payMethod.title' => 'How will you pay?',
+			'payMethod.method' => 'Payment method',
+			'payMethod.name.cash' => 'Cash',
+			'payMethod.name.bank_transfer' => 'Bank transfer',
+			'payMethod.name.card' => 'By card',
+			'payMethod.name.farm_card' => 'Farm card',
+			'payMethod.cashSub' => 'To the owner after the work',
+			'payMethod.bankSub' => 'To the Fermachi account',
+			'payMethod.soon' => 'Soon',
+			'payMethod.cashNote' => 'You pay the tractor owner in cash after the work.',
+			'payMethod.cashCta' => 'I\'ll pay cash',
+			'payMethod.cashDone' => 'Cash chosen. The job is ready.',
+			'payMethod.bankNote' => 'Send it to this account, then tap I sent it.',
+			'payMethod.bankCta' => 'I sent it',
+			'payMethod.bankDone' => 'We\'re checking your transfer and will let you know.',
+			'payMethod.bankMissing' => 'Bank details are not set yet. Message us.',
+			'payMethod.bankName' => 'Bank',
+			'payMethod.iban' => 'IBAN',
+			'payMethod.recipient' => 'Recipient',
+			'payMethod.voen' => 'Tax ID (VÖEN)',
+			'payMethod.amount' => 'Amount',
+			'payMethod.copy' => 'Copy',
+			'payMethod.copied' => 'Copied',
+			'payMethod.awaitingBank' => 'Your transfer is being checked. The job is ready once it\'s confirmed.',
+			'payMethod.awaitingBankOther' => 'The farmer\'s transfer is being checked.',
+			'payMethod.farmerCash' => 'Pay the tractor owner in cash after the work.',
+			'payMethod.ownerCash' => ({required Object rate}) => 'The farmer pays you cash after the work. You owe Fermachi the ${rate}% commission.',
 			_ => null,
 		};
 	}

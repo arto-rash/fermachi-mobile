@@ -150,7 +150,8 @@
       "stale": "Uzun müddət açıqdır",
       "tractor_no_operator": "Operator yoxdur",
       "tractor_unfunded": "Ödənilməyib",
-      "tractor_no_offers": "Təklif yoxdur"
+      "tractor_no_offers": "Təklif yoxdur",
+      "bank_transfer_pending": "Köçürmə yoxlanılmalıdır"
     },
     "attentionAuction(map)": {
       "payment_overdue_soon": "Ödəniş vaxtı bitir",
@@ -185,7 +186,13 @@
       "user_operator_rejected": "Operator rədd edildi",
       "tractor_service_updated": "Traktor qiyməti dəyişdi",
       "settings_tractor_updated": "Yanacaq qiyməti dəyişdi",
-      "user_document_viewed": "Sənədə baxıldı"
+      "user_document_viewed": "Sənədə baxıldı",
+      "user_updated": "İstifadəçi düzəldildi",
+      "equipment_approved": "Traktor təsdiqləndi",
+      "equipment_rejected": "Traktor rədd edildi",
+      "equipment_updated": "Traktor düzəldildi",
+      "booking_status_changed": "Sifarişin statusu dəyişdi",
+      "payment_received": "Ödəniş alındı"
     },
     "field(map)": {
       "title": "ad",
@@ -208,7 +215,11 @@
       "email": "e-poçt",
       "whatsapp": "WhatsApp",
       "address": "ünvan",
-      "socials": "sosial şəbəkələr"
+      "socials": "sosial şəbəkələr",
+      "bank_name": "bank",
+      "bank_iban": "IBAN",
+      "bank_recipient": "alıcı",
+      "bank_voen": "VÖEN"
     },
     "history": {
       "title": "Tarixçə",
@@ -226,7 +237,8 @@
       "groupUsers": "İstifadəçilər",
       "groupSupport": "Dəstək",
       "groupAuctions": "Hərraclar",
-      "groupContent": "Məzmun"
+      "groupContent": "Məzmun",
+      "groupBookings": "Sifarişlər"
     },
     "lookup": {
       "title": "Axtar",
@@ -236,7 +248,8 @@
       "searchUsers": "Ad, telefon və ya e-poçt",
       "searchBookings": "Kod, ad və ya elan",
       "searchPayments": "Kod, sifariş və ya ad",
-      "noResults": "Heç nə tapılmadı"
+      "noResults": "Heç nə tapılmadı",
+      "pendingTransfers": "Gözləyən köçürmələr"
     },
     "user": {
       "phone": "Telefon",
@@ -257,7 +270,16 @@
       "spent": "Xərclədi",
       "earned": "Qazandı",
       "recentBookings": "Son sifarişlər",
-      "noBookings": "Sifariş yoxdur"
+      "noBookings": "Sifariş yoxdur",
+      "edit": "Redaktə et",
+      "editTitle": "İstifadəçini düzəlt",
+      "name": "Ad",
+      "types": "Hesab növləri",
+      "farmer": "Fermer",
+      "experienceYears": "Təcrübə (il)",
+      "radiusKm": "Radius (km)",
+      "minRate": "Ən az haqq (₼/ha)",
+      "saved": "Yadda saxlandı"
     },
     "booking": {
       "title": "Sifariş",
@@ -274,7 +296,25 @@
       "final": "Yekun qiymət",
       "payments": "Ödənişlər",
       "noPayments": "Ödəniş yoxdur",
-      "openChat": "Yazışmaya bax"
+      "openChat": "Yazışmaya bax",
+      "changeStatus": "Statusu dəyiş",
+      "stage": "Mərhələ",
+      "note": "Qeyd",
+      "notePlaceholder": "Səbəbi yaz. Hər iki tərəf görəcək.",
+      "noteRequired": "Qeyd yaz.",
+      "statusChanged": "Status dəyişdi",
+      "target(map)": {
+        "open": "Açıq",
+        "ready": "Hazır",
+        "in_progress": "İcrada",
+        "completed": "Tamamlandı",
+        "cancelled": "Ləğv edildi"
+      },
+      "received": "Ödəniş alındı",
+      "receivedTitle": "Köçürmə hesaba gəlib?",
+      "receivedBody": "İş hazır olacaq.",
+      "bankPending": "Köçürmə gözləyir",
+      "commissionOwed": "Komissiya borcu"
     },
     "approveNext": "Təsdiqlə və növbəti",
     "rejectNext": "Rədd et və növbəti",
@@ -298,7 +338,22 @@
     "more": {
       "title": "Daha çox",
       "goMarket": "Bazara keç",
-      "profile": "Profil"
+      "profile": "Profil",
+      "contact": "Əlaqə və bank"
+    },
+    "contact": {
+      "title": "Əlaqə və bank",
+      "phone": "Telefon",
+      "email": "E-poçt",
+      "whatsapp": "WhatsApp",
+      "address": "Ünvan",
+      "bank": "Bank hesabı",
+      "bankHint": "Fermerlər bank köçürməsi üçün bu hesabı görür.",
+      "bankName": "Bank adı",
+      "iban": "IBAN",
+      "recipient": "Alıcı",
+      "voen": "VÖEN",
+      "saved": "Yadda saxlandı"
     }
   },
   "support": {
@@ -1113,7 +1168,14 @@
     "saveFailed": "Texnika saxlanılmadı",
     "requiresType": "Yalnız {type} sahibləri bu işi qəbul edə bilər",
     "addToClaim": "{type} əlavə et",
-    "edit": "Redaktə et"
+    "edit": "Redaktə et",
+    "texpasport": "Texpasport",
+    "texpasportRequired": "Traktorun texpasportunu əlavə et.",
+    "addTexpasport": "Texpasport əlavə et",
+    "statusPending": "Yoxlanılır",
+    "statusRejected": "Rədd edildi",
+    "statusApproved": "Təsdiqləndi",
+    "checking": "Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik."
   },
   "weather": {
     "title": "Hava",
@@ -1450,7 +1512,8 @@
       "in_progress": "İş gedir",
       "awaiting_confirmation": "Təsdiq gözlənilir",
       "completed": "Tamamlandı",
-      "cancelled": "Ləğv edildi"
+      "cancelled": "Ləğv edildi",
+      "awaiting_bank": "Köçürmə yoxlanılır"
     },
     "offers": "Təkliflər",
     "noOffers": "Hələ təklif yoxdur. Yaxınlıqdakı traktor sahiblərinə xəbər verdik.",
@@ -1635,7 +1698,15 @@
     "no": "Xeyr",
     "idDocument": "Şəxsiyyət vəsiqəsi",
     "licenceDocument": "Sürücülük vəsiqəsi",
-    "approveBoth": "Hər ikisini təsdiqlə"
+    "approveBoth": "Hər ikisini təsdiqlə",
+    "texpasport": "Texpasport",
+    "noTexpasport": "Texpasport yoxdur",
+    "inactive": "Aktiv deyil",
+    "filterTractor": "Traktor",
+    "editTractor": "Traktoru düzəlt",
+    "active": "Aktiv",
+    "saved": "Yadda saxlandı",
+    "noTractors": "Traktor yoxdur"
   },
   "planning": {
     "title": "Planlama",
@@ -1709,7 +1780,7 @@
     "yourTurn": "Sənin növbən",
     "active": "Aktiv",
     "past": "Keçmiş",
-    "payCard": "Kartla ödə {amount}",
+    "payCard": "Ödə {amount}",
     "payCardNote": "Pul iş bitənə qədər qorunur.",
     "reviewTitle": "Necə keçdi?",
     "reviewSent": "Rəyin göndərildi",
@@ -1769,6 +1840,38 @@
     "waitingOwnerBody": "İlk qəbul edən traktor sahibi gələcək, sənə bildiriş gələcək.",
     "price": "Qiymət",
     "region": "Rayon",
-    "regionPick": "Rayonu seç"
+    "regionPick": "Rayonu seç",
+    "reasonTractorPending": "Traktorun yoxlanılır."
+  },
+  "payMethod": {
+    "title": "Necə ödəyəcəksən?",
+    "method": "Ödəniş üsulu",
+    "name(map)": {
+      "cash": "Nağd",
+      "bank_transfer": "Bank köçürməsi",
+      "card": "Kartla",
+      "farm_card": "Ferma kartı ilə"
+    },
+    "cashSub": "İşdən sonra sahibə",
+    "bankSub": "Fermachi hesabına",
+    "soon": "Tezliklə",
+    "cashNote": "İş bitəndən sonra traktor sahibinə nağd verirsən.",
+    "cashCta": "Nağd ödəyəcəm",
+    "cashDone": "Nağd seçildi. İş hazırdır.",
+    "bankNote": "Bu hesaba köçür, sonra Köçürdüm düyməsini bas.",
+    "bankCta": "Köçürdüm",
+    "bankDone": "Köçürmən yoxlanılır. Təsdiqlənəndə xəbər verəcəyik.",
+    "bankMissing": "Bank məlumatı hələ əlavə edilməyib. Bizə yaz.",
+    "bankName": "Bank",
+    "iban": "IBAN",
+    "recipient": "Alıcı",
+    "voen": "VÖEN",
+    "amount": "Məbləğ",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "awaitingBank": "Köçürmən yoxlanılır. Təsdiqlənəndə iş hazır olacaq.",
+    "awaitingBankOther": "Fermerin köçürməsi yoxlanılır.",
+    "farmerCash": "İş bitəndən sonra traktor sahibinə nağd ödə.",
+    "ownerCash": "Fermer işdən sonra sənə nağd ödəyir. {rate}% komissiyanı Fermachi-yə ödəyirsən."
   }
 }

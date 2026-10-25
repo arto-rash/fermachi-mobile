@@ -30,6 +30,7 @@ import '../../core/photos.dart';
 import '../../widgets/photo_header.dart';
 import '../home/home_extras.dart' show RoundedPhoto, workPhoto;
 import 'job_card.dart' show isMyTurn, jobHint;
+import 'payment_methods.dart';
 import 'tractor_job_actions.dart';
 import 'tractor_order_screen.dart';
 
@@ -48,7 +49,7 @@ String _err(BuildContext context, Object e) =>
 /// the index of the current step in [_Timeline]. Null when there's no way
 /// left (open or cancelled).
 int? _timelineAt(String? stage) => switch (stage) {
-  'needs_operator' || 'awaiting_funding' => 1,
+  'needs_operator' || 'awaiting_funding' || 'awaiting_bank' => 1,
   'ready' => 2,
   'in_progress' => 3,
   'awaiting_confirmation' => 4,
@@ -127,7 +128,7 @@ class _JobScaffold extends StatelessWidget {
     final open = stage == 'open';
     final title = open
         ? '$work, $ha'
-        : b.startDate != null && const ['needs_operator', 'awaiting_funding', 'ready'].contains(stage)
+        : b.startDate != null && const ['needs_operator', 'awaiting_funding', 'awaiting_bank', 'ready'].contains(stage)
         ? j.startsOn(date: fmtDayMonth(b.startDate))
         : work;
     final subtitle = open
@@ -194,7 +195,13 @@ class _JobScaffold extends StatelessWidget {
                     // The next step first: what happens now, and the one thing to press, in one card.
                     _NextStep(job: b, me: me),
                     const SizedBox(height: AppSpacing.md),
-                    if (b.isFunded == true && stage != 'cancelled') ...[
+                    // How it's paid: our bank details while a transfer is checked, cash terms.
+                    if (_PaymentInfo.shows(b)) ...[
+                      _PaymentInfo(job: b),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    // Cash is paid after the work: nothing is held.
+                    if (b.isFunded == true && stage != 'cancelled' && b.paymentMethod != 'cash') ...[
                       _Escrow(job: b),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -239,6 +246,11 @@ class _NextStep extends StatelessWidget {
     final (text, icon, act) = switch (b.stage) {
       'cancelled' => (t.kiss.cancelled, Ionicons.closeCircleOutline, false),
       'completed' when hint == null => (t.kiss.allDone, Ionicons.checkmarkCircleOutline, false),
+      'ready' when b.myRole == 'customer' && b.paymentMethod == 'cash' => (
+        t.tractorJob.startsOn(date: fmtDayMonth(b.startDate)),
+        Ionicons.calendarOutline,
+        false,
+      ),
       'ready' when b.myRole == 'customer' => (
         t.kiss.driverComes(date: fmtDayMonth(b.startDate)),
         Ionicons.shieldCheckmarkOutline,
@@ -284,6 +296,39 @@ class _NextStep extends StatelessWidget {
           TractorJobActions(job: b, me: me, part: JobActionsPart.main),
         ],
       ),
+    );
+  }
+}
+
+/// How the job is paid: while a bank transfer is checked, our account and the
+/// amount (the farmer); once paid, the method, and for cash who pays whom.
+class _PaymentInfo extends StatelessWidget {
+  const _PaymentInfo({required this.job});
+  final Booking job;
+
+  static bool shows(Booking b) =>
+      (b.stage == 'awaiting_bank' && b.myRole == 'customer') ||
+      (b.paymentMethod != null && b.myRole != 'operator' && const ['ready', 'in_progress', 'awaiting_confirmation'].contains(b.stage));
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.t.payMethod;
+    final b = job;
+    final cash = b.paymentMethod == 'cash';
+    final rate = ((b.commissionRate ?? 0.10) * 100).round();
+    return AppCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InfoRow(
+          icon: cash ? Ionicons.cashOutline : Ionicons.businessOutline,
+          label: p.method,
+          value: p.name[b.paymentMethod ?? ''] ?? b.paymentMethod ?? '–',
+        ),
+        if (b.stage == 'awaiting_bank') ...[
+          const SizedBox(height: AppSpacing.xs),
+          BankDetailsCard(amount: b.totalDue ?? b.agreedPrice, currency: b.currency),
+        ],
+        if (cash) MutedText(b.myRole == 'customer' ? p.farmerCash : p.ownerCash(rate: rate)),
+      ]),
     );
   }
 }
@@ -587,6 +632,7 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
       'work_not_done' => k.reasonWork,
       'no_tractor' => k.reasonNoTractor,
       'not_approved' => k.reasonNotApproved,
+      'tractor_pending' => k.reasonTractorPending,
       _ => null,
     };
     return Column(
@@ -594,7 +640,7 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (text != null)
-          reason == 'no_tractor'
+          reason == 'no_tractor' || reason == 'tractor_pending'
               ? Align(
                   alignment: Alignment.centerLeft,
                   child: TextLink(text, onPressed: () => context.push(Routes.equipment)),
@@ -604,7 +650,7 @@ class _JobTakeBlockState extends State<JobTakeBlock> {
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: c.subtle),
                 ),
         // Waiting for approval is not something the team can speed up per job.
-        if (reason != 'not_approved') ...[if (text != null) const SizedBox(height: 6), _WhatsAppAsk(compact: widget.compact)],
+        if (reason != 'not_approved' && reason != 'tractor_pending') ...[if (text != null) const SizedBox(height: 6), _WhatsAppAsk(compact: widget.compact)],
       ],
     );
   }

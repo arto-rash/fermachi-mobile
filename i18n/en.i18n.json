@@ -150,7 +150,8 @@
       "stale": "Stalled",
       "tractor_no_operator": "No operator",
       "tractor_unfunded": "Not paid",
-      "tractor_no_offers": "No offers"
+      "tractor_no_offers": "No offers",
+      "bank_transfer_pending": "Transfer to check"
     },
     "attentionAuction(map)": {
       "payment_overdue_soon": "Payment due soon",
@@ -185,7 +186,13 @@
       "user_operator_rejected": "Operator rejected",
       "tractor_service_updated": "Tractor price changed",
       "settings_tractor_updated": "Fuel price changed",
-      "user_document_viewed": "Document viewed"
+      "user_document_viewed": "Document viewed",
+      "user_updated": "User edited",
+      "equipment_approved": "Tractor approved",
+      "equipment_rejected": "Tractor rejected",
+      "equipment_updated": "Tractor edited",
+      "booking_status_changed": "Order status changed",
+      "payment_received": "Payment received"
     },
     "field(map)": {
       "title": "title",
@@ -208,7 +215,11 @@
       "email": "email",
       "whatsapp": "WhatsApp",
       "address": "address",
-      "socials": "social links"
+      "socials": "social links",
+      "bank_name": "bank",
+      "bank_iban": "IBAN",
+      "bank_recipient": "recipient",
+      "bank_voen": "VÖEN"
     },
     "history": {
       "title": "History",
@@ -226,7 +237,8 @@
       "groupUsers": "Users",
       "groupSupport": "Support",
       "groupAuctions": "Auctions",
-      "groupContent": "Content"
+      "groupContent": "Content",
+      "groupBookings": "Orders"
     },
     "lookup": {
       "title": "Search",
@@ -236,7 +248,8 @@
       "searchUsers": "Name, phone or email",
       "searchBookings": "Code, name or listing",
       "searchPayments": "Code, booking or name",
-      "noResults": "Nothing found"
+      "noResults": "Nothing found",
+      "pendingTransfers": "Pending transfers"
     },
     "user": {
       "phone": "Phone",
@@ -257,7 +270,16 @@
       "spent": "Spent",
       "earned": "Earned",
       "recentBookings": "Recent bookings",
-      "noBookings": "No bookings"
+      "noBookings": "No bookings",
+      "edit": "Edit",
+      "editTitle": "Edit user",
+      "name": "Name",
+      "types": "Account types",
+      "farmer": "Farmer",
+      "experienceYears": "Experience (years)",
+      "radiusKm": "Radius (km)",
+      "minRate": "Minimum rate (₼/ha)",
+      "saved": "Saved"
     },
     "booking": {
       "title": "Booking",
@@ -274,7 +296,25 @@
       "final": "Final price",
       "payments": "Payments",
       "noPayments": "No payments",
-      "openChat": "Open conversation"
+      "openChat": "Open conversation",
+      "changeStatus": "Change status",
+      "stage": "Stage",
+      "note": "Note",
+      "notePlaceholder": "Write why. Both sides will see it.",
+      "noteRequired": "Write a note.",
+      "statusChanged": "Status changed",
+      "target(map)": {
+        "open": "Open",
+        "ready": "Ready",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "received": "Payment received",
+      "receivedTitle": "Did the transfer arrive?",
+      "receivedBody": "The job becomes ready.",
+      "bankPending": "Transfer pending",
+      "commissionOwed": "Commission owed"
     },
     "approveNext": "Approve & next",
     "rejectNext": "Reject & next",
@@ -298,7 +338,22 @@
     "more": {
       "title": "More",
       "goMarket": "Go to marketplace",
-      "profile": "Profile"
+      "profile": "Profile",
+      "contact": "Contact and bank"
+    },
+    "contact": {
+      "title": "Contact and bank",
+      "phone": "Phone",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "address": "Address",
+      "bank": "Bank account",
+      "bankHint": "Farmers see this account for bank transfers.",
+      "bankName": "Bank name",
+      "iban": "IBAN",
+      "recipient": "Recipient",
+      "voen": "Tax ID (VÖEN)",
+      "saved": "Saved"
     }
   },
   "support": {
@@ -1113,7 +1168,14 @@
     "saveFailed": "Couldn't save equipment",
     "requiresType": "Only {type} owners can take this job",
     "addToClaim": "Add {type}",
-    "edit": "Edit"
+    "edit": "Edit",
+    "texpasport": "Registration certificate",
+    "texpasportRequired": "Add the tractor's registration certificate.",
+    "addTexpasport": "Add registration",
+    "statusPending": "Being checked",
+    "statusRejected": "Rejected",
+    "statusApproved": "Approved",
+    "checking": "We're checking your tractor and will let you know."
   },
   "weather": {
     "title": "Weather",
@@ -1450,7 +1512,8 @@
       "in_progress": "In progress",
       "awaiting_confirmation": "Waiting for confirmation",
       "completed": "Completed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "awaiting_bank": "Transfer being checked"
     },
     "offers": "Offers",
     "noOffers": "No offers yet. We've told the owners nearby.",
@@ -1635,7 +1698,15 @@
     "no": "No",
     "idDocument": "ID card",
     "licenceDocument": "Driving licence",
-    "approveBoth": "Approve both"
+    "approveBoth": "Approve both",
+    "texpasport": "Registration",
+    "noTexpasport": "No registration",
+    "inactive": "Inactive",
+    "filterTractor": "Tractor",
+    "editTractor": "Edit tractor",
+    "active": "Active",
+    "saved": "Saved",
+    "noTractors": "No tractors"
   },
   "planning": {
     "title": "Planning",
@@ -1709,7 +1780,7 @@
     "yourTurn": "Your turn",
     "active": "Active",
     "past": "Past",
-    "payCard": "Pay {amount} by card",
+    "payCard": "Pay {amount}",
     "payCardNote": "The money is held until the work is done.",
     "reviewTitle": "How did it go?",
     "reviewSent": "Thanks for your review",
@@ -1769,6 +1840,38 @@
     "waitingOwnerBody": "The first tractor owner to take it will come. We will notify you.",
     "price": "Price",
     "region": "Region",
-    "regionPick": "Choose a region"
+    "regionPick": "Choose a region",
+    "reasonTractorPending": "Your tractor is being checked."
+  },
+  "payMethod": {
+    "title": "How will you pay?",
+    "method": "Payment method",
+    "name(map)": {
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer",
+      "card": "By card",
+      "farm_card": "Farm card"
+    },
+    "cashSub": "To the owner after the work",
+    "bankSub": "To the Fermachi account",
+    "soon": "Soon",
+    "cashNote": "You pay the tractor owner in cash after the work.",
+    "cashCta": "I'll pay cash",
+    "cashDone": "Cash chosen. The job is ready.",
+    "bankNote": "Send it to this account, then tap I sent it.",
+    "bankCta": "I sent it",
+    "bankDone": "We're checking your transfer and will let you know.",
+    "bankMissing": "Bank details are not set yet. Message us.",
+    "bankName": "Bank",
+    "iban": "IBAN",
+    "recipient": "Recipient",
+    "voen": "Tax ID (VÖEN)",
+    "amount": "Amount",
+    "copy": "Copy",
+    "copied": "Copied",
+    "awaitingBank": "Your transfer is being checked. The job is ready once it's confirmed.",
+    "awaitingBankOther": "The farmer's transfer is being checked.",
+    "farmerCash": "Pay the tractor owner in cash after the work.",
+    "ownerCash": "The farmer pays you cash after the work. You owe Fermachi the {rate}% commission."
   }
 }

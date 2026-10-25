@@ -272,6 +272,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       _screen('/admin/approvals', (s) => const AdminApprovalsScreen()),
       _screen('/admin/bookings/:id', (s) => _withId(s, (id) => AdminBookingScreen(id: id))),
       _screen('/admin/activity', (s) => const AdminActivityScreen()),
+      _screen('/admin/settings/contact', (s) => const AdminContactScreen()),
       _screen('/admin/conversations', (s) => const AdminConversationsScreen()),
       _screen('/admin/conversations/:id', (s) => _withId(s, (id) => AdminConversationScreen(id: id))),
       // The old singular path, still in notifications sent before the rename.

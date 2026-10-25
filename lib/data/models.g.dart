@@ -686,6 +686,10 @@ class Equipment {
     this.lastLng,
     this.lastLocationAt,
     required this.isActive,
+    this.hasTexpasport,
+    this.approvalStatus,
+    this.approvalReason,
+    this.reviewedAt,
     this.notes,
     required this.createdAt,
     this.services,
@@ -718,6 +722,11 @@ class Equipment {
   final double? lastLng;
   final String? lastLocationAt;
   final bool isActive;
+  /// The admin's check (tractors; other types come approved).
+  final bool? hasTexpasport;
+  final String? approvalStatus;
+  final String? approvalReason;
+  final String? reviewedAt;
   final String? notes;
   final String createdAt;
   /// Tractor details and per-work rates.
@@ -749,6 +758,10 @@ class Equipment {
         lastLng: j['last_lng'] == null ? null : J.dbl(j['last_lng']),
         lastLocationAt: j['last_location_at'] == null ? null : J.str(j['last_location_at']),
         isActive: J.boolean(j['is_active']),
+        hasTexpasport: j['has_texpasport'] == null ? null : J.boolean(j['has_texpasport']),
+        approvalStatus: j['approval_status'] == null ? null : J.str(j['approval_status']),
+        approvalReason: j['approval_reason'] == null ? null : J.str(j['approval_reason']),
+        reviewedAt: j['reviewed_at'] == null ? null : J.str(j['reviewed_at']),
         notes: j['notes'] == null ? null : J.str(j['notes']),
         createdAt: J.str(j['created_at']),
         services: j['services'] == null ? null : J.list(j['services'], (x) => EquipmentService.fromJson(J.map(x))),
@@ -780,6 +793,10 @@ class Equipment {
         'last_lng': lastLng,
         'last_location_at': lastLocationAt,
         'is_active': isActive,
+        'has_texpasport': hasTexpasport,
+        'approval_status': approvalStatus,
+        'approval_reason': approvalReason,
+        'reviewed_at': reviewedAt,
         'notes': notes,
         'created_at': createdAt,
         'services': services?.map((e) => e.toJson()).toList(),
@@ -811,6 +828,10 @@ class Equipment {
     Object? lastLng = _unset,
     Object? lastLocationAt = _unset,
     Object? isActive = _unset,
+    Object? hasTexpasport = _unset,
+    Object? approvalStatus = _unset,
+    Object? approvalReason = _unset,
+    Object? reviewedAt = _unset,
     Object? notes = _unset,
     Object? createdAt = _unset,
     Object? services = _unset,
@@ -841,6 +862,10 @@ class Equipment {
         lastLng: identical(lastLng, _unset) ? this.lastLng : lastLng as double?,
         lastLocationAt: identical(lastLocationAt, _unset) ? this.lastLocationAt : lastLocationAt as String?,
         isActive: identical(isActive, _unset) ? this.isActive : isActive as bool,
+        hasTexpasport: identical(hasTexpasport, _unset) ? this.hasTexpasport : hasTexpasport as bool?,
+        approvalStatus: identical(approvalStatus, _unset) ? this.approvalStatus : approvalStatus as String?,
+        approvalReason: identical(approvalReason, _unset) ? this.approvalReason : approvalReason as String?,
+        reviewedAt: identical(reviewedAt, _unset) ? this.reviewedAt : reviewedAt as String?,
         notes: identical(notes, _unset) ? this.notes : notes as String?,
         createdAt: identical(createdAt, _unset) ? this.createdAt : createdAt as String,
         services: identical(services, _unset) ? this.services : services as List<EquipmentService>?,
@@ -875,6 +900,10 @@ class Equipment {
           lastLng == other.lastLng &&
           lastLocationAt == other.lastLocationAt &&
           isActive == other.isActive &&
+          hasTexpasport == other.hasTexpasport &&
+          approvalStatus == other.approvalStatus &&
+          approvalReason == other.approvalReason &&
+          reviewedAt == other.reviewedAt &&
           notes == other.notes &&
           createdAt == other.createdAt &&
           _deep.equals(services, other.services) &&
@@ -906,6 +935,10 @@ class Equipment {
         lastLng,
         lastLocationAt,
         isActive,
+        hasTexpasport,
+        approvalStatus,
+        approvalReason,
+        reviewedAt,
         notes,
         createdAt,
         _deep.hash(services),
@@ -2950,6 +2983,7 @@ class Booking {
     required this.reference,
     this.attentionReason,
     this.stage,
+    this.paymentMethod,
     this.windowStart,
     this.windowEnd,
     this.priceMinPerHa,
@@ -3037,6 +3071,8 @@ class Booking {
   /// Admin lists: why the work inbox flagged it.
   final String? attentionReason;
   final String? stage;
+  /// How the farmer pays: cash | bank_transfer | card, null before paying.
+  final String? paymentMethod;
   final String? windowStart;
   final String? windowEnd;
   final double? priceMinPerHa;
@@ -3146,6 +3182,7 @@ class Booking {
         reference: J.str(j['reference']),
         attentionReason: j['attention_reason'] == null ? null : J.str(j['attention_reason']),
         stage: j['stage'] == null ? null : J.str(j['stage']),
+        paymentMethod: j['payment_method'] == null ? null : J.str(j['payment_method']),
         windowStart: j['window_start'] == null ? null : J.str(j['window_start']),
         windowEnd: j['window_end'] == null ? null : J.str(j['window_end']),
         priceMinPerHa: j['price_min_per_ha'] == null ? null : J.dbl(j['price_min_per_ha']),
@@ -3233,6 +3270,7 @@ class Booking {
         'reference': reference,
         'attention_reason': attentionReason,
         'stage': stage,
+        'payment_method': paymentMethod,
         'window_start': windowStart,
         'window_end': windowEnd,
         'price_min_per_ha': priceMinPerHa,
@@ -3320,6 +3358,7 @@ class Booking {
     Object? reference = _unset,
     Object? attentionReason = _unset,
     Object? stage = _unset,
+    Object? paymentMethod = _unset,
     Object? windowStart = _unset,
     Object? windowEnd = _unset,
     Object? priceMinPerHa = _unset,
@@ -3406,6 +3445,7 @@ class Booking {
         reference: identical(reference, _unset) ? this.reference : reference as String,
         attentionReason: identical(attentionReason, _unset) ? this.attentionReason : attentionReason as String?,
         stage: identical(stage, _unset) ? this.stage : stage as String?,
+        paymentMethod: identical(paymentMethod, _unset) ? this.paymentMethod : paymentMethod as String?,
         windowStart: identical(windowStart, _unset) ? this.windowStart : windowStart as String?,
         windowEnd: identical(windowEnd, _unset) ? this.windowEnd : windowEnd as String?,
         priceMinPerHa: identical(priceMinPerHa, _unset) ? this.priceMinPerHa : priceMinPerHa as double?,
@@ -3496,6 +3536,7 @@ class Booking {
           reference == other.reference &&
           attentionReason == other.attentionReason &&
           stage == other.stage &&
+          paymentMethod == other.paymentMethod &&
           windowStart == other.windowStart &&
           windowEnd == other.windowEnd &&
           priceMinPerHa == other.priceMinPerHa &&
@@ -3583,6 +3624,7 @@ class Booking {
         reference,
         attentionReason,
         stage,
+        paymentMethod,
         windowStart,
         windowEnd,
         priceMinPerHa,
@@ -3677,6 +3719,9 @@ class Payment {
     this.payee,
     required this.amount,
     required this.currency,
+    this.commissionAmount,
+    this.commissionOwed,
+    this.bankDetails,
     required this.method,
     this.provider,
     this.checkoutUrl,
@@ -3698,6 +3743,11 @@ class Payment {
   final PersonRef? payee;
   final double amount;
   final String currency;
+  /// Cash tractor jobs: the owner owes us commission_amount.
+  final double? commissionAmount;
+  final bool? commissionOwed;
+  /// A bank transfer: our account to send it to.
+  final BankDetails? bankDetails;
   final String method;
   final String? provider;
   /// Redirect providers (United Payment): the hosted page to send the buyer to.
@@ -3720,6 +3770,9 @@ class Payment {
         payee: j['payee'] == null ? null : PersonRef.fromJson(J.map(j['payee'])),
         amount: J.dbl(j['amount']),
         currency: J.str(j['currency']),
+        commissionAmount: j['commission_amount'] == null ? null : J.dbl(j['commission_amount']),
+        commissionOwed: j['commission_owed'] == null ? null : J.boolean(j['commission_owed']),
+        bankDetails: j['bank_details'] == null ? null : BankDetails.fromJson(J.map(j['bank_details'])),
         method: J.str(j['method']),
         provider: j['provider'] == null ? null : J.str(j['provider']),
         checkoutUrl: j['checkout_url'] == null ? null : J.str(j['checkout_url']),
@@ -3741,6 +3794,9 @@ class Payment {
         'payee': payee?.toJson(),
         'amount': amount,
         'currency': currency,
+        'commission_amount': commissionAmount,
+        'commission_owed': commissionOwed,
+        'bank_details': bankDetails?.toJson(),
         'method': method,
         'provider': provider,
         'checkout_url': checkoutUrl,
@@ -3762,6 +3818,9 @@ class Payment {
     Object? payee = _unset,
     Object? amount = _unset,
     Object? currency = _unset,
+    Object? commissionAmount = _unset,
+    Object? commissionOwed = _unset,
+    Object? bankDetails = _unset,
     Object? method = _unset,
     Object? provider = _unset,
     Object? checkoutUrl = _unset,
@@ -3782,6 +3841,9 @@ class Payment {
         payee: identical(payee, _unset) ? this.payee : payee as PersonRef?,
         amount: identical(amount, _unset) ? this.amount : amount as double,
         currency: identical(currency, _unset) ? this.currency : currency as String,
+        commissionAmount: identical(commissionAmount, _unset) ? this.commissionAmount : commissionAmount as double?,
+        commissionOwed: identical(commissionOwed, _unset) ? this.commissionOwed : commissionOwed as bool?,
+        bankDetails: identical(bankDetails, _unset) ? this.bankDetails : bankDetails as BankDetails?,
         method: identical(method, _unset) ? this.method : method as String,
         provider: identical(provider, _unset) ? this.provider : provider as String?,
         checkoutUrl: identical(checkoutUrl, _unset) ? this.checkoutUrl : checkoutUrl as String?,
@@ -3806,6 +3868,9 @@ class Payment {
           payee == other.payee &&
           amount == other.amount &&
           currency == other.currency &&
+          commissionAmount == other.commissionAmount &&
+          commissionOwed == other.commissionOwed &&
+          bankDetails == other.bankDetails &&
           method == other.method &&
           provider == other.provider &&
           checkoutUrl == other.checkoutUrl &&
@@ -3827,6 +3892,9 @@ class Payment {
         payee,
         amount,
         currency,
+        commissionAmount,
+        commissionOwed,
+        bankDetails,
         method,
         provider,
         checkoutUrl,
@@ -3837,6 +3905,65 @@ class Payment {
         createdAt,
         refundedAt,
         refundedAmount,
+      ]);
+}
+
+@immutable
+class BankDetails {
+  const BankDetails({
+    this.bankName,
+    this.bankIban,
+    this.bankRecipient,
+    this.bankVoen,
+  });
+
+  final String? bankName;
+  final String? bankIban;
+  final String? bankRecipient;
+  final String? bankVoen;
+
+  factory BankDetails.fromJson(Map<String, dynamic> j) => BankDetails(
+        bankName: j['bank_name'] == null ? null : J.str(j['bank_name']),
+        bankIban: j['bank_iban'] == null ? null : J.str(j['bank_iban']),
+        bankRecipient: j['bank_recipient'] == null ? null : J.str(j['bank_recipient']),
+        bankVoen: j['bank_voen'] == null ? null : J.str(j['bank_voen']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'bank_name': bankName,
+        'bank_iban': bankIban,
+        'bank_recipient': bankRecipient,
+        'bank_voen': bankVoen,
+      };
+
+  BankDetails copyWith({
+    Object? bankName = _unset,
+    Object? bankIban = _unset,
+    Object? bankRecipient = _unset,
+    Object? bankVoen = _unset,
+  }) =>
+      BankDetails(
+        bankName: identical(bankName, _unset) ? this.bankName : bankName as String?,
+        bankIban: identical(bankIban, _unset) ? this.bankIban : bankIban as String?,
+        bankRecipient: identical(bankRecipient, _unset) ? this.bankRecipient : bankRecipient as String?,
+        bankVoen: identical(bankVoen, _unset) ? this.bankVoen : bankVoen as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BankDetails &&
+          bankName == other.bankName &&
+          bankIban == other.bankIban &&
+          bankRecipient == other.bankRecipient &&
+          bankVoen == other.bankVoen;
+
+  @override
+  int get hashCode => Object.hashAll([
+        bankName,
+        bankIban,
+        bankRecipient,
+        bankVoen,
       ]);
 }
 
@@ -6210,6 +6337,10 @@ class TractorAccountTractor {
     this.serialNumber,
     this.photoUrl,
     this.notes,
+    this.isActive,
+    this.approvalStatus,
+    this.approvalReason,
+    this.hasTexpasport,
   });
 
   final int id;
@@ -6222,6 +6353,11 @@ class TractorAccountTractor {
   final String? serialNumber;
   final String? photoUrl;
   final String? notes;
+  final bool? isActive;
+  /// The admin's check of this tractor.
+  final String? approvalStatus;
+  final String? approvalReason;
+  final bool? hasTexpasport;
 
   factory TractorAccountTractor.fromJson(Map<String, dynamic> j) => TractorAccountTractor(
         id: J.int_(j['id']),
@@ -6234,6 +6370,10 @@ class TractorAccountTractor {
         serialNumber: j['serial_number'] == null ? null : J.str(j['serial_number']),
         photoUrl: j['photo_url'] == null ? null : J.str(j['photo_url']),
         notes: j['notes'] == null ? null : J.str(j['notes']),
+        isActive: j['is_active'] == null ? null : J.boolean(j['is_active']),
+        approvalStatus: j['approval_status'] == null ? null : J.str(j['approval_status']),
+        approvalReason: j['approval_reason'] == null ? null : J.str(j['approval_reason']),
+        hasTexpasport: j['has_texpasport'] == null ? null : J.boolean(j['has_texpasport']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -6247,6 +6387,10 @@ class TractorAccountTractor {
         'serial_number': serialNumber,
         'photo_url': photoUrl,
         'notes': notes,
+        'is_active': isActive,
+        'approval_status': approvalStatus,
+        'approval_reason': approvalReason,
+        'has_texpasport': hasTexpasport,
       };
 
   TractorAccountTractor copyWith({
@@ -6260,6 +6404,10 @@ class TractorAccountTractor {
     Object? serialNumber = _unset,
     Object? photoUrl = _unset,
     Object? notes = _unset,
+    Object? isActive = _unset,
+    Object? approvalStatus = _unset,
+    Object? approvalReason = _unset,
+    Object? hasTexpasport = _unset,
   }) =>
       TractorAccountTractor(
         id: identical(id, _unset) ? this.id : id as int,
@@ -6272,6 +6420,10 @@ class TractorAccountTractor {
         serialNumber: identical(serialNumber, _unset) ? this.serialNumber : serialNumber as String?,
         photoUrl: identical(photoUrl, _unset) ? this.photoUrl : photoUrl as String?,
         notes: identical(notes, _unset) ? this.notes : notes as String?,
+        isActive: identical(isActive, _unset) ? this.isActive : isActive as bool?,
+        approvalStatus: identical(approvalStatus, _unset) ? this.approvalStatus : approvalStatus as String?,
+        approvalReason: identical(approvalReason, _unset) ? this.approvalReason : approvalReason as String?,
+        hasTexpasport: identical(hasTexpasport, _unset) ? this.hasTexpasport : hasTexpasport as bool?,
       );
 
   @override
@@ -6287,7 +6439,11 @@ class TractorAccountTractor {
           plateNumber == other.plateNumber &&
           serialNumber == other.serialNumber &&
           photoUrl == other.photoUrl &&
-          notes == other.notes;
+          notes == other.notes &&
+          isActive == other.isActive &&
+          approvalStatus == other.approvalStatus &&
+          approvalReason == other.approvalReason &&
+          hasTexpasport == other.hasTexpasport;
 
   @override
   int get hashCode => Object.hashAll([
@@ -6301,6 +6457,10 @@ class TractorAccountTractor {
         serialNumber,
         photoUrl,
         notes,
+        isActive,
+        approvalStatus,
+        approvalReason,
+        hasTexpasport,
       ]);
 }
 
@@ -6315,6 +6475,7 @@ class TractorAccountOwner {
     required this.hasIdDocument,
     required this.drivesSelf,
     required this.tractors,
+    this.tractorsPending,
     this.tractorList,
     this.reviewedAt,
     this.rejectionReason,
@@ -6330,6 +6491,7 @@ class TractorAccountOwner {
   final bool hasIdDocument;
   final bool drivesSelf;
   final int tractors;
+  final double? tractorsPending;
   /// Each tractor as the owner entered it, to check before approving.
   final List<TractorAccountTractor>? tractorList;
   final String? reviewedAt;
@@ -6345,6 +6507,7 @@ class TractorAccountOwner {
         hasIdDocument: J.boolean(j['has_id_document']),
         drivesSelf: J.boolean(j['drives_self']),
         tractors: J.int_(j['tractors']),
+        tractorsPending: j['tractors_pending'] == null ? null : J.dbl(j['tractors_pending']),
         tractorList: j['tractor_list'] == null ? null : J.list(j['tractor_list'], (x) => TractorAccountTractor.fromJson(J.map(x))),
         reviewedAt: j['reviewed_at'] == null ? null : J.str(j['reviewed_at']),
         rejectionReason: j['rejection_reason'] == null ? null : J.str(j['rejection_reason']),
@@ -6360,6 +6523,7 @@ class TractorAccountOwner {
         'has_id_document': hasIdDocument,
         'drives_self': drivesSelf,
         'tractors': tractors,
+        'tractors_pending': tractorsPending,
         'tractor_list': tractorList?.map((e) => e.toJson()).toList(),
         'reviewed_at': reviewedAt,
         'rejection_reason': rejectionReason,
@@ -6375,6 +6539,7 @@ class TractorAccountOwner {
     Object? hasIdDocument = _unset,
     Object? drivesSelf = _unset,
     Object? tractors = _unset,
+    Object? tractorsPending = _unset,
     Object? tractorList = _unset,
     Object? reviewedAt = _unset,
     Object? rejectionReason = _unset,
@@ -6389,6 +6554,7 @@ class TractorAccountOwner {
         hasIdDocument: identical(hasIdDocument, _unset) ? this.hasIdDocument : hasIdDocument as bool,
         drivesSelf: identical(drivesSelf, _unset) ? this.drivesSelf : drivesSelf as bool,
         tractors: identical(tractors, _unset) ? this.tractors : tractors as int,
+        tractorsPending: identical(tractorsPending, _unset) ? this.tractorsPending : tractorsPending as double?,
         tractorList: identical(tractorList, _unset) ? this.tractorList : tractorList as List<TractorAccountTractor>?,
         reviewedAt: identical(reviewedAt, _unset) ? this.reviewedAt : reviewedAt as String?,
         rejectionReason: identical(rejectionReason, _unset) ? this.rejectionReason : rejectionReason as String?,
@@ -6407,6 +6573,7 @@ class TractorAccountOwner {
           hasIdDocument == other.hasIdDocument &&
           drivesSelf == other.drivesSelf &&
           tractors == other.tractors &&
+          tractorsPending == other.tractorsPending &&
           _deep.equals(tractorList, other.tractorList) &&
           reviewedAt == other.reviewedAt &&
           rejectionReason == other.rejectionReason &&
@@ -6422,6 +6589,7 @@ class TractorAccountOwner {
         hasIdDocument,
         drivesSelf,
         tractors,
+        tractorsPending,
         _deep.hash(tractorList),
         reviewedAt,
         rejectionReason,
@@ -6508,18 +6676,22 @@ class TractorAccountOperator {
 class TractorAccount {
   const TractorAccount({
     required this.user,
+    this.tractorList,
     required this.tractorStrikes,
     this.owner,
     this.operator,
   });
 
   final User user;
+  /// Every tractor of the account (also for an operator-only account).
+  final List<TractorAccountTractor>? tractorList;
   final int tractorStrikes;
   final TractorAccountOwner? owner;
   final TractorAccountOperator? operator;
 
   factory TractorAccount.fromJson(Map<String, dynamic> j) => TractorAccount(
         user: User.fromJson(J.map(j['user'])),
+        tractorList: j['tractor_list'] == null ? null : J.list(j['tractor_list'], (x) => TractorAccountTractor.fromJson(J.map(x))),
         tractorStrikes: J.int_(j['tractor_strikes']),
         owner: j['owner'] == null ? null : TractorAccountOwner.fromJson(J.map(j['owner'])),
         operator: j['operator'] == null ? null : TractorAccountOperator.fromJson(J.map(j['operator'])),
@@ -6527,6 +6699,7 @@ class TractorAccount {
 
   Map<String, dynamic> toJson() => {
         'user': user.toJson(),
+        'tractor_list': tractorList?.map((e) => e.toJson()).toList(),
         'tractor_strikes': tractorStrikes,
         'owner': owner?.toJson(),
         'operator': operator?.toJson(),
@@ -6534,12 +6707,14 @@ class TractorAccount {
 
   TractorAccount copyWith({
     Object? user = _unset,
+    Object? tractorList = _unset,
     Object? tractorStrikes = _unset,
     Object? owner = _unset,
     Object? operator = _unset,
   }) =>
       TractorAccount(
         user: identical(user, _unset) ? this.user : user as User,
+        tractorList: identical(tractorList, _unset) ? this.tractorList : tractorList as List<TractorAccountTractor>?,
         tractorStrikes: identical(tractorStrikes, _unset) ? this.tractorStrikes : tractorStrikes as int,
         owner: identical(owner, _unset) ? this.owner : owner as TractorAccountOwner?,
         operator: identical(operator, _unset) ? this.operator : operator as TractorAccountOperator?,
@@ -6550,6 +6725,7 @@ class TractorAccount {
       identical(this, other) ||
       other is TractorAccount &&
           user == other.user &&
+          _deep.equals(tractorList, other.tractorList) &&
           tractorStrikes == other.tractorStrikes &&
           owner == other.owner &&
           operator == other.operator;
@@ -6557,6 +6733,7 @@ class TractorAccount {
   @override
   int get hashCode => Object.hashAll([
         user,
+        _deep.hash(tractorList),
         tractorStrikes,
         owner,
         operator,

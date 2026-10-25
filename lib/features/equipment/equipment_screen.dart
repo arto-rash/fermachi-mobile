@@ -116,9 +116,21 @@ class _EquipmentCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 AppBadge(item.typeName, tone: StatusTone.green),
+                // The admin's check of a tractor.
+                if (item.typeSlug == 'tractor' && item.approvalStatus == 'pending') AppBadge(t.equipment.statusPending, tone: StatusTone.amber),
+                if (item.typeSlug == 'tractor' && item.approvalStatus == 'rejected') AppBadge(t.equipment.statusRejected, tone: StatusTone.red),
                 if (item.serialNumber != null) MutedText('#${item.serialNumber}'),
               ],
             ),
+            if (item.typeSlug == 'tractor' && item.approvalStatus == 'rejected' && (item.approvalReason ?? '').isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(t.accountTypes.reason(reason: item.approvalReason!), style: TextStyle(fontSize: AppFont.sm, color: context.c.danger)),
+            ],
+            // Older tractors without one wait until the owner adds it.
+            if (item.typeSlug == 'tractor' && item.hasTexpasport == false) ...[
+              const SizedBox(height: AppSpacing.xs),
+              TextLink(t.equipment.addTexpasport, onPressed: onPressed),
+            ],
             // The works it does, by name (what owners check at a glance).
             if (item.functions.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),

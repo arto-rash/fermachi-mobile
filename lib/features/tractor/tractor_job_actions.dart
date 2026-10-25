@@ -75,7 +75,7 @@ class _TractorJobActionsState extends State<TractorJobActions> {
 
       // The farmer.
       if (role == 'customer' && stage == 'awaiting_funding')
-        AppButton(t.kiss.payCard(amount: fmtMoney(b.totalDue ?? b.agreedPrice)), icon: Ionicons.cardOutline, variant: ButtonVariant.accent,
+        AppButton(t.kiss.payCard(amount: fmtMoney(b.totalDue ?? b.agreedPrice)), icon: Ionicons.walletOutline, variant: ButtonVariant.accent,
             large: true, full: true, onPressed: () => _open(BookingPanel.pay)),
       if (role == 'customer' && stage == 'awaiting_confirmation')
         AppButton(t.booking.confirmDone, icon: Ionicons.checkmarkDone, variant: ButtonVariant.accent, large: true, full: true,

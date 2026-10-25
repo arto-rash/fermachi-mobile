@@ -14,8 +14,10 @@ import 'package:ionicons/ionicons.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../core/env.dart';
+import '../core/geo.dart';
 import '../core/i18n/locale.dart';
 import '../core/theme/tokens.dart';
+import 'dialogs.dart';
 
 class PointResult {
   const PointResult(this.lat, this.lng);
@@ -141,6 +143,21 @@ class _MapPickerState extends State<MapPicker> {
     if (widget.mode == MapMode.point) _tap(at);
   }
 
+  bool _locating = false;
+
+  /// "Yerimi təyin et": the device's position, pinned in point mode.
+  Future<void> _locate() async {
+    setState(() => _locating = true);
+    final here = await getCurrentLocation();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    if (!here.fromDevice) {
+      showToast(context, context.t.discover.locationUnavailable);
+      return;
+    }
+    _flyTo(LatLng(here.lat, here.lng));
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -226,6 +243,14 @@ class _MapPickerState extends State<MapPicker> {
             _MapButton(icon: Ionicons.add, label: t.map.zoomIn, onPressed: () => _zoomBy(1)),
             const SizedBox(height: 6),
             _MapButton(icon: Ionicons.remove, label: t.map.zoomOut, onPressed: () => _zoomBy(-1)),
+            if (_editable) ...[
+              const SizedBox(height: 6),
+              _MapButton(
+                icon: Ionicons.navigate,
+                label: t.newListing.cityUseMine,
+                onPressed: _locating ? null : _locate,
+              ),
+            ],
           ]),
         ),
         if (_editable)
@@ -368,7 +393,7 @@ class _MapButton extends StatelessWidget {
   const _MapButton({required this.icon, required this.label, required this.onPressed});
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) => Material(

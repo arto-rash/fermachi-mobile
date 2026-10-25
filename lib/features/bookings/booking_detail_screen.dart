@@ -21,6 +21,7 @@ import '../../core/query_keys.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
+import '../tractor/payment_methods.dart';
 import '../tractor/tractor_job_screens.dart';
 import '../../widgets/cards.dart';
 import '../../widgets/dialogs.dart';
@@ -1102,9 +1103,10 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
   double get _amount => b.totalDue ?? b.finalPrice ?? b.agreedPrice ?? b.quotedPrice ?? 0;
   bool get _isFee => b.status == 'cancelled';
 
-  /// Tractor jobs are paid by card only (the server refuses the rest): only a
-  /// card payment can really be held until the work is confirmed.
+  /// Tractor jobs: cash after the work or a bank transfer to us; card and the
+  /// farm card are "Tezliklə" (the server refuses them).
   bool get _cardOnly => b.kind == 'tractor_job';
+  String? _tractorMethod;
 
   @override
   void initState() {
@@ -1144,7 +1146,17 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
       _err = null;
     });
     try {
-      final p = await BookingApi.pay(b.id, {'amount': _amount, 'method': _cardOnly ? 'card' : _method, 'currency': b.currency ?? 'AZN'});
+      final p = await BookingApi.pay(b.id, {'amount': _amount, 'method': _cardOnly ? _tractorMethod : _method, 'currency': b.currency ?? 'AZN'});
+      if (_cardOnly && p.checkoutUrl == null && mounted) {
+        // Cash: the job is ready now. Bank: an admin confirms the transfer.
+        final cash = _tractorMethod == 'cash';
+        if (cash) celebrate(Wins.paymentDone);
+        widget.onDone();
+        final nav = Navigator.of(context);
+        nav.pop();
+        showToast(nav.context, cash ? t.payMethod.cashDone : t.payMethod.bankDone);
+        return;
+      }
       if (p.checkoutUrl != null && p.checkoutUrl!.isNotEmpty) {
         setState(() => _pendingId = p.id);
         final ok = await launchUrl(Uri.parse(p.checkoutUrl!), mode: LaunchMode.externalApplication);
@@ -1212,13 +1224,43 @@ class _PayPanelState extends State<_PayPanel> with WidgetsBindingObserver {
       _ => t.booking.methodBank,
     };
     if (_cardOnly) {
-      final label = t.kiss.payCard(amount: fmtMoney(_amount, b.currency));
+      final pm = t.payMethod;
+      final m = _tractorMethod;
       return _PanelShell(
         title: '${t.booking.pay} ${fmtMoney(_amount, b.currency)}',
         error: _err,
         children: [
-          if (!_isFee) MutedText(t.kiss.payCardNote),
-          AppButton(label, icon: Ionicons.cardOutline, full: true, large: true, loading: _paying, onPressed: _pay),
+          Text(pm.title, style: TextStyle(fontWeight: FontWeight.w700, color: context.c.foreground)),
+          LayoutBuilder(
+            builder: (context, c) {
+              final w = (c.maxWidth - AppSpacing.sm) / 2;
+              return Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+                for (final (method, icon, enabled) in tractorPayMethods)
+                  SizedBox(
+                    width: w,
+                    child: PayMethodCard(
+                      method: method,
+                      icon: icon,
+                      enabled: enabled,
+                      selected: m == method,
+                      onPressed: () => setState(() {
+                        _tractorMethod = method;
+                        _err = null;
+                      }),
+                    ),
+                  ),
+              ]);
+            },
+          ),
+          if (m == 'cash') ...[
+            MutedText(pm.cashNote),
+            AppButton(pm.cashCta, icon: Ionicons.cashOutline, full: true, large: true, loading: _paying, onPressed: _pay),
+          ],
+          if (m == 'bank_transfer') ...[
+            MutedText(pm.bankNote),
+            BankDetailsCard(amount: _amount, currency: b.currency),
+            AppButton(pm.bankCta, icon: Ionicons.checkmarkDone, full: true, large: true, loading: _paying, onPressed: _pay),
+          ],
         ],
       );
     }

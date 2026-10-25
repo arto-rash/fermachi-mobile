@@ -16,22 +16,50 @@ import '../../core/query.dart';
 import '../../core/theme/tokens.dart';
 import '../../data/api.dart';
 import '../../data/models.g.dart';
+import '../../widgets/chips.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/ui.dart';
 import '../tractor/tractor_order_screen.dart';
 import 'admin_common.dart';
 
-class AdminApprovalsScreen extends StatelessWidget {
+class AdminApprovalsScreen extends StatefulWidget {
   const AdminApprovalsScreen({super.key});
 
   @override
+  State<AdminApprovalsScreen> createState() => _AdminApprovalsScreenState();
+}
+
+class _AdminApprovalsScreenState extends State<AdminApprovalsScreen> {
+  /// owner | operator | tractor, or everything.
+  String? _type;
+
+  @override
   Widget build(BuildContext context) {
-    final a = context.t.adminTractor;
+    final t = context.t;
+    final a = t.adminTractor;
+    final filters = <(String?, String)>[(null, t.common.all), ('owner', a.owner), ('operator', a.operator), ('tractor', a.filterTractor)];
     return Scaffold(
       appBar: AppBar(title: Text(a.approvalsTitle)),
-      body: QueryBuilder<List<TractorAccount>>(
-        queryKey: const ['admin', 'tractor-approvals'],
-        fetch: AdminApi.tractorApprovals,
+      body: Column(children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+          child: Row(children: [
+            for (final (key, label) in filters)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: Pill(label, active: _type == key, onPressed: () => setState(() => _type = key)),
+              ),
+          ]),
+        ),
+        Expanded(child: _list()),
+      ]),
+    );
+  }
+
+  Widget _list() => QueryBuilder<List<TractorAccount>>(
+        queryKey: ['admin', 'tractor-approvals', _type],
+        fetch: () => AdminApi.tractorApprovals(_type),
         builder: (context, q) {
           if (q.loading && q.data == null) return const LoadingView();
           if (q.error != null && q.data == null) return ErrorView(message: adminErr(context, q.error), onRetry: q.refetch);
@@ -39,7 +67,7 @@ class AdminApprovalsScreen extends StatelessWidget {
           return RefreshIndicator(
             onRefresh: q.refetch,
             child: items.isEmpty
-                ? ListView(children: [SizedBox(height: 360, child: EmptyState(icon: Ionicons.checkmarkDoneOutline, title: a.approvalsEmpty))])
+                ? ListView(children: [SizedBox(height: 360, child: EmptyState(icon: Ionicons.checkmarkDoneOutline, title: context.t.adminTractor.approvalsEmpty))])
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xxl),
                     itemCount: items.length,
@@ -48,16 +76,17 @@ class AdminApprovalsScreen extends StatelessWidget {
                   ),
           );
         },
-      ),
-    );
-  }
+      );
 }
 
 /// One account's tractor side, with the decision for whatever is waiting.
 class TractorAccountCard extends StatelessWidget {
-  const TractorAccountCard({super.key, required this.account, this.linkUser = true});
+  const TractorAccountCard({super.key, required this.account, this.linkUser = true, this.showTractors = true});
   final TractorAccount account;
   final bool linkUser;
+
+  /// Off on the user screen, which lists the tractors on its own.
+  final bool showTractors;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +134,7 @@ class TractorAccountCard extends StatelessWidget {
             ],
             // Sent together with the operator side: one click decides both.
             both: o.drivesSelf && acc.operator?.status == 'pending',
-            extra: _TractorList(tractors: o.tractorList ?? const []),
+            extra: showTractors ? _TractorList(tractors: o.tractorList ?? acc.tractorList ?? const []) : null,
           ),
         ],
         if (acc.operator case final op?) ...[
@@ -129,6 +158,12 @@ class TractorAccountCard extends StatelessWidget {
               (Ionicons.cashOutline, a.minRate, p?.minRatePerHa != null ? '${trimNum(p!.minRatePerHa!)} ₼/ha' : '–'),
             ],
           ),
+        ],
+        // An account without the owner side can still have a tractor waiting.
+        if (showTractors && acc.owner == null && (acc.tractorList ?? const []).isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.md),
+          Text(a.tractors, style: TextStyle(fontWeight: FontWeight.w700, color: context.c.foreground)),
+          _TractorList(tractors: acc.tractorList!),
         ],
       ]),
     );
@@ -200,26 +235,7 @@ class _SideState extends State<_Side> {
     }
   }
 
-  Future<String?> _askReason() {
-    final a = context.t.adminTractor;
-    final c = TextEditingController();
-    return showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl + MediaQuery.viewInsetsOf(ctx).bottom),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(a.reject, style: ctx.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: AppSpacing.md),
-          AppField(label: a.rejectReason, placeholder: a.rejectPlaceholder, controller: c, minLines: 2, maxLines: 4, maxLength: 300),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(a.reject, variant: ButtonVariant.danger, full: true, onPressed: () => Navigator.of(ctx).pop(c.text)),
-        ]),
-      ),
-    );
-  }
+  Future<String?> _askReason() => askRejectReason(context);
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +318,8 @@ class _TractorList extends StatelessWidget {
           margin: const EdgeInsets.only(top: AppSpacing.sm),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(AppRadius.sm)),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Pressable(
               onPressed: e.photoUrl == null ? null : () => unawaited(launchUrl(Uri.parse(e.photoUrl!), mode: LaunchMode.externalApplication)),
               semanticLabel: e.name,
@@ -333,7 +350,141 @@ class _TractorList extends StatelessWidget {
               ]),
             ),
           ]),
+          // The check runs the full width: status, texpasport, the decision.
+          TractorReview(
+            equipmentId: e.id,
+            status: e.approvalStatus,
+            reason: e.approvalReason,
+            hasTexpasport: e.hasTexpasport ?? false,
+            isActive: e.isActive ?? true,
+          ),
+          ]),
         ),
     ]);
   }
+}
+
+/// One tractor's check: its status, the texpasport (a short-lived link), and
+/// approve or reject while it waits.
+class TractorReview extends StatefulWidget {
+  const TractorReview({
+    super.key,
+    required this.equipmentId,
+    required this.status,
+    required this.hasTexpasport,
+    this.reason,
+    this.isActive = true,
+    this.trailing,
+  });
+  final int equipmentId;
+  final String? status, reason;
+  final bool hasTexpasport, isActive;
+
+  /// One more button beside the texpasport (the edit on the user screen).
+  final Widget? trailing;
+  @override
+  State<TractorReview> createState() => _TractorReviewState();
+}
+
+class _TractorReviewState extends State<TractorReview> {
+  bool _busy = false;
+
+  Future<void> _decide(bool approve) async {
+    final a = context.t.adminTractor;
+    String? reason;
+    if (!approve) {
+      reason = await askRejectReason(context);
+      if (reason == null || reason.trim().isEmpty || !mounted) return;
+    }
+    setState(() => _busy = true);
+    try {
+      await AdminApi.decideEquipment(widget.equipmentId, approve: approve, reason: reason?.trim());
+      queryClient.invalidate(const ['admin']);
+      if (mounted) showToast(context, approve ? a.approve : a.reject);
+    } catch (e) {
+      if (mounted) showToast(context, adminErr(context, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openTexpasport() async {
+    try {
+      final url = await AdminApi.texpasportUrl(widget.equipmentId);
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (e) {
+      if (mounted) showToast(context, adminErr(context, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final a = t.adminTractor;
+    final e = t.equipment;
+    final w = widget;
+    final (label, tone) = switch (w.status) {
+      'approved' => (e.statusApproved, StatusTone.green),
+      'rejected' => (e.statusRejected, StatusTone.red),
+      _ => (e.statusPending, StatusTone.amber),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+          AppBadge(label, tone: tone),
+          if (!w.isActive) AppBadge(a.inactive),
+          if (!w.hasTexpasport) AppBadge(a.noTexpasport, tone: StatusTone.red),
+        ]),
+        if (w.status == 'rejected' && (w.reason ?? '').isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(t.accountTypes.reason(reason: w.reason!), style: TextStyle(color: context.c.danger, fontSize: AppFont.sm)),
+          ),
+        if (w.hasTexpasport || w.trailing != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+            if (w.hasTexpasport)
+              AppButton(a.texpasport, icon: Ionicons.documentOutline, variant: ButtonVariant.outline, small: true, onPressed: _openTexpasport),
+            ?w.trailing,
+          ]),
+        ],
+        if (w.status == 'pending') ...[
+          const SizedBox(height: AppSpacing.sm),
+          Row(children: [
+            Expanded(
+              child: AppButton(a.reject, variant: ButtonVariant.outline, small: true, icon: Ionicons.closeCircleOutline,
+                  onPressed: _busy ? null : () => _decide(false)),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: AppButton(a.approve, small: true, icon: Ionicons.checkmarkCircle, loading: _busy, onPressed: _busy ? null : () => _decide(true)),
+            ),
+          ]),
+        ],
+      ]),
+    );
+  }
+}
+
+/// The reason sheet for a rejection the member sees (300 characters).
+Future<String?> askRejectReason(BuildContext context) {
+  final a = context.t.adminTractor;
+  final c = TextEditingController();
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl + MediaQuery.viewInsetsOf(ctx).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(a.reject, style: ctx.tt.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        const SizedBox(height: AppSpacing.md),
+        AppField(label: a.rejectReason, placeholder: a.rejectPlaceholder, controller: c, minLines: 2, maxLines: 4, maxLength: 300),
+        const SizedBox(height: AppSpacing.md),
+        AppButton(a.reject, variant: ButtonVariant.danger, full: true, onPressed: () => Navigator.of(ctx).pop(c.text)),
+      ]),
+    ),
+  );
 }

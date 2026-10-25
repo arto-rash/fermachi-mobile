@@ -150,7 +150,8 @@
       "stale": "Завис",
       "tractor_no_operator": "Нет оператора",
       "tractor_unfunded": "Не оплачено",
-      "tractor_no_offers": "Нет предложений"
+      "tractor_no_offers": "Нет предложений",
+      "bank_transfer_pending": "Проверить перевод"
     },
     "attentionAuction(map)": {
       "payment_overdue_soon": "Срок оплаты истекает",
@@ -185,7 +186,13 @@
       "user_operator_rejected": "Оператор отклонён",
       "tractor_service_updated": "Изменена цена работы",
       "settings_tractor_updated": "Изменена цена топлива",
-      "user_document_viewed": "Просмотрен документ"
+      "user_document_viewed": "Просмотрен документ",
+      "user_updated": "Пользователь изменён",
+      "equipment_approved": "Трактор одобрен",
+      "equipment_rejected": "Трактор отклонён",
+      "equipment_updated": "Трактор изменён",
+      "booking_status_changed": "Статус заказа изменён",
+      "payment_received": "Оплата получена"
     },
     "field(map)": {
       "title": "название",
@@ -208,7 +215,11 @@
       "email": "почта",
       "whatsapp": "WhatsApp",
       "address": "адрес",
-      "socials": "соцсети"
+      "socials": "соцсети",
+      "bank_name": "банк",
+      "bank_iban": "IBAN",
+      "bank_recipient": "получатель",
+      "bank_voen": "VÖEN"
     },
     "history": {
       "title": "История",
@@ -226,7 +237,8 @@
       "groupUsers": "Пользователи",
       "groupSupport": "Поддержка",
       "groupAuctions": "Аукционы",
-      "groupContent": "Контент"
+      "groupContent": "Контент",
+      "groupBookings": "Заказы"
     },
     "lookup": {
       "title": "Поиск",
@@ -236,7 +248,8 @@
       "searchUsers": "Имя, телефон или почта",
       "searchBookings": "Код, имя или объявление",
       "searchPayments": "Код, заказ или имя",
-      "noResults": "Ничего не найдено"
+      "noResults": "Ничего не найдено",
+      "pendingTransfers": "Ожидающие переводы"
     },
     "user": {
       "phone": "Телефон",
@@ -257,7 +270,16 @@
       "spent": "Потратил",
       "earned": "Заработал",
       "recentBookings": "Последние заказы",
-      "noBookings": "Заказов нет"
+      "noBookings": "Заказов нет",
+      "edit": "Изменить",
+      "editTitle": "Изменить пользователя",
+      "name": "Имя",
+      "types": "Типы аккаунта",
+      "farmer": "Фермер",
+      "experienceYears": "Опыт (лет)",
+      "radiusKm": "Радиус (км)",
+      "minRate": "Минимальная ставка (₼/га)",
+      "saved": "Сохранено"
     },
     "booking": {
       "title": "Заказ",
@@ -274,7 +296,25 @@
       "final": "Итоговая цена",
       "payments": "Платежи",
       "noPayments": "Платежей нет",
-      "openChat": "Открыть переписку"
+      "openChat": "Открыть переписку",
+      "changeStatus": "Сменить статус",
+      "stage": "Этап",
+      "note": "Заметка",
+      "notePlaceholder": "Укажите причину. Увидят обе стороны.",
+      "noteRequired": "Напишите заметку.",
+      "statusChanged": "Статус изменён",
+      "target(map)": {
+        "open": "Открыт",
+        "ready": "Готов",
+        "in_progress": "В работе",
+        "completed": "Завершён",
+        "cancelled": "Отменён"
+      },
+      "received": "Оплата получена",
+      "receivedTitle": "Перевод поступил?",
+      "receivedBody": "Работа станет готовой.",
+      "bankPending": "Перевод ожидается",
+      "commissionOwed": "Долг по комиссии"
     },
     "approveNext": "Одобрить и далее",
     "rejectNext": "Отклонить и далее",
@@ -298,7 +338,22 @@
     "more": {
       "title": "Ещё",
       "goMarket": "Перейти в маркет",
-      "profile": "Профиль"
+      "profile": "Профиль",
+      "contact": "Контакты и банк"
+    },
+    "contact": {
+      "title": "Контакты и банк",
+      "phone": "Телефон",
+      "email": "Эл. почта",
+      "whatsapp": "WhatsApp",
+      "address": "Адрес",
+      "bank": "Банковский счёт",
+      "bankHint": "Фермеры видят этот счёт для переводов.",
+      "bankName": "Название банка",
+      "iban": "IBAN",
+      "recipient": "Получатель",
+      "voen": "ИНН (VÖEN)",
+      "saved": "Сохранено"
     }
   },
   "support": {
@@ -1117,7 +1172,14 @@
     "saveFailed": "Не удалось сохранить технику",
     "requiresType": "Только владельцы «{type}» могут взять этот заказ",
     "addToClaim": "Добавить «{type}»",
-    "edit": "Редактировать"
+    "edit": "Редактировать",
+    "texpasport": "Техпаспорт",
+    "texpasportRequired": "Добавьте техпаспорт трактора.",
+    "addTexpasport": "Добавить техпаспорт",
+    "statusPending": "Проверяется",
+    "statusRejected": "Отклонён",
+    "statusApproved": "Одобрен",
+    "checking": "Проверяем трактор. Сообщим, когда одобрим."
   },
   "weather": {
     "title": "Погода",
@@ -1464,7 +1526,8 @@
       "in_progress": "Идёт работа",
       "awaiting_confirmation": "Ожидает подтверждения",
       "completed": "Завершено",
-      "cancelled": "Отменено"
+      "cancelled": "Отменено",
+      "awaiting_bank": "Перевод проверяется"
     },
     "offers": "Предложения",
     "noOffers": "Предложений пока нет. Мы сообщили владельцам рядом.",
@@ -1659,7 +1722,15 @@
     "no": "Нет",
     "idDocument": "Удостоверение личности",
     "licenceDocument": "Водительское удостоверение",
-    "approveBoth": "Подтвердить оба"
+    "approveBoth": "Подтвердить оба",
+    "texpasport": "Техпаспорт",
+    "noTexpasport": "Нет техпаспорта",
+    "inactive": "Неактивен",
+    "filterTractor": "Трактор",
+    "editTractor": "Изменить трактор",
+    "active": "Активен",
+    "saved": "Сохранено",
+    "noTractors": "Нет тракторов"
   },
   "planning": {
     "title": "Планирование",
@@ -1733,7 +1804,7 @@
     "yourTurn": "Твой ход",
     "active": "Активные",
     "past": "Прошлые",
-    "payCard": "Оплатить картой {amount}",
+    "payCard": "Оплатить {amount}",
     "payCardNote": "Деньги хранятся, пока работа не завершена.",
     "reviewTitle": "Как всё прошло?",
     "reviewSent": "Спасибо за отзыв",
@@ -1795,6 +1866,38 @@
     "waitingOwnerBody": "Приедет первый принявший заказ владелец. Мы сообщим.",
     "price": "Цена",
     "region": "Район",
-    "regionPick": "Выберите район"
+    "regionPick": "Выберите район",
+    "reasonTractorPending": "Ваш трактор проверяется."
+  },
+  "payMethod": {
+    "title": "Как будете платить?",
+    "method": "Способ оплаты",
+    "name(map)": {
+      "cash": "Наличные",
+      "bank_transfer": "Банковский перевод",
+      "card": "Картой",
+      "farm_card": "Фермерской картой"
+    },
+    "cashSub": "Владельцу после работы",
+    "bankSub": "На счёт Fermachi",
+    "soon": "Скоро",
+    "cashNote": "Вы платите владельцу трактора наличными после работы.",
+    "cashCta": "Оплачу наличными",
+    "cashDone": "Выбраны наличные. Работа готова.",
+    "bankNote": "Переведите на этот счёт и нажмите «Я перевёл».",
+    "bankCta": "Я перевёл",
+    "bankDone": "Проверяем перевод. Сообщим, когда подтвердим.",
+    "bankMissing": "Реквизиты ещё не добавлены. Напишите нам.",
+    "bankName": "Банк",
+    "iban": "IBAN",
+    "recipient": "Получатель",
+    "voen": "ИНН (VÖEN)",
+    "amount": "Сумма",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "awaitingBank": "Перевод проверяется. После подтверждения работа будет готова.",
+    "awaitingBankOther": "Перевод фермера проверяется.",
+    "farmerCash": "Оплатите владельцу наличными после работы.",
+    "ownerCash": "Фермер платит вам наличными после работы. Комиссию {rate}% вы платите Fermachi."
   }
 }

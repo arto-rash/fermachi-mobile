@@ -21,6 +21,7 @@ import '../../widgets/stepper.dart';
 import '../../widgets/chips.dart';
 import '../../widgets/map_picker.dart';
 import '../../widgets/ui.dart';
+import '../tractor/document_picker.dart';
 
 /// Which service functions each equipment type can perform (by category slug).
 /// Types absent here (and "Other") accept any service. Kept in sync with the
@@ -129,6 +130,9 @@ class _EquipmentFormState extends State<_EquipmentForm> {
   late final _radius = TextEditingController(text: (e?.serviceRadiusKm ?? 50).toString());
   late PointResult? _base = e?.baseLat != null && e?.baseLng != null ? PointResult(e!.baseLat!, e!.baseLng!) : null;
 
+  /// The texpasport's private path once picked (required for a new tractor).
+  String? _texpasport;
+
   /// Chosen works: category id → its price/ha and ha/day fields.
   late final Map<int, (TextEditingController, TextEditingController)> _works = {
     for (final s in e?.services ?? const <EquipmentService>[])
@@ -140,6 +144,9 @@ class _EquipmentFormState extends State<_EquipmentForm> {
   static double? _parse(TextEditingController c) => double.tryParse(c.text.trim().replaceAll(',', '.'));
 
   bool get _isTractor => _slugOf(_type) == 'tractor';
+
+  /// A tractor needs its texpasport on file (the server checks it on create).
+  bool get _needsTexpasport => _isTractor && _texpasport == null && !(e?.hasTexpasport ?? false) && !editing;
   int get _total => _isTractor ? 4 : 3;
 
   @override
@@ -204,6 +211,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
         'year': int.tryParse(_year.text.trim()),
         'horsepower': int.tryParse(_hp.text.trim()),
         'plate_number': _opt(_plate),
+        'texpasport': ?_texpasport,
         'service_radius_km': int.tryParse(_radius.text.trim()) ?? 50,
         if (_base != null) 'base_lat': _base!.lat,
         if (_base != null) 'base_lng': _base!.lng,
@@ -217,18 +225,19 @@ class _EquipmentFormState extends State<_EquipmentForm> {
     };
     setState(() => _saving = true);
     try {
-      if (editing) {
-        await EquipmentApi.update(e!.id, body);
-      } else {
-        await EquipmentApi.create(body);
-      }
+      final saved = editing ? await EquipmentApi.update(e!.id, body) : await EquipmentApi.create(body);
       queryClient.invalidate(Qk.equipment);
-      if (mounted) context.pop();
+      if (!mounted) return;
+      // A new or changed tractor waits for the admin's check.
+      final checking = _isTractor && (!editing || saved.approvalStatus == 'pending');
+      final nav = Navigator.of(context);
+      context.pop();
+      if (checking) showToast(nav.context, t.equipment.checking);
     } on ApiError catch (err) {
       setState(() {
         if (err.errors != null) {
           _errors = {for (final en in err.errors!.entries) en.key: en.value.first};
-          if (_errors.containsKey('name')) _step = 2;
+          if (_errors.containsKey('name') || _errors.containsKey('texpasport')) _step = 2;
         } else {
           _step = 2;
           _errors = {'name': err.message};
@@ -271,6 +280,7 @@ class _EquipmentFormState extends State<_EquipmentForm> {
     }
     if (_step == 2) {
       if (_name.text.trim().isEmpty) return setState(() => _errors = {'name': t.equipment.nameRequired});
+      if (_needsTexpasport) return setState(() => _errors = {'texpasport': t.equipment.texpasportRequired});
       return setState(() => _step = 3);
     }
     if (_step < _total) return setState(() => _step++);
@@ -381,6 +391,20 @@ class _EquipmentFormState extends State<_EquipmentForm> {
                   ]),
                   const SizedBox(height: AppSpacing.md),
                   AppField(label: t.tractorForm.plate, placeholder: '10-AB-123', controller: _plate, textCapitalization: TextCapitalization.characters),
+                  const SizedBox(height: AppSpacing.md),
+                  DocumentPicker(
+                    label: '${t.equipment.texpasport}${editing ? '' : ' *'}',
+                    hasFile: e?.hasTexpasport ?? false,
+                    onFile: (p) => setState(() {
+                      _texpasport = p;
+                      _errors.remove('texpasport');
+                    }),
+                  ),
+                  if (_errors['texpasport'] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: Text(_errors['texpasport']!, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
+                    ),
                 ],
               ),
             ),
