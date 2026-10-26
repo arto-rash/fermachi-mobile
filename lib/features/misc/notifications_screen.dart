@@ -107,6 +107,8 @@ String? _destination(AppNotification n) {
   if (type == 'tractor_equipment_approved' || type == 'tractor_equipment_rejected') {
     return d['equipment_id'] != null ? '/equipment/${d['equipment_id']}' : '/equipment';
   }
+  // A company made me one of its operators: its tractors are in my list.
+  if (type == 'tractor_crew_added') return '/equipment';
   // A won or unpaid lot is really about the order.
   if (d['booking_id'] != null) return '/booking/${d['booking_id']}';
   // HƏRRAC (disabled): if (d['auction_id'] != null) return '/auction/${d['auction_id']}';

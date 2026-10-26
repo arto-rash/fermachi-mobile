@@ -188,6 +188,12 @@ export type EquipmentTrackingStatus = "coming_soon" | "manual" | "live";
 export interface Equipment {
   id: number;
   name: string;
+  /** False for a company tractor I'm assigned to drive (Şirkət operatorları). */
+  is_mine?: boolean;
+  /** The company, only when the tractor isn't mine. */
+  owner?: PersonRef | null;
+  /** Who may drive it (the owner's view only). */
+  operators?: PersonRef[];
   serial_number: string | null;
   category_id: number | null;
   type_other: string | null;
@@ -1173,4 +1179,19 @@ export interface OwnerPlanning {
 export interface BusyRange {
   start: string;
   end: string;
+}
+
+/** One of a company's operators (GET /crew). */
+export interface CrewMember {
+  id: number;
+  name: string;
+  phone: string | null;
+  avatar_url: string | null;
+  equipment_ids: number[];
+}
+
+/** GET /crew/lookup: whether a phone has an account. */
+export interface CrewLookup {
+  exists: boolean;
+  name: string | null;
 }

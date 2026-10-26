@@ -673,6 +673,9 @@ class Equipment {
   const Equipment({
     required this.id,
     required this.name,
+    this.isMine,
+    this.owner,
+    this.operators,
     this.serialNumber,
     this.categoryId,
     this.typeOther,
@@ -707,6 +710,12 @@ class Equipment {
 
   final int id;
   final String name;
+  /// False for a company tractor I'm assigned to drive (Şirkət operatorları).
+  final bool? isMine;
+  /// The company, only when the tractor isn't mine.
+  final PersonRef? owner;
+  /// Who may drive it (the owner's view only).
+  final List<PersonRef>? operators;
   final String? serialNumber;
   final int? categoryId;
   final String? typeOther;
@@ -745,6 +754,9 @@ class Equipment {
   factory Equipment.fromJson(Map<String, dynamic> j) => Equipment(
         id: J.int_(j['id']),
         name: J.str(j['name']),
+        isMine: j['is_mine'] == null ? null : J.boolean(j['is_mine']),
+        owner: j['owner'] == null ? null : PersonRef.fromJson(J.map(j['owner'])),
+        operators: j['operators'] == null ? null : J.list(j['operators'], (x) => PersonRef.fromJson(J.map(x))),
         serialNumber: j['serial_number'] == null ? null : J.str(j['serial_number']),
         categoryId: j['category_id'] == null ? null : J.int_(j['category_id']),
         typeOther: j['type_other'] == null ? null : J.str(j['type_other']),
@@ -780,6 +792,9 @@ class Equipment {
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
+        'is_mine': isMine,
+        'owner': owner?.toJson(),
+        'operators': operators?.map((e) => e.toJson()).toList(),
         'serial_number': serialNumber,
         'category_id': categoryId,
         'type_other': typeOther,
@@ -815,6 +830,9 @@ class Equipment {
   Equipment copyWith({
     Object? id = _unset,
     Object? name = _unset,
+    Object? isMine = _unset,
+    Object? owner = _unset,
+    Object? operators = _unset,
     Object? serialNumber = _unset,
     Object? categoryId = _unset,
     Object? typeOther = _unset,
@@ -849,6 +867,9 @@ class Equipment {
       Equipment(
         id: identical(id, _unset) ? this.id : id as int,
         name: identical(name, _unset) ? this.name : name as String,
+        isMine: identical(isMine, _unset) ? this.isMine : isMine as bool?,
+        owner: identical(owner, _unset) ? this.owner : owner as PersonRef?,
+        operators: identical(operators, _unset) ? this.operators : operators as List<PersonRef>?,
         serialNumber: identical(serialNumber, _unset) ? this.serialNumber : serialNumber as String?,
         categoryId: identical(categoryId, _unset) ? this.categoryId : categoryId as int?,
         typeOther: identical(typeOther, _unset) ? this.typeOther : typeOther as String?,
@@ -887,6 +908,9 @@ class Equipment {
       other is Equipment &&
           id == other.id &&
           name == other.name &&
+          isMine == other.isMine &&
+          owner == other.owner &&
+          _deep.equals(operators, other.operators) &&
           serialNumber == other.serialNumber &&
           categoryId == other.categoryId &&
           typeOther == other.typeOther &&
@@ -922,6 +946,9 @@ class Equipment {
   int get hashCode => Object.hashAll([
         id,
         name,
+        isMine,
+        owner,
+        _deep.hash(operators),
         serialNumber,
         categoryId,
         typeOther,
@@ -7136,6 +7163,116 @@ class BusyRange {
   int get hashCode => Object.hashAll([
         start,
         end,
+      ]);
+}
+
+@immutable
+class CrewMember {
+  const CrewMember({
+    required this.id,
+    required this.name,
+    this.phone,
+    this.avatarUrl,
+    required this.equipmentIds,
+  });
+
+  final int id;
+  final String name;
+  final String? phone;
+  final String? avatarUrl;
+  final List<int> equipmentIds;
+
+  factory CrewMember.fromJson(Map<String, dynamic> j) => CrewMember(
+        id: J.int_(j['id']),
+        name: J.str(j['name']),
+        phone: j['phone'] == null ? null : J.str(j['phone']),
+        avatarUrl: j['avatar_url'] == null ? null : J.str(j['avatar_url']),
+        equipmentIds: J.list(j['equipment_ids'], (x) => J.int_(x)),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'phone': phone,
+        'avatar_url': avatarUrl,
+        'equipment_ids': equipmentIds,
+      };
+
+  CrewMember copyWith({
+    Object? id = _unset,
+    Object? name = _unset,
+    Object? phone = _unset,
+    Object? avatarUrl = _unset,
+    Object? equipmentIds = _unset,
+  }) =>
+      CrewMember(
+        id: identical(id, _unset) ? this.id : id as int,
+        name: identical(name, _unset) ? this.name : name as String,
+        phone: identical(phone, _unset) ? this.phone : phone as String?,
+        avatarUrl: identical(avatarUrl, _unset) ? this.avatarUrl : avatarUrl as String?,
+        equipmentIds: identical(equipmentIds, _unset) ? this.equipmentIds : equipmentIds as List<int>,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CrewMember &&
+          id == other.id &&
+          name == other.name &&
+          phone == other.phone &&
+          avatarUrl == other.avatarUrl &&
+          _deep.equals(equipmentIds, other.equipmentIds);
+
+  @override
+  int get hashCode => Object.hashAll([
+        id,
+        name,
+        phone,
+        avatarUrl,
+        _deep.hash(equipmentIds),
+      ]);
+}
+
+@immutable
+class CrewLookup {
+  const CrewLookup({
+    required this.exists,
+    this.name,
+  });
+
+  final bool exists;
+  final String? name;
+
+  factory CrewLookup.fromJson(Map<String, dynamic> j) => CrewLookup(
+        exists: J.boolean(j['exists']),
+        name: j['name'] == null ? null : J.str(j['name']),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'exists': exists,
+        'name': name,
+      };
+
+  CrewLookup copyWith({
+    Object? exists = _unset,
+    Object? name = _unset,
+  }) =>
+      CrewLookup(
+        exists: identical(exists, _unset) ? this.exists : exists as bool,
+        name: identical(name, _unset) ? this.name : name as String?,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CrewLookup &&
+          exists == other.exists &&
+          name == other.name;
+
+  @override
+  int get hashCode => Object.hashAll([
+        exists,
+        name,
       ]);
 }
 

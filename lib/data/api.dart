@@ -377,6 +377,37 @@ abstract final class EquipmentApi {
       call(() async => _data(await http.put<dynamic>('/equipment/$id', data: body), Equipment.fromJson));
 
   static Future<void> remove(int id) => call(() => http.delete<dynamic>('/equipment/$id'));
+
+  /// An operator leaves a company's tractor ("Tərk et").
+  static Future<void> leave(int id) => call(() => http.delete<dynamic>('/equipment/$id/assignment'));
+}
+
+// ---------------------------------------------------------------- Crew
+/// A company's operators and its tractors (GET /crew).
+class Crew {
+  Crew(this.members, this.tractors);
+  final List<CrewMember> members;
+  final List<PersonRef> tractors;
+}
+
+/// Company owners only (403 otherwise). FLOWS.md "Şirkət operatorları".
+abstract final class CrewApi {
+  static Future<Crew> list() => call(() async {
+        final j = _j(await http.get<dynamic>('/crew'));
+        return Crew(J.list(j['data'], (x) => CrewMember.fromJson(J.map(x))), J.list(j['tractors'], (x) => PersonRef.fromJson(J.map(x))));
+      });
+
+  static Future<CrewLookup> lookup(String phone) =>
+      call(() async => CrewLookup.fromJson(_j(await http.get<dynamic>('/crew/lookup', queryParameters: {'phone': phone}))));
+
+  /// body: phone, name?, equipment_ids? | all.
+  static Future<CrewMember> add(Json body) => call(() async => _data(await http.post<dynamic>('/crew', data: body), CrewMember.fromJson));
+
+  /// body: equipment_ids | all. An empty list removes them.
+  static Future<CrewMember> update(int id, Json body) =>
+      call(() async => _data(await http.put<dynamic>('/crew/$id', data: body), CrewMember.fromJson));
+
+  static Future<void> remove(int id) => call(() => http.delete<dynamic>('/crew/$id'));
 }
 
 // ---------------------------------------------------------------- Bookings

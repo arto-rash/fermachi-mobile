@@ -1873,5 +1873,31 @@
     "awaitingBankOther": "Fermerin köçürməsi yoxlanılır.",
     "farmerCash": "İş bitəndən sonra traktor sahibinə nağd ödə.",
     "ownerCash": "Fermer işdən sonra sənə nağd ödəyir. {rate}% komissiyanı Fermachi-yə ödəyirsən."
+  },
+  "crew": {
+    "title": "Operatorlar",
+    "add": "Operator əlavə et",
+    "empty": "Traktorlarınızı sürəcək operatorları əlavə edin.",
+    "tractors(plural)": {
+      "one": "{n} traktor",
+      "other": "{n} traktor"
+    },
+    "allTractors": "Bütün traktorlar",
+    "hasAccount": "Hesab var",
+    "name": "Ad",
+    "newAccount": "Yeni hesab yaradılacaq, SMS gedəcək.",
+    "tractorsLabel": "Traktorlar",
+    "assignAll": "Hamısına təyin et",
+    "remove": "Operatoru sil",
+    "removeTitle": "Operator silinsin?",
+    "removeBody": "{name} traktorlarınızı daha sürə bilməyəcək.",
+    "operators": "Operator: {names}",
+    "noOperator": "Operator yoxdur",
+    "assign": "Təyin et",
+    "company": "Şirkət: {name}",
+    "leave": "Tərk et",
+    "leaveTitle": "Traktoru tərk edirsiniz?",
+    "leaveBody": "Bu traktorla daha iş götürə bilməyəcəksiniz.",
+    "saved": "Yadda saxlanıldı"
   }
 }

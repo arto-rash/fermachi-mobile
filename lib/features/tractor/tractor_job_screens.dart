@@ -40,8 +40,9 @@ void _refreshJob(int id) {
   queryClient.invalidate(const ['tractor-nearby']);
 }
 
+// Skips `code` (e.g. tractor_busy, operator_busy): a machine key, not a message.
 String _err(BuildContext context, Object e) =>
-    e is ApiError ? (e.errors?.values.first.first ?? e.message) : context.t.common.error;
+    e is ApiError ? (e.errors?.entries.where((x) => x.key != 'code').firstOrNull?.value.firstOrNull ?? e.message) : context.t.common.error;
 
 // ---------------------------------------------------------------- One job
 
@@ -1052,6 +1053,15 @@ class MissedWorksCard extends StatelessWidget {
   final List<MissedWork> works;
   @override
   Widget build(BuildContext context) {
+    // Adding a work is the owner's: a driver of company tractors only can't.
+    return QueryBuilder<List<Equipment>>(
+      queryKey: Qk.equipment,
+      fetch: EquipmentApi.list,
+      builder: (context, eq) => (eq.data ?? const <Equipment>[]).any((e) => e.typeSlug == 'tractor' && e.isMine != false) ? _card(context) : const SizedBox.shrink(),
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final k = context.t.kiss;
     final c = context.c;
     return AppCard(

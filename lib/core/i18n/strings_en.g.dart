@@ -86,6 +86,7 @@ class TranslationsEn extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$planning$en planning = _Translations$planning$en._(_root);
 	@override late final _Translations$kiss$en kiss = _Translations$kiss$en._(_root);
 	@override late final _Translations$payMethod$en payMethod = _Translations$payMethod$en._(_root);
+	@override late final _Translations$crew$en crew = _Translations$crew$en._(_root);
 }
 
 // Path: onboarding
@@ -2160,6 +2161,39 @@ class _Translations$payMethod$en extends Translations$payMethod$az {
 	@override String ownerCash({required Object rate}) => 'The farmer pays you cash after the work. You owe Fermachi the ${rate}% commission.';
 }
 
+// Path: crew
+class _Translations$crew$en extends Translations$crew$az {
+	_Translations$crew$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Operators';
+	@override String get add => 'Add operator';
+	@override String get empty => 'Add the drivers of your tractors.';
+	@override String tractors({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} tractor',
+		other: '${n} tractors',
+	);
+	@override String get allTractors => 'All tractors';
+	@override String get hasAccount => 'Has an account';
+	@override String get name => 'Name';
+	@override String get newAccount => 'A new account will be created and sent an SMS.';
+	@override String get tractorsLabel => 'Tractors';
+	@override String get assignAll => 'Assign to all';
+	@override String get remove => 'Remove operator';
+	@override String get removeTitle => 'Remove this operator?';
+	@override String removeBody({required Object name}) => '${name} will no longer drive your tractors.';
+	@override String operators({required Object names}) => 'Operator: ${names}';
+	@override String get noOperator => 'No operator';
+	@override String get assign => 'Assign';
+	@override String company({required Object name}) => 'Company: ${name}';
+	@override String get leave => 'Leave';
+	@override String get leaveTitle => 'Leave this tractor?';
+	@override String get leaveBody => 'You won\'t take jobs with this tractor anymore.';
+	@override String get saved => 'Saved';
+}
+
 // Path: admin.tabs
 class _Translations$admin$tabs$en extends Translations$admin$tabs$az {
 	_Translations$admin$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -4090,6 +4124,27 @@ extension on TranslationsEn {
 			'payMethod.awaitingBankOther' => 'The farmer\'s transfer is being checked.',
 			'payMethod.farmerCash' => 'Pay the tractor owner in cash after the work.',
 			'payMethod.ownerCash' => ({required Object rate}) => 'The farmer pays you cash after the work. You owe Fermachi the ${rate}% commission.',
+			'crew.title' => 'Operators',
+			'crew.add' => 'Add operator',
+			'crew.empty' => 'Add the drivers of your tractors.',
+			'crew.tractors' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} tractor', other: '${n} tractors', ), 
+			'crew.allTractors' => 'All tractors',
+			'crew.hasAccount' => 'Has an account',
+			'crew.name' => 'Name',
+			'crew.newAccount' => 'A new account will be created and sent an SMS.',
+			'crew.tractorsLabel' => 'Tractors',
+			'crew.assignAll' => 'Assign to all',
+			'crew.remove' => 'Remove operator',
+			'crew.removeTitle' => 'Remove this operator?',
+			'crew.removeBody' => ({required Object name}) => '${name} will no longer drive your tractors.',
+			'crew.operators' => ({required Object names}) => 'Operator: ${names}',
+			'crew.noOperator' => 'No operator',
+			'crew.assign' => 'Assign',
+			'crew.company' => ({required Object name}) => 'Company: ${name}',
+			'crew.leave' => 'Leave',
+			'crew.leaveTitle' => 'Leave this tractor?',
+			'crew.leaveBody' => 'You won\'t take jobs with this tractor anymore.',
+			'crew.saved' => 'Saved',
 			_ => null,
 		};
 	}

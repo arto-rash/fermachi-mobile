@@ -86,6 +86,7 @@ class TranslationsRu extends Translations with BaseTranslations<SlangLocale, Tra
 	@override late final _Translations$planning$ru planning = _Translations$planning$ru._(_root);
 	@override late final _Translations$kiss$ru kiss = _Translations$kiss$ru._(_root);
 	@override late final _Translations$payMethod$ru payMethod = _Translations$payMethod$ru._(_root);
+	@override late final _Translations$crew$ru crew = _Translations$crew$ru._(_root);
 }
 
 // Path: onboarding
@@ -2186,6 +2187,41 @@ class _Translations$payMethod$ru extends Translations$payMethod$az {
 	@override String ownerCash({required Object rate}) => 'Фермер платит вам наличными после работы. Комиссию ${rate}% вы платите Fermachi.';
 }
 
+// Path: crew
+class _Translations$crew$ru extends Translations$crew$az {
+	_Translations$crew$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Операторы';
+	@override String get add => 'Добавить оператора';
+	@override String get empty => 'Добавьте водителей ваших тракторов.';
+	@override String tractors({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		one: '${n} трактор',
+		few: '${n} трактора',
+		many: '${n} тракторов',
+		other: '${n} трактора',
+	);
+	@override String get allTractors => 'Все тракторы';
+	@override String get hasAccount => 'Аккаунт есть';
+	@override String get name => 'Имя';
+	@override String get newAccount => 'Будет создан новый аккаунт, придёт SMS.';
+	@override String get tractorsLabel => 'Тракторы';
+	@override String get assignAll => 'Назначить на все';
+	@override String get remove => 'Удалить оператора';
+	@override String get removeTitle => 'Удалить оператора?';
+	@override String removeBody({required Object name}) => '${name} больше не сможет водить ваши тракторы.';
+	@override String operators({required Object names}) => 'Оператор: ${names}';
+	@override String get noOperator => 'Нет оператора';
+	@override String get assign => 'Назначить';
+	@override String company({required Object name}) => 'Компания: ${name}';
+	@override String get leave => 'Покинуть';
+	@override String get leaveTitle => 'Покинуть трактор?';
+	@override String get leaveBody => 'Вы больше не сможете брать работы на этом тракторе.';
+	@override String get saved => 'Сохранено';
+}
+
 // Path: admin.tabs
 class _Translations$admin$tabs$ru extends Translations$admin$tabs$az {
 	_Translations$admin$tabs$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -4116,6 +4152,27 @@ extension on TranslationsRu {
 			'payMethod.awaitingBankOther' => 'Перевод фермера проверяется.',
 			'payMethod.farmerCash' => 'Оплатите владельцу наличными после работы.',
 			'payMethod.ownerCash' => ({required Object rate}) => 'Фермер платит вам наличными после работы. Комиссию ${rate}% вы платите Fermachi.',
+			'crew.title' => 'Операторы',
+			'crew.add' => 'Добавить оператора',
+			'crew.empty' => 'Добавьте водителей ваших тракторов.',
+			'crew.tractors' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, one: '${n} трактор', few: '${n} трактора', many: '${n} тракторов', other: '${n} трактора', ), 
+			'crew.allTractors' => 'Все тракторы',
+			'crew.hasAccount' => 'Аккаунт есть',
+			'crew.name' => 'Имя',
+			'crew.newAccount' => 'Будет создан новый аккаунт, придёт SMS.',
+			'crew.tractorsLabel' => 'Тракторы',
+			'crew.assignAll' => 'Назначить на все',
+			'crew.remove' => 'Удалить оператора',
+			'crew.removeTitle' => 'Удалить оператора?',
+			'crew.removeBody' => ({required Object name}) => '${name} больше не сможет водить ваши тракторы.',
+			'crew.operators' => ({required Object names}) => 'Оператор: ${names}',
+			'crew.noOperator' => 'Нет оператора',
+			'crew.assign' => 'Назначить',
+			'crew.company' => ({required Object name}) => 'Компания: ${name}',
+			'crew.leave' => 'Покинуть',
+			'crew.leaveTitle' => 'Покинуть трактор?',
+			'crew.leaveBody' => 'Вы больше не сможете брать работы на этом тракторе.',
+			'crew.saved' => 'Сохранено',
 			_ => null,
 		};
 	}

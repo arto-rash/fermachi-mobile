@@ -38,6 +38,7 @@ class _SessionEffectsState extends ConsumerState<SessionEffects> {
     Push.instance.init(onTap: (data) {
       final path = switch (data) {
         {'type': 'open_request'} => Routes.bookings, // MARKET (disabled): was Routes.requests
+        {'type': 'tractor_crew_added'} => Routes.equipment,
         {'booking_id': final id?} when int.tryParse('$id') != null => Routes.booking(int.parse('$id')),
         // A tractor approved or rejected by the admin.
         {'equipment_id': final id?} when int.tryParse('$id') != null => Routes.equipmentItem(int.parse('$id')),

@@ -27,6 +27,7 @@ abstract final class Qk {
   static const farms = ['farms'];
   static List<Object?> farm(int id) => ['farm', id];
   static const equipment = ['equipment'];
+  static const crew = ['crew'];
   static List<Object?> equipmentItem(int id) => ['equipment', id];
   static List<Object?> bookings(Map<String, Object?> filters) => ['bookings', _p(filters)];
   static List<Object?> booking(int id) => ['booking', id];

@@ -88,6 +88,7 @@ class Translations with BaseTranslations<SlangLocale, Translations> {
 	late final Translations$planning$az planning = Translations$planning$az.internal(_root);
 	late final Translations$kiss$az kiss = Translations$kiss$az.internal(_root);
 	late final Translations$payMethod$az payMethod = Translations$payMethod$az.internal(_root);
+	late final Translations$crew$az crew = Translations$crew$az.internal(_root);
 }
 
 // Path: onboarding
@@ -5148,6 +5149,81 @@ class Translations$payMethod$az {
 	String ownerCash({required Object rate}) => 'Fermer işdən sonra sənə nağd ödəyir. ${rate}% komissiyanı Fermachi-yə ödəyirsən.';
 }
 
+// Path: crew
+class Translations$crew$az {
+	Translations$crew$az.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// az: 'Operatorlar'
+	String get title => 'Operatorlar';
+
+	/// az: 'Operator əlavə et'
+	String get add => 'Operator əlavə et';
+
+	/// az: 'Traktorlarınızı sürəcək operatorları əlavə edin.'
+	String get empty => 'Traktorlarınızı sürəcək operatorları əlavə edin.';
+
+	/// az: '(one) {{n} traktor} (other) {{n} traktor}'
+	String tractors({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n,
+		one: '${n} traktor',
+		other: '${n} traktor',
+	);
+
+	/// az: 'Bütün traktorlar'
+	String get allTractors => 'Bütün traktorlar';
+
+	/// az: 'Hesab var'
+	String get hasAccount => 'Hesab var';
+
+	/// az: 'Ad'
+	String get name => 'Ad';
+
+	/// az: 'Yeni hesab yaradılacaq, SMS gedəcək.'
+	String get newAccount => 'Yeni hesab yaradılacaq, SMS gedəcək.';
+
+	/// az: 'Traktorlar'
+	String get tractorsLabel => 'Traktorlar';
+
+	/// az: 'Hamısına təyin et'
+	String get assignAll => 'Hamısına təyin et';
+
+	/// az: 'Operatoru sil'
+	String get remove => 'Operatoru sil';
+
+	/// az: 'Operator silinsin?'
+	String get removeTitle => 'Operator silinsin?';
+
+	/// az: '{name} traktorlarınızı daha sürə bilməyəcək.'
+	String removeBody({required Object name}) => '${name} traktorlarınızı daha sürə bilməyəcək.';
+
+	/// az: 'Operator: {names}'
+	String operators({required Object names}) => 'Operator: ${names}';
+
+	/// az: 'Operator yoxdur'
+	String get noOperator => 'Operator yoxdur';
+
+	/// az: 'Təyin et'
+	String get assign => 'Təyin et';
+
+	/// az: 'Şirkət: {name}'
+	String company({required Object name}) => 'Şirkət: ${name}';
+
+	/// az: 'Tərk et'
+	String get leave => 'Tərk et';
+
+	/// az: 'Traktoru tərk edirsiniz?'
+	String get leaveTitle => 'Traktoru tərk edirsiniz?';
+
+	/// az: 'Bu traktorla daha iş götürə bilməyəcəksiniz.'
+	String get leaveBody => 'Bu traktorla daha iş götürə bilməyəcəksiniz.';
+
+	/// az: 'Yadda saxlanıldı'
+	String get saved => 'Yadda saxlanıldı';
+}
+
 // Path: admin.tabs
 class Translations$admin$tabs$az {
 	Translations$admin$tabs$az.internal(this._root);
@@ -7309,6 +7385,27 @@ extension on Translations {
 			'payMethod.awaitingBankOther' => 'Fermerin köçürməsi yoxlanılır.',
 			'payMethod.farmerCash' => 'İş bitəndən sonra traktor sahibinə nağd ödə.',
 			'payMethod.ownerCash' => ({required Object rate}) => 'Fermer işdən sonra sənə nağd ödəyir. ${rate}% komissiyanı Fermachi-yə ödəyirsən.',
+			'crew.title' => 'Operatorlar',
+			'crew.add' => 'Operator əlavə et',
+			'crew.empty' => 'Traktorlarınızı sürəcək operatorları əlavə edin.',
+			'crew.tractors' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('az'))(n, one: '${n} traktor', other: '${n} traktor', ), 
+			'crew.allTractors' => 'Bütün traktorlar',
+			'crew.hasAccount' => 'Hesab var',
+			'crew.name' => 'Ad',
+			'crew.newAccount' => 'Yeni hesab yaradılacaq, SMS gedəcək.',
+			'crew.tractorsLabel' => 'Traktorlar',
+			'crew.assignAll' => 'Hamısına təyin et',
+			'crew.remove' => 'Operatoru sil',
+			'crew.removeTitle' => 'Operator silinsin?',
+			'crew.removeBody' => ({required Object name}) => '${name} traktorlarınızı daha sürə bilməyəcək.',
+			'crew.operators' => ({required Object names}) => 'Operator: ${names}',
+			'crew.noOperator' => 'Operator yoxdur',
+			'crew.assign' => 'Təyin et',
+			'crew.company' => ({required Object name}) => 'Şirkət: ${name}',
+			'crew.leave' => 'Tərk et',
+			'crew.leaveTitle' => 'Traktoru tərk edirsiniz?',
+			'crew.leaveBody' => 'Bu traktorla daha iş götürə bilməyəcəksiniz.',
+			'crew.saved' => 'Yadda saxlanıldı',
 			_ => null,
 		};
 	}

@@ -1873,5 +1873,31 @@
     "awaitingBankOther": "The farmer's transfer is being checked.",
     "farmerCash": "Pay the tractor owner in cash after the work.",
     "ownerCash": "The farmer pays you cash after the work. You owe Fermachi the {rate}% commission."
+  },
+  "crew": {
+    "title": "Operators",
+    "add": "Add operator",
+    "empty": "Add the drivers of your tractors.",
+    "tractors(plural)": {
+      "one": "{n} tractor",
+      "other": "{n} tractors"
+    },
+    "allTractors": "All tractors",
+    "hasAccount": "Has an account",
+    "name": "Name",
+    "newAccount": "A new account will be created and sent an SMS.",
+    "tractorsLabel": "Tractors",
+    "assignAll": "Assign to all",
+    "remove": "Remove operator",
+    "removeTitle": "Remove this operator?",
+    "removeBody": "{name} will no longer drive your tractors.",
+    "operators": "Operator: {names}",
+    "noOperator": "No operator",
+    "assign": "Assign",
+    "company": "Company: {name}",
+    "leave": "Leave",
+    "leaveTitle": "Leave this tractor?",
+    "leaveBody": "You won't take jobs with this tractor anymore.",
+    "saved": "Saved"
   }
 }
