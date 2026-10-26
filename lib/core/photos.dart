@@ -24,6 +24,7 @@ String servicePhotoAsset(String? parentSlug) => switch (parentSlug) {
   'planting' => Photos.hands,
   'spraying' => Photos.aerial,
   'soil-cultivation' => Photos.field,
+  'harvesting' => Photos.harvest,
   _ => Photos.plough,
 };
 
