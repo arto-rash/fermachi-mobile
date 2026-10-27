@@ -508,7 +508,7 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get roleOperator => 'I drive tractors';
 	@override String get roleAdmin => 'Admin';
 	@override String get createYourAccount => 'Create your account';
-	@override String get registerIntro => 'One account to find equipment, services & supplies – or to list your own.';
+	@override String get registerIntro => 'One account to order a tractor or find work for yours.';
 	@override String get fullName => 'Full name';
 	@override String get firstName => 'First name';
 	@override String get lastName => 'Surname';
@@ -2852,7 +2852,7 @@ extension on TranslationsEn {
 			'auth.roleOperator' => 'I drive tractors',
 			'auth.roleAdmin' => 'Admin',
 			'auth.createYourAccount' => 'Create your account',
-			'auth.registerIntro' => 'One account to find equipment, services & supplies – or to list your own.',
+			'auth.registerIntro' => 'One account to order a tractor or find work for yours.',
 			'auth.fullName' => 'Full name',
 			'auth.firstName' => 'First name',
 			'auth.lastName' => 'Surname',

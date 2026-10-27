@@ -508,7 +508,7 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get roleOperator => 'Вожу трактор';
 	@override String get roleAdmin => 'Админ';
 	@override String get createYourAccount => 'Создайте аккаунт';
-	@override String get registerIntro => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.';
+	@override String get registerIntro => 'Один аккаунт, чтобы заказать трактор или найти работу для своего.';
 	@override String get fullName => 'Имя и фамилия';
 	@override String get firstName => 'Имя';
 	@override String get lastName => 'Фамилия';
@@ -2880,7 +2880,7 @@ extension on TranslationsRu {
 			'auth.roleOperator' => 'Вожу трактор',
 			'auth.roleAdmin' => 'Админ',
 			'auth.createYourAccount' => 'Создайте аккаунт',
-			'auth.registerIntro' => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.',
+			'auth.registerIntro' => 'Один аккаунт, чтобы заказать трактор или найти работу для своего.',
 			'auth.fullName' => 'Имя и фамилия',
 			'auth.firstName' => 'Имя',
 			'auth.lastName' => 'Фамилия',

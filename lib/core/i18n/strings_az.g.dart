@@ -984,8 +984,8 @@ class Translations$auth$az {
 	/// az: 'Hesabınızı yaradın'
 	String get createYourAccount => 'Hesabınızı yaradın';
 
-	/// az: 'Texnika, xidmət və ləvazimat tapmaq – və ya öz elanınızı yerləşdirmək üçün bir hesab.'
-	String get registerIntro => 'Texnika, xidmət və ləvazimat tapmaq – və ya öz elanınızı yerləşdirmək üçün bir hesab.';
+	/// az: 'Traktor çağırmaq və ya traktorunuzla iş tapmaq üçün bir hesab.'
+	String get registerIntro => 'Traktor çağırmaq və ya traktorunuzla iş tapmaq üçün bir hesab.';
 
 	/// az: 'Ad və soyad'
 	String get fullName => 'Ad və soyad';
@@ -6127,7 +6127,7 @@ extension on Translations {
 			'auth.roleOperator' => 'Traktor sürürəm',
 			'auth.roleAdmin' => 'Admin',
 			'auth.createYourAccount' => 'Hesabınızı yaradın',
-			'auth.registerIntro' => 'Texnika, xidmət və ləvazimat tapmaq – və ya öz elanınızı yerləşdirmək üçün bir hesab.',
+			'auth.registerIntro' => 'Traktor çağırmaq və ya traktorunuzla iş tapmaq üçün bir hesab.',
 			'auth.fullName' => 'Ad və soyad',
 			'auth.firstName' => 'Ad',
 			'auth.lastName' => 'Soyad',
