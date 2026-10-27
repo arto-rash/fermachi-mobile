@@ -56,7 +56,10 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
   late final _voen = TextEditingController(text: _p?.voen ?? '');
   // The FIN comes back masked; an edit leaves it empty to keep it.
   final _fin = TextEditingController();
-  late bool _drives = _p?.drivesSelf ?? ownerDrivesSelfHint ?? true;
+  // A person usually drives their own tractor, a company has drivers. A saved
+  // answer (or the one given at sign-up) wins, as does a tick by hand.
+  late bool _drives = _p?.drivesSelf ?? ownerDrivesSelfHint ?? _kind != 'company';
+  late bool _drivesChosen = _p?.drivesSelf != null || ownerDrivesSelfHint != null;
   String? _idDoc, _licence;
   late final _licenceNumber = TextEditingController(text: widget.licenceNumber);
   Map<String, String> _errors = {};
@@ -158,7 +161,10 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
                 (value: 'company', label: o.kindCompany, icon: Ionicons.businessOutline),
               ],
               value: _kind,
-              onChanged: (v) => setState(() => _kind = v),
+              onChanged: (v) => setState(() {
+                _kind = v;
+                if (!_drivesChosen) _drives = v != 'company';
+              }),
             ),
             const SizedBox(height: AppSpacing.md),
             if (_kind == 'company') ...[
@@ -207,7 +213,10 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
               title: Text(o.drivesSelf),
               subtitle: Text(o.drivesSelfHint),
               value: _drives,
-              onChanged: (v) => setState(() => _drives = v),
+              onChanged: (v) => setState(() {
+                _drives = v;
+                _drivesChosen = true;
+              }),
             ),
             if (_drives) ...[
               const SizedBox(height: AppSpacing.sm),
