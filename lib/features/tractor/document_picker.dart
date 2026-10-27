@@ -98,7 +98,7 @@ class LicenceNumberField extends StatelessWidget {
     final o = context.t.operatorSetup;
     return AppField(
       label: o.licenceNumber,
-      placeholder: 'AB 123456',
+      placeholder: 'SV 123456',
       hint: o.licenceNumberHint,
       controller: controller,
       error: error,
