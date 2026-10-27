@@ -990,6 +990,18 @@ class Translations$auth$az {
 	/// az: 'Ad və soyad'
 	String get fullName => 'Ad və soyad';
 
+	/// az: 'Ad'
+	String get firstName => 'Ad';
+
+	/// az: 'Soyad'
+	String get lastName => 'Soyad';
+
+	/// az: 'Aysel'
+	String get firstNamePlaceholder => 'Aysel';
+
+	/// az: 'Məmmədova'
+	String get lastNamePlaceholder => 'Məmmədova';
+
 	/// az: 'Telefon'
 	String get phone => 'Telefon';
 
@@ -3933,8 +3945,11 @@ class Translations$operatorSetup$az {
 	/// az: 'Təcrübə (il)'
 	String get experience => 'Təcrübə (il)';
 
-	/// az: 'Vəsiqə nömrəsi'
-	String get licenceNumber => 'Vəsiqə nömrəsi';
+	/// az: 'Sürücülük vəsiqəsinin seriya və nömrəsi'
+	String get licenceNumber => 'Sürücülük vəsiqəsinin seriya və nömrəsi';
+
+	/// az: 'Vəsiqənin ön üzündə, 5-ci bənddə yazılıb.'
+	String get licenceNumberHint => 'Vəsiqənin ön üzündə, 5-ci bənddə yazılıb.';
 
 	/// az: 'Sürücülük vəsiqəsinin şəkli'
 	String get licencePhoto => 'Sürücülük vəsiqəsinin şəkli';
@@ -3965,6 +3980,9 @@ class Translations$operatorSetup$az {
 
 	/// az: 'Vəsiqənin şəklini əlavə edin.'
 	String get needPhoto => 'Vəsiqənin şəklini əlavə edin.';
+
+	/// az: 'Vəsiqənin seriya və nömrəsini yazın.'
+	String get needLicenceNumber => 'Vəsiqənin seriya və nömrəsini yazın.';
 
 	/// az: 'Ən azı bir texnika növü seçin.'
 	String get needMachine => 'Ən azı bir texnika növü seçin.';
@@ -4571,8 +4589,8 @@ class Translations$adminTractor$az {
 	/// az: 'Vəsiqə'
 	String get licence => 'Vəsiqə';
 
-	/// az: 'Vəsiqə nömrəsi'
-	String get licenceNumber => 'Vəsiqə nömrəsi';
+	/// az: 'Vəsiqənin nömrəsi'
+	String get licenceNumber => 'Vəsiqənin nömrəsi';
 
 	/// az: 'Təcrübə'
 	String get experience => 'Təcrübə';
@@ -5180,6 +5198,9 @@ class Translations$crew$az {
 
 	/// az: 'Ad'
 	String get name => 'Ad';
+
+	/// az: 'Soyad'
+	String get surname => 'Soyad';
 
 	/// az: 'Yeni hesab yaradılacaq, SMS gedəcək.'
 	String get newAccount => 'Yeni hesab yaradılacaq, SMS gedəcək.';
@@ -6108,6 +6129,10 @@ extension on Translations {
 			'auth.createYourAccount' => 'Hesabınızı yaradın',
 			'auth.registerIntro' => 'Texnika, xidmət və ləvazimat tapmaq – və ya öz elanınızı yerləşdirmək üçün bir hesab.',
 			'auth.fullName' => 'Ad və soyad',
+			'auth.firstName' => 'Ad',
+			'auth.lastName' => 'Soyad',
+			'auth.firstNamePlaceholder' => 'Aysel',
+			'auth.lastNamePlaceholder' => 'Məmmədova',
 			'auth.phone' => 'Telefon',
 			'auth.phoneHint' => 'Nömrənizə təsdiq kodu göndərəcəyik.',
 			'auth.phoneCountry' => 'Ölkə seçin',
@@ -6183,12 +6208,12 @@ extension on Translations {
 			'discover.nearMe' => 'Yaxınlıqda',
 			'discover.locating' => 'Yerinizi axtarırıq…',
 			'discover.nearMeFailed' => 'Yerinizi müəyyən etmək olmadı. Parametrlərdə məkana icazə verin.',
+			_ => null,
+		} ?? switch (path) {
 			'bookings.active' => 'Aktiv',
 			'bookings.completed' => 'Tamamlanıb',
 			'bookings.cancelled' => 'Ləğv edilib',
 			'bookings.buying' => 'Alıram',
-			_ => null,
-		} ?? switch (path) {
 			'bookings.selling' => 'Satıram',
 			'bookings.nothingHereYet' => 'Hələ heç nə yoxdur',
 			'bookings.ordersWillAppear' => 'Sifariş və bron­larınız burada görünəcək.',
@@ -6697,12 +6722,12 @@ extension on Translations {
 			'ai.topicDisease' => 'Xəstəliklər',
 			'ai.topicIrrigation' => 'Suvarma',
 			'ai.topicPlanting' => 'Əkin vaxtı',
+			_ => null,
+		} ?? switch (path) {
 			'ai.topicToday' => 'Bu gün',
 			'ai.exampleFertilizer' => 'Buğda üçün gübrələmə məsləhəti',
 			'ai.exampleDisease' => 'Pomidorda yarpaq xəstəliklərini necə müəyyən edim?',
 			'ai.exampleIrrigation' => 'Təsərrüfatım üçün suvarma cədvəli hazırla',
-			_ => null,
-		} ?? switch (path) {
 			'ai.examplePlanting' => 'İndiki mövsümdə nə əkmək sərfəlidir?',
 			'ai.weatherPrompt' => ({required Object advice}) => 'Hava proqnozu: "${advice}" Bu hava ilə təsərrüfatımda nə etməliyəm?',
 			'ai.historyToday' => 'Bu gün',
@@ -6994,7 +7019,8 @@ extension on Translations {
 			'operatorSetup.intro' => 'Yoxlandıqdan sonra sahiblər sizi işlərə dəvət edə biləcək.',
 			'operatorSetup.machines' => 'Hansı texnikanı sürürsünüz?',
 			'operatorSetup.experience' => 'Təcrübə (il)',
-			'operatorSetup.licenceNumber' => 'Vəsiqə nömrəsi',
+			'operatorSetup.licenceNumber' => 'Sürücülük vəsiqəsinin seriya və nömrəsi',
+			'operatorSetup.licenceNumberHint' => 'Vəsiqənin ön üzündə, 5-ci bənddə yazılıb.',
 			'operatorSetup.licencePhoto' => 'Sürücülük vəsiqəsinin şəkli',
 			'operatorSetup.addPhoto' => 'Şəkil əlavə et',
 			'operatorSetup.changePhoto' => 'Şəkli dəyiş',
@@ -7005,6 +7031,7 @@ extension on Translations {
 			'operatorSetup.save' => 'Yadda saxla və göndər',
 			'operatorSetup.saved' => 'Yadda saxlandı',
 			'operatorSetup.needPhoto' => 'Vəsiqənin şəklini əlavə edin.',
+			'operatorSetup.needLicenceNumber' => 'Vəsiqənin seriya və nömrəsini yazın.',
 			'operatorSetup.needMachine' => 'Ən azı bir texnika növü seçin.',
 			'operatorSetup.later' => 'Sonra',
 			'tractorForm.details' => 'Traktorun məlumatları',
@@ -7199,7 +7226,7 @@ extension on Translations {
 			'adminTractor.voen' => 'VÖEN',
 			'adminTractor.tractors' => 'Traktorlar',
 			'adminTractor.licence' => 'Vəsiqə',
-			'adminTractor.licenceNumber' => 'Vəsiqə nömrəsi',
+			'adminTractor.licenceNumber' => 'Vəsiqənin nömrəsi',
 			'adminTractor.experience' => 'Təcrübə',
 			'adminTractor.years' => ({required Object n}) => '${n} il',
 			'adminTractor.machines' => 'Sürdüyü texnika',
@@ -7209,14 +7236,14 @@ extension on Translations {
 			'adminTractor.reject' => 'Rədd et',
 			'adminTractor.rejectReason' => 'Rədd səbəbi',
 			'adminTractor.rejectPlaceholder' => 'Məsələn, VÖEN uyğun gəlmir',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.strikes' => 'Gecikmiş imtinalar',
 			'adminTractor.tractorSide' => 'Traktor tərəfi',
 			'adminTractor.waiting' => 'Gözləyir',
 			'adminTractor.kind' => 'Növ',
 			'adminTractor.fin' => 'FİN',
 			'adminTractor.drivesSelf' => 'Özü sürür',
-			_ => null,
-		} ?? switch (path) {
 			'adminTractor.yes' => 'Bəli',
 			'adminTractor.no' => 'Xeyr',
 			'adminTractor.idDocument' => 'Şəxsiyyət vəsiqəsi',
@@ -7392,6 +7419,7 @@ extension on Translations {
 			'crew.allTractors' => 'Bütün traktorlar',
 			'crew.hasAccount' => 'Hesab var',
 			'crew.name' => 'Ad',
+			'crew.surname' => 'Soyad',
 			'crew.newAccount' => 'Yeni hesab yaradılacaq, SMS gedəcək.',
 			'crew.tractorsLabel' => 'Traktorlar',
 			'crew.assignAll' => 'Hamısına təyin et',

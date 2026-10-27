@@ -126,6 +126,8 @@ class _CrewSheet extends StatefulWidget {
 class _CrewSheetState extends State<_CrewSheet> {
   String _phone = '';
   final _name = TextEditingController();
+  final _surname = TextEditingController();
+  String get _fullName => '${_name.text.trim()} ${_surname.text.trim()}'.trim();
   late final Set<int> _picked = widget.member != null
       ? widget.member!.equipmentIds.toSet()
       : widget.tractorId != null
@@ -148,6 +150,7 @@ class _CrewSheetState extends State<_CrewSheet> {
   void dispose() {
     _debounce?.cancel();
     _name.dispose();
+    _surname.dispose();
     super.dispose();
   }
 
@@ -174,7 +177,7 @@ class _CrewSheetState extends State<_CrewSheet> {
   bool get _canSave {
     if (_picked.isEmpty || _saving) return false;
     if (_editing) return true;
-    return _complete && _found != null && (_found!.exists || _name.text.trim().isNotEmpty);
+    return _complete && _found != null && (_found!.exists || (_name.text.trim().isNotEmpty && _surname.text.trim().isNotEmpty));
   }
 
   Json get _assignment => _all ? {'all': true} : {'equipment_ids': _picked.toList()};
@@ -188,7 +191,7 @@ class _CrewSheetState extends State<_CrewSheet> {
       if (_editing) {
         await CrewApi.update(widget.member!.id, _assignment);
       } else {
-        await CrewApi.add({'phone': _phone, if (_found?.exists != true) 'name': _name.text.trim(), ..._assignment});
+        await CrewApi.add({'phone': _phone, if (_found?.exists != true) 'name': _fullName, ..._assignment});
       }
       _refresh();
       if (!mounted) return;
@@ -267,7 +270,28 @@ class _CrewSheetState extends State<_CrewSheet> {
                 AppBadge(t.crew.hasAccount, tone: StatusTone.green),
               ])
             else ...[
-              AppField(label: t.crew.name, controller: _name, error: _errors['name'], textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {})),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: AppField(
+                    label: t.crew.name,
+                    placeholder: t.auth.firstNamePlaceholder,
+                    controller: _name,
+                    error: _errors['name'],
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: AppField(
+                    label: t.crew.surname,
+                    placeholder: t.auth.lastNamePlaceholder,
+                    controller: _surname,
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+              ]),
               const SizedBox(height: AppSpacing.xs),
               MutedText(t.crew.newAccount),
             ],

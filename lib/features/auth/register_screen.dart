@@ -61,6 +61,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   // Credentials. The phone is the identity; email can be added later.
   final _name = TextEditingController();
+  final _surname = TextEditingController();
+
+  /// Ad and soyad, saved as one name.
+  String get _fullName => '${_name.text.trim()} ${_surname.text.trim()}'.trim();
   String _phone = '';
   final _password = TextEditingController();
   final _confirm = TextEditingController();
@@ -102,7 +106,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _password, _confirm, _businessName, _voen]) {
+    for (final c in [_name, _surname, _password, _confirm, _businessName, _voen]) {
       c.dispose();
     }
     super.dispose();
@@ -156,6 +160,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final t = context.t;
     final next = <String, String>{};
     if (_name.text.trim().isEmpty) next['name'] = t.common.required;
+    if (_surname.text.trim().isEmpty) next['surname'] = t.common.required;
     if (_phone.trim().isEmpty) next['phone'] = t.common.required;
     if (_password.text.length < 8) next['password'] = t.auth.minPassword;
     if (_password.text != _confirm.text) next['password_confirmation'] = t.auth.passwordsDontMatch;
@@ -262,7 +267,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final auth = ref.read(authProvider.notifier);
     try {
       await auth.signUp({
-        'name': _name.text.trim(),
+        'name': _fullName,
         'phone': _phone,
         'otp_token': _otpToken,
         'password': _password.text,
@@ -304,7 +309,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     // except for a tractor owner or operator: the router sends them to their
     // setup, and the tour starts once they leave it.
     if (!_owner && !_operator) ref.read(tourProvider.notifier).beginWelcome(replayIntro: !introSeenThisSession);
-    final farmName = t.auth.farmNameAuto(name: _name.text.trim());
+    final farmName = t.auth.farmNameAuto(name: _fullName);
     if (_avatarPath != null) {
       try {
         final up = await UploadApi.image(_avatarPath!, crop: _avatarCrop?.rect);
@@ -453,15 +458,35 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         return StepPane(
           children: [
             _card([
-              AppField(
-                label: t.auth.fullName,
-                placeholder: 'Aysel Məmmədova',
-                controller: _name,
-                error: _errors['name'],
-                required: true,
-                textCapitalization: TextCapitalization.words,
-                autofillHints: const [AutofillHints.name],
-                textInputAction: TextInputAction.next,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AppField(
+                      label: t.auth.firstName,
+                      placeholder: t.auth.firstNamePlaceholder,
+                      controller: _name,
+                      error: _errors['name'],
+                      required: true,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.givenName],
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: AppField(
+                      label: t.auth.lastName,
+                      placeholder: t.auth.lastNamePlaceholder,
+                      controller: _surname,
+                      error: _errors['surname'],
+                      required: true,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.familyName],
+                      textInputAction: TextInputAction.next,
+                    ),
+                  ),
+                ],
               ),
               PhoneField(label: t.auth.phone, value: _phone, onChangeE164: (v) => _phone = v, error: _errors['phone']),
               MutedText(t.auth.phoneHint, style: const TextStyle(fontSize: AppFont.xs)),

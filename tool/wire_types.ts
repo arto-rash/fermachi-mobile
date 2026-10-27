@@ -1124,6 +1124,8 @@ export interface TractorAccount {
   /** Every tractor of the account (also for an operator-only account). */
   tractor_list?: TractorAccountTractor[];
   tractor_strikes: number;
+  /** The person's ID card, also when the owner side is off. */
+  has_id_document?: boolean;
   owner: TractorAccountOwner | null;
   operator: TractorAccountOperator | null;
 }

@@ -34,7 +34,7 @@ class OwnerSetupScreen extends StatelessWidget {
         builder: (context, q) {
           if (q.loading && q.data == null) return const LoadingView();
           final p = q.data;
-          return _OwnerForm(hasLicence: (p?.hasLicenceDocument ?? false) || (p?.licencePhotoUrl ?? '').isNotEmpty);
+          return _OwnerForm(hasLicence: (p?.hasLicenceDocument ?? false) || (p?.licencePhotoUrl ?? '').isNotEmpty, licenceNumber: p?.licenceNumber ?? '');
         },
       ),
     );
@@ -42,8 +42,9 @@ class OwnerSetupScreen extends StatelessWidget {
 }
 
 class _OwnerForm extends ConsumerStatefulWidget {
-  const _OwnerForm({required this.hasLicence});
+  const _OwnerForm({required this.hasLicence, required this.licenceNumber});
   final bool hasLicence;
+  final String licenceNumber;
   @override
   ConsumerState<_OwnerForm> createState() => _OwnerFormState();
 }
@@ -57,6 +58,7 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
   final _fin = TextEditingController();
   late bool _drives = _p?.drivesSelf ?? ownerDrivesSelfHint ?? true;
   String? _idDoc, _licence;
+  late final _licenceNumber = TextEditingController(text: widget.licenceNumber);
   Map<String, String> _errors = {};
   String? _error;
   bool _saving = false, _sent = false;
@@ -66,6 +68,7 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
     _name.dispose();
     _voen.dispose();
     _fin.dispose();
+    _licenceNumber.dispose();
     super.dispose();
   }
 
@@ -76,6 +79,7 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
     final hasId = _p?.hasIdDocument ?? false;
     if (_kind == 'person' && _idDoc == null && !hasId) return setState(() => _error = o.needId);
     if (_drives && _licence == null && !widget.hasLicence) return setState(() => _error = o.needLicence);
+    if (_drives && _licenceNumber.text.trim().isEmpty) return setState(() => _error = context.t.operatorSetup.needLicenceNumber);
     setState(() {
       _saving = true;
       _errors = {};
@@ -91,6 +95,7 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
         idDocument: _idDoc,
         drivesSelf: _drives,
         licenceDocument: _drives ? _licence : null,
+        licenceNumber: _drives ? _licenceNumber.text.trim() : null,
       );
       ref.read(authProvider.notifier).setUser(u);
       queryClient.invalidate(const ['operator-profile']);
@@ -208,6 +213,8 @@ class _OwnerFormState extends ConsumerState<_OwnerForm> {
               const SizedBox(height: AppSpacing.sm),
               DocumentPicker(label: o.licencePhoto, hasFile: widget.hasLicence, onFile: (p) => _licence = p),
               if (_errors['licence_document'] != null) _ErrorText(_errors['licence_document']!),
+              const SizedBox(height: AppSpacing.md),
+              LicenceNumberField(controller: _licenceNumber, error: _errors['licence_number']),
             ],
           ]),
         ),

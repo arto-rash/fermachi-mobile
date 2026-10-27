@@ -510,6 +510,10 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get createYourAccount => 'Создайте аккаунт';
 	@override String get registerIntro => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.';
 	@override String get fullName => 'Имя и фамилия';
+	@override String get firstName => 'Имя';
+	@override String get lastName => 'Фамилия';
+	@override String get firstNamePlaceholder => 'Айсель';
+	@override String get lastNamePlaceholder => 'Мамедова';
 	@override String get phone => 'Телефон';
 	@override String get phoneHint => 'Мы отправим код подтверждения на ваш номер.';
 	@override String get phoneCountry => 'Выберите страну';
@@ -1701,7 +1705,8 @@ class _Translations$operatorSetup$ru extends Translations$operatorSetup$az {
 	@override String get intro => 'После проверки владельцы смогут приглашать вас на работы.';
 	@override String get machines => 'Какую технику водите?';
 	@override String get experience => 'Опыт (лет)';
-	@override String get licenceNumber => 'Номер удостоверения';
+	@override String get licenceNumber => 'Серия и номер удостоверения';
+	@override String get licenceNumberHint => 'На лицевой стороне удостоверения, пункт 5.';
 	@override String get licencePhoto => 'Фото удостоверения';
 	@override String get addPhoto => 'Добавить фото';
 	@override String get changePhoto => 'Сменить фото';
@@ -1712,6 +1717,7 @@ class _Translations$operatorSetup$ru extends Translations$operatorSetup$az {
 	@override String get save => 'Сохранить и отправить';
 	@override String get saved => 'Сохранено';
 	@override String get needPhoto => 'Добавьте фото удостоверения.';
+	@override String get needLicenceNumber => 'Укажите серию и номер удостоверения.';
 	@override String get needMachine => 'Выберите хотя бы один вид техники.';
 	@override String get later => 'Позже';
 }
@@ -2206,6 +2212,7 @@ class _Translations$crew$ru extends Translations$crew$az {
 	@override String get allTractors => 'Все тракторы';
 	@override String get hasAccount => 'Аккаунт есть';
 	@override String get name => 'Имя';
+	@override String get surname => 'Фамилия';
 	@override String get newAccount => 'Будет создан новый аккаунт, придёт SMS.';
 	@override String get tractorsLabel => 'Тракторы';
 	@override String get assignAll => 'Назначить на все';
@@ -2875,6 +2882,10 @@ extension on TranslationsRu {
 			'auth.createYourAccount' => 'Создайте аккаунт',
 			'auth.registerIntro' => 'Один аккаунт, чтобы находить технику, услуги и товары – или размещать свои объявления.',
 			'auth.fullName' => 'Имя и фамилия',
+			'auth.firstName' => 'Имя',
+			'auth.lastName' => 'Фамилия',
+			'auth.firstNamePlaceholder' => 'Айсель',
+			'auth.lastNamePlaceholder' => 'Мамедова',
 			'auth.phone' => 'Телефон',
 			'auth.phoneHint' => 'Мы отправим код подтверждения на ваш номер.',
 			'auth.phoneCountry' => 'Выберите страну',
@@ -2950,12 +2961,12 @@ extension on TranslationsRu {
 			'discover.nearMe' => 'Рядом',
 			'discover.locating' => 'Определяем…',
 			'discover.nearMeFailed' => 'Не удалось определить место. Разрешите геолокацию в настройках.',
+			_ => null,
+		} ?? switch (path) {
 			'bookings.active' => 'Активные',
 			'bookings.completed' => 'Завершённые',
 			'bookings.cancelled' => 'Отменённые',
 			'bookings.buying' => 'Покупаю',
-			_ => null,
-		} ?? switch (path) {
 			'bookings.selling' => 'Продаю',
 			'bookings.nothingHereYet' => 'Пока ничего нет',
 			'bookings.ordersWillAppear' => 'Ваши заказы и бронирования появятся здесь.',
@@ -3464,12 +3475,12 @@ extension on TranslationsRu {
 			'ai.topicDisease' => 'Болезни',
 			'ai.topicIrrigation' => 'Полив',
 			'ai.topicPlanting' => 'Сроки посева',
+			_ => null,
+		} ?? switch (path) {
 			'ai.topicToday' => 'Сегодня',
 			'ai.exampleFertilizer' => 'Совет по удобрению пшеницы',
 			'ai.exampleDisease' => 'Как распознать болезни листьев у томатов?',
 			'ai.exampleIrrigation' => 'Составь график полива для моего хозяйства',
-			_ => null,
-		} ?? switch (path) {
 			'ai.examplePlanting' => 'Что выгодно сажать в этом сезоне?',
 			'ai.weatherPrompt' => ({required Object advice}) => 'Прогноз погоды: «${advice}» Что мне делать в хозяйстве при такой погоде?',
 			'ai.historyToday' => 'Сегодня',
@@ -3761,7 +3772,8 @@ extension on TranslationsRu {
 			'operatorSetup.intro' => 'После проверки владельцы смогут приглашать вас на работы.',
 			'operatorSetup.machines' => 'Какую технику водите?',
 			'operatorSetup.experience' => 'Опыт (лет)',
-			'operatorSetup.licenceNumber' => 'Номер удостоверения',
+			'operatorSetup.licenceNumber' => 'Серия и номер удостоверения',
+			'operatorSetup.licenceNumberHint' => 'На лицевой стороне удостоверения, пункт 5.',
 			'operatorSetup.licencePhoto' => 'Фото удостоверения',
 			'operatorSetup.addPhoto' => 'Добавить фото',
 			'operatorSetup.changePhoto' => 'Сменить фото',
@@ -3772,6 +3784,7 @@ extension on TranslationsRu {
 			'operatorSetup.save' => 'Сохранить и отправить',
 			'operatorSetup.saved' => 'Сохранено',
 			'operatorSetup.needPhoto' => 'Добавьте фото удостоверения.',
+			'operatorSetup.needLicenceNumber' => 'Укажите серию и номер удостоверения.',
 			'operatorSetup.needMachine' => 'Выберите хотя бы один вид техники.',
 			'operatorSetup.later' => 'Позже',
 			'tractorForm.details' => 'Данные трактора',
@@ -3976,14 +3989,14 @@ extension on TranslationsRu {
 			'adminTractor.reject' => 'Отклонить',
 			'adminTractor.rejectReason' => 'Причина',
 			'adminTractor.rejectPlaceholder' => 'Например, VÖEN не совпадает',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.strikes' => 'Поздние отказы',
 			'adminTractor.tractorSide' => 'Тракторная часть',
 			'adminTractor.waiting' => 'Ожидает',
 			'adminTractor.kind' => 'Тип',
 			'adminTractor.fin' => 'ФИН',
 			'adminTractor.drivesSelf' => 'Водит сам',
-			_ => null,
-		} ?? switch (path) {
 			'adminTractor.yes' => 'Да',
 			'adminTractor.no' => 'Нет',
 			'adminTractor.idDocument' => 'Удостоверение личности',
@@ -4159,6 +4172,7 @@ extension on TranslationsRu {
 			'crew.allTractors' => 'Все тракторы',
 			'crew.hasAccount' => 'Аккаунт есть',
 			'crew.name' => 'Имя',
+			'crew.surname' => 'Фамилия',
 			'crew.newAccount' => 'Будет создан новый аккаунт, придёт SMS.',
 			'crew.tractorsLabel' => 'Тракторы',
 			'crew.assignAll' => 'Назначить на все',

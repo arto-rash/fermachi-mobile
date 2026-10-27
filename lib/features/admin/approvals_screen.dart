@@ -147,7 +147,11 @@ class TractorAccountCard extends StatelessWidget {
             submittedAt: op.submittedAt,
             reason: op.rejectionReason,
             photo: p?.licencePhotoUrl,
-            docs: [if (!(acc.owner?.drivesSelf ?? false) && op.hasLicenceDocument) ('licence', a.licenceDocument)],
+            docs: [
+              // The ID card is the person's: it stays when the owner side is off.
+              if (acc.owner == null && (acc.hasIdDocument ?? false)) ('id', a.idDocument),
+              if (!(acc.owner?.drivesSelf ?? false) && op.hasLicenceDocument) ('licence', a.licenceDocument),
+            ],
             // Decided with the owner side when they were sent together.
             decidable: !((acc.owner?.drivesSelf ?? false) && acc.owner?.status == 'pending'),
             rows: [

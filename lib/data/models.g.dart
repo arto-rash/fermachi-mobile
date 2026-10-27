@@ -6705,6 +6705,7 @@ class TractorAccount {
     required this.user,
     this.tractorList,
     required this.tractorStrikes,
+    this.hasIdDocument,
     this.owner,
     this.operator,
   });
@@ -6713,6 +6714,8 @@ class TractorAccount {
   /// Every tractor of the account (also for an operator-only account).
   final List<TractorAccountTractor>? tractorList;
   final int tractorStrikes;
+  /// The person's ID card, also when the owner side is off.
+  final bool? hasIdDocument;
   final TractorAccountOwner? owner;
   final TractorAccountOperator? operator;
 
@@ -6720,6 +6723,7 @@ class TractorAccount {
         user: User.fromJson(J.map(j['user'])),
         tractorList: j['tractor_list'] == null ? null : J.list(j['tractor_list'], (x) => TractorAccountTractor.fromJson(J.map(x))),
         tractorStrikes: J.int_(j['tractor_strikes']),
+        hasIdDocument: j['has_id_document'] == null ? null : J.boolean(j['has_id_document']),
         owner: j['owner'] == null ? null : TractorAccountOwner.fromJson(J.map(j['owner'])),
         operator: j['operator'] == null ? null : TractorAccountOperator.fromJson(J.map(j['operator'])),
       );
@@ -6728,6 +6732,7 @@ class TractorAccount {
         'user': user.toJson(),
         'tractor_list': tractorList?.map((e) => e.toJson()).toList(),
         'tractor_strikes': tractorStrikes,
+        'has_id_document': hasIdDocument,
         'owner': owner?.toJson(),
         'operator': operator?.toJson(),
       };
@@ -6736,6 +6741,7 @@ class TractorAccount {
     Object? user = _unset,
     Object? tractorList = _unset,
     Object? tractorStrikes = _unset,
+    Object? hasIdDocument = _unset,
     Object? owner = _unset,
     Object? operator = _unset,
   }) =>
@@ -6743,6 +6749,7 @@ class TractorAccount {
         user: identical(user, _unset) ? this.user : user as User,
         tractorList: identical(tractorList, _unset) ? this.tractorList : tractorList as List<TractorAccountTractor>?,
         tractorStrikes: identical(tractorStrikes, _unset) ? this.tractorStrikes : tractorStrikes as int,
+        hasIdDocument: identical(hasIdDocument, _unset) ? this.hasIdDocument : hasIdDocument as bool?,
         owner: identical(owner, _unset) ? this.owner : owner as TractorAccountOwner?,
         operator: identical(operator, _unset) ? this.operator : operator as TractorAccountOperator?,
       );
@@ -6754,6 +6761,7 @@ class TractorAccount {
           user == other.user &&
           _deep.equals(tractorList, other.tractorList) &&
           tractorStrikes == other.tractorStrikes &&
+          hasIdDocument == other.hasIdDocument &&
           owner == other.owner &&
           operator == other.operator;
 
@@ -6762,6 +6770,7 @@ class TractorAccount {
         user,
         _deep.hash(tractorList),
         tractorStrikes,
+        hasIdDocument,
         owner,
         operator,
       ]);

@@ -85,3 +85,25 @@ class _DocumentPickerState extends State<DocumentPicker> {
     ]);
   }
 }
+
+/// The driving licence's series and number: required, with a hint on where to
+/// find it (nobody filled in a bare "Vəsiqə nömrəsi").
+class LicenceNumberField extends StatelessWidget {
+  const LicenceNumberField({super.key, required this.controller, this.error});
+  final TextEditingController controller;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final o = context.t.operatorSetup;
+    return AppField(
+      label: o.licenceNumber,
+      placeholder: 'AB 123456',
+      hint: o.licenceNumberHint,
+      controller: controller,
+      error: error,
+      required: true,
+      textCapitalization: TextCapitalization.characters,
+    );
+  }
+}

@@ -81,6 +81,7 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
     final t = context.t;
     if (_machines.isEmpty) return setState(() => _error = t.operatorSetup.needMachine);
     if (_licenceDoc == null && !_hasLicence) return setState(() => _error = t.operatorSetup.needPhoto);
+    if (_licence.text.trim().isEmpty) return setState(() => _error = t.operatorSetup.needLicenceNumber);
     setState(() {
       _saving = true;
       _error = null;
@@ -88,7 +89,7 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
     try {
       final (_, user) = await TractorApi.saveOperator({
         'experience_years': int.tryParse(_experience.text.trim()),
-        'licence_number': _licence.text.trim().isEmpty ? null : _licence.text.trim(),
+        'licence_number': _licence.text.trim(),
         'licence_document': _licenceDoc,
         'radius_km': int.tryParse(_radius.text.trim()) ?? 50,
         'is_available': _available,
@@ -129,13 +130,13 @@ class _OperatorFormState extends ConsumerState<_OperatorForm> {
         ]),
         const SizedBox(height: AppSpacing.lg),
         DocumentPicker(label: o.licencePhoto, hasFile: _hasLicence, onFile: (p) => _licenceDoc = p),
+        const SizedBox(height: AppSpacing.md),
+        LicenceNumberField(controller: _licence),
         const SizedBox(height: AppSpacing.xs),
         MutedText(t.ownerSetup.privacy),
         const SizedBox(height: AppSpacing.lg),
         AppCard(
           child: Column(children: [
-            AppField(label: o.licenceNumber, controller: _licence),
-            const SizedBox(height: AppSpacing.md),
             AppField(label: o.experience, controller: _experience, keyboardType: TextInputType.number),
             const SizedBox(height: AppSpacing.md),
             AppField(label: o.radius, controller: _radius, keyboardType: TextInputType.number),

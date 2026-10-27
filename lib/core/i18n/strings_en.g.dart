@@ -510,6 +510,10 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get createYourAccount => 'Create your account';
 	@override String get registerIntro => 'One account to find equipment, services & supplies – or to list your own.';
 	@override String get fullName => 'Full name';
+	@override String get firstName => 'First name';
+	@override String get lastName => 'Surname';
+	@override String get firstNamePlaceholder => 'Aysel';
+	@override String get lastNamePlaceholder => 'Mammadova';
 	@override String get phone => 'Phone';
 	@override String get phoneHint => 'We\'ll text you a confirmation code.';
 	@override String get phoneCountry => 'Select country';
@@ -1689,7 +1693,8 @@ class _Translations$operatorSetup$en extends Translations$operatorSetup$az {
 	@override String get intro => 'Once reviewed, owners can invite you to jobs.';
 	@override String get machines => 'What do you drive?';
 	@override String get experience => 'Experience (years)';
-	@override String get licenceNumber => 'Licence number';
+	@override String get licenceNumber => 'Driving licence number';
+	@override String get licenceNumberHint => 'On the front of the licence, item 5.';
 	@override String get licencePhoto => 'Driving licence photo';
 	@override String get addPhoto => 'Add a photo';
 	@override String get changePhoto => 'Change photo';
@@ -1700,6 +1705,7 @@ class _Translations$operatorSetup$en extends Translations$operatorSetup$az {
 	@override String get save => 'Save and send';
 	@override String get saved => 'Saved';
 	@override String get needPhoto => 'Add a photo of your licence.';
+	@override String get needLicenceNumber => 'Enter your licence number.';
 	@override String get needMachine => 'Choose at least one machine type.';
 	@override String get later => 'Later';
 }
@@ -1943,7 +1949,7 @@ class _Translations$adminTractor$en extends Translations$adminTractor$az {
 	@override String get voen => 'VÖEN';
 	@override String get tractors => 'Tractors';
 	@override String get licence => 'Licence';
-	@override String get licenceNumber => 'Licence number';
+	@override String get licenceNumber => 'Licence no.';
 	@override String get experience => 'Experience';
 	@override String years({required Object n}) => '${n} yrs';
 	@override String get machines => 'Drives';
@@ -2178,6 +2184,7 @@ class _Translations$crew$en extends Translations$crew$az {
 	@override String get allTractors => 'All tractors';
 	@override String get hasAccount => 'Has an account';
 	@override String get name => 'Name';
+	@override String get surname => 'Surname';
 	@override String get newAccount => 'A new account will be created and sent an SMS.';
 	@override String get tractorsLabel => 'Tractors';
 	@override String get assignAll => 'Assign to all';
@@ -2847,6 +2854,10 @@ extension on TranslationsEn {
 			'auth.createYourAccount' => 'Create your account',
 			'auth.registerIntro' => 'One account to find equipment, services & supplies – or to list your own.',
 			'auth.fullName' => 'Full name',
+			'auth.firstName' => 'First name',
+			'auth.lastName' => 'Surname',
+			'auth.firstNamePlaceholder' => 'Aysel',
+			'auth.lastNamePlaceholder' => 'Mammadova',
 			'auth.phone' => 'Phone',
 			'auth.phoneHint' => 'We\'ll text you a confirmation code.',
 			'auth.phoneCountry' => 'Select country',
@@ -2922,12 +2933,12 @@ extension on TranslationsEn {
 			'discover.nearMe' => 'Near me',
 			'discover.locating' => 'Locating…',
 			'discover.nearMeFailed' => 'Couldn\'t get your location. Allow location in Settings.',
+			_ => null,
+		} ?? switch (path) {
 			'bookings.active' => 'Active',
 			'bookings.completed' => 'Completed',
 			'bookings.cancelled' => 'Cancelled',
 			'bookings.buying' => 'Buying',
-			_ => null,
-		} ?? switch (path) {
 			'bookings.selling' => 'Selling',
 			'bookings.nothingHereYet' => 'Nothing here yet',
 			'bookings.ordersWillAppear' => 'Your orders and bookings will appear here.',
@@ -3436,12 +3447,12 @@ extension on TranslationsEn {
 			'ai.topicDisease' => 'Diseases',
 			'ai.topicIrrigation' => 'Irrigation',
 			'ai.topicPlanting' => 'Planting time',
+			_ => null,
+		} ?? switch (path) {
 			'ai.topicToday' => 'Today',
 			'ai.exampleFertilizer' => 'Fertiliser advice for wheat',
 			'ai.exampleDisease' => 'How do I identify leaf diseases on tomatoes?',
 			'ai.exampleIrrigation' => 'Make an irrigation schedule for my farm',
-			_ => null,
-		} ?? switch (path) {
 			'ai.examplePlanting' => 'What is worth planting this season?',
 			'ai.weatherPrompt' => ({required Object advice}) => 'Weather forecast: "${advice}" What should I do on my farm in this weather?',
 			'ai.historyToday' => 'Today',
@@ -3733,7 +3744,8 @@ extension on TranslationsEn {
 			'operatorSetup.intro' => 'Once reviewed, owners can invite you to jobs.',
 			'operatorSetup.machines' => 'What do you drive?',
 			'operatorSetup.experience' => 'Experience (years)',
-			'operatorSetup.licenceNumber' => 'Licence number',
+			'operatorSetup.licenceNumber' => 'Driving licence number',
+			'operatorSetup.licenceNumberHint' => 'On the front of the licence, item 5.',
 			'operatorSetup.licencePhoto' => 'Driving licence photo',
 			'operatorSetup.addPhoto' => 'Add a photo',
 			'operatorSetup.changePhoto' => 'Change photo',
@@ -3744,6 +3756,7 @@ extension on TranslationsEn {
 			'operatorSetup.save' => 'Save and send',
 			'operatorSetup.saved' => 'Saved',
 			'operatorSetup.needPhoto' => 'Add a photo of your licence.',
+			'operatorSetup.needLicenceNumber' => 'Enter your licence number.',
 			'operatorSetup.needMachine' => 'Choose at least one machine type.',
 			'operatorSetup.later' => 'Later',
 			'tractorForm.details' => 'Tractor details',
@@ -3938,7 +3951,7 @@ extension on TranslationsEn {
 			'adminTractor.voen' => 'VÖEN',
 			'adminTractor.tractors' => 'Tractors',
 			'adminTractor.licence' => 'Licence',
-			'adminTractor.licenceNumber' => 'Licence number',
+			'adminTractor.licenceNumber' => 'Licence no.',
 			'adminTractor.experience' => 'Experience',
 			'adminTractor.years' => ({required Object n}) => '${n} yrs',
 			'adminTractor.machines' => 'Drives',
@@ -3948,14 +3961,14 @@ extension on TranslationsEn {
 			'adminTractor.reject' => 'Reject',
 			'adminTractor.rejectReason' => 'Reason',
 			'adminTractor.rejectPlaceholder' => 'E.g. the VÖEN does not match',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.strikes' => 'Late withdrawals',
 			'adminTractor.tractorSide' => 'Tractor side',
 			'adminTractor.waiting' => 'Waiting',
 			'adminTractor.kind' => 'Type',
 			'adminTractor.fin' => 'FIN',
 			'adminTractor.drivesSelf' => 'Drives it',
-			_ => null,
-		} ?? switch (path) {
 			'adminTractor.yes' => 'Yes',
 			'adminTractor.no' => 'No',
 			'adminTractor.idDocument' => 'ID card',
@@ -4131,6 +4144,7 @@ extension on TranslationsEn {
 			'crew.allTractors' => 'All tractors',
 			'crew.hasAccount' => 'Has an account',
 			'crew.name' => 'Name',
+			'crew.surname' => 'Surname',
 			'crew.newAccount' => 'A new account will be created and sent an SMS.',
 			'crew.tractorsLabel' => 'Tractors',
 			'crew.assignAll' => 'Assign to all',

@@ -244,6 +244,7 @@ abstract final class TractorApi {
     String? idDocument,
     required bool drivesSelf,
     String? licenceDocument,
+    String? licenceNumber,
   }) =>
       call(() async => _data(
           await http.put<dynamic>('/owner-profile', data: {
@@ -254,6 +255,7 @@ abstract final class TractorApi {
             'id_document': idDocument,
             'drives_self': drivesSelf,
             'licence_document': licenceDocument,
+            'licence_number': licenceNumber,
           }),
           User.fromJson));
 
