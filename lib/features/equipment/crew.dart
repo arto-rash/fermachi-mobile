@@ -293,7 +293,7 @@ class _CrewSheetState extends State<_CrewSheet> {
                 ),
               ]),
               const SizedBox(height: AppSpacing.xs),
-              MutedText(t.crew.newAccount),
+              MutedText('${t.auth.nameHint} ${t.crew.newAccount}'),
             ],
           ],
         ],

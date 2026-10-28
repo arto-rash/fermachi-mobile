@@ -1002,6 +1002,9 @@ class Translations$auth$az {
 	/// az: 'Məmmədova'
 	String get lastNamePlaceholder => 'Məmmədova';
 
+	/// az: 'Şəxsiyyət vəsiqəsində olduğu kimi yazın.'
+	String get nameHint => 'Şəxsiyyət vəsiqəsində olduğu kimi yazın.';
+
 	/// az: 'Telefon'
 	String get phone => 'Telefon';
 
@@ -6133,6 +6136,7 @@ extension on Translations {
 			'auth.lastName' => 'Soyad',
 			'auth.firstNamePlaceholder' => 'Aysel',
 			'auth.lastNamePlaceholder' => 'Məmmədova',
+			'auth.nameHint' => 'Şəxsiyyət vəsiqəsində olduğu kimi yazın.',
 			'auth.phone' => 'Telefon',
 			'auth.phoneHint' => 'Nömrənizə təsdiq kodu göndərəcəyik.',
 			'auth.phoneCountry' => 'Ölkə seçin',
@@ -6207,9 +6211,9 @@ extension on Translations {
 			'discover.tryDifferentSearch' => 'Başqa kateqoriya və ya axtarış sözü sınayın.',
 			'discover.nearMe' => 'Yaxınlıqda',
 			'discover.locating' => 'Yerinizi axtarırıq…',
-			'discover.nearMeFailed' => 'Yerinizi müəyyən etmək olmadı. Parametrlərdə məkana icazə verin.',
 			_ => null,
 		} ?? switch (path) {
+			'discover.nearMeFailed' => 'Yerinizi müəyyən etmək olmadı. Parametrlərdə məkana icazə verin.',
 			'bookings.active' => 'Aktiv',
 			'bookings.completed' => 'Tamamlanıb',
 			'bookings.cancelled' => 'Ləğv edilib',
@@ -6721,9 +6725,9 @@ extension on Translations {
 			'ai.topicFertilizer' => 'Gübrələmə',
 			'ai.topicDisease' => 'Xəstəliklər',
 			'ai.topicIrrigation' => 'Suvarma',
-			'ai.topicPlanting' => 'Əkin vaxtı',
 			_ => null,
 		} ?? switch (path) {
+			'ai.topicPlanting' => 'Əkin vaxtı',
 			'ai.topicToday' => 'Bu gün',
 			'ai.exampleFertilizer' => 'Buğda üçün gübrələmə məsləhəti',
 			'ai.exampleDisease' => 'Pomidorda yarpaq xəstəliklərini necə müəyyən edim?',
@@ -7235,9 +7239,9 @@ extension on Translations {
 			'adminTractor.approve' => 'Təsdiqlə',
 			'adminTractor.reject' => 'Rədd et',
 			'adminTractor.rejectReason' => 'Rədd səbəbi',
-			'adminTractor.rejectPlaceholder' => 'Məsələn, VÖEN uyğun gəlmir',
 			_ => null,
 		} ?? switch (path) {
+			'adminTractor.rejectPlaceholder' => 'Məsələn, VÖEN uyğun gəlmir',
 			'adminTractor.strikes' => 'Gecikmiş imtinalar',
 			'adminTractor.tractorSide' => 'Traktor tərəfi',
 			'adminTractor.waiting' => 'Gözləyir',

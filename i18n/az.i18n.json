@@ -487,6 +487,7 @@
     "lastName": "Soyad",
     "firstNamePlaceholder": "Aysel",
     "lastNamePlaceholder": "Məmmədova",
+    "nameHint": "Şəxsiyyət vəsiqəsində olduğu kimi yazın.",
     "phone": "Telefon",
     "phoneHint": "Nömrənizə təsdiq kodu göndərəcəyik.",
     "phoneCountry": "Ölkə seçin",

@@ -487,6 +487,7 @@
     "lastName": "Фамилия",
     "firstNamePlaceholder": "Айсель",
     "lastNamePlaceholder": "Мамедова",
+    "nameHint": "Как в удостоверении личности.",
     "phone": "Телефон",
     "phoneHint": "Мы отправим код подтверждения на ваш номер.",
     "phoneCountry": "Выберите страну",

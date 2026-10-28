@@ -487,6 +487,7 @@
     "lastName": "Surname",
     "firstNamePlaceholder": "Aysel",
     "lastNamePlaceholder": "Mammadova",
+    "nameHint": "As written on your ID card.",
     "phone": "Phone",
     "phoneHint": "We'll text you a confirmation code.",
     "phoneCountry": "Select country",

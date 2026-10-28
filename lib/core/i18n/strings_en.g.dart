@@ -514,6 +514,7 @@ class _Translations$auth$en extends Translations$auth$az {
 	@override String get lastName => 'Surname';
 	@override String get firstNamePlaceholder => 'Aysel';
 	@override String get lastNamePlaceholder => 'Mammadova';
+	@override String get nameHint => 'As written on your ID card.';
 	@override String get phone => 'Phone';
 	@override String get phoneHint => 'We\'ll text you a confirmation code.';
 	@override String get phoneCountry => 'Select country';
@@ -2858,6 +2859,7 @@ extension on TranslationsEn {
 			'auth.lastName' => 'Surname',
 			'auth.firstNamePlaceholder' => 'Aysel',
 			'auth.lastNamePlaceholder' => 'Mammadova',
+			'auth.nameHint' => 'As written on your ID card.',
 			'auth.phone' => 'Phone',
 			'auth.phoneHint' => 'We\'ll text you a confirmation code.',
 			'auth.phoneCountry' => 'Select country',
@@ -2932,9 +2934,9 @@ extension on TranslationsEn {
 			'discover.tryDifferentSearch' => 'Try a different category or search term.',
 			'discover.nearMe' => 'Near me',
 			'discover.locating' => 'Locating…',
-			'discover.nearMeFailed' => 'Couldn\'t get your location. Allow location in Settings.',
 			_ => null,
 		} ?? switch (path) {
+			'discover.nearMeFailed' => 'Couldn\'t get your location. Allow location in Settings.',
 			'bookings.active' => 'Active',
 			'bookings.completed' => 'Completed',
 			'bookings.cancelled' => 'Cancelled',
@@ -3446,9 +3448,9 @@ extension on TranslationsEn {
 			'ai.topicFertilizer' => 'Fertiliser',
 			'ai.topicDisease' => 'Diseases',
 			'ai.topicIrrigation' => 'Irrigation',
-			'ai.topicPlanting' => 'Planting time',
 			_ => null,
 		} ?? switch (path) {
+			'ai.topicPlanting' => 'Planting time',
 			'ai.topicToday' => 'Today',
 			'ai.exampleFertilizer' => 'Fertiliser advice for wheat',
 			'ai.exampleDisease' => 'How do I identify leaf diseases on tomatoes?',
@@ -3960,9 +3962,9 @@ extension on TranslationsEn {
 			'adminTractor.approve' => 'Approve',
 			'adminTractor.reject' => 'Reject',
 			'adminTractor.rejectReason' => 'Reason',
-			'adminTractor.rejectPlaceholder' => 'E.g. the VÖEN does not match',
 			_ => null,
 		} ?? switch (path) {
+			'adminTractor.rejectPlaceholder' => 'E.g. the VÖEN does not match',
 			'adminTractor.strikes' => 'Late withdrawals',
 			'adminTractor.tractorSide' => 'Tractor side',
 			'adminTractor.waiting' => 'Waiting',

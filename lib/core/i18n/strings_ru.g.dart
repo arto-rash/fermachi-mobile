@@ -514,6 +514,7 @@ class _Translations$auth$ru extends Translations$auth$az {
 	@override String get lastName => 'Фамилия';
 	@override String get firstNamePlaceholder => 'Айсель';
 	@override String get lastNamePlaceholder => 'Мамедова';
+	@override String get nameHint => 'Как в удостоверении личности.';
 	@override String get phone => 'Телефон';
 	@override String get phoneHint => 'Мы отправим код подтверждения на ваш номер.';
 	@override String get phoneCountry => 'Выберите страну';
@@ -2886,6 +2887,7 @@ extension on TranslationsRu {
 			'auth.lastName' => 'Фамилия',
 			'auth.firstNamePlaceholder' => 'Айсель',
 			'auth.lastNamePlaceholder' => 'Мамедова',
+			'auth.nameHint' => 'Как в удостоверении личности.',
 			'auth.phone' => 'Телефон',
 			'auth.phoneHint' => 'Мы отправим код подтверждения на ваш номер.',
 			'auth.phoneCountry' => 'Выберите страну',
@@ -2960,9 +2962,9 @@ extension on TranslationsRu {
 			'discover.tryDifferentSearch' => 'Попробуйте другую категорию или запрос.',
 			'discover.nearMe' => 'Рядом',
 			'discover.locating' => 'Определяем…',
-			'discover.nearMeFailed' => 'Не удалось определить место. Разрешите геолокацию в настройках.',
 			_ => null,
 		} ?? switch (path) {
+			'discover.nearMeFailed' => 'Не удалось определить место. Разрешите геолокацию в настройках.',
 			'bookings.active' => 'Активные',
 			'bookings.completed' => 'Завершённые',
 			'bookings.cancelled' => 'Отменённые',
@@ -3474,9 +3476,9 @@ extension on TranslationsRu {
 			'ai.topicFertilizer' => 'Удобрения',
 			'ai.topicDisease' => 'Болезни',
 			'ai.topicIrrigation' => 'Полив',
-			'ai.topicPlanting' => 'Сроки посева',
 			_ => null,
 		} ?? switch (path) {
+			'ai.topicPlanting' => 'Сроки посева',
 			'ai.topicToday' => 'Сегодня',
 			'ai.exampleFertilizer' => 'Совет по удобрению пшеницы',
 			'ai.exampleDisease' => 'Как распознать болезни листьев у томатов?',
@@ -3988,9 +3990,9 @@ extension on TranslationsRu {
 			'adminTractor.approve' => 'Подтвердить',
 			'adminTractor.reject' => 'Отклонить',
 			'adminTractor.rejectReason' => 'Причина',
-			'adminTractor.rejectPlaceholder' => 'Например, VÖEN не совпадает',
 			_ => null,
 		} ?? switch (path) {
+			'adminTractor.rejectPlaceholder' => 'Например, VÖEN не совпадает',
 			'adminTractor.strikes' => 'Поздние отказы',
 			'adminTractor.tractorSide' => 'Тракторная часть',
 			'adminTractor.waiting' => 'Ожидает',

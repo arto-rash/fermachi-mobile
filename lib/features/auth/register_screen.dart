@@ -488,6 +488,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ],
               ),
+              MutedText(t.auth.nameHint, style: const TextStyle(fontSize: AppFont.xs)),
               PhoneField(label: t.auth.phone, value: _phone, onChangeE164: (v) => _phone = v, error: _errors['phone']),
               MutedText(t.auth.phoneHint, style: const TextStyle(fontSize: AppFont.xs)),
               AppField(
