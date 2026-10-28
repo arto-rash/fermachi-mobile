@@ -1672,7 +1672,7 @@ class _Translations$ownerSetup$en extends Translations$ownerSetup$az {
 	@override String get idPhoto => 'Photo of your ID card';
 	@override String get drivesSelf => 'I drive it myself';
 	@override String get drivesSelfHint => 'Turn off if your driver does the work.';
-	@override String get licencePhoto => 'Photo of your driving licence';
+	@override String get licencePhoto => 'Photo of your tractor driving licence';
 	@override String get addPhoto => 'Add a photo';
 	@override String get changePhoto => 'Change photo';
 	@override String get privacy => 'Only the Fermachi team sees your documents.';
@@ -1694,9 +1694,9 @@ class _Translations$operatorSetup$en extends Translations$operatorSetup$az {
 	@override String get intro => 'Once reviewed, owners can invite you to jobs.';
 	@override String get machines => 'What do you drive?';
 	@override String get experience => 'Experience (years)';
-	@override String get licenceNumber => 'Driving licence number';
-	@override String get licenceNumberHint => 'On the front of the licence, item 5.';
-	@override String get licencePhoto => 'Driving licence photo';
+	@override String get licenceNumber => 'Tractor driving licence number';
+	@override String get licenceNumberHint => 'Issued by the Ministry of Agriculture, e.g. SV 123456';
+	@override String get licencePhoto => 'Tractor driving licence photo';
 	@override String get addPhoto => 'Add a photo';
 	@override String get changePhoto => 'Change photo';
 	@override String get radius => 'How far you travel (km)';
@@ -1969,7 +1969,7 @@ class _Translations$adminTractor$en extends Translations$adminTractor$az {
 	@override String get yes => 'Yes';
 	@override String get no => 'No';
 	@override String get idDocument => 'ID card';
-	@override String get licenceDocument => 'Driving licence';
+	@override String get licenceDocument => 'Tractor licence';
 	@override String get approveBoth => 'Approve both';
 	@override String get texpasport => 'Registration';
 	@override String get noTexpasport => 'No registration';
@@ -3733,7 +3733,7 @@ extension on TranslationsEn {
 			'ownerSetup.idPhoto' => 'Photo of your ID card',
 			'ownerSetup.drivesSelf' => 'I drive it myself',
 			'ownerSetup.drivesSelfHint' => 'Turn off if your driver does the work.',
-			'ownerSetup.licencePhoto' => 'Photo of your driving licence',
+			'ownerSetup.licencePhoto' => 'Photo of your tractor driving licence',
 			'ownerSetup.addPhoto' => 'Add a photo',
 			'ownerSetup.changePhoto' => 'Change photo',
 			'ownerSetup.privacy' => 'Only the Fermachi team sees your documents.',
@@ -3746,9 +3746,9 @@ extension on TranslationsEn {
 			'operatorSetup.intro' => 'Once reviewed, owners can invite you to jobs.',
 			'operatorSetup.machines' => 'What do you drive?',
 			'operatorSetup.experience' => 'Experience (years)',
-			'operatorSetup.licenceNumber' => 'Driving licence number',
-			'operatorSetup.licenceNumberHint' => 'On the front of the licence, item 5.',
-			'operatorSetup.licencePhoto' => 'Driving licence photo',
+			'operatorSetup.licenceNumber' => 'Tractor driving licence number',
+			'operatorSetup.licenceNumberHint' => 'Issued by the Ministry of Agriculture, e.g. SV 123456',
+			'operatorSetup.licencePhoto' => 'Tractor driving licence photo',
 			'operatorSetup.addPhoto' => 'Add a photo',
 			'operatorSetup.changePhoto' => 'Change photo',
 			'operatorSetup.radius' => 'How far you travel (km)',
@@ -3974,7 +3974,7 @@ extension on TranslationsEn {
 			'adminTractor.yes' => 'Yes',
 			'adminTractor.no' => 'No',
 			'adminTractor.idDocument' => 'ID card',
-			'adminTractor.licenceDocument' => 'Driving licence',
+			'adminTractor.licenceDocument' => 'Tractor licence',
 			'adminTractor.approveBoth' => 'Approve both',
 			'adminTractor.texpasport' => 'Registration',
 			'adminTractor.noTexpasport' => 'No registration',

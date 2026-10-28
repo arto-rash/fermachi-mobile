@@ -1684,7 +1684,7 @@ class _Translations$ownerSetup$ru extends Translations$ownerSetup$az {
 	@override String get idPhoto => 'Фото удостоверения личности';
 	@override String get drivesSelf => 'Сам вожу трактор';
 	@override String get drivesSelfHint => 'Выключите, если работу делает ваш водитель.';
-	@override String get licencePhoto => 'Фото водительского удостоверения';
+	@override String get licencePhoto => 'Фото тракторного удостоверения';
 	@override String get addPhoto => 'Добавить фото';
 	@override String get changePhoto => 'Сменить фото';
 	@override String get privacy => 'Документы видит только команда Fermachi.';
@@ -1706,9 +1706,9 @@ class _Translations$operatorSetup$ru extends Translations$operatorSetup$az {
 	@override String get intro => 'После проверки владельцы смогут приглашать вас на работы.';
 	@override String get machines => 'Какую технику водите?';
 	@override String get experience => 'Опыт (лет)';
-	@override String get licenceNumber => 'Серия и номер удостоверения';
-	@override String get licenceNumberHint => 'На лицевой стороне удостоверения, пункт 5.';
-	@override String get licencePhoto => 'Фото удостоверения';
+	@override String get licenceNumber => 'Серия и номер тракторного удостоверения';
+	@override String get licenceNumberHint => 'Выдаёт Министерство сельского хозяйства, напр. SV 123456';
+	@override String get licencePhoto => 'Фото тракторного удостоверения';
 	@override String get addPhoto => 'Добавить фото';
 	@override String get changePhoto => 'Сменить фото';
 	@override String get radius => 'Как далеко готовы ездить (км)';
@@ -1993,7 +1993,7 @@ class _Translations$adminTractor$ru extends Translations$adminTractor$az {
 	@override String get yes => 'Да';
 	@override String get no => 'Нет';
 	@override String get idDocument => 'Удостоверение личности';
-	@override String get licenceDocument => 'Водительское удостоверение';
+	@override String get licenceDocument => 'Тракторное удостоверение';
 	@override String get approveBoth => 'Подтвердить оба';
 	@override String get texpasport => 'Техпаспорт';
 	@override String get noTexpasport => 'Нет техпаспорта';
@@ -3761,7 +3761,7 @@ extension on TranslationsRu {
 			'ownerSetup.idPhoto' => 'Фото удостоверения личности',
 			'ownerSetup.drivesSelf' => 'Сам вожу трактор',
 			'ownerSetup.drivesSelfHint' => 'Выключите, если работу делает ваш водитель.',
-			'ownerSetup.licencePhoto' => 'Фото водительского удостоверения',
+			'ownerSetup.licencePhoto' => 'Фото тракторного удостоверения',
 			'ownerSetup.addPhoto' => 'Добавить фото',
 			'ownerSetup.changePhoto' => 'Сменить фото',
 			'ownerSetup.privacy' => 'Документы видит только команда Fermachi.',
@@ -3774,9 +3774,9 @@ extension on TranslationsRu {
 			'operatorSetup.intro' => 'После проверки владельцы смогут приглашать вас на работы.',
 			'operatorSetup.machines' => 'Какую технику водите?',
 			'operatorSetup.experience' => 'Опыт (лет)',
-			'operatorSetup.licenceNumber' => 'Серия и номер удостоверения',
-			'operatorSetup.licenceNumberHint' => 'На лицевой стороне удостоверения, пункт 5.',
-			'operatorSetup.licencePhoto' => 'Фото удостоверения',
+			'operatorSetup.licenceNumber' => 'Серия и номер тракторного удостоверения',
+			'operatorSetup.licenceNumberHint' => 'Выдаёт Министерство сельского хозяйства, напр. SV 123456',
+			'operatorSetup.licencePhoto' => 'Фото тракторного удостоверения',
 			'operatorSetup.addPhoto' => 'Добавить фото',
 			'operatorSetup.changePhoto' => 'Сменить фото',
 			'operatorSetup.radius' => 'Как далеко готовы ездить (км)',
@@ -4002,7 +4002,7 @@ extension on TranslationsRu {
 			'adminTractor.yes' => 'Да',
 			'adminTractor.no' => 'Нет',
 			'adminTractor.idDocument' => 'Удостоверение личности',
-			'adminTractor.licenceDocument' => 'Водительское удостоверение',
+			'adminTractor.licenceDocument' => 'Тракторное удостоверение',
 			'adminTractor.approveBoth' => 'Подтвердить оба',
 			'adminTractor.texpasport' => 'Техпаспорт',
 			'adminTractor.noTexpasport' => 'Нет техпаспорта',

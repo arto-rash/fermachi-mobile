@@ -3900,8 +3900,8 @@ class Translations$ownerSetup$az {
 	/// az: 'Söndürün, əgər işi sürücünüz görəcək.'
 	String get drivesSelfHint => 'Söndürün, əgər işi sürücünüz görəcək.';
 
-	/// az: 'Sürücülük vəsiqəsinin şəkli'
-	String get licencePhoto => 'Sürücülük vəsiqəsinin şəkli';
+	/// az: 'Traktor sürücülük vəsiqəsinin şəkli'
+	String get licencePhoto => 'Traktor sürücülük vəsiqəsinin şəkli';
 
 	/// az: 'Şəkil əlavə et'
 	String get addPhoto => 'Şəkil əlavə et';
@@ -3948,14 +3948,14 @@ class Translations$operatorSetup$az {
 	/// az: 'Təcrübə (il)'
 	String get experience => 'Təcrübə (il)';
 
-	/// az: 'Sürücülük vəsiqəsinin seriya və nömrəsi'
-	String get licenceNumber => 'Sürücülük vəsiqəsinin seriya və nömrəsi';
+	/// az: 'Traktor sürücülük vəsiqəsinin seriya və nömrəsi'
+	String get licenceNumber => 'Traktor sürücülük vəsiqəsinin seriya və nömrəsi';
 
-	/// az: 'Vəsiqənin ön üzündə, 5-ci bənddə yazılıb.'
-	String get licenceNumberHint => 'Vəsiqənin ön üzündə, 5-ci bənddə yazılıb.';
+	/// az: 'Kənd Təsərrüfatı Nazirliyinin verdiyi vəsiqə, məs. SV 123456'
+	String get licenceNumberHint => 'Kənd Təsərrüfatı Nazirliyinin verdiyi vəsiqə, məs. SV 123456';
 
-	/// az: 'Sürücülük vəsiqəsinin şəkli'
-	String get licencePhoto => 'Sürücülük vəsiqəsinin şəkli';
+	/// az: 'Traktor sürücülük vəsiqəsinin şəkli'
+	String get licencePhoto => 'Traktor sürücülük vəsiqəsinin şəkli';
 
 	/// az: 'Şəkil əlavə et'
 	String get addPhoto => 'Şəkil əlavə et';
@@ -4649,8 +4649,8 @@ class Translations$adminTractor$az {
 	/// az: 'Şəxsiyyət vəsiqəsi'
 	String get idDocument => 'Şəxsiyyət vəsiqəsi';
 
-	/// az: 'Sürücülük vəsiqəsi'
-	String get licenceDocument => 'Sürücülük vəsiqəsi';
+	/// az: 'Traktor vəsiqəsi'
+	String get licenceDocument => 'Traktor vəsiqəsi';
 
 	/// az: 'Hər ikisini təsdiqlə'
 	String get approveBoth => 'Hər ikisini təsdiqlə';
@@ -7010,7 +7010,7 @@ extension on Translations {
 			'ownerSetup.idPhoto' => 'Şəxsiyyət vəsiqəsinin şəkli',
 			'ownerSetup.drivesSelf' => 'Traktoru özüm sürürəm',
 			'ownerSetup.drivesSelfHint' => 'Söndürün, əgər işi sürücünüz görəcək.',
-			'ownerSetup.licencePhoto' => 'Sürücülük vəsiqəsinin şəkli',
+			'ownerSetup.licencePhoto' => 'Traktor sürücülük vəsiqəsinin şəkli',
 			'ownerSetup.addPhoto' => 'Şəkil əlavə et',
 			'ownerSetup.changePhoto' => 'Şəkli dəyiş',
 			'ownerSetup.privacy' => 'Sənədləri yalnız Fermachi komandası görür.',
@@ -7023,9 +7023,9 @@ extension on Translations {
 			'operatorSetup.intro' => 'Yoxlandıqdan sonra sahiblər sizi işlərə dəvət edə biləcək.',
 			'operatorSetup.machines' => 'Hansı texnikanı sürürsünüz?',
 			'operatorSetup.experience' => 'Təcrübə (il)',
-			'operatorSetup.licenceNumber' => 'Sürücülük vəsiqəsinin seriya və nömrəsi',
-			'operatorSetup.licenceNumberHint' => 'Vəsiqənin ön üzündə, 5-ci bənddə yazılıb.',
-			'operatorSetup.licencePhoto' => 'Sürücülük vəsiqəsinin şəkli',
+			'operatorSetup.licenceNumber' => 'Traktor sürücülük vəsiqəsinin seriya və nömrəsi',
+			'operatorSetup.licenceNumberHint' => 'Kənd Təsərrüfatı Nazirliyinin verdiyi vəsiqə, məs. SV 123456',
+			'operatorSetup.licencePhoto' => 'Traktor sürücülük vəsiqəsinin şəkli',
 			'operatorSetup.addPhoto' => 'Şəkil əlavə et',
 			'operatorSetup.changePhoto' => 'Şəkli dəyiş',
 			'operatorSetup.radius' => 'Nə qədər uzağa gedə bilərsiniz (km)',
@@ -7251,7 +7251,7 @@ extension on Translations {
 			'adminTractor.yes' => 'Bəli',
 			'adminTractor.no' => 'Xeyr',
 			'adminTractor.idDocument' => 'Şəxsiyyət vəsiqəsi',
-			'adminTractor.licenceDocument' => 'Sürücülük vəsiqəsi',
+			'adminTractor.licenceDocument' => 'Traktor vəsiqəsi',
 			'adminTractor.approveBoth' => 'Hər ikisini təsdiqlə',
 			'adminTractor.texpasport' => 'Texpasport',
 			'adminTractor.noTexpasport' => 'Texpasport yoxdur',
