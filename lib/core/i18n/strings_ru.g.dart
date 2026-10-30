@@ -1377,6 +1377,8 @@ class _Translations$equipment$ru extends Translations$equipment$az {
 	@override String get texpasportBack => 'Техпаспорт, оборотная сторона';
 	@override String get bothSides => 'Добавьте фото обеих сторон.';
 	@override String get texpasportBackRequired => 'Добавьте фото оборотной стороны техпаспорта.';
+	@override String get front => 'Лицевая';
+	@override String get back => 'Оборотная';
 }
 
 // Path: weather
@@ -3544,6 +3546,8 @@ extension on TranslationsRu {
 			'equipment.texpasportBack' => 'Техпаспорт, оборотная сторона',
 			'equipment.bothSides' => 'Добавьте фото обеих сторон.',
 			'equipment.texpasportBackRequired' => 'Добавьте фото оборотной стороны техпаспорта.',
+			'equipment.front' => 'Лицевая',
+			'equipment.back' => 'Оборотная',
 			'weather.title' => 'Погода',
 			'weather.forFarm' => ({required Object name}) => 'Для «${name}»',
 			'weather.nearYou' => 'Ваш район',
@@ -3995,10 +3999,10 @@ extension on TranslationsRu {
 			'adminTractor.licenceNumber' => 'Номер удостоверения',
 			'adminTractor.experience' => 'Опыт',
 			'adminTractor.years' => ({required Object n}) => '${n} г.',
-			'adminTractor.machines' => 'Водит',
-			'adminTractor.radius' => 'Радиус',
 			_ => null,
 		} ?? switch (path) {
+			'adminTractor.machines' => 'Водит',
+			'adminTractor.radius' => 'Радиус',
 			'adminTractor.minRate' => 'Мин. оплата',
 			'adminTractor.approve' => 'Подтвердить',
 			'adminTractor.reject' => 'Отклонить',

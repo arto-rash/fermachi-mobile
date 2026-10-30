@@ -395,34 +395,38 @@ class _EquipmentFormState extends State<_EquipmentForm> {
                   const SizedBox(height: AppSpacing.md),
                   AppField(label: t.tractorForm.plate, placeholder: '10-AB-123', controller: _plate, textCapitalization: TextCapitalization.characters),
                   const SizedBox(height: AppSpacing.md),
+                  Text('${t.equipment.texpasport}${editing ? '' : ' *'}', style: context.tt.labelLarge),
+                  const SizedBox(height: 2),
                   MutedText(t.equipment.bothSides),
                   const SizedBox(height: AppSpacing.sm),
-                  DocumentPicker(
-                    label: '${t.equipment.texpasportFront}${editing ? '' : ' *'}',
-                    hasFile: e?.hasTexpasport ?? false,
-                    onFile: (p) => setState(() {
-                      _texpasport = p;
-                      _errors.remove('texpasport');
-                    }),
-                  ),
-                  if (_errors['texpasport'] != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(_errors['texpasport']!, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
+                  // Both sides next to each other: tap a tile for the camera.
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      child: DocumentTile(
+                        title: t.equipment.front,
+                        hasFile: e?.hasTexpasport ?? false,
+                        onFile: (p) => setState(() {
+                          _texpasport = p;
+                          _errors.remove('texpasport');
+                        }),
+                      ),
                     ),
-                  const SizedBox(height: AppSpacing.md),
-                  DocumentPicker(
-                    label: '${t.equipment.texpasportBack}${editing ? '' : ' *'}',
-                    hasFile: e?.hasTexpasportBack ?? false,
-                    onFile: (p) => setState(() {
-                      _texpasportBack = p;
-                      _errors.remove('texpasport_back');
-                    }),
-                  ),
-                  if (_errors['texpasport_back'] != null)
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: DocumentTile(
+                        title: t.equipment.back,
+                        hasFile: e?.hasTexpasportBack ?? false,
+                        onFile: (p) => setState(() {
+                          _texpasportBack = p;
+                          _errors.remove('texpasport_back');
+                        }),
+                      ),
+                    ),
+                  ]),
+                  if ((_errors['texpasport'] ?? _errors['texpasport_back']) != null)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.xs),
-                      child: Text(_errors['texpasport_back']!, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
+                      child: Text((_errors['texpasport'] ?? _errors['texpasport_back'])!, style: TextStyle(color: context.c.danger, fontSize: AppFont.xs)),
                     ),
                 ],
               ),

@@ -1373,6 +1373,8 @@ class _Translations$equipment$en extends Translations$equipment$az {
 	@override String get texpasportBack => 'Registration certificate, back';
 	@override String get bothSides => 'Add photos of both the front and the back.';
 	@override String get texpasportBackRequired => 'Add a photo of the back of the registration certificate.';
+	@override String get front => 'Front';
+	@override String get back => 'Back';
 }
 
 // Path: weather
@@ -3516,6 +3518,8 @@ extension on TranslationsEn {
 			'equipment.texpasportBack' => 'Registration certificate, back',
 			'equipment.bothSides' => 'Add photos of both the front and the back.',
 			'equipment.texpasportBackRequired' => 'Add a photo of the back of the registration certificate.',
+			'equipment.front' => 'Front',
+			'equipment.back' => 'Back',
 			'weather.title' => 'Weather',
 			'weather.forFarm' => ({required Object name}) => 'For ${name}',
 			'weather.nearYou' => 'Your area',
@@ -3967,10 +3971,10 @@ extension on TranslationsEn {
 			'adminTractor.licenceNumber' => 'Licence no.',
 			'adminTractor.experience' => 'Experience',
 			'adminTractor.years' => ({required Object n}) => '${n} yrs',
-			'adminTractor.machines' => 'Drives',
-			'adminTractor.radius' => 'Radius',
 			_ => null,
 		} ?? switch (path) {
+			'adminTractor.machines' => 'Drives',
+			'adminTractor.radius' => 'Radius',
 			'adminTractor.minRate' => 'Lowest pay',
 			'adminTractor.approve' => 'Approve',
 			'adminTractor.reject' => 'Reject',

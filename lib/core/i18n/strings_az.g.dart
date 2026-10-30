@@ -3152,6 +3152,12 @@ class Translations$equipment$az {
 
 	/// az: 'Texpasportun arxa tərəfinin şəklini əlavə et.'
 	String get texpasportBackRequired => 'Texpasportun arxa tərəfinin şəklini əlavə et.';
+
+	/// az: 'Ön tərəf'
+	String get front => 'Ön tərəf';
+
+	/// az: 'Arxa tərəf'
+	String get back => 'Arxa tərəf';
 }
 
 // Path: weather
@@ -6807,6 +6813,8 @@ extension on Translations {
 			'equipment.texpasportBack' => 'Texpasport, arxa tərəf',
 			'equipment.bothSides' => 'Həm ön, həm arxa tərəfin şəklini əlavə et.',
 			'equipment.texpasportBackRequired' => 'Texpasportun arxa tərəfinin şəklini əlavə et.',
+			'equipment.front' => 'Ön tərəf',
+			'equipment.back' => 'Arxa tərəf',
 			'weather.title' => 'Hava',
 			'weather.forFarm' => ({required Object name}) => '${name} üçün',
 			'weather.nearYou' => 'Sizin ərazi',
@@ -7258,10 +7266,10 @@ extension on Translations {
 			'adminTractor.licenceNumber' => 'Vəsiqənin nömrəsi',
 			'adminTractor.experience' => 'Təcrübə',
 			'adminTractor.years' => ({required Object n}) => '${n} il',
-			'adminTractor.machines' => 'Sürdüyü texnika',
-			'adminTractor.radius' => 'Radius',
 			_ => null,
 		} ?? switch (path) {
+			'adminTractor.machines' => 'Sürdüyü texnika',
+			'adminTractor.radius' => 'Radius',
 			'adminTractor.minRate' => 'Ən az haqq',
 			'adminTractor.approve' => 'Təsdiqlə',
 			'adminTractor.reject' => 'Rədd et',
