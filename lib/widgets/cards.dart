@@ -582,7 +582,7 @@ class BookingCard extends StatelessWidget {
     final b = booking;
     final t = context.t;
     final counterparty = asCustomer ? b.provider : b.customer;
-    final price = b.finalPrice ?? (b.kind == 'tractor_job' ? b.agreedPrice : b.quotedPrice);
+    final price = b.finalPrice ?? (b.kind == 'tractor_job' ? b.agreedPrice ?? b.offeredTotal : b.quotedPrice);
     final hint = bookingHint(b, asCustomer: asCustomer, t: t);
     final cat = categoryName(b.category?.name, b.category?.slug);
     final title = b.listing?.title ?? (cat.isNotEmpty ? cat : (b.kind == 'order' ? t.booking.order : t.booking.booking));

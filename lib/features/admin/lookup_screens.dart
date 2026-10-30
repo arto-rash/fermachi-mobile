@@ -166,7 +166,7 @@ class _BookingsList extends StatelessWidget {
                     ]),
                   ]),
                 ),
-                Text(fmtMoney(b.finalPrice ?? b.agreedPrice ?? b.quotedPrice ?? 0, b.currency),
+                Text(_total(b) == null ? '–' : fmtMoney(_total(b), b.currency),
                     style: TextStyle(fontWeight: FontWeight.w700, color: context.c.foreground)),
               ]),
             ),
@@ -543,3 +543,6 @@ class AdminBookingScreen extends StatelessWidget {
     );
   }
 }
+
+/// What the order is worth so far: final, agreed, the tractor tariff total, or the quote.
+double? _total(Booking b) => b.finalPrice ?? b.agreedPrice ?? b.offeredTotal ?? b.quotedPrice;
