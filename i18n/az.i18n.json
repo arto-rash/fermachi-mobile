@@ -1180,7 +1180,11 @@
     "statusPending": "Yoxlanılır",
     "statusRejected": "Rədd edildi",
     "statusApproved": "Təsdiqləndi",
-    "checking": "Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik."
+    "checking": "Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.",
+    "texpasportFront": "Texpasport, ön tərəf",
+    "texpasportBack": "Texpasport, arxa tərəf",
+    "bothSides": "Həm ön, həm arxa tərəfin şəklini əlavə et.",
+    "texpasportBackRequired": "Texpasportun arxa tərəfinin şəklini əlavə et."
   },
   "weather": {
     "title": "Hava",
@@ -1713,7 +1717,10 @@
     "editTractor": "Traktoru düzəlt",
     "active": "Aktiv",
     "saved": "Yadda saxlandı",
-    "noTractors": "Traktor yoxdur"
+    "noTractors": "Traktor yoxdur",
+    "texpasportFront": "Ön tərəf",
+    "texpasportBack": "Arxa tərəf",
+    "noTexpasportBack": "Arxa tərəf yoxdur"
   },
   "planning": {
     "title": "Planlama",

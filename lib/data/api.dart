@@ -604,9 +604,9 @@ abstract final class AdminApi {
 
   // ---- One tractor: texpasport, approval, correction ----
 
-  /// A short-lived link to a tractor's texpasport.
-  static Future<String> texpasportUrl(int equipmentId) =>
-      call(() async => J.str(_j(await http.get<dynamic>('/admin/equipment/$equipmentId/texpasport'))['url']));
+  /// A short-lived link to a tractor's texpasport, its front or ([back]) its back.
+  static Future<String> texpasportUrl(int equipmentId, {bool back = false}) => call(() async =>
+      J.str(_j(await http.get<dynamic>('/admin/equipment/$equipmentId/texpasport', queryParameters: back ? {'side': 'back'} : null))['url']));
 
   /// [approve] false needs a [reason] the owner sees.
   static Future<Equipment> decideEquipment(int equipmentId, {required bool approve, String? reason}) => call(() async => _data(

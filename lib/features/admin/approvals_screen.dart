@@ -360,6 +360,7 @@ class _TractorList extends StatelessWidget {
             status: e.approvalStatus,
             reason: e.approvalReason,
             hasTexpasport: e.hasTexpasport ?? false,
+            hasBack: e.hasTexpasportBack ?? false,
             isActive: e.isActive ?? true,
           ),
           ]),
@@ -376,13 +377,14 @@ class TractorReview extends StatefulWidget {
     required this.equipmentId,
     required this.status,
     required this.hasTexpasport,
+    this.hasBack = false,
     this.reason,
     this.isActive = true,
     this.trailing,
   });
   final int equipmentId;
   final String? status, reason;
-  final bool hasTexpasport, isActive;
+  final bool hasTexpasport, hasBack, isActive;
 
   /// One more button beside the texpasport (the edit on the user screen).
   final Widget? trailing;
@@ -412,9 +414,9 @@ class _TractorReviewState extends State<TractorReview> {
     }
   }
 
-  Future<void> _openTexpasport() async {
+  Future<void> _openTexpasport({bool back = false}) async {
     try {
-      final url = await AdminApi.texpasportUrl(widget.equipmentId);
+      final url = await AdminApi.texpasportUrl(widget.equipmentId, back: back);
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
     } catch (e) {
       if (mounted) showToast(context, adminErr(context, e));
@@ -439,6 +441,7 @@ class _TractorReviewState extends State<TractorReview> {
           AppBadge(label, tone: tone),
           if (!w.isActive) AppBadge(a.inactive),
           if (!w.hasTexpasport) AppBadge(a.noTexpasport, tone: StatusTone.red),
+          if (w.hasTexpasport && !w.hasBack) AppBadge(a.noTexpasportBack, tone: StatusTone.amber),
         ]),
         if (w.status == 'rejected' && (w.reason ?? '').isNotEmpty)
           Padding(
@@ -449,7 +452,9 @@ class _TractorReviewState extends State<TractorReview> {
           const SizedBox(height: AppSpacing.sm),
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
             if (w.hasTexpasport)
-              AppButton(a.texpasport, icon: Ionicons.documentOutline, variant: ButtonVariant.outline, small: true, onPressed: _openTexpasport),
+              AppButton(a.texpasportFront, icon: Ionicons.documentOutline, variant: ButtonVariant.outline, small: true, onPressed: _openTexpasport),
+            if (w.hasBack)
+              AppButton(a.texpasportBack, icon: Ionicons.documentOutline, variant: ButtonVariant.outline, small: true, onPressed: () => _openTexpasport(back: true)),
             ?w.trailing,
           ]),
         ],

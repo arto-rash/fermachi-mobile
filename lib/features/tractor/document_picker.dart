@@ -35,11 +35,16 @@ class _DocumentPickerState extends State<DocumentPicker> {
 
   Future<void> _pick() async {
     final t = context.t;
+    final source = await showChoiceSheet<ImageSource>(context, title: t.imagePicker.addPhoto, options: [
+      (label: t.imagePicker.takePhoto, value: ImageSource.camera),
+      (label: t.imagePicker.chooseFromLibrary, value: ImageSource.gallery),
+    ]);
+    if (source == null || !mounted) return;
     XFile? f;
     try {
-      f = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80, maxWidth: 2000);
+      f = await ImagePicker().pickImage(source: source, imageQuality: 80, maxWidth: 2000);
     } catch (_) {
-      if (mounted) showToast(context, t.imagePicker.libraryPermission);
+      if (mounted) showToast(context, source == ImageSource.camera ? t.imagePicker.cameraPermission : t.imagePicker.libraryPermission);
       return;
     }
     if (f == null) return;

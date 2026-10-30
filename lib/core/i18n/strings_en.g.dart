@@ -1369,6 +1369,10 @@ class _Translations$equipment$en extends Translations$equipment$az {
 	@override String get statusRejected => 'Rejected';
 	@override String get statusApproved => 'Approved';
 	@override String get checking => 'We\'re checking your tractor and will let you know.';
+	@override String get texpasportFront => 'Registration certificate, front';
+	@override String get texpasportBack => 'Registration certificate, back';
+	@override String get bothSides => 'Add photos of both the front and the back.';
+	@override String get texpasportBackRequired => 'Add a photo of the back of the registration certificate.';
 }
 
 // Path: weather
@@ -1979,6 +1983,9 @@ class _Translations$adminTractor$en extends Translations$adminTractor$az {
 	@override String get active => 'Active';
 	@override String get saved => 'Saved';
 	@override String get noTractors => 'No tractors';
+	@override String get texpasportFront => 'Front';
+	@override String get texpasportBack => 'Back';
+	@override String get noTexpasportBack => 'No back side';
 }
 
 // Path: planning
@@ -3505,6 +3512,10 @@ extension on TranslationsEn {
 			'equipment.statusRejected' => 'Rejected',
 			'equipment.statusApproved' => 'Approved',
 			'equipment.checking' => 'We\'re checking your tractor and will let you know.',
+			'equipment.texpasportFront' => 'Registration certificate, front',
+			'equipment.texpasportBack' => 'Registration certificate, back',
+			'equipment.bothSides' => 'Add photos of both the front and the back.',
+			'equipment.texpasportBackRequired' => 'Add a photo of the back of the registration certificate.',
 			'weather.title' => 'Weather',
 			'weather.forFarm' => ({required Object name}) => 'For ${name}',
 			'weather.nearYou' => 'Your area',
@@ -3958,12 +3969,12 @@ extension on TranslationsEn {
 			'adminTractor.years' => ({required Object n}) => '${n} yrs',
 			'adminTractor.machines' => 'Drives',
 			'adminTractor.radius' => 'Radius',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.minRate' => 'Lowest pay',
 			'adminTractor.approve' => 'Approve',
 			'adminTractor.reject' => 'Reject',
 			'adminTractor.rejectReason' => 'Reason',
-			_ => null,
-		} ?? switch (path) {
 			'adminTractor.rejectPlaceholder' => 'E.g. the VÖEN does not match',
 			'adminTractor.strikes' => 'Late withdrawals',
 			'adminTractor.tractorSide' => 'Tractor side',
@@ -3984,6 +3995,9 @@ extension on TranslationsEn {
 			'adminTractor.active' => 'Active',
 			'adminTractor.saved' => 'Saved',
 			'adminTractor.noTractors' => 'No tractors',
+			'adminTractor.texpasportFront' => 'Front',
+			'adminTractor.texpasportBack' => 'Back',
+			'adminTractor.noTexpasportBack' => 'No back side',
 			'planning.title' => 'Planning',
 			'planning.perHa' => 'Per hectare',
 			'planning.price' => 'Price',

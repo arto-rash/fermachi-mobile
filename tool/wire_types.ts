@@ -211,6 +211,7 @@ export interface Equipment {
   is_active: boolean;
   /** The admin's check (tractors; other types come approved). */
   has_texpasport?: boolean;
+  has_texpasport_back?: boolean;
   approval_status?: ApprovalStatus | null;
   approval_reason?: string | null;
   reviewed_at?: string | null;
@@ -1087,6 +1088,7 @@ export interface TractorAccountTractor {
   approval_status?: ApprovalStatus | null;
   approval_reason?: string | null;
   has_texpasport?: boolean;
+  has_texpasport_back?: boolean;
 }
 
 /** An owner's company as admins review it. */

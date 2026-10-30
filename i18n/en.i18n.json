@@ -1180,7 +1180,11 @@
     "statusPending": "Being checked",
     "statusRejected": "Rejected",
     "statusApproved": "Approved",
-    "checking": "We're checking your tractor and will let you know."
+    "checking": "We're checking your tractor and will let you know.",
+    "texpasportFront": "Registration certificate, front",
+    "texpasportBack": "Registration certificate, back",
+    "bothSides": "Add photos of both the front and the back.",
+    "texpasportBackRequired": "Add a photo of the back of the registration certificate."
   },
   "weather": {
     "title": "Weather",
@@ -1713,7 +1717,10 @@
     "editTractor": "Edit tractor",
     "active": "Active",
     "saved": "Saved",
-    "noTractors": "No tractors"
+    "noTractors": "No tractors",
+    "texpasportFront": "Front",
+    "texpasportBack": "Back",
+    "noTexpasportBack": "No back side"
   },
   "planning": {
     "title": "Planning",

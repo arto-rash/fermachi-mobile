@@ -1373,6 +1373,10 @@ class _Translations$equipment$ru extends Translations$equipment$az {
 	@override String get statusRejected => 'Отклонён';
 	@override String get statusApproved => 'Одобрен';
 	@override String get checking => 'Проверяем трактор. Сообщим, когда одобрим.';
+	@override String get texpasportFront => 'Техпаспорт, лицевая сторона';
+	@override String get texpasportBack => 'Техпаспорт, оборотная сторона';
+	@override String get bothSides => 'Добавьте фото обеих сторон.';
+	@override String get texpasportBackRequired => 'Добавьте фото оборотной стороны техпаспорта.';
 }
 
 // Path: weather
@@ -2003,6 +2007,9 @@ class _Translations$adminTractor$ru extends Translations$adminTractor$az {
 	@override String get active => 'Активен';
 	@override String get saved => 'Сохранено';
 	@override String get noTractors => 'Нет тракторов';
+	@override String get texpasportFront => 'Лицевая сторона';
+	@override String get texpasportBack => 'Оборотная сторона';
+	@override String get noTexpasportBack => 'Нет оборотной стороны';
 }
 
 // Path: planning
@@ -3533,6 +3540,10 @@ extension on TranslationsRu {
 			'equipment.statusRejected' => 'Отклонён',
 			'equipment.statusApproved' => 'Одобрен',
 			'equipment.checking' => 'Проверяем трактор. Сообщим, когда одобрим.',
+			'equipment.texpasportFront' => 'Техпаспорт, лицевая сторона',
+			'equipment.texpasportBack' => 'Техпаспорт, оборотная сторона',
+			'equipment.bothSides' => 'Добавьте фото обеих сторон.',
+			'equipment.texpasportBackRequired' => 'Добавьте фото оборотной стороны техпаспорта.',
 			'weather.title' => 'Погода',
 			'weather.forFarm' => ({required Object name}) => 'Для «${name}»',
 			'weather.nearYou' => 'Ваш район',
@@ -3986,12 +3997,12 @@ extension on TranslationsRu {
 			'adminTractor.years' => ({required Object n}) => '${n} г.',
 			'adminTractor.machines' => 'Водит',
 			'adminTractor.radius' => 'Радиус',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.minRate' => 'Мин. оплата',
 			'adminTractor.approve' => 'Подтвердить',
 			'adminTractor.reject' => 'Отклонить',
 			'adminTractor.rejectReason' => 'Причина',
-			_ => null,
-		} ?? switch (path) {
 			'adminTractor.rejectPlaceholder' => 'Например, VÖEN не совпадает',
 			'adminTractor.strikes' => 'Поздние отказы',
 			'adminTractor.tractorSide' => 'Тракторная часть',
@@ -4012,6 +4023,9 @@ extension on TranslationsRu {
 			'adminTractor.active' => 'Активен',
 			'adminTractor.saved' => 'Сохранено',
 			'adminTractor.noTractors' => 'Нет тракторов',
+			'adminTractor.texpasportFront' => 'Лицевая сторона',
+			'adminTractor.texpasportBack' => 'Оборотная сторона',
+			'adminTractor.noTexpasportBack' => 'Нет оборотной стороны',
 			'planning.title' => 'Планирование',
 			'planning.perHa' => 'На гектар',
 			'planning.price' => 'Цена',

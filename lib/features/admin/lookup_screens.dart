@@ -368,6 +368,7 @@ class _AdminUserScreenState extends State<AdminUserScreen> {
                             status: e.approvalStatus,
                             reason: e.approvalReason,
                             hasTexpasport: e.hasTexpasport ?? false,
+                            hasBack: e.hasTexpasportBack ?? false,
                             isActive: e.isActive,
                             trailing: AppButton(t.equipment.edit,
                                 icon: Ionicons.createOutline, variant: ButtonVariant.outline, small: true, onPressed: () => showAdminTractorEdit(context, e)),

@@ -690,6 +690,7 @@ class Equipment {
     this.lastLocationAt,
     required this.isActive,
     this.hasTexpasport,
+    this.hasTexpasportBack,
     this.approvalStatus,
     this.approvalReason,
     this.reviewedAt,
@@ -733,6 +734,7 @@ class Equipment {
   final bool isActive;
   /// The admin's check (tractors; other types come approved).
   final bool? hasTexpasport;
+  final bool? hasTexpasportBack;
   final String? approvalStatus;
   final String? approvalReason;
   final String? reviewedAt;
@@ -771,6 +773,7 @@ class Equipment {
         lastLocationAt: j['last_location_at'] == null ? null : J.str(j['last_location_at']),
         isActive: J.boolean(j['is_active']),
         hasTexpasport: j['has_texpasport'] == null ? null : J.boolean(j['has_texpasport']),
+        hasTexpasportBack: j['has_texpasport_back'] == null ? null : J.boolean(j['has_texpasport_back']),
         approvalStatus: j['approval_status'] == null ? null : J.str(j['approval_status']),
         approvalReason: j['approval_reason'] == null ? null : J.str(j['approval_reason']),
         reviewedAt: j['reviewed_at'] == null ? null : J.str(j['reviewed_at']),
@@ -809,6 +812,7 @@ class Equipment {
         'last_location_at': lastLocationAt,
         'is_active': isActive,
         'has_texpasport': hasTexpasport,
+        'has_texpasport_back': hasTexpasportBack,
         'approval_status': approvalStatus,
         'approval_reason': approvalReason,
         'reviewed_at': reviewedAt,
@@ -847,6 +851,7 @@ class Equipment {
     Object? lastLocationAt = _unset,
     Object? isActive = _unset,
     Object? hasTexpasport = _unset,
+    Object? hasTexpasportBack = _unset,
     Object? approvalStatus = _unset,
     Object? approvalReason = _unset,
     Object? reviewedAt = _unset,
@@ -884,6 +889,7 @@ class Equipment {
         lastLocationAt: identical(lastLocationAt, _unset) ? this.lastLocationAt : lastLocationAt as String?,
         isActive: identical(isActive, _unset) ? this.isActive : isActive as bool,
         hasTexpasport: identical(hasTexpasport, _unset) ? this.hasTexpasport : hasTexpasport as bool?,
+        hasTexpasportBack: identical(hasTexpasportBack, _unset) ? this.hasTexpasportBack : hasTexpasportBack as bool?,
         approvalStatus: identical(approvalStatus, _unset) ? this.approvalStatus : approvalStatus as String?,
         approvalReason: identical(approvalReason, _unset) ? this.approvalReason : approvalReason as String?,
         reviewedAt: identical(reviewedAt, _unset) ? this.reviewedAt : reviewedAt as String?,
@@ -925,6 +931,7 @@ class Equipment {
           lastLocationAt == other.lastLocationAt &&
           isActive == other.isActive &&
           hasTexpasport == other.hasTexpasport &&
+          hasTexpasportBack == other.hasTexpasportBack &&
           approvalStatus == other.approvalStatus &&
           approvalReason == other.approvalReason &&
           reviewedAt == other.reviewedAt &&
@@ -963,6 +970,7 @@ class Equipment {
         lastLocationAt,
         isActive,
         hasTexpasport,
+        hasTexpasportBack,
         approvalStatus,
         approvalReason,
         reviewedAt,
@@ -6368,6 +6376,7 @@ class TractorAccountTractor {
     this.approvalStatus,
     this.approvalReason,
     this.hasTexpasport,
+    this.hasTexpasportBack,
   });
 
   final int id;
@@ -6385,6 +6394,7 @@ class TractorAccountTractor {
   final String? approvalStatus;
   final String? approvalReason;
   final bool? hasTexpasport;
+  final bool? hasTexpasportBack;
 
   factory TractorAccountTractor.fromJson(Map<String, dynamic> j) => TractorAccountTractor(
         id: J.int_(j['id']),
@@ -6401,6 +6411,7 @@ class TractorAccountTractor {
         approvalStatus: j['approval_status'] == null ? null : J.str(j['approval_status']),
         approvalReason: j['approval_reason'] == null ? null : J.str(j['approval_reason']),
         hasTexpasport: j['has_texpasport'] == null ? null : J.boolean(j['has_texpasport']),
+        hasTexpasportBack: j['has_texpasport_back'] == null ? null : J.boolean(j['has_texpasport_back']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -6418,6 +6429,7 @@ class TractorAccountTractor {
         'approval_status': approvalStatus,
         'approval_reason': approvalReason,
         'has_texpasport': hasTexpasport,
+        'has_texpasport_back': hasTexpasportBack,
       };
 
   TractorAccountTractor copyWith({
@@ -6435,6 +6447,7 @@ class TractorAccountTractor {
     Object? approvalStatus = _unset,
     Object? approvalReason = _unset,
     Object? hasTexpasport = _unset,
+    Object? hasTexpasportBack = _unset,
   }) =>
       TractorAccountTractor(
         id: identical(id, _unset) ? this.id : id as int,
@@ -6451,6 +6464,7 @@ class TractorAccountTractor {
         approvalStatus: identical(approvalStatus, _unset) ? this.approvalStatus : approvalStatus as String?,
         approvalReason: identical(approvalReason, _unset) ? this.approvalReason : approvalReason as String?,
         hasTexpasport: identical(hasTexpasport, _unset) ? this.hasTexpasport : hasTexpasport as bool?,
+        hasTexpasportBack: identical(hasTexpasportBack, _unset) ? this.hasTexpasportBack : hasTexpasportBack as bool?,
       );
 
   @override
@@ -6470,7 +6484,8 @@ class TractorAccountTractor {
           isActive == other.isActive &&
           approvalStatus == other.approvalStatus &&
           approvalReason == other.approvalReason &&
-          hasTexpasport == other.hasTexpasport;
+          hasTexpasport == other.hasTexpasport &&
+          hasTexpasportBack == other.hasTexpasportBack;
 
   @override
   int get hashCode => Object.hashAll([
@@ -6488,6 +6503,7 @@ class TractorAccountTractor {
         approvalStatus,
         approvalReason,
         hasTexpasport,
+        hasTexpasportBack,
       ]);
 }
 

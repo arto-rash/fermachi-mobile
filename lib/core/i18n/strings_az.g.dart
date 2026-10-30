@@ -3140,6 +3140,18 @@ class Translations$equipment$az {
 
 	/// az: 'Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.'
 	String get checking => 'Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.';
+
+	/// az: 'Texpasport, ön tərəf'
+	String get texpasportFront => 'Texpasport, ön tərəf';
+
+	/// az: 'Texpasport, arxa tərəf'
+	String get texpasportBack => 'Texpasport, arxa tərəf';
+
+	/// az: 'Həm ön, həm arxa tərəfin şəklini əlavə et.'
+	String get bothSides => 'Həm ön, həm arxa tərəfin şəklini əlavə et.';
+
+	/// az: 'Texpasportun arxa tərəfinin şəklini əlavə et.'
+	String get texpasportBackRequired => 'Texpasportun arxa tərəfinin şəklini əlavə et.';
 }
 
 // Path: weather
@@ -4678,6 +4690,15 @@ class Translations$adminTractor$az {
 
 	/// az: 'Traktor yoxdur'
 	String get noTractors => 'Traktor yoxdur';
+
+	/// az: 'Ön tərəf'
+	String get texpasportFront => 'Ön tərəf';
+
+	/// az: 'Arxa tərəf'
+	String get texpasportBack => 'Arxa tərəf';
+
+	/// az: 'Arxa tərəf yoxdur'
+	String get noTexpasportBack => 'Arxa tərəf yoxdur';
 }
 
 // Path: planning
@@ -6782,6 +6803,10 @@ extension on Translations {
 			'equipment.statusRejected' => 'Rədd edildi',
 			'equipment.statusApproved' => 'Təsdiqləndi',
 			'equipment.checking' => 'Traktorunu yoxlayırıq. Təsdiqlənəndə xəbər verəcəyik.',
+			'equipment.texpasportFront' => 'Texpasport, ön tərəf',
+			'equipment.texpasportBack' => 'Texpasport, arxa tərəf',
+			'equipment.bothSides' => 'Həm ön, həm arxa tərəfin şəklini əlavə et.',
+			'equipment.texpasportBackRequired' => 'Texpasportun arxa tərəfinin şəklini əlavə et.',
 			'weather.title' => 'Hava',
 			'weather.forFarm' => ({required Object name}) => '${name} üçün',
 			'weather.nearYou' => 'Sizin ərazi',
@@ -7235,12 +7260,12 @@ extension on Translations {
 			'adminTractor.years' => ({required Object n}) => '${n} il',
 			'adminTractor.machines' => 'Sürdüyü texnika',
 			'adminTractor.radius' => 'Radius',
+			_ => null,
+		} ?? switch (path) {
 			'adminTractor.minRate' => 'Ən az haqq',
 			'adminTractor.approve' => 'Təsdiqlə',
 			'adminTractor.reject' => 'Rədd et',
 			'adminTractor.rejectReason' => 'Rədd səbəbi',
-			_ => null,
-		} ?? switch (path) {
 			'adminTractor.rejectPlaceholder' => 'Məsələn, VÖEN uyğun gəlmir',
 			'adminTractor.strikes' => 'Gecikmiş imtinalar',
 			'adminTractor.tractorSide' => 'Traktor tərəfi',
@@ -7261,6 +7286,9 @@ extension on Translations {
 			'adminTractor.active' => 'Aktiv',
 			'adminTractor.saved' => 'Yadda saxlandı',
 			'adminTractor.noTractors' => 'Traktor yoxdur',
+			'adminTractor.texpasportFront' => 'Ön tərəf',
+			'adminTractor.texpasportBack' => 'Arxa tərəf',
+			'adminTractor.noTexpasportBack' => 'Arxa tərəf yoxdur',
 			'planning.title' => 'Planlama',
 			'planning.perHa' => 'Hektar başına',
 			'planning.price' => 'Qiymət',

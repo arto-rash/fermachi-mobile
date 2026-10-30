@@ -1184,7 +1184,11 @@
     "statusPending": "Проверяется",
     "statusRejected": "Отклонён",
     "statusApproved": "Одобрен",
-    "checking": "Проверяем трактор. Сообщим, когда одобрим."
+    "checking": "Проверяем трактор. Сообщим, когда одобрим.",
+    "texpasportFront": "Техпаспорт, лицевая сторона",
+    "texpasportBack": "Техпаспорт, оборотная сторона",
+    "bothSides": "Добавьте фото обеих сторон.",
+    "texpasportBackRequired": "Добавьте фото оборотной стороны техпаспорта."
   },
   "weather": {
     "title": "Погода",
@@ -1737,7 +1741,10 @@
     "editTractor": "Изменить трактор",
     "active": "Активен",
     "saved": "Сохранено",
-    "noTractors": "Нет тракторов"
+    "noTractors": "Нет тракторов",
+    "texpasportFront": "Лицевая сторона",
+    "texpasportBack": "Оборотная сторона",
+    "noTexpasportBack": "Нет оборотной стороны"
   },
   "planning": {
     "title": "Планирование",
